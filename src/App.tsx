@@ -14,6 +14,7 @@ import { MasterListsView } from './components/MasterListsView';
 import { MonthlyReportView } from './components/MonthlyReportView';
 import { Sidebar } from './components/Sidebar';
 import { TelegramAlertsModal } from './components/TelegramAlertsModal';
+import { TerminalReportView } from './components/TerminalReportView';
 import { ToastContainer } from './components/ToastContainer';
 import { UatTerminalModal } from './components/UatTerminalModal';
 import { UatQuickFilter, UatTrackerView } from './components/UatTrackerView';
@@ -53,9 +54,10 @@ const STORAGE_KEY = 'operation_workspace_pos_v1';
 
 const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }> = {
   dashboard: { title: 'Dashboard', sourceSheet: 'DB & Overview_Calc' },
-  uat: { title: 'UAT Tracker', sourceSheet: 'POS UAT' },
+  uat: { title: 'UAT', sourceSheet: 'POS UAT' },
   live: { title: 'Live Terminals', sourceSheet: 'Integration' },
   monthly: { title: 'Monthly Report', sourceSheet: 'Monthly POS Summary' },
+  terminalReport: { title: 'Terminal Report', sourceSheet: 'Fleet & Model Summary' },
   vendors: { title: 'Vendor Matrix', sourceSheet: 'Vendor Information' },
   lists: { title: 'Master Lists', sourceSheet: 'List' },
 };
@@ -877,6 +879,17 @@ export default function App() {
               liveTerminals={workspace.liveTerminals}
               uatTerminals={workspace.uatTerminals}
               onViewLiveMonth={(monthKey) => handleNavigate('live', { liveMonth: monthKey })}
+              onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
+            />
+          )}
+
+          {activeSection === 'terminalReport' && (
+            <TerminalReportView
+              liveTerminals={workspace.liveTerminals}
+              uatTerminals={workspace.uatTerminals}
+              masterLists={workspace.masterLists}
+              onViewLiveByFilter={(opts) => handleNavigate('live', opts)}
+              onViewUat={(filter) => handleNavigate('uat', { uatFilter: filter ?? 'All' })}
               onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
             />
           )}

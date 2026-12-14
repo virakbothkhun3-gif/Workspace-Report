@@ -247,7 +247,7 @@ export function DashboardView({
                 onClick={() => onNavigate('uat', { uatFilter: 'All' })}
                 className="px-5 py-2.5 rounded-full bg-white text-[#111111] text-xs sm:text-sm font-medium hover:bg-zinc-100 transition-colors"
               >
-                Open UAT Tracker
+                Open UAT
               </button>
               <button
                 type="button"
@@ -602,7 +602,7 @@ export function DashboardView({
                     onClick={() => onNavigate('uat', { uatFilter: 'Pending > 1 Year' })}
                     className="font-medium text-[#2d5c86] hover:text-[#111111] inline-flex items-center gap-1"
                   >
-                    View all in UAT Tracker <ArrowRight className="h-3.5 w-3.5" />
+                    View all in UAT <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               )}
@@ -669,7 +669,7 @@ export function DashboardView({
                     onClick={() => onNavigate('uat', { uatFilter: 'No Install Date' })}
                     className="font-medium text-[#2d5c86] hover:text-[#111111] inline-flex items-center gap-1"
                   >
-                    Fix all in UAT Tracker <ArrowRight className="h-3.5 w-3.5" />
+                    Fix all in UAT <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               )}

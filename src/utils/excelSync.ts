@@ -303,6 +303,64 @@ export function exportMonthlyReportToFile(
   }
 }
 
+export function exportTerminalReportToFile(
+  modelRows: Array<{
+    posType: string;
+    liveTotal: number;
+    liveActive: number;
+    livePending: number;
+    liveInactive: number;
+    uatTesting: number;
+    uatReturned: number;
+    uatOverdue: number;
+    totalFleet: number;
+  }>,
+  branchRows: Array<{
+    branchCode: string;
+    branchName: string;
+    liveTotal: number;
+    uatIssued: number;
+    uatReturned: number;
+    totalHandled: number;
+  }>,
+  format: 'xlsx' | 'csv'
+) {
+  const modelSheetData = modelRows.map((r, idx) => ({
+    'No.': idx + 1,
+    'POS Model': r.posType,
+    'Live Total': r.liveTotal,
+    LIVE: r.liveActive,
+    PENDING: r.livePending,
+    INACTIVE: r.liveInactive,
+    'UAT Testing': r.uatTesting,
+    'UAT Returned': r.uatReturned,
+    'UAT > 1 Year': r.uatOverdue,
+    'Total Fleet': r.totalFleet,
+  }));
+
+  const wb = XLSX.utils.book_new();
+  const modelWs = XLSX.utils.json_to_sheet(modelSheetData);
+  XLSX.utils.book_append_sheet(wb, modelWs, 'By POS Model');
+
+  const dateTag = new Date().toISOString().slice(0, 10);
+  if (format === 'csv') {
+    XLSX.writeFile(wb, `Terminal_Report_${dateTag}.csv`, { bookType: 'csv' });
+  } else {
+    const branchSheetData = branchRows.map((b, idx) => ({
+      'No.': idx + 1,
+      'BRANCH CODE': b.branchCode,
+      'BRANCHES NAME': b.branchName,
+      'Live Terminals': b.liveTotal,
+      'UAT Testing': b.uatIssued,
+      'UAT Returned': b.uatReturned,
+      'Total Handled': b.totalHandled,
+    }));
+    const branchWs = XLSX.utils.json_to_sheet(branchSheetData);
+    XLSX.utils.book_append_sheet(wb, branchWs, 'By Branch');
+    XLSX.writeFile(wb, `Terminal_Report_${dateTag}.xlsx`);
+  }
+}
+
 export function exportFullWorkbook(state: PosWorkspaceState) {
   const wb = XLSX.utils.book_new();
   const installByList = state.masterLists.installBy;

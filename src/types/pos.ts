@@ -3,6 +3,7 @@ export type NavSection =
   | 'uat'
   | 'live'
   | 'monthly'
+  | 'terminalReport'
   | 'vendors'
   | 'lists';
 

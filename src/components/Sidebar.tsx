@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  FileText,
   LayoutDashboard,
   ListChecks,
   Radio,
@@ -53,7 +54,7 @@ export function Sidebar({
     },
     {
       id: 'uat',
-      label: 'UAT Tracker',
+      label: 'UAT',
       sheetHint: 'POS UAT',
       icon: ClipboardCheck,
       count: counts.uatPending,
@@ -70,6 +71,12 @@ export function Sidebar({
       label: 'Monthly Report',
       sheetHint: 'Monthly POS Summary',
       icon: BarChart3,
+    },
+    {
+      id: 'terminalReport',
+      label: 'Terminal Report',
+      sheetHint: 'Fleet & Model Summary',
+      icon: FileText,
     },
     {
       id: 'vendors',
