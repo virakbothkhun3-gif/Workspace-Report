@@ -263,6 +263,46 @@ export function exportLiveToFile(
   }
 }
 
+export function exportMonthlyReportToFile(
+  rows: Array<{
+    monthLabel: string;
+    liveTotal: number;
+    liveActive: number;
+    livePending: number;
+    liveInactive: number;
+    uatIssued: number;
+    uatReturned: number;
+    topPosType: string;
+    topSystemCompany: string;
+    topLocation: string;
+  }>,
+  format: 'xlsx' | 'csv'
+) {
+  const sheetData = rows.map((r, idx) => ({
+    'No.': idx + 1,
+    Month: r.monthLabel,
+    'Live Added': r.liveTotal,
+    LIVE: r.liveActive,
+    PENDING: r.livePending,
+    INACTIVE: r.liveInactive,
+    'UAT Issued': r.uatIssued,
+    'UAT Returned': r.uatReturned,
+    'Top POS Type': r.topPosType,
+    'Top System Company': r.topSystemCompany,
+    'Top Location': r.topLocation,
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(sheetData);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Monthly Report');
+  const dateTag = new Date().toISOString().slice(0, 10);
+  if (format === 'csv') {
+    XLSX.writeFile(wb, `Monthly_POS_Report_${dateTag}.csv`, { bookType: 'csv' });
+  } else {
+    XLSX.writeFile(wb, `Monthly_POS_Report_${dateTag}.xlsx`);
+  }
+}
+
 export function exportFullWorkbook(state: PosWorkspaceState) {
   const wb = XLSX.utils.book_new();
   const installByList = state.masterLists.installBy;

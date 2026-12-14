@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  BarChart3,
   Building2,
   ChevronLeft,
   ChevronRight,
@@ -11,7 +12,7 @@ import {
 } from 'lucide-react';
 import { NavSection } from '../types/pos';
 
-const WEBAPP_LOGO_URL = '/src/assets/images/webapp_logo_1797236099441.jpg';
+const WEBAPP_LOGO_URL = '/assets/aistudio/Logo_eb34ec6f.jpg';
 
 interface SidebarProps {
   activeSection: NavSection;
@@ -65,6 +66,12 @@ export function Sidebar({
       count: counts.liveTotal,
     },
     {
+      id: 'monthly',
+      label: 'Monthly Report',
+      sheetHint: 'Monthly POS Summary',
+      icon: BarChart3,
+    },
+    {
       id: 'vendors',
       label: 'Vendor Matrix',
       sheetHint: 'Vendor Information',
@@ -91,31 +98,31 @@ export function Sidebar({
           <div className="flex items-center gap-2.5 min-w-0">
             {logoFailed ? (
               <div className="h-8 w-8 rounded-lg bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
-                PS
+                OW
               </div>
             ) : (
               <img
                 src={WEBAPP_LOGO_URL}
-                alt="POS Stock Report logo"
+                alt="Operation Workspace logo"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoFailed(true)}
                 className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
               />
             )}
             <span className="text-sm font-semibold text-white tracking-[-0.02em] whitespace-nowrap">
-              POS Stock Report
+              Operation Workspace
             </span>
           </div>
         )}
         {collapsed && !isMobile &&
           (logoFailed ? (
             <div className="h-8 w-8 rounded-lg bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
-              PS
+              OW
             </div>
           ) : (
             <img
               src={WEBAPP_LOGO_URL}
-              alt="POS Stock Report logo"
+              alt="Operation Workspace logo"
               referrerPolicy="no-referrer"
               onError={() => setLogoFailed(true)}
               className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
@@ -218,7 +225,7 @@ export function Sidebar({
       {/* Desktop collapsible sidebar */}
       <aside
         className={`hidden lg:block shrink-0 transition-[width] duration-200 ease-out bg-[#000000] ${
-          collapsed ? 'w-[72px]' : 'w-[264px]'
+          collapsed ? 'w-[72px]' : 'w-[276px]'
         }`}
       >
         <div className="sticky top-0 h-screen">{renderContent(false)}</div>

@@ -2,6 +2,7 @@ export type NavSection =
   | 'dashboard'
   | 'uat'
   | 'live'
+  | 'monthly'
   | 'vendors'
   | 'lists';
 

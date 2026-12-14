@@ -11,6 +11,7 @@ import { DashboardView } from './components/DashboardView';
 import { LiveTerminalModal } from './components/LiveTerminalModal';
 import { LiveTerminalsView } from './components/LiveTerminalsView';
 import { MasterListsView } from './components/MasterListsView';
+import { MonthlyReportView } from './components/MonthlyReportView';
 import { Sidebar } from './components/Sidebar';
 import { TelegramAlertsModal } from './components/TelegramAlertsModal';
 import { ToastContainer } from './components/ToastContainer';
@@ -54,6 +55,7 @@ const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }>
   dashboard: { title: 'Dashboard', sourceSheet: 'DB & Overview_Calc' },
   uat: { title: 'UAT Tracker', sourceSheet: 'POS UAT' },
   live: { title: 'Live Terminals', sourceSheet: 'Integration' },
+  monthly: { title: 'Monthly Report', sourceSheet: 'Monthly POS Summary' },
   vendors: { title: 'Vendor Matrix', sourceSheet: 'Vendor Information' },
   lists: { title: 'Master Lists', sourceSheet: 'List' },
 };
@@ -122,6 +124,7 @@ export default function App() {
   const [livePosTypeFilter, setLivePosTypeFilter] = useState('');
   const [liveVendorFilter, setLiveVendorFilter] = useState('');
   const [liveYearFilter, setLiveYearFilter] = useState('');
+  const [liveMonthFilter, setLiveMonthFilter] = useState('');
   const [liveMissingCompanyOnly, setLiveMissingCompanyOnly] = useState(false);
 
   // Modals
@@ -248,6 +251,7 @@ export default function App() {
       livePosType?: string;
       liveVendor?: string;
       liveYear?: string;
+      liveMonth?: string;
       editUatId?: string;
       editLiveId?: string;
     }
@@ -269,6 +273,7 @@ export default function App() {
       setLiveLocationFilter(options?.liveLocation ?? '');
       setLivePosTypeFilter(options?.livePosType ?? '');
       setLiveYearFilter(options?.liveYear ?? '');
+      setLiveMonthFilter(options?.liveMonth ?? '');
       setLiveVendorFilter(options?.liveVendor ?? '');
       if (options?.editLiveId) {
         const found = workspace.liveTerminals.find((l) => l.id === options.editLiveId);
@@ -577,6 +582,7 @@ export default function App() {
       setLiveLocationFilter('');
       setLivePosTypeFilter('');
       setLiveYearFilter('');
+      setLiveMonthFilter('');
       setActiveSection('live');
     } else {
       setUatVendorFilter(vendorName);
@@ -683,6 +689,7 @@ export default function App() {
             setLiveLocationFilter('');
             setLivePosTypeFilter('');
             setLiveYearFilter('');
+            setLiveMonthFilter('');
           }
         }}
         collapsed={sidebarCollapsed}
@@ -842,11 +849,13 @@ export default function App() {
               initialVendorFilter={liveVendorFilter}
               initialMissingSystemOnly={liveMissingCompanyOnly}
               initialYearFilter={liveYearFilter}
+              initialMonthFilter={liveMonthFilter}
               onClearExternalFilters={() => {
                 setLiveLocationFilter('');
                 setLivePosTypeFilter('');
                 setLiveVendorFilter('');
                 setLiveYearFilter('');
+                setLiveMonthFilter('');
                 setLiveMissingCompanyOnly(false);
               }}
               onOpenAddModal={() => {
@@ -859,6 +868,15 @@ export default function App() {
                 setPromoteUatTarget(null);
                 setLiveModalOpen(true);
               }}
+              onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
+            />
+          )}
+
+          {activeSection === 'monthly' && (
+            <MonthlyReportView
+              liveTerminals={workspace.liveTerminals}
+              uatTerminals={workspace.uatTerminals}
+              onViewLiveMonth={(monthKey) => handleNavigate('live', { liveMonth: monthKey })}
               onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
             />
           )}

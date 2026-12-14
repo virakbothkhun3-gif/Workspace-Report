@@ -8,7 +8,7 @@ import {
   sendTelegramTestAlert,
 } from '../services/telegramAlerts';
 
-const WEBAPP_LOGO_URL = '/src/assets/images/webapp_logo_1797236099441.jpg';
+const WEBAPP_LOGO_URL = '/assets/aistudio/Logo_eb34ec6f.jpg';
 const TELEGRAM_BOT_LOGO_URL = '/src/assets/images/telegram_bot_logo_1797236099770.jpg';
 
 interface TelegramAlertsModalProps {

@@ -25,6 +25,7 @@ interface LiveTerminalsViewProps {
   initialVendorFilter: string;
   initialMissingSystemOnly: boolean;
   initialYearFilter?: string;
+  initialMonthFilter?: string;
   onClearExternalFilters: () => void;
   onOpenAddModal: () => void;
   onOpenEditModal: (terminal: LiveTerminal) => void;
@@ -59,6 +60,7 @@ export function LiveTerminalsView({
   initialVendorFilter,
   initialMissingSystemOnly,
   initialYearFilter = '',
+  initialMonthFilter = '',
   onClearExternalFilters,
   onOpenAddModal,
   onOpenEditModal,
@@ -73,9 +75,18 @@ export function LiveTerminalsView({
   const [statusFilter, setStatusFilter] = useState('');
   const [installerFilter, setInstallerFilter] = useState('');
   const [branchFilter, setBranchFilter] = useState('');
-  const [periodFilter, setPeriodFilter] = useState<PeriodFilterValue>(() =>
-    createDefaultPeriodFilter(initialYearFilter)
-  );
+  const [periodFilter, setPeriodFilter] = useState<PeriodFilterValue>(() => {
+    const base = createDefaultPeriodFilter(initialYearFilter);
+    if (initialMonthFilter && /^\d{4}-\d{2}$/.test(initialMonthFilter)) {
+      return {
+        ...base,
+        mode: 'month',
+        year: initialMonthFilter.slice(0, 4),
+        month: initialMonthFilter,
+      };
+    }
+    return base;
+  });
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -97,12 +108,19 @@ export function LiveTerminalsView({
   }, [initialMissingSystemOnly, initialVendorFilter]);
 
   useEffect(() => {
-    if (initialYearFilter) {
+    if (initialMonthFilter && /^\d{4}-\d{2}$/.test(initialMonthFilter)) {
+      setPeriodFilter((prev) => ({
+        ...prev,
+        mode: 'month',
+        year: initialMonthFilter.slice(0, 4),
+        month: initialMonthFilter,
+      }));
+    } else if (initialYearFilter) {
       setPeriodFilter(createDefaultPeriodFilter(initialYearFilter));
     } else {
       setPeriodFilter((prev) => (prev.mode === 'all' ? prev : { ...prev, mode: 'all' }));
     }
-  }, [initialYearFilter]);
+  }, [initialYearFilter, initialMonthFilter]);
 
   useEffect(() => {
     setPage(1);
