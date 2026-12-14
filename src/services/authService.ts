@@ -53,12 +53,15 @@ export async function fetchAuthSession(): Promise<AuthSessionResponse> {
   return (await res.json()) as AuthSessionResponse;
 }
 
-export async function signInAccount(email: string, password: string): Promise<AuthSuccessResponse> {
+export async function signInAccount(
+  username: string,
+  password: string
+): Promise<AuthSuccessResponse> {
   const res = await fetch('/api/auth/login', {
     method: 'POST',
     credentials: 'same-origin',
     headers: getAuthHeaders(true),
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ username, password }),
   });
   const data = (await res.json().catch(() => ({}))) as Partial<AuthSuccessResponse> & {
     error?: string;
@@ -72,14 +75,14 @@ export async function signInAccount(email: string, password: string): Promise<Au
 
 export async function createAccount(
   name: string,
-  email: string,
+  username: string,
   password: string
 ): Promise<AuthSuccessResponse> {
   const res = await fetch('/api/auth/register', {
     method: 'POST',
     credentials: 'same-origin',
     headers: getAuthHeaders(true),
-    body: JSON.stringify({ name, email, password }),
+    body: JSON.stringify({ name, username, password }),
   });
   const data = (await res.json().catch(() => ({}))) as Partial<AuthSuccessResponse> & {
     error?: string;

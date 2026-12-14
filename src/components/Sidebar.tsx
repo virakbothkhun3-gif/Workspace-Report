@@ -222,7 +222,7 @@ export function Sidebar({
             type="button"
             onClick={onSignOut}
             className="p-2 rounded-full text-white/75 hover:text-white hover:bg-white/15 transition-colors"
-            aria-label={`Sign out (${currentUser.email})`}
+            aria-label={`Sign out (@${currentUser.username})`}
             title={`Sign out (${currentUser.name})`}
           >
             <LogOut className="h-4 w-4" />
@@ -251,7 +251,7 @@ export function Sidebar({
                   {currentUser.name}
                 </div>
                 <div className="text-[11px] text-white/70 truncate">
-                  {currentUser.email}
+                  @{currentUser.username}
                 </div>
               </div>
             </div>

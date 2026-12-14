@@ -870,7 +870,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => void handleSignOut()}
-                title={`Sign out (${authUser.email})`}
+                title={`Sign out (@${authUser.username})`}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
               >
                 <LogOut className="h-3.5 w-3.5" />

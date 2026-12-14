@@ -3,7 +3,7 @@ export type AuthRole = 'admin' | 'operator';
 export interface AuthUser {
   id: string;
   name: string;
-  email: string;
+  username: string;
   role: AuthRole;
   createdAt: string;
 }
@@ -14,7 +14,7 @@ export interface StoredAuthUser extends AuthUser {
 
 export interface SessionPayload {
   sub: string;
-  email: string;
+  username: string;
   name: string;
   role: AuthRole;
   iat: number;
@@ -25,7 +25,7 @@ export const SESSION_COOKIE_NAME = 'ow_session';
 export const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 const PBKDF2_ITERATIONS = 100_000;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const USERNAME_REGEX = /^[a-z0-9._-]{3,32}$/;
 
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
@@ -65,13 +65,13 @@ function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
   return diff === 0;
 }
 
-export function normalizeEmail(value: unknown): string {
+export function normalizeUsername(value: unknown): string {
   if (typeof value !== 'string') return '';
-  return value.trim().toLowerCase().slice(0, 160);
+  return value.trim().toLowerCase().slice(0, 32);
 }
 
-export function isValidEmail(email: string): boolean {
-  return email.length >= 5 && email.length <= 160 && EMAIL_REGEX.test(email);
+export function isValidUsername(username: string): boolean {
+  return USERNAME_REGEX.test(username);
 }
 
 export function generateRandomSecretHex(byteLength = 32): string {
@@ -157,7 +157,7 @@ export async function createSessionToken(user: AuthUser, secret: string): Promis
   const now = Date.now();
   const payload: SessionPayload = {
     sub: user.id,
-    email: user.email,
+    username: user.username,
     name: user.name,
     role: user.role,
     iat: now,
@@ -196,7 +196,7 @@ export async function verifySessionToken(
     if (
       !parsed ||
       typeof parsed.sub !== 'string' ||
-      typeof parsed.email !== 'string' ||
+      typeof parsed.username !== 'string' ||
       typeof parsed.name !== 'string' ||
       (parsed.role !== 'admin' && parsed.role !== 'operator') ||
       typeof parsed.exp !== 'number' ||
@@ -263,7 +263,7 @@ export function toPublicAuthUser(user: StoredAuthUser): AuthUser {
   return {
     id: user.id,
     name: user.name,
-    email: user.email,
+    username: user.username,
     role: user.role,
     createdAt: user.createdAt,
   };

@@ -14,8 +14,8 @@ import {
   generateRandomSecretHex,
   generateUserId,
   hashPassword,
-  isValidEmail,
-  normalizeEmail,
+  isValidUsername,
+  normalizeUsername,
   StoredAuthUser,
   toPublicAuthUser,
   verifyPassword,
@@ -74,7 +74,7 @@ async function getAuthenticatedUser(req: Request): Promise<AuthUser | null> {
   if (!payload) return null;
 
   const users = readAuthUsers();
-  const stored = users[payload.email];
+  const stored = users[payload.username];
   if (!stored || stored.id !== payload.sub) return null;
   return toPublicAuthUser(stored);
 }
@@ -411,19 +411,21 @@ async function startServer() {
 
       const body = (req.body || {}) as {
         name?: unknown;
-        email?: unknown;
+        username?: unknown;
         password?: unknown;
       };
       const name = sanitizeText(body.name, 80);
-      const email = normalizeEmail(body.email);
+      const username = normalizeUsername(body.username);
       const password = typeof body.password === 'string' ? body.password : '';
 
       if (name.length < 2) {
-        res.status(400).json({ error: 'Full name must be at least 2 characters.' });
+        res.status(400).json({ error: 'Display name must be at least 2 characters.' });
         return;
       }
-      if (!isValidEmail(email)) {
-        res.status(400).json({ error: 'Enter a valid email address.' });
+      if (!isValidUsername(username)) {
+        res.status(400).json({
+          error: 'Username must be 3–32 characters (letters, numbers, ., _, or -).',
+        });
         return;
       }
       if (password.length < 8 || password.length > 128) {
@@ -432,8 +434,8 @@ async function startServer() {
       }
 
       const users = readAuthUsers();
-      if (users[email]) {
-        res.status(409).json({ error: 'An account with this email already exists.' });
+      if (users[username]) {
+        res.status(409).json({ error: 'This username is already taken.' });
         return;
       }
 
@@ -441,12 +443,12 @@ async function startServer() {
       const storedUser: StoredAuthUser = {
         id: generateUserId(),
         name,
-        email,
+        username,
         role: isFirstUser ? 'admin' : 'operator',
         passwordHash: await hashPassword(password),
         createdAt: new Date().toISOString(),
       };
-      users[email] = storedUser;
+      users[username] = storedUser;
       writeAuthUsers(users);
 
       const publicUser = toPublicAuthUser(storedUser);
@@ -472,19 +474,19 @@ async function startServer() {
         return;
       }
 
-      const body = (req.body || {}) as { email?: unknown; password?: unknown };
-      const email = normalizeEmail(body.email);
+      const body = (req.body || {}) as { username?: unknown; password?: unknown };
+      const username = normalizeUsername(body.username);
       const password = typeof body.password === 'string' ? body.password : '';
 
-      if (!isValidEmail(email) || !password) {
-        res.status(400).json({ error: 'Email and password are required.' });
+      if (!isValidUsername(username) || !password) {
+        res.status(400).json({ error: 'Username and password are required.' });
         return;
       }
 
       const users = readAuthUsers();
-      const storedUser = users[email];
+      const storedUser = users[username];
       if (!storedUser || !(await verifyPassword(password, storedUser.passwordHash))) {
-        res.status(401).json({ error: 'Invalid email or password.' });
+        res.status(401).json({ error: 'Invalid username or password.' });
         return;
       }
 

@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Cloud, Eye, EyeOff, Lock, LogIn, Mail, User, UserPlus } from 'lucide-react';
+import { AtSign, Cloud, Eye, EyeOff, Lock, LogIn, User, UserPlus } from 'lucide-react';
 import type { AuthUser } from '../../shared/authCrypto';
 import {
   AuthProviderKind,
@@ -8,6 +8,7 @@ import {
 } from '../services/authService';
 
 const WEBAPP_LOGO_URL = '/assets/aistudio/Logo_eb34ec6f.jpg';
+const USERNAME_PATTERN = /^[a-z0-9._-]{3,32}$/;
 
 interface AuthScreenProps {
   provider: AuthProviderKind;
@@ -22,7 +23,7 @@ export function AuthScreen({
 }: AuthScreenProps) {
   const [mode, setMode] = useState<'signin' | 'register'>('signin');
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -39,15 +40,20 @@ export function AuthScreen({
     e.preventDefault();
     setError(null);
 
-    const trimmedEmail = email.trim().toLowerCase();
-    if (!trimmedEmail || !password) {
-      setError('Please enter your email and password.');
+    const trimmedUsername = username.trim().toLowerCase();
+    if (!trimmedUsername || !password) {
+      setError('Please enter your username and password.');
+      return;
+    }
+
+    if (!USERNAME_PATTERN.test(trimmedUsername)) {
+      setError('Username must be 3–32 characters using letters, numbers, ., _, or -.');
       return;
     }
 
     if (mode === 'register') {
       if (name.trim().length < 2) {
-        setError('Full name must be at least 2 characters.');
+        setError('Display name must be at least 2 characters.');
         return;
       }
       if (password.length < 8) {
@@ -64,8 +70,8 @@ export function AuthScreen({
     try {
       const result =
         mode === 'signin'
-          ? await signInAccount(trimmedEmail, password)
-          : await createAccount(name.trim(), trimmedEmail, password);
+          ? await signInAccount(trimmedUsername, password)
+          : await createAccount(name.trim(), trimmedUsername, password);
       onAuthenticated(result.user, result.provider, result.kvConfigured);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');
@@ -157,7 +163,7 @@ export function AuthScreen({
                 htmlFor="auth-name"
                 className="block text-xs font-medium text-zinc-700 mb-1.5"
               >
-                Full Name
+                Display Name
               </label>
               <div className="relative">
                 <User className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -179,24 +185,34 @@ export function AuthScreen({
 
           <div>
             <label
-              htmlFor="auth-email"
+              htmlFor="auth-username"
               className="block text-xs font-medium text-zinc-700 mb-1.5"
             >
-              Email Address
+              Username
             </label>
             <div className="relative">
-              <Mail className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <AtSign className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                id="auth-email"
-                type="email"
-                autoComplete="email"
+                id="auth-username"
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.com"
+                minLength={3}
+                maxLength={32}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="e.g. pos_operator"
                 className="w-full pl-10 pr-3.5 py-2.5 text-sm text-zinc-900 bg-zinc-50 border border-zinc-200 rounded-xl focus:outline-none focus:bg-white focus:border-[#2d5c86]"
               />
             </div>
+            {mode === 'register' && (
+              <p className="mt-1 text-[11px] text-zinc-500">
+                3–32 characters using letters, numbers, dots (.), underscores (_), or hyphens (-).
+              </p>
+            )}
           </div>
 
           <div>

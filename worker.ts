@@ -7,8 +7,8 @@ import {
   generateRandomSecretHex,
   generateUserId,
   hashPassword,
-  isValidEmail,
-  normalizeEmail,
+  isValidUsername,
+  normalizeUsername,
   StoredAuthUser,
   toPublicAuthUser,
   verifyPassword,
@@ -97,7 +97,7 @@ async function getAuthenticatedUser(request: Request, env: Env): Promise<AuthUse
   if (!payload) return null;
 
   if (env.WORKSPACE_KV) {
-    const rawUser = await env.WORKSPACE_KV.get(`${AUTH_USER_PREFIX}${payload.email}`);
+    const rawUser = await env.WORKSPACE_KV.get(`${AUTH_USER_PREFIX}${payload.username}`);
     if (!rawUser) return null;
     try {
       const parsed = JSON.parse(rawUser) as StoredAuthUser;
@@ -111,7 +111,7 @@ async function getAuthenticatedUser(request: Request, env: Env): Promise<AuthUse
   return {
     id: payload.sub,
     name: payload.name,
-    email: payload.email,
+    username: payload.username,
     role: payload.role,
     createdAt: new Date(payload.iat).toISOString(),
   };
@@ -403,18 +403,21 @@ export default {
 
       const body = (await request.json().catch(() => ({}))) as {
         name?: unknown;
-        email?: unknown;
+        username?: unknown;
         password?: unknown;
       };
       const name = sanitizeText(body.name, 80);
-      const email = normalizeEmail(body.email);
+      const username = normalizeUsername(body.username);
       const password = typeof body.password === 'string' ? body.password : '';
 
       if (name.length < 2) {
-        return jsonResponse({ error: 'Full name must be at least 2 characters.' }, 400);
+        return jsonResponse({ error: 'Display name must be at least 2 characters.' }, 400);
       }
-      if (!isValidEmail(email)) {
-        return jsonResponse({ error: 'Enter a valid email address.' }, 400);
+      if (!isValidUsername(username)) {
+        return jsonResponse(
+          { error: 'Username must be 3–32 characters (letters, numbers, ., _, or -).' },
+          400
+        );
       }
       if (password.length < 8 || password.length > 128) {
         return jsonResponse(
@@ -423,9 +426,9 @@ export default {
         );
       }
 
-      const existing = await env.WORKSPACE_KV.get(`${AUTH_USER_PREFIX}${email}`);
+      const existing = await env.WORKSPACE_KV.get(`${AUTH_USER_PREFIX}${username}`);
       if (existing) {
-        return jsonResponse({ error: 'An account with this email already exists.' }, 409);
+        return jsonResponse({ error: 'This username is already taken.' }, 409);
       }
 
       let currentUserCount = 0;
@@ -444,13 +447,13 @@ export default {
       const storedUser: StoredAuthUser = {
         id: generateUserId(),
         name,
-        email,
+        username,
         role: currentUserCount === 0 ? 'admin' : 'operator',
         passwordHash: await hashPassword(password),
         createdAt: new Date().toISOString(),
       };
 
-      await env.WORKSPACE_KV.put(`${AUTH_USER_PREFIX}${email}`, JSON.stringify(storedUser));
+      await env.WORKSPACE_KV.put(`${AUTH_USER_PREFIX}${username}`, JSON.stringify(storedUser));
       await env.WORKSPACE_KV.put(
         AUTH_META_KV,
         JSON.stringify({ userCount: currentUserCount + 1 })
@@ -485,19 +488,19 @@ export default {
       }
 
       const body = (await request.json().catch(() => ({}))) as {
-        email?: unknown;
+        username?: unknown;
         password?: unknown;
       };
-      const email = normalizeEmail(body.email);
+      const username = normalizeUsername(body.username);
       const password = typeof body.password === 'string' ? body.password : '';
 
-      if (!isValidEmail(email) || !password) {
-        return jsonResponse({ error: 'Email and password are required.' }, 400);
+      if (!isValidUsername(username) || !password) {
+        return jsonResponse({ error: 'Username and password are required.' }, 400);
       }
 
-      const rawUser = await env.WORKSPACE_KV.get(`${AUTH_USER_PREFIX}${email}`);
+      const rawUser = await env.WORKSPACE_KV.get(`${AUTH_USER_PREFIX}${username}`);
       if (!rawUser) {
-        return jsonResponse({ error: 'Invalid email or password.' }, 401);
+        return jsonResponse({ error: 'Invalid username or password.' }, 401);
       }
 
       let storedUser: StoredAuthUser;
@@ -509,7 +512,7 @@ export default {
 
       const passwordOk = await verifyPassword(password, storedUser.passwordHash);
       if (!passwordOk) {
-        return jsonResponse({ error: 'Invalid email or password.' }, 401);
+        return jsonResponse({ error: 'Invalid username or password.' }, 401);
       }
 
       const publicUser = toPublicAuthUser(storedUser);
@@ -572,7 +575,7 @@ export default {
             return jsonResponse({ error: 'Invalid workspace payload.' }, 400);
           }
           await env.WORKSPACE_KV.put(WORKSPACE_KV_KEY, JSON.stringify(ws));
-          return jsonResponse({ ok: true, updatedBy: authUser.email });
+          return jsonResponse({ ok: true, updatedBy: authUser.username });
         } catch {
           return jsonResponse({ error: 'Failed to save workspace to Cloudflare KV.' }, 500);
         }
