@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Building2,
   ChevronLeft,
@@ -9,6 +10,8 @@ import {
   X,
 } from 'lucide-react';
 import { NavSection } from '../types/pos';
+
+const WEBAPP_LOGO_URL = '/src/assets/images/webapp_logo_1797236099441.jpg';
 
 interface SidebarProps {
   activeSection: NavSection;
@@ -33,6 +36,7 @@ export function Sidebar({
   onCloseMobile,
   counts,
 }: SidebarProps) {
+  const [logoFailed, setLogoFailed] = useState(false);
   const navItems: Array<{
     id: NavSection;
     label: string;
@@ -85,19 +89,38 @@ export function Sidebar({
       >
         {(!collapsed || isMobile) && (
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-7 w-7 rounded-full bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
-              OW
-            </div>
+            {logoFailed ? (
+              <div className="h-8 w-8 rounded-lg bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
+                OW
+              </div>
+            ) : (
+              <img
+                src={WEBAPP_LOGO_URL}
+                alt="Operation Workspace logo"
+                referrerPolicy="no-referrer"
+                onError={() => setLogoFailed(true)}
+                className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
+              />
+            )}
             <span className="font-semibold text-white tracking-[-0.02em] truncate whitespace-nowrap">
               Operation Workspace
             </span>
           </div>
         )}
-        {collapsed && !isMobile && (
-          <div className="h-7 w-7 rounded-full bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
-            OW
-          </div>
-        )}
+        {collapsed && !isMobile &&
+          (logoFailed ? (
+            <div className="h-8 w-8 rounded-lg bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
+              OW
+            </div>
+          ) : (
+            <img
+              src={WEBAPP_LOGO_URL}
+              alt="Operation Workspace logo"
+              referrerPolicy="no-referrer"
+              onError={() => setLogoFailed(true)}
+              className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
+            />
+          ))}
         {isMobile ? (
           <button
             type="button"

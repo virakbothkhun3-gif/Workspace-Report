@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { User } from 'firebase/auth';
-import { CheckCircle2, LogIn, Plus, Send, Trash2, X } from 'lucide-react';
+import { CheckCircle2, Download, LogIn, Plus, Send, Trash2, X } from 'lucide-react';
 import {
   TelegramAlertSettings,
   TelegramServerStatus,
@@ -8,6 +8,9 @@ import {
   isValidTelegramChatId,
   sendTelegramTestAlert,
 } from '../services/telegramAlerts';
+
+const WEBAPP_LOGO_URL = '/src/assets/images/webapp_logo_1797236099441.jpg';
+const TELEGRAM_BOT_LOGO_URL = '/src/assets/images/telegram_bot_logo_1797236099770.jpg';
 
 interface TelegramAlertsModalProps {
   open: boolean;
@@ -38,6 +41,8 @@ export function TelegramAlertsModal({
   const [newGroupName, setNewGroupName] = useState('');
   const [newGroupChatId, setNewGroupChatId] = useState('');
   const [routeError, setRouteError] = useState('');
+  const [webLogoFailed, setWebLogoFailed] = useState(false);
+  const [botLogoFailed, setBotLogoFailed] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -182,6 +187,69 @@ export function TelegramAlertsModal({
         </div>
 
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
+          {/* Web App & Telegram Bot Logo Kit */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                {webLogoFailed ? (
+                  <div className="h-12 w-12 rounded-xl bg-[#0b0d10] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                    OW
+                  </div>
+                ) : (
+                  <img
+                    src={WEBAPP_LOGO_URL}
+                    alt="Operation Workspace web app logo"
+                    referrerPolicy="no-referrer"
+                    onError={() => setWebLogoFailed(true)}
+                    className="h-12 w-12 rounded-xl object-cover border border-zinc-200 shrink-0 bg-[#0b0d10]"
+                  />
+                )}
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#111111] truncate">Web App Logo</p>
+                  <p className="text-[11px] text-[#52525b] truncate">Sidebar &amp; App Icon</p>
+                </div>
+              </div>
+              <a
+                href={WEBAPP_LOGO_URL}
+                download="operation-workspace-logo.jpg"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download
+              </a>
+            </div>
+
+            <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                {botLogoFailed ? (
+                  <div className="h-12 w-12 rounded-full bg-[#0b0d10] text-white flex items-center justify-center shrink-0">
+                    <Send className="h-4 w-4" />
+                  </div>
+                ) : (
+                  <img
+                    src={TELEGRAM_BOT_LOGO_URL}
+                    alt="POS Ops Telegram bot avatar logo"
+                    referrerPolicy="no-referrer"
+                    onError={() => setBotLogoFailed(true)}
+                    className="h-12 w-12 rounded-full object-cover border border-zinc-200 shrink-0 bg-[#0b0d10]"
+                  />
+                )}
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#111111] truncate">Telegram Bot Logo</p>
+                  <p className="text-[11px] text-[#52525b] truncate">Set via @BotFather /setuserpic</p>
+                </div>
+              </div>
+              <a
+                href={TELEGRAM_BOT_LOGO_URL}
+                download="pos-ops-telegram-bot-avatar.jpg"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download
+              </a>
+            </div>
+          </div>
+
           {/* Server Bot Status */}
           <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
