@@ -202,107 +202,123 @@ export default function App() {
 
     async function initRealtimeSync() {
       setSyncState('connecting');
-      const seeded = await ensureWorkspaceMembership(currentUser!);
-      if (cancelled) return;
-
-      if (pendingLocalImportRef.current) {
-        const imported = pendingLocalImportRef.current;
-        pendingLocalImportRef.current = null;
-        await publishWorkspaceToCloud(imported, currentUser!, (label) => {
-          setSyncProgressText(label);
-        });
-        setSyncProgressText('');
+      try {
+        const seeded = await ensureWorkspaceMembership(currentUser!);
         if (cancelled) return;
-      } else if (!seeded) {
-        setSyncState('needs-seed');
-        return;
+
+        if (pendingLocalImportRef.current) {
+          const imported = pendingLocalImportRef.current;
+          pendingLocalImportRef.current = null;
+          await publishWorkspaceToCloud(imported, currentUser!, (label) => {
+            setSyncProgressText(label);
+          });
+          setSyncProgressText('');
+          if (cancelled) return;
+        } else if (!seeded) {
+          setSyncState('needs-seed');
+          return;
+        }
+
+        setSyncState('live');
+        unsubSnapshots = subscribeWorkspaceCollections({
+          onUat: (rows, isRemote, changeCount) => {
+            if (rows.length > 0) {
+              setWorkspace((prev) => ({
+                ...prev,
+                uatTerminals: rows,
+                lastUpdated: new Date().toISOString(),
+              }));
+            }
+            if (isRemote) {
+              addToast(
+                'info',
+                'Live Sync: UAT Tracker updated',
+                `${changeCount} change${changeCount > 1 ? 's' : ''} synced from team.`
+              );
+            }
+          },
+          onLive: (rows, isRemote, changeCount) => {
+            if (rows.length > 0) {
+              setWorkspace((prev) => ({
+                ...prev,
+                liveTerminals: rows,
+                lastUpdated: new Date().toISOString(),
+              }));
+            }
+            if (isRemote) {
+              addToast(
+                'info',
+                'Live Sync: Live Terminals updated',
+                `${changeCount} change${changeCount > 1 ? 's' : ''} synced from team.`
+              );
+            }
+          },
+          onVendors: (rows, isRemote, changeCount) => {
+            if (rows.length > 0) {
+              setWorkspace((prev) => ({
+                ...prev,
+                vendors: rows,
+                lastUpdated: new Date().toISOString(),
+              }));
+            }
+            if (isRemote) {
+              addToast(
+                'info',
+                'Live Sync: Vendor Matrix updated',
+                `${changeCount} change${changeCount > 1 ? 's' : ''} synced from team.`
+              );
+            }
+          },
+          onMasterLists: (lists, isRemote) => {
+            if (Object.keys(lists).length > 0) {
+              const nextLists = { ...lists };
+              const shouldUpgradeInstallBy =
+                !isRemote && shouldUpgradeInstallByToUnified(nextLists.installBy);
+              const shouldUpgradeBranches =
+                !isRemote &&
+                isLegacyPlaceholderList(nextLists.branches, LEGACY_PLACEHOLDER_BRANCHES);
+
+              if (shouldUpgradeInstallBy) {
+                nextLists.installBy = INITIAL_MASTER_LISTS.installBy;
+                void saveMasterListToCloud('installBy', INITIAL_MASTER_LISTS.installBy, currentUser!.uid);
+              }
+              if (shouldUpgradeBranches) {
+                nextLists.branches = INITIAL_MASTER_LISTS.branches;
+                void saveMasterListToCloud('branches', INITIAL_MASTER_LISTS.branches, currentUser!.uid);
+              }
+
+              setWorkspace((prev) => ({
+                ...prev,
+                masterLists: {
+                  ...prev.masterLists,
+                  ...nextLists,
+                },
+                lastUpdated: new Date().toISOString(),
+              }));
+            }
+            if (isRemote) {
+              addToast('info', 'Live Sync: Master Lists updated', 'Dropdowns refreshed from team.');
+            }
+          },
+          onListenerError: () => {
+            setSyncState('local');
+            addToast(
+              'error',
+              'Cloud sync interrupted',
+              'Switched to local mode. Check your permissions or network connection.'
+            );
+          },
+        });
+      } catch (error) {
+        if (cancelled) return;
+        setSyncProgressText('');
+        setSyncState('local');
+        addToast(
+          'error',
+          'Cloud sync unavailable',
+          error instanceof Error ? error.message : 'Unable to connect to Firestore.'
+        );
       }
-
-      setSyncState('live');
-      unsubSnapshots = subscribeWorkspaceCollections({
-        onUat: (rows, isRemote, changeCount) => {
-          if (rows.length > 0) {
-            setWorkspace((prev) => ({
-              ...prev,
-              uatTerminals: rows,
-              lastUpdated: new Date().toISOString(),
-            }));
-          }
-          if (isRemote) {
-            addToast(
-              'info',
-              'Live Sync: UAT Tracker updated',
-              `${changeCount} change${changeCount > 1 ? 's' : ''} synced from team.`
-            );
-          }
-        },
-        onLive: (rows, isRemote, changeCount) => {
-          if (rows.length > 0) {
-            setWorkspace((prev) => ({
-              ...prev,
-              liveTerminals: rows,
-              lastUpdated: new Date().toISOString(),
-            }));
-          }
-          if (isRemote) {
-            addToast(
-              'info',
-              'Live Sync: Live Terminals updated',
-              `${changeCount} change${changeCount > 1 ? 's' : ''} synced from team.`
-            );
-          }
-        },
-        onVendors: (rows, isRemote, changeCount) => {
-          if (rows.length > 0) {
-            setWorkspace((prev) => ({
-              ...prev,
-              vendors: rows,
-              lastUpdated: new Date().toISOString(),
-            }));
-          }
-          if (isRemote) {
-            addToast(
-              'info',
-              'Live Sync: Vendor Matrix updated',
-              `${changeCount} change${changeCount > 1 ? 's' : ''} synced from team.`
-            );
-          }
-        },
-        onMasterLists: (lists, isRemote) => {
-          if (Object.keys(lists).length > 0) {
-            const nextLists = { ...lists };
-            const shouldUpgradeInstallBy =
-              !isRemote && shouldUpgradeInstallByToUnified(nextLists.installBy);
-            const shouldUpgradeBranches =
-              !isRemote &&
-              isLegacyPlaceholderList(nextLists.branches, LEGACY_PLACEHOLDER_BRANCHES);
-
-            if (shouldUpgradeInstallBy) {
-              nextLists.installBy = INITIAL_MASTER_LISTS.installBy;
-              void saveMasterListToCloud('installBy', INITIAL_MASTER_LISTS.installBy, currentUser!.uid);
-            }
-            if (shouldUpgradeBranches) {
-              nextLists.branches = INITIAL_MASTER_LISTS.branches;
-              void saveMasterListToCloud('branches', INITIAL_MASTER_LISTS.branches, currentUser!.uid);
-            }
-
-            setWorkspace((prev) => ({
-              ...prev,
-              masterLists: {
-                ...prev.masterLists,
-                ...nextLists,
-              },
-              lastUpdated: new Date().toISOString(),
-            }));
-          }
-          if (isRemote) {
-            addToast('info', 'Live Sync: Master Lists updated', 'Dropdowns refreshed from team.');
-          }
-        },
-        onListenerError: () => {
-          setSyncState('local');
-        },
-      });
     }
 
     void initRealtimeSync();
@@ -504,7 +520,15 @@ export default function App() {
     setEditingUat(null);
 
     if (currentUser && syncState === 'live') {
-      await saveUatTerminalToCloud(targetRecord, currentUser.uid, !editingId);
+      try {
+        await saveUatTerminalToCloud(targetRecord, currentUser.uid, !editingId);
+      } catch (error) {
+        addToast(
+          'error',
+          'Cloud save failed',
+          error instanceof Error ? error.message : 'Saved locally, but failed to sync UAT record.'
+        );
+      }
     }
 
     if (!wasCompleted && isNowCompleted) {
@@ -571,7 +595,15 @@ export default function App() {
     );
 
     if (currentUser && syncState === 'live') {
-      await markUatReturnedInCloud(terminal.id, today, currentUser.uid);
+      try {
+        await markUatReturnedInCloud(terminal.id, today, currentUser.uid);
+      } catch (error) {
+        addToast(
+          'error',
+          'Cloud save failed',
+          error instanceof Error ? error.message : 'Saved locally, but failed to sync return date.'
+        );
+      }
     }
 
     const pendingUnits = nextUatList.filter(
@@ -678,11 +710,19 @@ export default function App() {
     setPromoteUatTarget(null);
 
     if (currentUser && syncState === 'live') {
-      await saveLiveTerminalToCloud(targetLive, currentUser.uid, {
-        isNew: !options.editingId,
-        promoteUat: promotedUat,
-        todayIso: today,
-      });
+      try {
+        await saveLiveTerminalToCloud(targetLive, currentUser.uid, {
+          isNew: !options.editingId,
+          promoteUat: promotedUat,
+          todayIso: today,
+        });
+      } catch (error) {
+        addToast(
+          'error',
+          'Cloud save failed',
+          error instanceof Error ? error.message : 'Saved locally, but failed to sync Live terminal.'
+        );
+      }
     }
 
     if (!options.editingId) {
@@ -724,7 +764,15 @@ export default function App() {
     addToast('success', 'Vendor updated', `${updated.vendorName} saved.`);
 
     if (currentUser && syncState === 'live') {
-      await saveVendorToCloud(updated, currentUser.uid);
+      try {
+        await saveVendorToCloud(updated, currentUser.uid);
+      } catch (error) {
+        addToast(
+          'error',
+          'Cloud save failed',
+          error instanceof Error ? error.message : 'Saved locally, but failed to sync vendor.'
+        );
+      }
     }
   };
 
@@ -751,7 +799,15 @@ export default function App() {
     addToast('success', 'Vendor added', `${vendor.vendorName} added to Matrix & System Team.`);
 
     if (currentUser && syncState === 'live') {
-      await saveVendorToCloud(newItem, currentUser.uid, nextSystemTeam);
+      try {
+        await saveVendorToCloud(newItem, currentUser.uid, nextSystemTeam);
+      } catch (error) {
+        addToast(
+          'error',
+          'Cloud save failed',
+          error instanceof Error ? error.message : 'Saved locally, but failed to sync new vendor.'
+        );
+      }
     }
   };
 
@@ -795,9 +851,17 @@ export default function App() {
     );
 
     if (currentUser && syncState === 'live') {
-      await saveMasterListToCloud(key, nextValues, currentUser.uid);
-      if (derivedBranches) {
-        await saveMasterListToCloud('branches', derivedBranches, currentUser.uid);
+      try {
+        await saveMasterListToCloud(key, nextValues, currentUser.uid);
+        if (derivedBranches) {
+          await saveMasterListToCloud('branches', derivedBranches, currentUser.uid);
+        }
+      } catch (error) {
+        addToast(
+          'error',
+          'Cloud save failed',
+          error instanceof Error ? error.message : 'Saved locally, but failed to sync list.'
+        );
       }
     }
   };
