@@ -1,0 +1,536 @@
+import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { AlertCircle, ArrowRightLeft, X } from 'lucide-react';
+import { LiveTerminal, MasterLists, UatTerminal } from '../types/pos';
+import {
+  deriveBranchesFromInstallBy,
+  formatInstallByLabel,
+  parseInstallByEntry,
+} from '../utils/staffEntryHelpers';
+import { getMonthLabelFromIso, getTodayIsoDate } from '../utils/uatHelpers';
+import { BranchSelectFields } from './BranchSelectFields';
+
+interface LiveTerminalModalProps {
+  open: boolean;
+  editingTerminal: LiveTerminal | null;
+  promoteFromUat: UatTerminal | null;
+  existingLiveTerminals: LiveTerminal[];
+  masterLists: MasterLists;
+  onClose: () => void;
+  onSave: (
+    data: Omit<LiveTerminal, 'id' | 'no'>,
+    options: { editingId?: string; promoteUatId?: string }
+  ) => void;
+  onValidationError: (message: string) => void;
+}
+
+const LOCATIONS = [
+  'Phnom Penh',
+  'Sihanoukville',
+  'Kandal',
+  'Siem Reap',
+  'Battambang',
+  'Other Provinces',
+];
+
+export function LiveTerminalModal({
+  open,
+  editingTerminal,
+  promoteFromUat,
+  existingLiveTerminals,
+  masterLists,
+  onClose,
+  onSave,
+  onValidationError,
+}: LiveTerminalModalProps) {
+  const [tid, setTid] = useState('');
+  const [mid, setMid] = useState('');
+  const [outletName, setOutletName] = useState('');
+  const [posType, setPosType] = useState('');
+  const [systemCompany, setSystemCompany] = useState('');
+  const [status, setStatus] = useState('LIVE');
+  const [location, setLocation] = useState('Phnom Penh');
+  const [address, setAddress] = useState('');
+  const [serviceType, setServiceType] = useState('');
+  const [merchantType, setMerchantType] = useState('');
+  const [integratedDate, setIntegratedDate] = useState('');
+  const [installerName, setInstallerName] = useState('');
+  const [branchCode, setBranchCode] = useState('');
+  const [branchName, setBranchName] = useState('');
+  const [groupTelegram, setGroupTelegram] = useState('');
+  const [remark, setRemark] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const installByOptions = useMemo(
+    () => (masterLists.installBy ?? []).map(parseInstallByEntry).filter((e) => Boolean(e.name)),
+    [masterLists.installBy]
+  );
+
+  const branchOptions = useMemo(
+    () => deriveBranchesFromInstallBy(masterLists.installBy ?? [], masterLists.branches ?? []),
+    [masterLists.installBy, masterLists.branches]
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    setErrors({});
+    if (promoteFromUat) {
+      setTid('');
+      setMid(promoteFromUat.mid);
+      setOutletName(promoteFromUat.terminalName);
+      setPosType(promoteFromUat.posType || masterLists.posType[0] || '');
+      setSystemCompany(promoteFromUat.systemName || '');
+      setStatus('LIVE');
+      setLocation('Phnom Penh');
+      setAddress('');
+      setServiceType(promoteFromUat.integrationMethod || '');
+      setMerchantType(masterLists.merchantType[0] || '');
+      setIntegratedDate(getTodayIsoDate());
+      setInstallerName(promoteFromUat.installBy || '');
+      setBranchCode(promoteFromUat.branchCode || '');
+      setBranchName(promoteFromUat.branchName || '');
+      setGroupTelegram(promoteFromUat.telegramGroup || '');
+      setRemark(`Promoted from UAT (${promoteFromUat.serialNumber})`);
+    } else if (editingTerminal) {
+      setTid(editingTerminal.tid);
+      setMid(editingTerminal.mid);
+      setOutletName(editingTerminal.outletName);
+      setPosType(editingTerminal.posType || masterLists.posType[0] || '');
+      setSystemCompany(editingTerminal.systemCompany);
+      setStatus(editingTerminal.status || 'LIVE');
+      setLocation(editingTerminal.location || 'Phnom Penh');
+      setAddress(editingTerminal.address);
+      setServiceType(editingTerminal.serviceType);
+      setMerchantType(editingTerminal.merchantType || masterLists.merchantType[0] || '');
+      setIntegratedDate(editingTerminal.integratedDate || getTodayIsoDate());
+      setInstallerName(editingTerminal.installerName || '');
+      setBranchCode(editingTerminal.branchCode || '');
+      setBranchName(editingTerminal.branchName || '');
+      setGroupTelegram(editingTerminal.groupTelegram);
+      setRemark(editingTerminal.remark);
+    } else {
+      setTid('');
+      setMid('');
+      setOutletName('');
+      setPosType(masterLists.posType[0] || 'Wizar POS Q2_USB');
+      setSystemCompany('');
+      setStatus(masterLists.liveStatus[0] || 'LIVE');
+      setLocation('Phnom Penh');
+      setAddress('');
+      setServiceType(masterLists.integrationMethod[0] || '');
+      setMerchantType(masterLists.merchantType[0] || '');
+      setIntegratedDate(getTodayIsoDate());
+      setInstallerName('');
+      setBranchCode('');
+      setBranchName('');
+      setGroupTelegram('');
+      setRemark('');
+    }
+  }, [open, editingTerminal, promoteFromUat, masterLists]);
+
+  const duplicateConflict = useMemo(() => {
+    const clean = tid.trim().toLowerCase();
+    if (!clean) return null;
+    return existingLiveTerminals.find(
+      (item) =>
+        item.tid.trim().toLowerCase() === clean &&
+        item.id !== editingTerminal?.id
+    );
+  }, [tid, existingLiveTerminals, editingTerminal]);
+
+  if (!open) return null;
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const nextErrors: Record<string, string> = {};
+    if (!tid.trim()) nextErrors.tid = 'TID is required';
+    if (duplicateConflict) {
+      nextErrors.tid = `Duplicate TID already assigned to "${duplicateConflict.outletName}"`;
+    }
+    if (!outletName.trim()) nextErrors.outletName = 'Outlet Name is required';
+    if (!posType.trim()) nextErrors.posType = 'POS Type is required';
+    if (!systemCompany.trim()) nextErrors.systemCompany = 'System Company is required';
+    if (!integratedDate.trim()) nextErrors.integratedDate = 'Integrated Date is required';
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      onValidationError(
+        duplicateConflict
+          ? `Duplicate TID detected (${tid.trim()}). Save blocked.`
+          : 'Please complete all required Live Terminal fields.'
+      );
+      return;
+    }
+
+    onSave(
+      {
+        month: getMonthLabelFromIso(integratedDate.trim()),
+        posType: posType.trim(),
+        outletName: outletName.trim(),
+        address: address.trim(),
+        mid: mid.trim(),
+        tid: tid.trim(),
+        location: location.trim(),
+        serviceType: serviceType.trim(),
+        merchantType: merchantType.trim(),
+        systemCompany: systemCompany.trim(),
+        status: status.trim() || 'LIVE',
+        integratedDate: integratedDate.trim(),
+        installerName: installerName.trim(),
+        branchCode: branchCode.trim(),
+        branchName: branchName.trim(),
+        groupTelegram: groupTelegram.trim(),
+        remark: remark.trim(),
+      },
+      {
+        editingId: editingTerminal?.id,
+        promoteUatId: promoteFromUat?.id,
+      }
+    );
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs overflow-y-auto">
+      <div className="bg-white border border-zinc-200 rounded-[20px] shadow-[0_8px_24px_rgba(0,0,0,0.16)] w-full max-w-2xl overflow-hidden my-auto">
+        <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-[#111111]">
+              {promoteFromUat
+                ? 'Promote UAT Terminal to Live'
+                : editingTerminal
+                  ? 'Edit Live Terminal'
+                  : 'Add Live Terminal'}
+            </h2>
+            <p className="text-xs text-[#52525b] mt-0.5">
+              Enforces unique TID detection and required System Company selection
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-full text-zinc-400 hover:text-[#111111] hover:bg-zinc-100"
+            aria-label="Close modal"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+          {promoteFromUat && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-[#2d5c86]/25 bg-[#2d5c86]/10 px-3.5 py-2.5 text-xs text-zinc-900">
+              <ArrowRightLeft className="h-4 w-4 text-[#2d5c86] shrink-0 mt-0.5" />
+              <span>
+                Promoting{' '}
+                <span className="font-mono font-semibold">{promoteFromUat.serialNumber}</span>{' '}
+                from UAT. Saving creates this Live record and automatically marks the UAT terminal as{' '}
+                <strong>Returned</strong> with today&apos;s date.
+              </span>
+            </div>
+          )}
+
+          {duplicateConflict && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
+              <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+              <span>
+                <strong>Duplicate TID detected:</strong> TID{' '}
+                <span className="font-mono font-semibold">{tid}</span> already belongs to{' '}
+                <strong>{duplicateConflict.outletName}</strong> ({duplicateConflict.location}).
+              </span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 mb-1">
+                TID (Terminal ID) <span className="text-red-600">*</span>
+              </label>
+              <input
+                type="text"
+                value={tid}
+                onChange={(e) => setTid(e.target.value)}
+                placeholder="e.g. 88002501"
+                className={`w-full rounded-xl border px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 ${
+                  duplicateConflict || errors.tid
+                    ? 'border-red-400 bg-red-50/40 focus:ring-red-500'
+                    : 'border-zinc-300 focus:ring-[#2d5c86]'
+                }`}
+              />
+              {errors.tid && <p className="mt-1 text-xs text-red-600">{errors.tid}</p>}
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 mb-1">MID</label>
+              <input
+                type="text"
+                value={mid}
+                onChange={(e) => setMid(e.target.value)}
+                placeholder="e.g. 85500105000"
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 mb-1">
+                Outlet Name <span className="text-red-600">*</span>
+              </label>
+              <input
+                type="text"
+                value={outletName}
+                onChange={(e) => setOutletName(e.target.value)}
+                placeholder="Merchant outlet name"
+                className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
+                  errors.outletName ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
+                }`}
+              />
+              {errors.outletName && (
+                <p className="mt-1 text-xs text-red-600">{errors.outletName}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 mb-1">
+                System Company <span className="text-red-600">*</span>
+              </label>
+              <select
+                value={systemCompany}
+                onChange={(e) => setSystemCompany(e.target.value)}
+                className={`w-full rounded-xl border px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
+                  errors.systemCompany ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
+                }`}
+              >
+                <option value="">-- Select System Company --</option>
+                {masterLists.systemTeam.map((sys) => (
+                  <option key={sys} value={sys}>
+                    {sys}
+                  </option>
+                ))}
+              </select>
+              {errors.systemCompany && (
+                <p className="mt-1 text-xs text-red-600">{errors.systemCompany}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 mb-1">
+                POS Type <span className="text-red-600">*</span>
+              </label>
+              <select
+                value={posType}
+                onChange={(e) => setPosType(e.target.value)}
+                className={`w-full rounded-xl border px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
+                  errors.posType ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
+                }`}
+              >
+                <option value="">-- Select POS Type --</option>
+                {masterLists.posType.map((model) => (
+                  <option key={model} value={model}>
+                    {model}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 mb-1">Status</label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              >
+                {masterLists.liveStatus.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 mb-1">Location</label>
+              <select
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              >
+                {LOCATIONS.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {loc}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 mb-1">
+                Integrated Date <span className="text-red-600">*</span>
+              </label>
+              <input
+                type="date"
+                value={integratedDate}
+                onChange={(e) => setIntegratedDate(e.target.value)}
+                className={`w-full rounded-xl border px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
+                  errors.integratedDate ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
+                }`}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 mb-1">
+                Merchant Type
+              </label>
+              <select
+                value={merchantType}
+                onChange={(e) => setMerchantType(e.target.value)}
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              >
+                <option value="">-- Select Merchant Type --</option>
+                {masterLists.merchantType.map((mt) => (
+                  <option key={mt} value={mt}>
+                    {mt}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 mb-1">
+                Service Type / Method
+              </label>
+              <input
+                type="text"
+                value={serviceType}
+                onChange={(e) => setServiceType(e.target.value)}
+                placeholder="e.g. ECR Cloud / IP"
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 mb-1">
+                Install by
+              </label>
+              <select
+                value={installerName}
+                onChange={(e) => {
+                  const nextStaff = e.target.value;
+                  const prevEntry = installByOptions.find(
+                    (opt) => opt.name.toLowerCase() === installerName.trim().toLowerCase()
+                  );
+                  const nextEntry = installByOptions.find(
+                    (opt) => opt.name.toLowerCase() === nextStaff.trim().toLowerCase()
+                  );
+                  setInstallerName(nextStaff);
+                  if (nextEntry && (nextEntry.branchCode || nextEntry.branchName)) {
+                    const branchUnset = !branchCode.trim() && !branchName.trim();
+                    const branchFromPrevStaff =
+                      Boolean(prevEntry) &&
+                      branchCode.trim() === prevEntry!.branchCode &&
+                      branchName.trim() === prevEntry!.branchName;
+                    if (branchUnset || branchFromPrevStaff) {
+                      setBranchCode(nextEntry.branchCode);
+                      setBranchName(nextEntry.branchName);
+                    }
+                  }
+                }}
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              >
+                <option value="">-- Select Install by --</option>
+                {installerName &&
+                  !installByOptions.some(
+                    (opt) => opt.name.toLowerCase() === installerName.trim().toLowerCase()
+                  ) && <option value={installerName}>{installerName}</option>}
+                {installByOptions.map((opt) => (
+                  <option key={opt.raw || opt.name} value={opt.name}>
+                    {formatInstallByLabel(opt)}
+                  </option>
+                ))}
+              </select>
+              {(() => {
+                const selectedOpt = installerName
+                  ? installByOptions.find(
+                      (opt) => opt.name.toLowerCase() === installerName.trim().toLowerCase()
+                    )
+                  : undefined;
+                if (!selectedOpt) return null;
+                return (
+                  <p className="mt-1 text-[11px] text-[#52525b] tabular-nums">
+                    Staff ID: <strong className="text-zinc-800">{selectedOpt.staffId || '—'}</strong>{' '}
+                    · Name: <strong className="text-zinc-800">{selectedOpt.name}</strong> · BRANCH
+                    CODE: <strong className="text-zinc-800">{branchCode || selectedOpt.branchCode || '—'}</strong>{' '}
+                    · BRANCHES NAME:{' '}
+                    <strong className="text-zinc-800">{branchName || selectedOpt.branchName || '—'}</strong>
+                  </p>
+                );
+              })()}
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 mb-1">
+                Group Telegram
+              </label>
+              <input
+                type="text"
+                value={groupTelegram}
+                onChange={(e) => setGroupTelegram(e.target.value)}
+                placeholder="e.g. Live-Odoo"
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              />
+            </div>
+
+            <BranchSelectFields
+              branches={branchOptions}
+              branchCode={branchCode}
+              branchName={branchName}
+              onChange={(nextCode, nextName) => {
+                setBranchCode(nextCode);
+                setBranchName(nextName);
+              }}
+            />
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium text-zinc-700 mb-1">Address</label>
+              <input
+                type="text"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Street, Sangkat, Khan"
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium text-zinc-700 mb-1">Remark</label>
+              <input
+                type="text"
+                value={remark}
+                onChange={(e) => setRemark(e.target.value)}
+                placeholder="Deployment note"
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              />
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-zinc-200 flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-sm font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={Boolean(duplicateConflict)}
+              className="px-5 py-2 text-sm font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              {promoteFromUat
+                ? 'Promote & Mark UAT Returned'
+                : editingTerminal
+                  ? 'Save Changes'
+                  : 'Add Live Terminal'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

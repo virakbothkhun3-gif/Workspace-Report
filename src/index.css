@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #000000;
+    color: #0f0f0f;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature Atmospheric Mesh Gradient (from user design spec) */
+.hero-mesh {
+  background-color: #5b6a7a;
+  background-image:
+    linear-gradient(125deg, rgba(16, 36, 58, 0.72) 0%, rgba(16, 36, 58, 0.34) 55%, rgba(16, 36, 58, 0.25) 100%),
+    radial-gradient(circle at 12% 48%, rgba(45, 92, 134, 0.94) 0%, transparent 58%),
+    radial-gradient(circle at 85% 25%, rgba(212, 209, 214, 0.88) 0%, transparent 60%),
+    radial-gradient(circle at 80% 75%, rgba(196, 198, 204, 0.82) 0%, transparent 55%),
+    radial-gradient(circle at 20% 85%, rgba(132, 160, 180, 0.82) 0%, transparent 52%);
+}
+
+/* Warm Copper-Bronze Brand Gradient */
+.bronze-gradient-text {
+  background: linear-gradient(135deg, #d69f7e, #e8d5c4, #a06b50);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Horizontal Card Scroller without visible scrollbar */
+.cards-scroller {
+  scrollbar-width: none;
+}
+.cards-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle scrollbar for dense enterprise tables */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
+}

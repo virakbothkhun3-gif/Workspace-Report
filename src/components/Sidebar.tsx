@@ -1,0 +1,219 @@
+import {
+  Building2,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardCheck,
+  LayoutDashboard,
+  ListChecks,
+  Radio,
+  X,
+} from 'lucide-react';
+import { NavSection } from '../types/pos';
+
+interface SidebarProps {
+  activeSection: NavSection;
+  onSelectSection: (section: NavSection) => void;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+  counts: {
+    uatPending: number;
+    liveTotal: number;
+    vendorsTotal: number;
+  };
+}
+
+export function Sidebar({
+  activeSection,
+  onSelectSection,
+  collapsed,
+  onToggleCollapse,
+  mobileOpen,
+  onCloseMobile,
+  counts,
+}: SidebarProps) {
+  const navItems: Array<{
+    id: NavSection;
+    label: string;
+    sheetHint: string;
+    icon: typeof LayoutDashboard;
+    count?: number;
+  }> = [
+    {
+      id: 'dashboard',
+      label: 'Dashboard',
+      sheetHint: 'DB & Overview_Calc',
+      icon: LayoutDashboard,
+    },
+    {
+      id: 'uat',
+      label: 'UAT Tracker',
+      sheetHint: 'POS UAT',
+      icon: ClipboardCheck,
+      count: counts.uatPending,
+    },
+    {
+      id: 'live',
+      label: 'Live Terminals',
+      sheetHint: 'Integration',
+      icon: Radio,
+      count: counts.liveTotal,
+    },
+    {
+      id: 'vendors',
+      label: 'Vendor Matrix',
+      sheetHint: 'Vendor Information',
+      icon: Building2,
+      count: counts.vendorsTotal,
+    },
+    {
+      id: 'lists',
+      label: 'Master Lists',
+      sheetHint: 'List',
+      icon: ListChecks,
+    },
+  ];
+
+  const renderContent = (isMobile: boolean) => (
+    <div className="flex h-full flex-col bg-[#000000] text-white border-r border-white/10 select-none">
+      {/* Brand header */}
+      <div
+        className={`flex items-center h-16 px-4 border-b border-white/10 ${
+          collapsed && !isMobile ? 'justify-center' : 'justify-between'
+        }`}
+      >
+        {(!collapsed || isMobile) && (
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="h-7 w-7 rounded-full bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
+              OW
+            </div>
+            <span className="font-semibold text-white tracking-[-0.02em] truncate whitespace-nowrap">
+              Operation Workspace
+            </span>
+          </div>
+        )}
+        {collapsed && !isMobile && (
+          <div className="h-7 w-7 rounded-full bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
+            OW
+          </div>
+        )}
+        {isMobile ? (
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            className="p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Close navigation menu"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className={`p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors ${
+              collapsed ? 'hidden' : ''
+            }`}
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      {/* Navigation items */}
+      <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto" aria-label="Primary navigation">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeSection === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                onSelectSection(item.id);
+                if (isMobile) onCloseMobile();
+              }}
+              title={collapsed && !isMobile ? `${item.label} (${item.sheetHint})` : undefined}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
+                isActive
+                  ? 'bg-white text-[#111111] shadow-sm'
+                  : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+              } ${collapsed && !isMobile ? 'justify-center px-2' : 'justify-between'}`}
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${
+                    isActive ? 'text-[#111111]' : 'text-zinc-400'
+                  }`}
+                />
+                {(!collapsed || isMobile) && (
+                  <span className="truncate">{item.label}</span>
+                )}
+              </span>
+              {(!collapsed || isMobile) && item.count !== undefined && (
+                <span
+                  className={`text-xs tabular-nums font-medium ${
+                    isActive ? 'text-zinc-600' : 'text-zinc-400'
+                  }`}
+                >
+                  {item.count.toLocaleString()}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Expand button when collapsed on desktop */}
+      {collapsed && !isMobile && (
+        <div className="p-3 border-t border-white/10 flex justify-center">
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {(!collapsed || isMobile) && (
+        <div className="px-4 py-3.5 border-t border-white/10 text-xs text-zinc-400 flex items-center justify-between">
+          <span>POS Operations</span>
+          <span className="bronze-gradient-text font-bold tracking-tight">Ops</span>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop collapsible sidebar */}
+      <aside
+        className={`hidden lg:block shrink-0 transition-[width] duration-200 ease-out bg-[#000000] ${
+          collapsed ? 'w-[72px]' : 'w-[252px]'
+        }`}
+      >
+        <div className="sticky top-0 h-screen">{renderContent(false)}</div>
+      </aside>
+
+      {/* Mobile / tablet slide-over drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-40 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+          <div className="relative z-50 w-[272px] max-w-[82vw] h-full shadow-2xl">
+            {renderContent(true)}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

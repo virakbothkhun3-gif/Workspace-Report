@@ -1,0 +1,8 @@
+{
+  "name": "Operation Workspace",
+  "description": "Internal POS Operations Workspace for managing UAT terminal testing, live terminal deployments, vendor compatibility, and master dropdown lists.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

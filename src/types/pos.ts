@@ -1,0 +1,97 @@
+export type NavSection =
+  | 'dashboard'
+  | 'uat'
+  | 'live'
+  | 'vendors'
+  | 'lists';
+
+export type AgingStatus =
+  | '<= 90 Days'
+  | '91-180 Days'
+  | '181-365 Days'
+  | '> 1 Year'
+  | 'No Install Date'
+  | 'Returned';
+
+export interface UatTerminal {
+  id: string;
+  no: number;
+  serialNumber: string;
+  mid: string;
+  terminalType: string;
+  terminalName: string;
+  systemName: string;
+  posTestStatus: string;
+  posType: string;
+  testingReason: string;
+  integrationMethod: string;
+  installDate: string; // YYYY-MM-DD or ''
+  returnDate: string; // YYYY-MM-DD or ''
+  installBy: string;
+  branchCode: string;
+  branchName: string;
+  telegramGroup: string;
+  remarks: string;
+}
+
+export interface LiveTerminal {
+  id: string;
+  no: number;
+  month: string;
+  posType: string;
+  outletName: string;
+  address: string;
+  mid: string;
+  tid: string;
+  location: string;
+  serviceType: string;
+  merchantType: string;
+  systemCompany: string;
+  status: 'LIVE' | 'PENDING' | 'INACTIVE' | string;
+  integratedDate: string; // YYYY-MM-DD
+  installerName: string;
+  branchCode: string;
+  branchName: string;
+  groupTelegram: string;
+  remark: string;
+}
+
+export interface VendorInfo {
+  id: string;
+  vendorName: string;
+  qd6Support: 'Working' | 'Not working' | string;
+  q2ProSupport: 'Working' | 'Not working' | string;
+  readinessStatus: 'Ready' | 'In Progress' | string;
+  contactPerson: string;
+  contactNumber: string;
+  terminalSupport: string;
+  integrationMethod: string;
+}
+
+export interface MasterLists {
+  systemTeam: string[];
+  installBy: string[];
+  posTestStatus: string[];
+  integrationMethod: string[];
+  merchantType: string[];
+  posType: string[];
+  liveStatus: string[];
+  branches: string[];
+}
+
+export type MasterListKey = keyof MasterLists;
+
+export interface PosWorkspaceState {
+  uatTerminals: UatTerminal[];
+  liveTerminals: LiveTerminal[];
+  vendors: VendorInfo[];
+  masterLists: MasterLists;
+  lastUpdated: string;
+}
+
+export interface ToastMessage {
+  id: string;
+  type: 'success' | 'error' | 'warning' | 'info';
+  title: string;
+  description?: string;
+}

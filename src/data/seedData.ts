@@ -1,0 +1,615 @@
+import {
+  LiveTerminal,
+  MasterLists,
+  PosWorkspaceState,
+  UatTerminal,
+  VendorInfo,
+} from '../types/pos';
+import { getMonthLabelFromIso } from '../utils/uatHelpers';
+import {
+  findStaffDirectoryEntry,
+  INITIAL_BRANCH_ENTRIES,
+  INITIAL_INSTALL_BY_ENTRIES,
+  INITIAL_STAFF_NAMES,
+  STAFF_DIRECTORY,
+} from './staffDirectory';
+
+function isoDaysAgo(days: number): string {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export const INITIAL_MASTER_LISTS: MasterLists = {
+  systemTeam: [
+    'Odoo POS',
+    'Loyverse POS',
+    'iPOS Cambodia',
+    'SambaPOS',
+    'KiotViet POS',
+    'CukCuk POS',
+    'Sunmi Cloud POS',
+    'POS365',
+    'Fabi POS',
+    'Micros Simphony',
+    'Infrasys Cloud',
+    'Epoint POS',
+    'Comanche PMS',
+    'Aloha NCR',
+    'ZiiPOS',
+    'BonaPOS',
+    'VenderPro KH',
+    'BlueDot Retail',
+    'QuickPOS Enterprise',
+    'SmartBiz POS',
+    'DineFlow POS',
+    'PayLink Native',
+  ],
+  installBy: INITIAL_INSTALL_BY_ENTRIES,
+  posTestStatus: [
+    'Pending Integration',
+    'API Testing',
+    'UAT Passed',
+    'Awaiting Merchant',
+    'SDK Debug',
+    'Firmware Check',
+    'Returned to Stock',
+  ],
+  integrationMethod: [
+    'Local USB / Serial',
+    'Cloud Webhook API',
+    'TCP/IP Socket',
+    'REST API v2',
+    'ECR Bridge SDK',
+    'QR Dynamic Push',
+  ],
+  merchantType: [
+    'F&B / Restaurant',
+    'Cafe & Bakery',
+    'Minimart / Retail',
+    'Supermarket',
+    'Pharmacy & Clinic',
+    'Hotel & Hospitality',
+    'Fashion & Lifestyle',
+    'Electronics',
+  ],
+  posType: [
+    'Wizar POS Q2_USB',
+    'Wizar POS Q2 Pro',
+    'Wizar POS Q2_V2',
+    'Wizar POS Q2P',
+  ],
+  liveStatus: ['LIVE', 'PENDING', 'INACTIVE'],
+  branches: INITIAL_BRANCH_ENTRIES,
+};
+
+export const INITIAL_VENDORS: VendorInfo[] = [
+  {
+    id: 'v-01',
+    vendorName: 'Odoo POS',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Sovannarith Tea',
+    contactNumber: '+855 12 480 219',
+    terminalSupport: 'Q2_USB, Q2 Pro, Q2P',
+    integrationMethod: 'REST API v2',
+  },
+  {
+    id: 'v-02',
+    vendorName: 'Loyverse POS',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Kosal Nhem',
+    contactNumber: '+855 17 892 441',
+    terminalSupport: 'Q2 Pro, Q2_V2',
+    integrationMethod: 'Cloud Webhook API',
+  },
+  {
+    id: 'v-03',
+    vendorName: 'iPOS Cambodia',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Channa Ly',
+    contactNumber: '+855 92 615 008',
+    terminalSupport: 'Q2_USB, Q2 Pro, Q2_V2',
+    integrationMethod: 'ECR Bridge SDK',
+  },
+  {
+    id: 'v-04',
+    vendorName: 'SambaPOS',
+    qd6Support: 'Working',
+    q2ProSupport: 'Not working',
+    readinessStatus: 'In Progress',
+    contactPerson: 'Davit Sun',
+    contactNumber: '+855 89 310 772',
+    terminalSupport: 'Q2_USB',
+    integrationMethod: 'Local USB / Serial',
+  },
+  {
+    id: 'v-05',
+    vendorName: 'KiotViet POS',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Minh Tuan',
+    contactNumber: '+855 77 504 118',
+    terminalSupport: 'Q2_USB, Q2 Pro',
+    integrationMethod: 'Cloud Webhook API',
+  },
+  {
+    id: 'v-06',
+    vendorName: 'CukCuk POS',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Rithy Sok',
+    contactNumber: '+855 16 204 883',
+    terminalSupport: 'Q2 Pro, Q2P',
+    integrationMethod: 'REST API v2',
+  },
+  {
+    id: 'v-07',
+    vendorName: 'Sunmi Cloud POS',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Panha Pich',
+    contactNumber: '+855 10 932 510',
+    terminalSupport: 'Q2 Pro, Q2_V2, Q2P',
+    integrationMethod: 'Cloud Webhook API',
+  },
+  {
+    id: 'v-08',
+    vendorName: 'POS365',
+    qd6Support: 'Working',
+    q2ProSupport: 'Not working',
+    readinessStatus: 'In Progress',
+    contactPerson: '',
+    contactNumber: '',
+    terminalSupport: 'Q2_USB, Q2_V2',
+    integrationMethod: 'Local USB / Serial',
+  },
+  {
+    id: 'v-09',
+    vendorName: 'Fabi POS',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Vuthy Prak',
+    contactNumber: '+855 15 628 334',
+    terminalSupport: 'Q2_USB, Q2 Pro',
+    integrationMethod: 'TCP/IP Socket',
+  },
+  {
+    id: 'v-10',
+    vendorName: 'Micros Simphony',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Narin Ouk',
+    contactNumber: '+855 12 778 905',
+    terminalSupport: 'Q2_USB, Q2 Pro, Q2P',
+    integrationMethod: 'TCP/IP Socket',
+  },
+  {
+    id: 'v-11',
+    vendorName: 'Infrasys Cloud',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Sreynoch Mao',
+    contactNumber: '+855 85 412 690',
+    terminalSupport: 'Q2 Pro, Q2P',
+    integrationMethod: 'REST API v2',
+  },
+  {
+    id: 'v-12',
+    vendorName: 'Epoint POS',
+    qd6Support: 'Working',
+    q2ProSupport: 'Not working',
+    readinessStatus: 'In Progress',
+    contactPerson: 'Bopha Chhim',
+    contactNumber: '',
+    terminalSupport: 'Q2_USB',
+    integrationMethod: 'Local USB / Serial',
+  },
+  {
+    id: 'v-13',
+    vendorName: 'Comanche PMS',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Khema Chea',
+    contactNumber: '+855 11 239 841',
+    terminalSupport: 'Q2_USB, Q2 Pro',
+    integrationMethod: 'TCP/IP Socket',
+  },
+  {
+    id: 'v-14',
+    vendorName: 'Aloha NCR',
+    qd6Support: 'Working',
+    q2ProSupport: 'Not working',
+    readinessStatus: 'In Progress',
+    contactPerson: '',
+    contactNumber: '',
+    terminalSupport: 'Q2_USB',
+    integrationMethod: 'ECR Bridge SDK',
+  },
+  {
+    id: 'v-15',
+    vendorName: 'ZiiPOS',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Tola Vong',
+    contactNumber: '+855 93 517 204',
+    terminalSupport: 'Q2 Pro, Q2_V2',
+    integrationMethod: 'Cloud Webhook API',
+  },
+  {
+    id: 'v-16',
+    vendorName: 'BonaPOS',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Sopheak Kong',
+    contactNumber: '+855 86 301 992',
+    terminalSupport: 'Q2_USB, Q2 Pro, Q2P',
+    integrationMethod: 'ECR Bridge SDK',
+  },
+  {
+    id: 'v-17',
+    vendorName: 'VenderPro KH',
+    qd6Support: 'Working',
+    q2ProSupport: 'Not working',
+    readinessStatus: 'In Progress',
+    contactPerson: 'Raksa Touch',
+    contactNumber: '+855 96 442 187',
+    terminalSupport: 'Q2_USB, Q2_V2',
+    integrationMethod: 'Local USB / Serial',
+  },
+  {
+    id: 'v-18',
+    vendorName: 'BlueDot Retail',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Makarah Nguon',
+    contactNumber: '+855 70 815 430',
+    terminalSupport: 'Q2 Pro, Q2P',
+    integrationMethod: 'REST API v2',
+  },
+  {
+    id: 'v-19',
+    vendorName: 'QuickPOS Enterprise',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Pheakdey Ros',
+    contactNumber: '+855 12 653 209',
+    terminalSupport: 'Q2_USB, Q2 Pro, Q2_V2',
+    integrationMethod: 'QR Dynamic Push',
+  },
+  {
+    id: 'v-20',
+    vendorName: 'SmartBiz POS',
+    qd6Support: 'Working',
+    q2ProSupport: 'Not working',
+    readinessStatus: 'In Progress',
+    contactPerson: '',
+    contactNumber: '+855 95 771 032',
+    terminalSupport: 'Q2_USB',
+    integrationMethod: 'Local USB / Serial',
+  },
+  {
+    id: 'v-21',
+    vendorName: 'DineFlow POS',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Lida Kheng',
+    contactNumber: '+855 78 220 914',
+    terminalSupport: 'Q2 Pro, Q2_V2, Q2P',
+    integrationMethod: 'Cloud Webhook API',
+  },
+  {
+    id: 'v-22',
+    vendorName: 'PayLink Native',
+    qd6Support: 'Working',
+    q2ProSupport: 'Working',
+    readinessStatus: 'Ready',
+    contactPerson: 'Sarith Prom',
+    contactNumber: '+855 12 908 471',
+    terminalSupport: 'Q2_USB, Q2 Pro, Q2_V2, Q2P',
+    integrationMethod: 'ECR Bridge SDK',
+  },
+];
+
+const OUTLET_PREFIXES = [
+  'Brown Coffee',
+  'Tube Coffee',
+  'Amazon Cafe',
+  'Koi The',
+  'Lucky Supermarket',
+  'Chip Mong Retail',
+  'Aeon MaxValu',
+  'Circle K',
+  '7-Eleven KH',
+  'Malis Dining',
+  'Bayon Bakery',
+  'Phnom Penh Mart',
+  'U-Care Pharmacy',
+  'Pharmacie de la Gare',
+  'Toul Kork Bistro',
+  'BKK1 Craft Kitchen',
+  'Angkor Market',
+  'Siem Reap Lounge',
+  'Sihanouk Seaside Grill',
+  'Battambang Corner',
+  'Kandal Fresh Mart',
+  'StarMart Express',
+  'Golden Crown Hotel',
+  'Park Cafe',
+];
+
+const BRANCH_SUFFIXES = [
+  'BKK1',
+  'Toul Kork',
+  'Riverside',
+  'Russian Market',
+  'Sen Sok',
+  'Chbar Ampov',
+  'Meanchey',
+  'Daun Penh',
+  'Olympic',
+  'Koh Pich',
+  'Central Branch',
+  'Flagship',
+  'Express #2',
+  'Plaza Unit',
+  'Boulevard',
+  'Airport Road',
+];
+
+const TESTING_REASONS = [
+  'New ECR USB Integration',
+  'Dynamic QR Payload Check',
+  'Dual-Screen Receipt Sync',
+  'Webhook Timeout Fix',
+  'Multi-Currency Settlement',
+  'SDK v3.4 Upgrade Test',
+  'Offline Retry Verification',
+];
+
+function generateSeedUatTerminals(): UatTerminal[] {
+  // Exact counts required:
+  // Total = 141
+  // Returned = 7  -> Pending Development = 134
+  // Missing Install Date (not returned) = 56
+  // Pending > 1 Year (not returned, days > 365) = 46
+  // Remaining not returned (<= 365 days) = 32 (12 <=90d, 10 91-180d, 10 181-365d)
+  const list: UatTerminal[] = [];
+  const vendors = INITIAL_VENDORS.map((v) => v.vendorName);
+  const staff = INITIAL_STAFF_NAMES;
+  const posTypes = INITIAL_MASTER_LISTS.posType;
+  const methods = INITIAL_MASTER_LISTS.integrationMethod;
+  const testStatuses = INITIAL_MASTER_LISTS.posTestStatus;
+
+  interface BucketSpec {
+    count: number;
+    kind: 'gt1y' | 'missing' | 'd90' | 'd180' | 'd365' | 'returned';
+  }
+
+  const buckets: BucketSpec[] = [
+    { count: 46, kind: 'gt1y' },
+    { count: 56, kind: 'missing' },
+    { count: 12, kind: 'd90' },
+    { count: 10, kind: 'd180' },
+    { count: 10, kind: 'd365' },
+    { count: 7, kind: 'returned' },
+  ];
+
+  let idx = 0;
+  for (const bucket of buckets) {
+    for (let i = 0; i < bucket.count; i++) {
+      idx++;
+      const vendor = vendors[(idx * 3) % vendors.length];
+      const posType = posTypes[idx % posTypes.length];
+      const outlet = `${OUTLET_PREFIXES[idx % OUTLET_PREFIXES.length]} (${BRANCH_SUFFIXES[(idx * 5) % BRANCH_SUFFIXES.length]})`;
+      const method = methods[idx % methods.length];
+      const installer =
+        bucket.kind === 'missing' && idx % 3 === 0
+          ? ''
+          : staff[idx % staff.length];
+
+      let installDate = '';
+      let returnDate = '';
+      let posTestStatus = testStatuses[idx % 6];
+      let remarks = '';
+
+      if (bucket.kind === 'gt1y') {
+        const daysAgo = 385 + ((idx * 17) % 480);
+        installDate = isoDaysAgo(daysAgo);
+        posTestStatus = idx % 2 === 0 ? 'Pending Integration' : 'Awaiting Merchant';
+        remarks = 'Long-running UAT unit; follow up with vendor dev team';
+      } else if (bucket.kind === 'missing') {
+        installDate = '';
+        posTestStatus = 'Awaiting Merchant';
+        remarks = 'Handover logged without install date';
+      } else if (bucket.kind === 'd90') {
+        installDate = isoDaysAgo(8 + ((idx * 7) % 75));
+        posTestStatus = 'API Testing';
+        remarks = 'Active developer sandbox testing';
+      } else if (bucket.kind === 'd180') {
+        installDate = isoDaysAgo(105 + ((idx * 9) % 68));
+        posTestStatus = 'SDK Debug';
+        remarks = 'Awaiting POS receipt print confirmation';
+      } else if (bucket.kind === 'd365') {
+        installDate = isoDaysAgo(200 + ((idx * 13) % 150));
+        posTestStatus = 'Firmware Check';
+        remarks = 'Merchant scheduling final sign-off';
+      } else if (bucket.kind === 'returned') {
+        installDate = isoDaysAgo(120 + i * 18);
+        returnDate = isoDaysAgo(12 + i * 5);
+        posTestStatus = 'Returned to Stock';
+        remarks = 'UAT completed and device returned to inventory';
+      }
+
+      const serialSuffix = String(104200 + idx * 13).padStart(8, '0');
+      const midSuffix = String(620001000 + idx * 7);
+      const staffEntry =
+        (installer ? findStaffDirectoryEntry(installer) : undefined) ??
+        STAFF_DIRECTORY[idx % STAFF_DIRECTORY.length];
+      const branch = { code: staffEntry.branchCode, name: staffEntry.branchName };
+
+      list.push({
+        id: `uat-${String(idx).padStart(3, '0')}`,
+        no: idx,
+        serialNumber: `WPQ2-${serialSuffix}`,
+        mid: `855${midSuffix}`,
+        terminalType: posType.includes('Pro') ? 'WizarPOS Pro' : 'WizarPOS Q2',
+        terminalName: outlet,
+        systemName: vendor,
+        posTestStatus,
+        posType,
+        testingReason: TESTING_REASONS[idx % TESTING_REASONS.length],
+        integrationMethod: method,
+        installDate,
+        returnDate,
+        installBy: installer,
+        branchCode: branch.code,
+        branchName: branch.name,
+        telegramGroup: `POS-UAT-${vendor.split(' ')[0]}`,
+        remarks,
+      });
+    }
+  }
+
+  return list;
+}
+
+function generateSeedLiveTerminals(): LiveTerminal[] {
+  // Exact counts required:
+  // Total Live POS = 1,445
+  // 2026 YTD Live = 297
+  // Missing System Company = 1,009
+  // Yearly totals summing to 1,445:
+  const yearQuotas: Array<{ year: number; count: number }> = [
+    { year: 2017, count: 28 },
+    { year: 2018, count: 52 },
+    { year: 2019, count: 84 },
+    { year: 2020, count: 96 },
+    { year: 2021, count: 128 },
+    { year: 2022, count: 164 },
+    { year: 2023, count: 185 },
+    { year: 2024, count: 198 },
+    { year: 2025, count: 213 },
+    { year: 2026, count: 297 },
+  ];
+
+  // Location distribution across 1,445 rows
+  // Phnom Penh, Sihanoukville, Kandal, Siem Reap, Battambang, Other Provinces
+  const locationPool: string[] = [
+    ...Array(68).fill('Phnom Penh'),
+    ...Array(10).fill('Sihanoukville'),
+    ...Array(7).fill('Kandal'),
+    ...Array(6).fill('Siem Reap'),
+    ...Array(4).fill('Battambang'),
+    ...Array(5).fill('Other Provinces'),
+  ];
+
+  // Model distribution across 4 Wizar POS models
+  const modelPool: string[] = [
+    ...Array(40).fill('Wizar POS Q2_USB'),
+    ...Array(28).fill('Wizar POS Q2 Pro'),
+    ...Array(19).fill('Wizar POS Q2_V2'),
+    ...Array(13).fill('Wizar POS Q2P'),
+  ];
+
+  const vendors = INITIAL_VENDORS.map((v) => v.vendorName);
+  const merchantTypes = INITIAL_MASTER_LISTS.merchantType;
+  const addressesByLoc: Record<string, string[]> = {
+    'Phnom Penh': ['St. 271, Toul Tum Poung', 'Norodom Blvd, BKK1', 'Monivong Blvd, Daun Penh', 'St. 1986, Sen Sok', 'Kampuchea Krom Blvd'],
+    'Sihanoukville': ['Ekareach St, Sangkat 4', 'Serendipity Rd', 'Otres Beach Blvd'],
+    'Kandal': ['National Rd 1, Kien Svay', 'Ta Khmau Main St', 'National Rd 2, Takhmao'],
+    'Siem Reap': ['Sivutha Blvd', 'Pub Street Area', 'Charles de Gaulle Ave'],
+    'Battambang': ['Street 3, Svay Por', 'National Rd 5, Battambang'],
+    'Other Provinces': ['Kampot Riverfront', 'Poipet Border Blvd', 'Kampong Cham Center', 'Svay Rieng Town'],
+  };
+
+  const list: LiveTerminal[] = [];
+  let idx = 0;
+
+  for (const { year, count } of yearQuotas) {
+    for (let i = 0; i < count; i++) {
+      idx++;
+      const maxMonth = year === 2026 ? 12 : 12;
+      const monthNum = ((i * 7 + year) % maxMonth) + 1;
+      const dayNum = ((i * 11 + 3) % 28) + 1;
+      const integratedDate = `${year}-${String(monthNum).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+
+      const loc = locationPool[(idx * 7) % locationPool.length];
+      const posType = modelPool[(idx * 3) % modelPool.length];
+      const outlet = `${OUTLET_PREFIXES[(idx * 5) % OUTLET_PREFIXES.length]} ${BRANCH_SUFFIXES[(idx * 11) % BRANCH_SUFFIXES.length]}`;
+      const addrList = addressesByLoc[loc] || addressesByLoc['Phnom Penh'];
+      const address = addrList[idx % addrList.length];
+
+      // Exactly 1,009 missing System Company out of 1,445
+      // Put 1,009 empty and 436 populated
+      const hasSystemCompany = idx > 1009;
+      const systemCompany = hasSystemCompany ? vendors[idx % vendors.length] : '';
+
+      const status: LiveTerminal['status'] =
+        idx % 29 === 0 ? 'INACTIVE' : idx % 17 === 0 ? 'PENDING' : 'LIVE';
+
+      const tid = String(88001000 + idx);
+      const mid = `85500${String(100000 + Math.floor(idx / 2)).padStart(6, '0')}`;
+      const staff = INITIAL_STAFF_NAMES;
+      const installerName = staff[idx % staff.length];
+      const staffEntry =
+        findStaffDirectoryEntry(installerName) ?? STAFF_DIRECTORY[idx % STAFF_DIRECTORY.length];
+      const branch = { code: staffEntry.branchCode, name: staffEntry.branchName };
+
+      list.push({
+        id: `live-${String(idx).padStart(4, '0')}`,
+        no: idx,
+        month: getMonthLabelFromIso(integratedDate),
+        posType,
+        outletName: outlet,
+        address,
+        mid,
+        tid,
+        location: loc,
+        serviceType: posType === 'Wizar POS Q2_USB' ? 'ECR USB' : 'ECR Cloud / IP',
+        merchantType: merchantTypes[idx % merchantTypes.length],
+        systemCompany,
+        status,
+        integratedDate,
+        installerName,
+        branchCode: branch.code,
+        branchName: branch.name,
+        groupTelegram: systemCompany ? `Live-${systemCompany.split(' ')[0]}` : 'POS-Ops-General',
+        remark: hasSystemCompany ? 'Verified live deployment' : 'Legacy record — assign System Company',
+      });
+    }
+  }
+
+  return list;
+}
+
+export function createSeedWorkspaceState(): PosWorkspaceState {
+  return {
+    uatTerminals: generateSeedUatTerminals(),
+    liveTerminals: generateSeedLiveTerminals(),
+    vendors: INITIAL_VENDORS,
+    masterLists: INITIAL_MASTER_LISTS,
+    lastUpdated: new Date().toISOString(),
+  };
+}

@@ -1,0 +1,711 @@
+import { ChangeEvent, FormEvent, useRef, useState } from 'react';
+import { Check, Download, FileSpreadsheet, Pencil, Plus, Search, Trash2, Upload, X } from 'lucide-react';
+import { MasterListKey, MasterLists } from '../types/pos';
+import {
+  exportStaffToFile,
+  parseStaffListFile,
+  parseStaffNamesFromText,
+} from '../utils/excelSync';
+import { formatInstallByEntry, parseInstallByEntry } from '../utils/staffEntryHelpers';
+
+interface MasterListsViewProps {
+  masterLists: MasterLists;
+  onUpdateList: (key: MasterListKey, nextValues: string[]) => void;
+  onNotifyError: (message: string) => void;
+}
+
+const LIST_DEFINITIONS: Array<{
+  key: MasterListKey;
+  label: string;
+  description: string;
+}> = [
+  {
+    key: 'systemTeam',
+    label: 'System Team',
+    description: 'Standardized POS vendor / system names used in UAT & Live forms',
+  },
+  {
+    key: 'installBy',
+    label: 'Install by',
+    description:
+      'Unified staff directory (Staff ID, Name, Branch Code & Branch Name) synced across all UAT & Live dropdowns',
+  },
+  {
+    key: 'posTestStatus',
+    label: 'POS Test Status',
+    description: 'UAT engineering lifecycle stages',
+  },
+  {
+    key: 'integrationMethod',
+    label: 'Integration Method',
+    description: 'Supported communication protocols between POS software and terminal',
+  },
+  {
+    key: 'merchantType',
+    label: 'Merchant Type',
+    description: 'Business categories for deployed live terminals',
+  },
+  {
+    key: 'posType',
+    label: 'POS Type',
+    description: 'Approved WizarPOS hardware models',
+  },
+  {
+    key: 'liveStatus',
+    label: 'Live Status',
+    description: 'Production terminal operational statuses',
+  },
+];
+
+export function MasterListsView({
+  masterLists,
+  onUpdateList,
+  onNotifyError,
+}: MasterListsViewProps) {
+  const [activeKey, setActiveKey] = useState<MasterListKey>('installBy');
+  const [listSearch, setListSearch] = useState('');
+
+  // Standard single-value add/edit
+  const [newItem, setNewItem] = useState('');
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [editingValue, setEditingValue] = useState('');
+
+  // Unified Install by (Staff ID + Name + Branch Code + Branch Name) add/edit
+  const [newStaffId, setNewStaffId] = useState('');
+  const [newStaffName, setNewStaffName] = useState('');
+  const [newBranchCode, setNewBranchCode] = useState('');
+  const [newBranchName, setNewBranchName] = useState('');
+
+  const [editStaffId, setEditStaffId] = useState('');
+  const [editStaffName, setEditStaffName] = useState('');
+  const [editBranchCode, setEditBranchCode] = useState('');
+  const [editBranchName, setEditBranchName] = useState('');
+
+  // Bulk Attach / Import state
+  const [importOpen, setImportOpen] = useState(false);
+  const [attachedFileName, setAttachedFileName] = useState('');
+  const [bulkText, setBulkText] = useState('');
+  const staffFileInputRef = useRef<HTMLInputElement>(null);
+
+  const activeDef = LIST_DEFINITIONS.find((d) => d.key === activeKey) ?? LIST_DEFINITIONS[0];
+  const currentItems = masterLists[activeKey] ?? [];
+  const isInstallByTab = activeKey === 'installBy';
+
+  const parsedStaffCandidates = parseStaffNamesFromText(bulkText);
+
+  const filteredItemsWithIndex = currentItems
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => {
+      const q = listSearch.trim().toLowerCase();
+      if (!q) return true;
+      return item.toLowerCase().includes(q);
+    });
+
+  const handleStaffFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const names = await parseStaffListFile(file);
+      if (names.length === 0) {
+        onNotifyError(
+          `No staff records found in "${file.name}". Ensure the file has a Name/Staff column or one entry per row.`
+        );
+        return;
+      }
+      setAttachedFileName(file.name);
+      setBulkText(names.join('\n'));
+      setImportOpen(true);
+    } catch {
+      onNotifyError('Could not read the attached file. Supported formats: .xlsx, .xls, .csv, .txt.');
+    }
+  };
+
+  const applyStaffImport = (mode: 'replace' | 'merge') => {
+    if (parsedStaffCandidates.length === 0) {
+      onNotifyError('Attach a staff file or paste at least one staff row first.');
+      return;
+    }
+    if (mode === 'replace') {
+      onUpdateList('installBy', parsedStaffCandidates);
+    } else {
+      const seenNames = new Set(
+        currentItems.map((i) => parseInstallByEntry(i).name.toLowerCase())
+      );
+      const merged = [...currentItems];
+      for (const candidate of parsedStaffCandidates) {
+        const parsed = parseInstallByEntry(candidate);
+        if (parsed.name && !seenNames.has(parsed.name.toLowerCase())) {
+          seenNames.add(parsed.name.toLowerCase());
+          merged.push(candidate);
+        }
+      }
+      onUpdateList('installBy', merged);
+    }
+    setImportOpen(false);
+    setAttachedFileName('');
+    setBulkText('');
+  };
+
+  const handleAdd = (e: FormEvent) => {
+    e.preventDefault();
+    if (isInstallByTab) {
+      const staffName = newStaffName.trim();
+      if (!staffName) {
+        onNotifyError('Please enter a Staff Name.');
+        return;
+      }
+      const exists = currentItems.some(
+        (item) => parseInstallByEntry(item).name.toLowerCase() === staffName.toLowerCase()
+      );
+      if (exists) {
+        onNotifyError(`"${staffName}" already exists in Install by.`);
+        return;
+      }
+      const formatted = formatInstallByEntry({
+        staffId: newStaffId,
+        name: staffName,
+        branchCode: newBranchCode,
+        branchName: newBranchName,
+      });
+      onUpdateList('installBy', [...currentItems, formatted]);
+      setNewStaffId('');
+      setNewStaffName('');
+      setNewBranchCode('');
+      setNewBranchName('');
+      return;
+    }
+
+    const trimmed = newItem.trim();
+    if (!trimmed) {
+      onNotifyError('Please enter a value before adding.');
+      return;
+    }
+    const exists = currentItems.some(
+      (item) => item.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (exists) {
+      onNotifyError(`"${trimmed}" already exists in ${activeDef.label}.`);
+      return;
+    }
+    onUpdateList(activeKey, [...currentItems, trimmed]);
+    setNewItem('');
+  };
+
+  const handleSaveEdit = (index: number) => {
+    if (isInstallByTab) {
+      const staffName = editStaffName.trim();
+      if (!staffName) {
+        onNotifyError('Staff Name cannot be empty.');
+        return;
+      }
+      const duplicate = currentItems.some(
+        (item, idx) =>
+          idx !== index &&
+          parseInstallByEntry(item).name.toLowerCase() === staffName.toLowerCase()
+      );
+      if (duplicate) {
+        onNotifyError(`"${staffName}" already exists in Install by.`);
+        return;
+      }
+      const next = [...currentItems];
+      next[index] = formatInstallByEntry({
+        staffId: editStaffId,
+        name: staffName,
+        branchCode: editBranchCode,
+        branchName: editBranchName,
+      });
+      onUpdateList('installBy', next);
+      setEditingIndex(null);
+      setEditStaffId('');
+      setEditStaffName('');
+      setEditBranchCode('');
+      setEditBranchName('');
+      return;
+    }
+
+    const trimmed = editingValue.trim();
+    if (!trimmed) {
+      onNotifyError('Item value cannot be empty.');
+      return;
+    }
+    const duplicate = currentItems.some(
+      (item, idx) => idx !== index && item.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (duplicate) {
+      onNotifyError(`"${trimmed}" already exists in ${activeDef.label}.`);
+      return;
+    }
+    const next = [...currentItems];
+    next[index] = trimmed;
+    onUpdateList(activeKey, next);
+    setEditingIndex(null);
+    setEditingValue('');
+  };
+
+  const handleRemove = (index: number) => {
+    if (currentItems.length <= 1) {
+      onNotifyError(`${activeDef.label} must contain at least one value.`);
+      return;
+    }
+    const next = currentItems.filter((_, i) => i !== index);
+    onUpdateList(activeKey, next);
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {/* Left List Categories */}
+      <div className="lg:col-span-4 bg-white border border-zinc-200 rounded-[20px] p-4 h-fit space-y-1">
+        <div className="px-3 py-2 text-xs font-semibold text-zinc-500">
+          Dropdown Categories
+        </div>
+        {LIST_DEFINITIONS.map((def) => {
+          const active = def.key === activeKey;
+          return (
+            <button
+              key={def.key}
+              type="button"
+              onClick={() => {
+                setActiveKey(def.key);
+                setEditingIndex(null);
+                setListSearch('');
+                setNewItem('');
+                setNewStaffId('');
+                setNewStaffName('');
+                setNewBranchCode('');
+                setNewBranchName('');
+                if (def.key !== 'installBy') setImportOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-sm font-medium transition-colors text-left ${
+                active
+                  ? 'bg-[#111111] text-white'
+                  : 'text-zinc-700 hover:bg-zinc-100'
+              }`}
+            >
+              <span>{def.label}</span>
+              <span
+                className={`text-xs tabular-nums ${
+                  active ? 'text-zinc-300' : 'text-zinc-500'
+                }`}
+              >
+                {(masterLists[def.key] ?? []).length}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Right Selected List Editor */}
+      <div className="lg:col-span-8 bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
+        <div className="px-6 py-4 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-[#111111]">{activeDef.label}</h2>
+            <p className="text-xs text-[#52525b] mt-0.5">{activeDef.description}</p>
+          </div>
+
+          {isInstallByTab && (
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={staffFileInputRef}
+                type="file"
+                accept=".xlsx,.xls,.csv,.txt,.tsv"
+                onChange={handleStaffFileChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => staffFileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 border border-[#2d5c86]/25 rounded-full hover:bg-[#2d5c86]/15 whitespace-nowrap transition-colors"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                Attach Staff File
+              </button>
+              <button
+                type="button"
+                onClick={() => setImportOpen((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5" />
+                {importOpen ? 'Close Import' : 'Paste List'}
+              </button>
+              <button
+                type="button"
+                onClick={() => exportStaffToFile(currentItems, 'xlsx')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export .xlsx
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Staff & Branch Bulk Attach & Sync Panel */}
+        {isInstallByTab && importOpen && (
+          <div className="p-5 border-b border-zinc-200 bg-zinc-50/90 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-[#111111]">
+                  Attach or Paste Install by List to Sync
+                </h3>
+                <p className="text-xs text-[#52525b]">
+                  Upload Excel/CSV or paste rows (Staff ID, Name, Branch Code, Branch Name — or one name per line).
+                </p>
+              </div>
+              {attachedFileName && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border border-zinc-200 text-xs font-medium text-zinc-800">
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-[#2d5c86]" />
+                  {attachedFileName}
+                </span>
+              )}
+            </div>
+
+            <textarea
+              rows={5}
+              value={bulkText}
+              onChange={(e) => setBulkText(e.target.value)}
+              placeholder={'27082\tNEANG Chungheang\t123\tBoeng Trabaek Branch\n23283\tKHORN Lakenathavreak\t123\tBoeng Trabaek Branch'}
+              className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="text-xs text-[#52525b] tabular-nums">
+                {parsedStaffCandidates.length > 0 ? (
+                  <span>
+                    <strong className="text-[#111111]">
+                      {parsedStaffCandidates.length}
+                    </strong>{' '}
+                    unique record{parsedStaffCandidates.length === 1 ? '' : 's'} ready to sync
+                  </span>
+                ) : (
+                  <span>Attach a file or paste rows above to preview count</span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={parsedStaffCandidates.length === 0}
+                  onClick={() => applyStaffImport('merge')}
+                  className="px-4 py-2 text-xs font-medium text-zinc-800 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                  Merge with Current
+                </button>
+                <button
+                  type="button"
+                  disabled={parsedStaffCandidates.length === 0}
+                  onClick={() => applyStaffImport('replace')}
+                  className="px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                  Sync Exact List ({parsedStaffCandidates.length})
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Unified Add Form */}
+        <form
+          onSubmit={handleAdd}
+          className="p-4 border-b border-zinc-200 bg-zinc-50 flex flex-wrap gap-2 items-end"
+        >
+          {isInstallByTab ? (
+            <>
+              <div className="w-28">
+                <label className="block text-[11px] font-medium text-zinc-600 mb-1">
+                  Staff ID
+                </label>
+                <input
+                  type="text"
+                  value={newStaffId}
+                  onChange={(e) => setNewStaffId(e.target.value)}
+                  placeholder="e.g. 27082"
+                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                />
+              </div>
+              <div className="flex-1 min-w-[160px]">
+                <label className="block text-[11px] font-medium text-zinc-600 mb-1">
+                  Name <span className="text-red-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={newStaffName}
+                  onChange={(e) => setNewStaffName(e.target.value)}
+                  placeholder="Staff Name"
+                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                />
+              </div>
+              <div className="w-28">
+                <label className="block text-[11px] font-medium text-zinc-600 mb-1">
+                  BRANCH CODE
+                </label>
+                <input
+                  type="text"
+                  value={newBranchCode}
+                  onChange={(e) => setNewBranchCode(e.target.value)}
+                  placeholder="e.g. 123"
+                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                />
+              </div>
+              <div className="flex-1 min-w-[160px]">
+                <label className="block text-[11px] font-medium text-zinc-600 mb-1">
+                  BRANCHES NAME
+                </label>
+                <input
+                  type="text"
+                  value={newBranchName}
+                  onChange={(e) => setNewBranchName(e.target.value)}
+                  placeholder="Branch Name"
+                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                />
+              </div>
+            </>
+          ) : (
+            <input
+              type="text"
+              value={newItem}
+              onChange={(e) => setNewItem(e.target.value)}
+              placeholder={`Add new ${activeDef.label} option...`}
+              className="flex-1 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+            />
+          )}
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 whitespace-nowrap transition-colors"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add {isInstallByTab ? 'Entry' : 'Item'}
+          </button>
+        </form>
+
+        {/* Search bar for long lists */}
+        {currentItems.length > 15 && (
+          <div className="px-6 py-2.5 border-b border-zinc-100 bg-white flex items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="h-3.5 w-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={listSearch}
+                onChange={(e) => setListSearch(e.target.value)}
+                placeholder="Filter by Staff ID, Name, BRANCH CODE, BRANCHES NAME..."
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-full border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              />
+            </div>
+            <span className="text-xs text-[#52525b] tabular-nums">
+              {filteredItemsWithIndex.length} of {currentItems.length}
+            </span>
+          </div>
+        )}
+
+        {isInstallByTab ? (
+          <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="sticky top-0 bg-zinc-50 border-b border-zinc-200 text-zinc-600 font-semibold z-10">
+                <tr>
+                  <th className="py-2.5 px-4 w-12">No.</th>
+                  <th className="py-2.5 px-3 whitespace-nowrap">Staff ID</th>
+                  <th className="py-2.5 px-3 whitespace-nowrap">Name</th>
+                  <th className="py-2.5 px-3 whitespace-nowrap">BRANCH CODE</th>
+                  <th className="py-2.5 px-3 whitespace-nowrap">BRANCHES NAME</th>
+                  <th className="py-2.5 px-4 text-right whitespace-nowrap">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100">
+                {filteredItemsWithIndex.map(({ item, idx }) => {
+                  const isEditing = editingIndex === idx;
+                  const parsedStaff = parseInstallByEntry(item);
+                  return (
+                    <tr
+                      key={`${activeKey}-${idx}-${item}`}
+                      className="hover:bg-zinc-50 transition-colors"
+                    >
+                      <td className="py-2.5 px-4 tabular-nums text-zinc-400">{idx + 1}.</td>
+                      {isEditing ? (
+                        <>
+                          <td className="py-2 px-3">
+                            <input
+                              type="text"
+                              value={editStaffId}
+                              onChange={(e) => setEditStaffId(e.target.value)}
+                              placeholder="Staff ID"
+                              className="w-24 rounded-lg border border-[#2d5c86] px-2.5 py-1 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                            />
+                          </td>
+                          <td className="py-2 px-3">
+                            <input
+                              type="text"
+                              value={editStaffName}
+                              onChange={(e) => setEditStaffName(e.target.value)}
+                              placeholder="Name"
+                              className="w-full min-w-[140px] rounded-lg border border-[#2d5c86] px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                              autoFocus
+                            />
+                          </td>
+                          <td className="py-2 px-3">
+                            <input
+                              type="text"
+                              value={editBranchCode}
+                              onChange={(e) => setEditBranchCode(e.target.value)}
+                              placeholder="BRANCH CODE"
+                              className="w-24 rounded-lg border border-[#2d5c86] px-2.5 py-1 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                            />
+                          </td>
+                          <td className="py-2 px-3">
+                            <input
+                              type="text"
+                              value={editBranchName}
+                              onChange={(e) => setEditBranchName(e.target.value)}
+                              placeholder="BRANCHES NAME"
+                              className="w-full min-w-[150px] rounded-lg border border-[#2d5c86] px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                            />
+                          </td>
+                          <td className="py-2 px-4 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => handleSaveEdit(idx)}
+                                className="p-1.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
+                                aria-label="Save item"
+                              >
+                                <Check className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingIndex(null)}
+                                className="p-1.5 rounded-full bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                                aria-label="Cancel edit"
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">
+                            {parsedStaff.staffId || '—'}
+                          </td>
+                          <td className="py-2.5 px-3 text-sm font-medium text-[#111111] whitespace-nowrap">
+                            {parsedStaff.name}
+                          </td>
+                          <td className="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">
+                            {parsedStaff.branchCode || '—'}
+                          </td>
+                          <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">
+                            {parsedStaff.branchName || '—'}
+                          </td>
+                          <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingIndex(idx);
+                                  setEditStaffId(parsedStaff.staffId);
+                                  setEditStaffName(parsedStaff.name);
+                                  setEditBranchCode(parsedStaff.branchCode);
+                                  setEditBranchName(parsedStaff.branchName);
+                                }}
+                                className="p-1.5 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100"
+                                title="Edit item"
+                                aria-label={`Edit ${parsedStaff.name}`}
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRemove(idx)}
+                                className="p-1.5 rounded-full text-zinc-500 hover:text-red-700 hover:bg-red-50"
+                                title="Remove item"
+                                aria-label={`Remove ${parsedStaff.name}`}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="divide-y divide-zinc-100 max-h-[600px] overflow-y-auto">
+            {filteredItemsWithIndex.map(({ item, idx }) => {
+              const isEditing = editingIndex === idx;
+              return (
+                <div
+                  key={`${activeKey}-${idx}-${item}`}
+                  className="px-6 py-2.5 flex items-center justify-between gap-3 hover:bg-zinc-50 transition-colors"
+                >
+                  {isEditing ? (
+                    <div className="flex-1 flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        value={editingValue}
+                        onChange={(e) => setEditingValue(e.target.value)}
+                        className="flex-1 rounded-lg border border-[#2d5c86] px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                        autoFocus
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleSaveEdit(idx)}
+                        className="p-1.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
+                        aria-label="Save item"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingIndex(null)}
+                        className="p-1.5 rounded-full bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                        aria-label="Cancel edit"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="text-xs tabular-nums text-zinc-400 w-7 shrink-0">
+                          {idx + 1}.
+                        </span>
+                        <span className="text-sm font-medium text-[#111111] truncate">
+                          {item}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingIndex(idx);
+                            setEditingValue(item);
+                          }}
+                          className="p-1.5 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100"
+                          title="Edit item"
+                          aria-label={`Edit ${item}`}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemove(idx)}
+                          className="p-1.5 rounded-full text-zinc-500 hover:text-red-700 hover:bg-red-50"
+                          title="Remove item"
+                          aria-label={`Remove ${item}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

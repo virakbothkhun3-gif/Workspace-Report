@@ -1,0 +1,274 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email == 'virakbothkhun3@gmail.com';
+    }
+
+    function isWorkspaceMember(workspaceId) {
+      return isVerifiedUser() && (
+        isAdmin() ||
+        exists(/databases/$(database)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid))
+      );
+    }
+
+    // Validation Blueprints
+    function isValidWorkspace(data) {
+      return data.keys().hasAll(['name', 'ownerId', 'seeded', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'ownerId', 'seeded', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.seeded is bool &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidMember(data, memberId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'joinedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'joinedAt']) &&
+        data.uid is string && data.uid == memberId && isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.displayName is string && data.displayName.size() <= 120 &&
+        data.role is string && data.role in ['admin', 'member'] &&
+        data.joinedAt == request.time;
+    }
+
+    function isValidUatTerminal(data) {
+      return data.keys().hasAll([
+          'no', 'serialNumber', 'mid', 'terminalType', 'terminalName',
+          'systemName', 'posTestStatus', 'posType', 'testingReason',
+          'integrationMethod', 'installDate', 'returnDate', 'installBy',
+          'branchCode', 'branchName', 'telegramGroup', 'remarks', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'no', 'serialNumber', 'mid', 'terminalType', 'terminalName',
+          'systemName', 'posTestStatus', 'posType', 'testingReason',
+          'integrationMethod', 'installDate', 'returnDate', 'installBy',
+          'branchCode', 'branchName', 'telegramGroup', 'remarks', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.no is number && data.no >= 0 &&
+        data.serialNumber is string && data.serialNumber.size() >= 1 && data.serialNumber.size() <= 80 &&
+        data.mid is string && data.mid.size() <= 80 &&
+        data.terminalType is string && data.terminalType.size() >= 1 && data.terminalType.size() <= 80 &&
+        data.terminalName is string && data.terminalName.size() >= 1 && data.terminalName.size() <= 160 &&
+        data.systemName is string && data.systemName.size() <= 120 &&
+        data.posTestStatus is string && data.posTestStatus.size() <= 80 &&
+        data.posType is string && data.posType.size() <= 80 &&
+        data.testingReason is string && data.testingReason.size() <= 240 &&
+        data.integrationMethod is string && data.integrationMethod.size() <= 100 &&
+        data.installDate is string && data.installDate.size() <= 20 &&
+        data.returnDate is string && data.returnDate.size() <= 20 &&
+        data.installBy is string && data.installBy.size() <= 100 &&
+        data.branchCode is string && data.branchCode.size() <= 40 &&
+        data.branchName is string && data.branchName.size() <= 120 &&
+        data.telegramGroup is string && data.telegramGroup.size() <= 120 &&
+        data.remarks is string && data.remarks.size() <= 500 &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidLiveTerminal(data) {
+      return data.keys().hasAll([
+          'no', 'month', 'posType', 'outletName', 'address', 'mid', 'tid',
+          'location', 'serviceType', 'merchantType', 'systemCompany',
+          'status', 'integratedDate', 'installerName', 'branchCode', 'branchName',
+          'groupTelegram', 'remark', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'no', 'month', 'posType', 'outletName', 'address', 'mid', 'tid',
+          'location', 'serviceType', 'merchantType', 'systemCompany',
+          'status', 'integratedDate', 'installerName', 'branchCode', 'branchName',
+          'groupTelegram', 'remark', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.no is number && data.no >= 0 &&
+        data.month is string && data.month.size() <= 30 &&
+        data.posType is string && data.posType.size() >= 1 && data.posType.size() <= 80 &&
+        data.outletName is string && data.outletName.size() >= 1 && data.outletName.size() <= 180 &&
+        data.address is string && data.address.size() <= 240 &&
+        data.mid is string && data.mid.size() <= 80 &&
+        data.tid is string && data.tid.size() >= 1 && data.tid.size() <= 80 &&
+        data.location is string && data.location.size() <= 80 &&
+        data.serviceType is string && data.serviceType.size() <= 80 &&
+        data.merchantType is string && data.merchantType.size() <= 100 &&
+        data.systemCompany is string && data.systemCompany.size() <= 120 &&
+        data.status is string && data.status.size() >= 1 && data.status.size() <= 30 &&
+        data.integratedDate is string && data.integratedDate.size() <= 20 &&
+        data.installerName is string && data.installerName.size() <= 100 &&
+        data.branchCode is string && data.branchCode.size() <= 40 &&
+        data.branchName is string && data.branchName.size() <= 120 &&
+        data.groupTelegram is string && data.groupTelegram.size() <= 120 &&
+        data.remark is string && data.remark.size() <= 500 &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidVendorInfo(data) {
+      return data.keys().hasAll([
+          'vendorName', 'qd6Support', 'q2ProSupport', 'readinessStatus',
+          'contactPerson', 'contactNumber', 'terminalSupport',
+          'integrationMethod', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'vendorName', 'qd6Support', 'q2ProSupport', 'readinessStatus',
+          'contactPerson', 'contactNumber', 'terminalSupport',
+          'integrationMethod', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.vendorName is string && data.vendorName.size() >= 1 && data.vendorName.size() <= 120 &&
+        data.qd6Support is string && data.qd6Support.size() <= 40 &&
+        data.q2ProSupport is string && data.q2ProSupport.size() <= 40 &&
+        data.readinessStatus is string && data.readinessStatus.size() <= 40 &&
+        data.contactPerson is string && data.contactPerson.size() <= 120 &&
+        data.contactNumber is string && data.contactNumber.size() <= 60 &&
+        data.terminalSupport is string && data.terminalSupport.size() <= 160 &&
+        data.integrationMethod is string && data.integrationMethod.size() <= 100 &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidMasterList(data, listKey) {
+      return data.keys().hasAll(['key', 'items', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['key', 'items', 'updatedBy', 'updatedAt']) &&
+        data.key is string && data.key == listKey && data.key.size() >= 1 && data.key.size() <= 40 &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 500 &&
+        data.items[0] is string && data.items[0].size() <= 160 &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128 &&
+        data.updatedAt == request.time;
+    }
+
+    // Workspace Root
+    match /workspaces/{workspaceId} {
+      allow get: if isValidId(workspaceId) && isVerifiedUser();
+      allow list: if isAdmin();
+      allow create: if isValidId(workspaceId) && isVerifiedUser() &&
+        isValidWorkspace(incoming()) &&
+        incoming().ownerId == request.auth.uid;
+      allow update: if isValidId(workspaceId) && isWorkspaceMember(workspaceId) &&
+        isValidWorkspace(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'updatedAt', 'name']);
+      allow delete: if isValidId(workspaceId) && isAdmin();
+
+      // Workspace Members
+      match /members/{memberId} {
+        allow get: if isValidId(workspaceId) && isValidId(memberId) && isVerifiedUser() &&
+          (request.auth.uid == memberId || isAdmin());
+        allow list: if isValidId(workspaceId) && isAdmin();
+        allow create: if isValidId(workspaceId) && isValidId(memberId) && isVerifiedUser() &&
+          memberId == request.auth.uid &&
+          isValidMember(incoming(), memberId) &&
+          (incoming().role == 'member' || isAdmin());
+        allow update: if isValidId(workspaceId) && isValidId(memberId) && isAdmin() &&
+          isValidMember(incoming(), memberId) &&
+          incoming().uid == existing().uid &&
+          incoming().joinedAt == existing().joinedAt;
+        allow delete: if isValidId(workspaceId) && isValidId(memberId) && isAdmin();
+      }
+
+      // 1. POS UAT Collection
+      match /pos_uat/{uatId} {
+        allow get: if isValidId(workspaceId) && isValidId(uatId) && isWorkspaceMember(workspaceId);
+        allow list: if isValidId(workspaceId) && isWorkspaceMember(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(uatId) && isWorkspaceMember(workspaceId) &&
+          isValidUatTerminal(incoming());
+        allow update: if isValidId(workspaceId) && isValidId(uatId) && isWorkspaceMember(workspaceId) &&
+          isValidUatTerminal(incoming()) &&
+          incoming().no == existing().no && (
+            isAdmin() ||
+            (
+              existing().returnDate == '' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['returnDate', 'posTestStatus', 'remarks', 'updatedBy', 'updatedAt'])
+            ) ||
+            (
+              existing().returnDate == '' &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'serialNumber', 'mid', 'terminalType', 'terminalName', 'systemName',
+                'posTestStatus', 'posType', 'testingReason', 'integrationMethod',
+                'installDate', 'returnDate', 'installBy', 'branchCode', 'branchName',
+                'telegramGroup', 'remarks', 'updatedBy', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(workspaceId) && isValidId(uatId) && isWorkspaceMember(workspaceId);
+      }
+
+      // 2. Integration (Live Terminals) Collection
+      match /integration/{liveId} {
+        allow get: if isValidId(workspaceId) && isValidId(liveId) && isWorkspaceMember(workspaceId);
+        allow list: if isValidId(workspaceId) && isWorkspaceMember(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(liveId) && isWorkspaceMember(workspaceId) &&
+          isValidLiveTerminal(incoming());
+        allow update: if isValidId(workspaceId) && isValidId(liveId) && isWorkspaceMember(workspaceId) &&
+          isValidLiveTerminal(incoming()) &&
+          incoming().no == existing().no && (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'month', 'posType', 'outletName', 'address', 'mid', 'tid',
+              'location', 'serviceType', 'merchantType', 'systemCompany',
+              'status', 'accountName', 'integratedDate', 'installerName',
+              'branchCode', 'branchName', 'groupTelegram',
+              'remark', 'updatedBy', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(workspaceId) && isValidId(liveId) && isWorkspaceMember(workspaceId);
+      }
+
+      // 3. Vendor Information Collection
+      match /vendor_information/{vendorId} {
+        allow get: if isValidId(workspaceId) && isValidId(vendorId) && isWorkspaceMember(workspaceId);
+        allow list: if isValidId(workspaceId) && isWorkspaceMember(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(vendorId) && isWorkspaceMember(workspaceId) &&
+          isValidVendorInfo(incoming());
+        allow update: if isValidId(workspaceId) && isValidId(vendorId) && isWorkspaceMember(workspaceId) &&
+          isValidVendorInfo(incoming()) && (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'vendorName', 'qd6Support', 'q2ProSupport', 'readinessStatus',
+              'contactPerson', 'contactNumber', 'terminalSupport',
+              'integrationMethod', 'updatedBy', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(workspaceId) && isValidId(vendorId) && isWorkspaceMember(workspaceId);
+      }
+
+      // 4. Master Lists Collection
+      match /master_lists/{listKey} {
+        allow get: if isValidId(workspaceId) && isValidId(listKey) && isWorkspaceMember(workspaceId);
+        allow list: if isValidId(workspaceId) && isWorkspaceMember(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(listKey) && isWorkspaceMember(workspaceId) &&
+          isValidMasterList(incoming(), listKey);
+        allow update: if isValidId(workspaceId) && isValidId(listKey) && isWorkspaceMember(workspaceId) &&
+          isValidMasterList(incoming(), listKey) &&
+          incoming().key == existing().key &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['items', 'updatedBy', 'updatedAt']);
+        allow delete: if isValidId(workspaceId) && isValidId(listKey) && isWorkspaceMember(workspaceId);
+      }
+    }
+  }
+}

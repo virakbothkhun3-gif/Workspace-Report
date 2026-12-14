@@ -1,0 +1,192 @@
+{
+  "entities": {
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Shared POS Operations workspace metadata and seeding sentinel.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seeded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerId", "seeded", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "Authorized team member profile within a workspace.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "member"], "maxLength": 20 },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "joinedAt"]
+    },
+    "UatTerminal": {
+      "title": "UatTerminal",
+      "description": "POS UAT testing device record from the POS UAT sheet.",
+      "type": "object",
+      "properties": {
+        "no": { "type": "number" },
+        "serialNumber": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "mid": { "type": "string", "maxLength": 80 },
+        "terminalType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "terminalName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "systemName": { "type": "string", "maxLength": 120 },
+        "posTestStatus": { "type": "string", "maxLength": 80 },
+        "posType": { "type": "string", "maxLength": 80 },
+        "testingReason": { "type": "string", "maxLength": 240 },
+        "integrationMethod": { "type": "string", "maxLength": 100 },
+        "installDate": { "type": "string", "maxLength": 20 },
+        "returnDate": { "type": "string", "maxLength": 20 },
+        "installBy": { "type": "string", "maxLength": 100 },
+        "branchCode": { "type": "string", "maxLength": 40 },
+        "branchName": { "type": "string", "maxLength": 120 },
+        "telegramGroup": { "type": "string", "maxLength": 120 },
+        "remarks": { "type": "string", "maxLength": 500 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "no",
+        "serialNumber",
+        "mid",
+        "terminalType",
+        "terminalName",
+        "systemName",
+        "posTestStatus",
+        "posType",
+        "testingReason",
+        "integrationMethod",
+        "installDate",
+        "returnDate",
+        "installBy",
+        "branchCode",
+        "branchName",
+        "telegramGroup",
+        "remarks",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "LiveTerminal": {
+      "title": "LiveTerminal",
+      "description": "Live deployed POS terminal record from the Integration sheet.",
+      "type": "object",
+      "properties": {
+        "no": { "type": "number" },
+        "month": { "type": "string", "maxLength": 30 },
+        "posType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "outletName": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "address": { "type": "string", "maxLength": 240 },
+        "mid": { "type": "string", "maxLength": 80 },
+        "tid": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 80 },
+        "serviceType": { "type": "string", "maxLength": 80 },
+        "merchantType": { "type": "string", "maxLength": 100 },
+        "systemCompany": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "integratedDate": { "type": "string", "maxLength": 20 },
+        "installerName": { "type": "string", "maxLength": 100 },
+        "branchCode": { "type": "string", "maxLength": 40 },
+        "branchName": { "type": "string", "maxLength": 120 },
+        "groupTelegram": { "type": "string", "maxLength": 120 },
+        "remark": { "type": "string", "maxLength": 500 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "no",
+        "month",
+        "posType",
+        "outletName",
+        "address",
+        "mid",
+        "tid",
+        "location",
+        "serviceType",
+        "merchantType",
+        "systemCompany",
+        "status",
+        "integratedDate",
+        "installerName",
+        "branchCode",
+        "branchName",
+        "groupTelegram",
+        "remark",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "VendorInfo": {
+      "title": "VendorInfo",
+      "description": "POS vendor compatibility and contact record from Vendor Information sheet.",
+      "type": "object",
+      "properties": {
+        "vendorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "qd6Support": { "type": "string", "maxLength": 40 },
+        "q2ProSupport": { "type": "string", "maxLength": 40 },
+        "readinessStatus": { "type": "string", "maxLength": 40 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "contactNumber": { "type": "string", "maxLength": 60 },
+        "terminalSupport": { "type": "string", "maxLength": 160 },
+        "integrationMethod": { "type": "string", "maxLength": 100 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "vendorName",
+        "qd6Support",
+        "q2ProSupport",
+        "readinessStatus",
+        "contactPerson",
+        "contactNumber",
+        "terminalSupport",
+        "integrationMethod",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "MasterListDoc": {
+      "title": "MasterListDoc",
+      "description": "Standardized dropdown list values from the List sheet.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "items": { "type": "array", "maxLength": 500 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "items", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Workspace root document and seeding sentinel."
+    },
+    "/workspaces/{workspaceId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Authorized team members for the workspace."
+    },
+    "/workspaces/{workspaceId}/pos_uat/{uatId}": {
+      "schema": { "$ref": "#/entities/UatTerminal" },
+      "description": "POS UAT testing device records synced in real time."
+    },
+    "/workspaces/{workspaceId}/integration/{liveId}": {
+      "schema": { "$ref": "#/entities/LiveTerminal" },
+      "description": "Live deployed POS terminals synced in real time."
+    },
+    "/workspaces/{workspaceId}/vendor_information/{vendorId}": {
+      "schema": { "$ref": "#/entities/VendorInfo" },
+      "description": "POS vendor compatibility matrix synced in real time."
+    },
+    "/workspaces/{workspaceId}/master_lists/{listKey}": {
+      "schema": { "$ref": "#/entities/MasterListDoc" },
+      "description": "Master dropdown lists synced in real time."
+    }
+  }
+}
