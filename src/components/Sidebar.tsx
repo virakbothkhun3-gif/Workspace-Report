@@ -91,31 +91,31 @@ export function Sidebar({
           <div className="flex items-center gap-2.5 min-w-0">
             {logoFailed ? (
               <div className="h-8 w-8 rounded-lg bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
-                OW
+                PS
               </div>
             ) : (
               <img
                 src={WEBAPP_LOGO_URL}
-                alt="Operation Workspace logo"
+                alt="POS Stock Report logo"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoFailed(true)}
                 className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
               />
             )}
-            <span className="font-semibold text-white tracking-[-0.02em] truncate whitespace-nowrap">
-              Operation Workspace
+            <span className="text-sm font-semibold text-white tracking-[-0.02em] whitespace-nowrap">
+              POS Stock Report
             </span>
           </div>
         )}
         {collapsed && !isMobile &&
           (logoFailed ? (
             <div className="h-8 w-8 rounded-lg bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
-              OW
+              PS
             </div>
           ) : (
             <img
               src={WEBAPP_LOGO_URL}
-              alt="Operation Workspace logo"
+              alt="POS Stock Report logo"
               referrerPolicy="no-referrer"
               onError={() => setLogoFailed(true)}
               className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
@@ -172,7 +172,7 @@ export function Sidebar({
                   }`}
                 />
                 {(!collapsed || isMobile) && (
-                  <span className="truncate">{item.label}</span>
+                  <span className="whitespace-nowrap">{item.label}</span>
                 )}
               </span>
               {(!collapsed || isMobile) && item.count !== undefined && (
@@ -218,7 +218,7 @@ export function Sidebar({
       {/* Desktop collapsible sidebar */}
       <aside
         className={`hidden lg:block shrink-0 transition-[width] duration-200 ease-out bg-[#000000] ${
-          collapsed ? 'w-[72px]' : 'w-[252px]'
+          collapsed ? 'w-[72px]' : 'w-[264px]'
         }`}
       >
         <div className="sticky top-0 h-screen">{renderContent(false)}</div>
