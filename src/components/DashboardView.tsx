@@ -252,9 +252,9 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate('live')}
-                className="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-medium transition-colors"
+                className="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs sm:text-sm font-semibold transition-colors"
               >
-                Inspect Live Terminals
+                <span className="uiverse-btn-shine">Inspect Live Terminals</span>
               </button>
             </div>
           </div>

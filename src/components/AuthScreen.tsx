@@ -100,7 +100,7 @@ export function AuthScreen({
               />
             )}
             <div className="min-w-0">
-              <h1 className="text-lg font-semibold text-white tracking-[-0.02em] leading-tight">
+              <h1 className="text-lg font-semibold tracking-[-0.02em] leading-tight uiverse-btn-shine">
                 Operation Workspace
               </h1>
               <p className="text-xs text-white/80 mt-0.5">
