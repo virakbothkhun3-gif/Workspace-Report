@@ -679,7 +679,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#000000] text-zinc-900">
+    <div className="min-h-screen flex bg-[#10243a] text-zinc-900">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={(sec) => {
@@ -701,13 +701,13 @@ export default function App() {
         counts={counts}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col bg-[#000000]">
-        {/* Top Obsidian Announcement Bar */}
-        <div className="bg-[#000000] text-white px-4 py-2.5 flex items-center justify-center gap-3 text-xs sm:text-sm font-medium">
+      <div className="flex-1 min-w-0 flex flex-col shell-navy-mesh">
+        {/* Top Slate-Navy Announcement Bar */}
+        <div className="text-white px-4 py-2.5 flex items-center justify-center gap-3 text-xs sm:text-sm font-medium">
           <span className="bronze-gradient-text text-base sm:text-lg font-extrabold tracking-[-0.04em] shrink-0">
             POS Ops
           </span>
-          <span className="text-zinc-200 truncate">
+          <span className="text-white/90 truncate">
             {uatOverdueCount > 0
               ? `${uatOverdueCount} UAT units pending > 1 year · ${counts.liveTotal.toLocaleString()} live terminals synced`
               : `${counts.liveTotal.toLocaleString()} live terminals · ${counts.vendorsTotal} integrated partners`}
@@ -721,7 +721,7 @@ export default function App() {
             }
             aria-label={uatOverdueCount > 0 ? 'Inspect overdue UAT units' : 'Inspect live terminals'}
             title={uatOverdueCount > 0 ? 'Inspect overdue UAT units' : 'Inspect live terminals'}
-            className="w-6 h-6 rounded-full bg-[#2c2c2e] text-white hover:bg-zinc-700 inline-flex items-center justify-center transition-colors shrink-0"
+            className="w-6 h-6 rounded-full bg-white/15 text-white hover:bg-white/25 inline-flex items-center justify-center transition-colors shrink-0"
           >
             <ArrowRight className="h-3.5 w-3.5" />
           </button>

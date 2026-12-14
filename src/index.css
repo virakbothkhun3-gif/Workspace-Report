@@ -10,7 +10,7 @@
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #000000;
+    background-color: #10243a;
     color: #0f0f0f;
   }
 
@@ -35,6 +35,17 @@
     radial-gradient(circle at 85% 25%, rgba(212, 209, 214, 0.88) 0%, transparent 60%),
     radial-gradient(circle at 80% 75%, rgba(196, 198, 204, 0.82) 0%, transparent 55%),
     radial-gradient(circle at 20% 85%, rgba(132, 160, 180, 0.82) 0%, transparent 52%);
+}
+
+/* Matching Slate-Navy Shell Gradient for Sidebar & Top Bar */
+.shell-navy-mesh {
+  background-color: #5b6a7a;
+  background-image:
+    linear-gradient(150deg, rgba(16, 36, 58, 0.82) 0%, rgba(16, 36, 58, 0.68) 55%, rgba(16, 36, 58, 0.58) 100%),
+    radial-gradient(circle at 15% 45%, rgba(45, 92, 134, 0.92) 0%, transparent 60%),
+    radial-gradient(circle at 88% 22%, rgba(212, 209, 214, 0.42) 0%, transparent 58%),
+    radial-gradient(circle at 82% 76%, rgba(196, 198, 204, 0.38) 0%, transparent 55%),
+    radial-gradient(circle at 20% 86%, rgba(132, 160, 180, 0.65) 0%, transparent 55%);
 }
 
 /* Warm Copper-Bronze Brand Gradient */

@@ -94,10 +94,10 @@ export function Sidebar({
   ];
 
   const renderContent = (isMobile: boolean) => (
-    <div className="flex h-full flex-col bg-[#000000] text-white border-r border-white/10 select-none">
+    <div className="flex h-full flex-col shell-navy-mesh text-white border-r border-white/15 select-none">
       {/* Brand header */}
       <div
-        className={`flex items-center h-16 px-4 border-b border-white/10 ${
+        className={`flex items-center h-16 px-4 border-b border-white/15 ${
           collapsed && !isMobile ? 'justify-center' : 'justify-between'
         }`}
       >
@@ -139,7 +139,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onCloseMobile}
-            className="p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors"
             aria-label="Close navigation menu"
           >
             <X className="h-4 w-4" />
@@ -148,7 +148,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onToggleCollapse}
-            className={`p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors ${
+            className={`p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors ${
               collapsed ? 'hidden' : ''
             }`}
             aria-label="Collapse sidebar"
@@ -175,14 +175,14 @@ export function Sidebar({
               title={collapsed && !isMobile ? `${item.label} (${item.sheetHint})` : undefined}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
                 isActive
-                  ? 'bg-white text-[#111111] shadow-sm'
-                  : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+                  ? 'bg-white text-[#10243a] shadow-sm'
+                  : 'text-white/85 hover:bg-white/15 hover:text-white'
               } ${collapsed && !isMobile ? 'justify-center px-2' : 'justify-between'}`}
             >
               <span className="flex items-center gap-3 min-w-0">
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    isActive ? 'text-[#111111]' : 'text-zinc-400'
+                    isActive ? 'text-[#10243a]' : 'text-white/70'
                   }`}
                 />
                 {(!collapsed || isMobile) && (
@@ -192,7 +192,7 @@ export function Sidebar({
               {(!collapsed || isMobile) && item.count !== undefined && (
                 <span
                   className={`text-xs tabular-nums font-medium ${
-                    isActive ? 'text-zinc-600' : 'text-zinc-400'
+                    isActive ? 'text-[#2d5c86]' : 'text-white/65'
                   }`}
                 >
                   {item.count.toLocaleString()}
@@ -205,11 +205,11 @@ export function Sidebar({
 
       {/* Expand button when collapsed on desktop */}
       {collapsed && !isMobile && (
-        <div className="p-3 border-t border-white/10 flex justify-center">
+        <div className="p-3 border-t border-white/15 flex justify-center">
           <button
             type="button"
             onClick={onToggleCollapse}
-            className="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors"
             aria-label="Expand sidebar"
             title="Expand sidebar"
           >
@@ -219,7 +219,7 @@ export function Sidebar({
       )}
 
       {(!collapsed || isMobile) && (
-        <div className="px-4 py-3.5 border-t border-white/10 text-xs text-zinc-400 flex items-center justify-between">
+        <div className="px-4 py-3.5 border-t border-white/15 text-xs text-white/75 flex items-center justify-between">
           <span>POS Operations</span>
           <span className="bronze-gradient-text font-bold tracking-tight">Ops</span>
         </div>
@@ -231,7 +231,7 @@ export function Sidebar({
     <>
       {/* Desktop collapsible sidebar */}
       <aside
-        className={`hidden lg:block shrink-0 transition-[width] duration-200 ease-out bg-[#000000] ${
+        className={`hidden lg:block shrink-0 transition-[width] duration-200 ease-out bg-[#10243a] ${
           collapsed ? 'w-[72px]' : 'w-[276px]'
         }`}
       >
