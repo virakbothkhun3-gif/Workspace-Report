@@ -1,17 +1,97 @@
 import 'dotenv/config';
+import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
+import {
+  AuthUser,
+  buildClearSessionCookie,
+  buildSessionCookie,
+  createSessionToken,
+  extractAuthToken,
+  generateRandomSecretHex,
+  generateUserId,
+  hashPassword,
+  isValidEmail,
+  normalizeEmail,
+  StoredAuthUser,
+  toPublicAuthUser,
+  verifyPassword,
+  verifySessionToken,
+} from './shared/authCrypto.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
+const AUTH_STORE_DIR = path.resolve(__dirname, '.data');
+const AUTH_STORE_PATH = path.resolve(AUTH_STORE_DIR, 'auth-users.json');
 
 const TELEGRAM_API_BASE = 'https://api.telegram.org';
 const CHAT_ID_PATTERN = /^(?:-\d{5,20}|\d{5,20}|@[a-zA-Z0-9_]{5,64})$/;
 
 let botUsernameCache: { tokenHash: string; username?: string; expiresAt: number } | null = null;
+const ephemeralSessionSecret = generateRandomSecretHex(32);
+
+function getSessionSecret(): string {
+  const configured = sanitizeText(process.env.SESSION_SECRET, 256);
+  return configured.length >= 16 ? configured : ephemeralSessionSecret;
+}
+
+function isSecureRequest(req: Request): boolean {
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  const proto = Array.isArray(forwardedProto) ? forwardedProto[0] : forwardedProto;
+  return req.secure || proto === 'https';
+}
+
+function readAuthUsers(): Record<string, StoredAuthUser> {
+  try {
+    if (!fs.existsSync(AUTH_STORE_PATH)) return {};
+    const raw = fs.readFileSync(AUTH_STORE_PATH, 'utf8');
+    const parsed = JSON.parse(raw) as Record<string, StoredAuthUser>;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeAuthUsers(users: Record<string, StoredAuthUser>): void {
+  fs.mkdirSync(AUTH_STORE_DIR, { recursive: true, mode: 0o700 });
+  fs.writeFileSync(AUTH_STORE_PATH, JSON.stringify(users, null, 2), { mode: 0o600 });
+}
+
+async function getAuthenticatedUser(req: Request): Promise<AuthUser | null> {
+  const authHeader = Array.isArray(req.headers.authorization)
+    ? req.headers.authorization[0]
+    : req.headers.authorization;
+  const cookieHeader = Array.isArray(req.headers.cookie)
+    ? req.headers.cookie[0]
+    : req.headers.cookie;
+  const token = extractAuthToken(authHeader, cookieHeader);
+  if (!token) return null;
+
+  const payload = await verifySessionToken(token, getSessionSecret());
+  if (!payload) return null;
+
+  const users = readAuthUsers();
+  const stored = users[payload.email];
+  if (!stored || stored.id !== payload.sub) return null;
+  return toPublicAuthUser(stored);
+}
+
+async function requireAuthenticatedUser(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Authentication required. Please sign in.' });
+    return;
+  }
+  res.locals.authUser = user;
+  next();
+}
 
 function verifySameOrigin(req: Request, res: Response, next: NextFunction): void {
   const origin = req.headers.origin;
@@ -307,26 +387,155 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '64kb' }));
 
-  app.get('/api/workspace', (_req: Request, res: Response) => {
+  app.get('/api/auth/session', async (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const user = await getAuthenticatedUser(req);
+    res.json({
+      authenticated: Boolean(user),
+      user,
+      provider: 'local_server',
+      kvConfigured: false,
+    });
+  });
+
+  app.post(
+    '/api/auth/register',
+    verifySameOrigin,
+    requireAjaxHeader,
+    async (req: Request, res: Response) => {
+      res.setHeader('Cache-Control', 'no-store');
+      if (!checkClientRateLimit(`auth-reg:${getClientKey(req)}`, 15)) {
+        res.status(429).json({ error: 'Too many account requests. Please wait a minute.' });
+        return;
+      }
+
+      const body = (req.body || {}) as {
+        name?: unknown;
+        email?: unknown;
+        password?: unknown;
+      };
+      const name = sanitizeText(body.name, 80);
+      const email = normalizeEmail(body.email);
+      const password = typeof body.password === 'string' ? body.password : '';
+
+      if (name.length < 2) {
+        res.status(400).json({ error: 'Full name must be at least 2 characters.' });
+        return;
+      }
+      if (!isValidEmail(email)) {
+        res.status(400).json({ error: 'Enter a valid email address.' });
+        return;
+      }
+      if (password.length < 8 || password.length > 128) {
+        res.status(400).json({ error: 'Password must be between 8 and 128 characters.' });
+        return;
+      }
+
+      const users = readAuthUsers();
+      if (users[email]) {
+        res.status(409).json({ error: 'An account with this email already exists.' });
+        return;
+      }
+
+      const isFirstUser = Object.keys(users).length === 0;
+      const storedUser: StoredAuthUser = {
+        id: generateUserId(),
+        name,
+        email,
+        role: isFirstUser ? 'admin' : 'operator',
+        passwordHash: await hashPassword(password),
+        createdAt: new Date().toISOString(),
+      };
+      users[email] = storedUser;
+      writeAuthUsers(users);
+
+      const publicUser = toPublicAuthUser(storedUser);
+      const token = await createSessionToken(publicUser, getSessionSecret());
+      res.setHeader('Set-Cookie', buildSessionCookie(token, isSecureRequest(req)));
+      res.status(201).json({
+        user: publicUser,
+        token,
+        provider: 'local_server',
+        kvConfigured: false,
+      });
+    }
+  );
+
+  app.post(
+    '/api/auth/login',
+    verifySameOrigin,
+    requireAjaxHeader,
+    async (req: Request, res: Response) => {
+      res.setHeader('Cache-Control', 'no-store');
+      if (!checkClientRateLimit(`auth-login:${getClientKey(req)}`, 20)) {
+        res.status(429).json({ error: 'Too many sign-in attempts. Please wait a minute.' });
+        return;
+      }
+
+      const body = (req.body || {}) as { email?: unknown; password?: unknown };
+      const email = normalizeEmail(body.email);
+      const password = typeof body.password === 'string' ? body.password : '';
+
+      if (!isValidEmail(email) || !password) {
+        res.status(400).json({ error: 'Email and password are required.' });
+        return;
+      }
+
+      const users = readAuthUsers();
+      const storedUser = users[email];
+      if (!storedUser || !(await verifyPassword(password, storedUser.passwordHash))) {
+        res.status(401).json({ error: 'Invalid email or password.' });
+        return;
+      }
+
+      const publicUser = toPublicAuthUser(storedUser);
+      const token = await createSessionToken(publicUser, getSessionSecret());
+      res.setHeader('Set-Cookie', buildSessionCookie(token, isSecureRequest(req)));
+      res.json({
+        user: publicUser,
+        token,
+        provider: 'local_server',
+        kvConfigured: false,
+      });
+    }
+  );
+
+  app.post(
+    '/api/auth/logout',
+    verifySameOrigin,
+    requireAjaxHeader,
+    (req: Request, res: Response) => {
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Set-Cookie', buildClearSessionCookie(isSecureRequest(req)));
+      res.json({ ok: true });
+    }
+  );
+
+  app.get('/api/workspace', requireAuthenticatedUser, (_req: Request, res: Response) => {
     res.json({ enabled: false });
   });
 
-  app.get('/api/telegram/status', async (_req: Request, res: Response) => {
-    const botToken = sanitizeText(process.env.TELEGRAM_BOT_TOKEN, 200);
-    const defaultChatId = sanitizeText(process.env.TELEGRAM_CHAT_ID, 80);
-    const botUsername = botToken ? await resolveBotUsername(botToken) : undefined;
+  app.get(
+    '/api/telegram/status',
+    requireAuthenticatedUser,
+    async (_req: Request, res: Response) => {
+      const botToken = sanitizeText(process.env.TELEGRAM_BOT_TOKEN, 200);
+      const defaultChatId = sanitizeText(process.env.TELEGRAM_CHAT_ID, 80);
+      const botUsername = botToken ? await resolveBotUsername(botToken) : undefined;
 
-    res.json({
-      configured: Boolean(botToken),
-      hasDefaultChatId: CHAT_ID_PATTERN.test(defaultChatId),
-      ...(botUsername ? { botUsername } : {}),
-    });
-  });
+      res.json({
+        configured: Boolean(botToken),
+        hasDefaultChatId: CHAT_ID_PATTERN.test(defaultChatId),
+        ...(botUsername ? { botUsername } : {}),
+      });
+    }
+  );
 
   app.post(
     '/api/telegram/test',
     verifySameOrigin,
     requireAjaxHeader,
+    requireAuthenticatedUser,
     async (req: Request, res: Response) => {
       if (!checkClientRateLimit(getClientKey(req))) {
         res.status(429).json({ error: 'Too many alert requests. Please wait a minute.' });
@@ -384,6 +593,7 @@ async function startServer() {
     '/api/telegram/notify',
     verifySameOrigin,
     requireAjaxHeader,
+    requireAuthenticatedUser,
     async (req: Request, res: Response) => {
       if (!checkClientRateLimit(getClientKey(req))) {
         res.status(429).json({ error: 'Too many alert requests. Please wait a minute.' });

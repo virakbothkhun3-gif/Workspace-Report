@@ -1,3 +1,5 @@
+import { getAuthHeaders } from './authService';
+
 const TELEGRAM_SETTINGS_KEY = 'pos_ops_telegram_alerts_v1';
 
 export interface TelegramAlertSettings {
@@ -127,14 +129,10 @@ export function resolveTargetChatId(
   return isValidTelegramChatId(fallbackChatId) ? fallbackChatId : '';
 }
 
-const REQUEST_HEADERS: Record<string, string> = {
-  'Content-Type': 'application/json',
-  'X-Requested-With': 'XMLHttpRequest',
-};
-
 export async function fetchTelegramStatus(): Promise<TelegramServerStatus> {
   const res = await fetch('/api/telegram/status', {
-    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    credentials: 'same-origin',
+    headers: getAuthHeaders(false),
   });
   if (!res.ok) {
     throw new Error('Unable to check Telegram status.');
@@ -145,7 +143,8 @@ export async function fetchTelegramStatus(): Promise<TelegramServerStatus> {
 export async function sendTelegramTestAlert(chatId: string): Promise<{ chatId: string }> {
   const res = await fetch('/api/telegram/test', {
     method: 'POST',
-    headers: REQUEST_HEADERS,
+    credentials: 'same-origin',
+    headers: getAuthHeaders(true),
     body: JSON.stringify({ chatId: chatId.trim() }),
   });
   const data = (await res.json()) as { ok?: boolean; chatId?: string; error?: string };
@@ -180,7 +179,8 @@ export async function dispatchTelegramAlert(
   try {
     const res = await fetch('/api/telegram/notify', {
       method: 'POST',
-      headers: REQUEST_HEADERS,
+      credentials: 'same-origin',
+      headers: getAuthHeaders(true),
       body: JSON.stringify({
         ...payload,
         ...(targetChatId ? { targetChatId } : {}),

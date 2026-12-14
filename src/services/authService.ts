@@ -1,0 +1,105 @@
+import type { AuthUser } from '../../shared/authCrypto';
+
+export type AuthProviderKind = 'cloudflare_kv' | 'local_server' | 'unconfigured';
+
+export interface AuthSessionResponse {
+  authenticated: boolean;
+  user: AuthUser | null;
+  provider: AuthProviderKind;
+  kvConfigured: boolean;
+}
+
+export interface AuthSuccessResponse {
+  user: AuthUser;
+  token: string;
+  provider: AuthProviderKind;
+  kvConfigured: boolean;
+}
+
+// Keep the Bearer session token strictly in memory (never in localStorage/sessionStorage).
+let memorySessionToken: string | null = null;
+
+export function setMemoryAuthToken(token: string | null): void {
+  memorySessionToken = token && token.trim() ? token.trim() : null;
+}
+
+export function getAuthHeaders(includeJsonContentType = false): Record<string, string> {
+  const headers: Record<string, string> = {
+    'X-Requested-With': 'XMLHttpRequest',
+  };
+  if (includeJsonContentType) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (memorySessionToken) {
+    headers.Authorization = `Bearer ${memorySessionToken}`;
+  }
+  return headers;
+}
+
+export async function fetchAuthSession(): Promise<AuthSessionResponse> {
+  const res = await fetch('/api/auth/session', {
+    method: 'GET',
+    credentials: 'same-origin',
+    headers: getAuthHeaders(false),
+  });
+  if (!res.ok) {
+    return {
+      authenticated: false,
+      user: null,
+      provider: 'unconfigured',
+      kvConfigured: false,
+    };
+  }
+  return (await res.json()) as AuthSessionResponse;
+}
+
+export async function signInAccount(email: string, password: string): Promise<AuthSuccessResponse> {
+  const res = await fetch('/api/auth/login', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: getAuthHeaders(true),
+    body: JSON.stringify({ email, password }),
+  });
+  const data = (await res.json().catch(() => ({}))) as Partial<AuthSuccessResponse> & {
+    error?: string;
+  };
+  if (!res.ok || !data.user || !data.token) {
+    throw new Error(data.error || 'Unable to sign in. Please check your credentials.');
+  }
+  setMemoryAuthToken(data.token);
+  return data as AuthSuccessResponse;
+}
+
+export async function createAccount(
+  name: string,
+  email: string,
+  password: string
+): Promise<AuthSuccessResponse> {
+  const res = await fetch('/api/auth/register', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: getAuthHeaders(true),
+    body: JSON.stringify({ name, email, password }),
+  });
+  const data = (await res.json().catch(() => ({}))) as Partial<AuthSuccessResponse> & {
+    error?: string;
+  };
+  if (!res.ok || !data.user || !data.token) {
+    throw new Error(data.error || 'Unable to create account.');
+  }
+  setMemoryAuthToken(data.token);
+  return data as AuthSuccessResponse;
+}
+
+export async function signOutAccount(): Promise<void> {
+  try {
+    await fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: getAuthHeaders(true),
+      body: JSON.stringify({}),
+    });
+  } finally {
+    setMemoryAuthToken(null);
+  }
+}

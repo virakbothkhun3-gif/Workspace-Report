@@ -1,5 +1,6 @@
 import { PosWorkspaceState } from '../types/pos';
 import { normalizeLiveMonthLabel } from '../utils/uatHelpers';
+import { getAuthHeaders } from './authService';
 
 interface CloudflareWorkspaceGetResponse {
   enabled: boolean;
@@ -27,7 +28,8 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
 export async function fetchCloudflareWorkspace(): Promise<CloudflareWorkspaceGetResponse> {
   try {
     const res = await fetch('/api/workspace', {
-      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      credentials: 'same-origin',
+      headers: getAuthHeaders(false),
     });
     if (!res.ok) {
       return { enabled: false };
@@ -57,10 +59,8 @@ export async function fetchCloudflareWorkspace(): Promise<CloudflareWorkspaceGet
 export async function saveCloudflareWorkspace(state: PosWorkspaceState): Promise<boolean> {
   const res = await fetch('/api/workspace', {
     method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Requested-With': 'XMLHttpRequest',
-    },
+    credentials: 'same-origin',
+    headers: getAuthHeaders(true),
     body: JSON.stringify({ workspace: state }),
   });
   if (!res.ok) {

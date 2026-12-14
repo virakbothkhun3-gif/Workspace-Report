@@ -8,9 +8,11 @@ import {
   FileText,
   LayoutDashboard,
   ListChecks,
+  LogOut,
   Radio,
   X,
 } from 'lucide-react';
+import type { AuthUser } from '../../shared/authCrypto';
 import { NavSection } from '../types/pos';
 
 const WEBAPP_LOGO_URL = '/assets/aistudio/Logo_eb34ec6f.jpg';
@@ -27,6 +29,8 @@ interface SidebarProps {
     liveTotal: number;
     vendorsTotal: number;
   };
+  currentUser: AuthUser;
+  onSignOut: () => void;
 }
 
 export function Sidebar({
@@ -37,7 +41,15 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
   counts,
+  currentUser,
+  onSignOut,
 }: SidebarProps) {
+  const initials = currentUser.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('') || 'OP';
   const [logoFailed, setLogoFailed] = useState(false);
   const navItems: Array<{
     id: NavSection;
@@ -205,7 +217,16 @@ export function Sidebar({
 
       {/* Expand button when collapsed on desktop */}
       {collapsed && !isMobile && (
-        <div className="p-3 border-t border-white/15 flex justify-center">
+        <div className="p-3 border-t border-white/15 flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="p-2 rounded-full text-white/75 hover:text-white hover:bg-white/15 transition-colors"
+            aria-label={`Sign out (${currentUser.email})`}
+            title={`Sign out (${currentUser.name})`}
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
           <button
             type="button"
             onClick={onToggleCollapse}
@@ -219,9 +240,35 @@ export function Sidebar({
       )}
 
       {(!collapsed || isMobile) && (
-        <div className="px-4 py-3.5 border-t border-white/15 text-xs text-white/75 flex items-center justify-between">
-          <span>POS Operations</span>
-          <span className="bronze-gradient-text font-bold tracking-tight">Ops</span>
+        <div className="border-t border-white/15">
+          <div className="px-3.5 py-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="h-8 w-8 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                {initials}
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-white truncate">
+                  {currentUser.name}
+                </div>
+                <div className="text-[11px] text-white/70 truncate">
+                  {currentUser.email}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onSignOut}
+              title="Sign Out"
+              aria-label="Sign Out"
+              className="p-2 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors shrink-0"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="px-4 py-2.5 border-t border-white/10 text-xs text-white/75 flex items-center justify-between">
+            <span>POS Operations</span>
+            <span className="bronze-gradient-text font-bold tracking-tight">Ops</span>
+          </div>
         </div>
       )}
     </div>

@@ -2,11 +2,14 @@ import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from '
 import {
   ArrowRight,
   FileSpreadsheet,
+  LogOut,
   Menu,
   RotateCcw,
   Send,
   Upload,
 } from 'lucide-react';
+import type { AuthUser } from '../shared/authCrypto';
+import { AuthScreen } from './components/AuthScreen';
 import { DashboardView } from './components/DashboardView';
 import { LiveTerminalModal } from './components/LiveTerminalModal';
 import { LiveTerminalsView } from './components/LiveTerminalsView';
@@ -25,6 +28,11 @@ import {
   LEGACY_PLACEHOLDER_BRANCHES,
   shouldUpgradeInstallByToUnified,
 } from './data/staffDirectory';
+import {
+  AuthProviderKind,
+  fetchAuthSession,
+  signOutAccount,
+} from './services/authService';
 import {
   fetchCloudflareWorkspace,
   saveCloudflareWorkspace,
@@ -113,6 +121,10 @@ function loadInitialState(): PosWorkspaceState {
 
 export default function App() {
   const [workspace, setWorkspace] = useState<PosWorkspaceState>(loadInitialState);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authProvider, setAuthProvider] = useState<AuthProviderKind>('local_server');
+  const [kvConfigured, setKvConfigured] = useState(false);
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -167,8 +179,24 @@ export default function App() {
     }
   }, [workspace]);
 
-  // Load Cloudflare KV workspace when bound on Cloudflare Worker
+  // Check Cloudflare / server authentication session on initial load
   useEffect(() => {
+    let cancelled = false;
+    void fetchAuthSession().then((session) => {
+      if (cancelled) return;
+      setAuthProvider(session.provider);
+      setKvConfigured(session.kvConfigured);
+      setAuthUser(session.authenticated ? session.user : null);
+      setAuthChecked(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Load Cloudflare KV workspace when authenticated and bound on Cloudflare Worker
+  useEffect(() => {
+    if (!authUser) return;
     let cancelled = false;
     void fetchCloudflareWorkspace().then((res) => {
       if (cancelled || !res.enabled) return;
@@ -180,11 +208,11 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [authUser]);
 
-  // Debounced sync to Cloudflare KV when enabled and modified
+  // Debounced sync to Cloudflare KV when authenticated, enabled, and modified
   useEffect(() => {
-    if (!cloudflareSyncEnabled || !hasMutatedRef.current) return;
+    if (!authUser || !cloudflareSyncEnabled || !hasMutatedRef.current) return;
     const timer = setTimeout(() => {
       void saveCloudflareWorkspace(workspace).catch((error) => {
         addToast(
@@ -195,7 +223,16 @@ export default function App() {
       });
     }, 800);
     return () => clearTimeout(timer);
-  }, [cloudflareSyncEnabled, workspace, addToast]);
+  }, [authUser, cloudflareSyncEnabled, workspace, addToast]);
+
+  const handleSignOut = useCallback(async () => {
+    await signOutAccount();
+    hasMutatedRef.current = false;
+    setCloudflareSyncEnabled(false);
+    setAuthUser(null);
+    setMobileMenuOpen(false);
+    addToast('info', 'Signed out', 'Your workspace session has been closed.');
+  }, [addToast]);
 
   const counts = useMemo(
     () => ({
@@ -678,6 +715,32 @@ export default function App() {
     [workspace.uatTerminals]
   );
 
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen shell-navy-mesh flex items-center justify-center p-6 text-white">
+        <div className="text-sm font-medium text-white/85">Checking workspace session...</div>
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return (
+      <>
+        <AuthScreen
+          provider={authProvider}
+          kvConfigured={kvConfigured}
+          onAuthenticated={(user, provider, kvReady) => {
+            setAuthUser(user);
+            setAuthProvider(provider);
+            setKvConfigured(kvReady);
+            addToast('success', `Welcome, ${user.name}`, 'Signed in to Operation Workspace.');
+          }}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen flex bg-[#10243a] text-zinc-900">
       <Sidebar
@@ -699,6 +762,8 @@ export default function App() {
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         counts={counts}
+        currentUser={authUser}
+        onSignOut={() => void handleSignOut()}
       />
 
       <div className="flex-1 min-w-0 flex flex-col shell-navy-mesh">
@@ -801,6 +866,15 @@ export default function App() {
               >
                 <FileSpreadsheet className="h-3.5 w-3.5" />
                 Export Workbook
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                title={`Sign out (${authUser.email})`}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Sign Out</span>
               </button>
             </div>
           </header>

@@ -1,3 +1,20 @@
+import {
+  AuthUser,
+  buildClearSessionCookie,
+  buildSessionCookie,
+  createSessionToken,
+  extractAuthToken,
+  generateRandomSecretHex,
+  generateUserId,
+  hashPassword,
+  isValidEmail,
+  normalizeEmail,
+  StoredAuthUser,
+  toPublicAuthUser,
+  verifyPassword,
+  verifySessionToken,
+} from './shared/authCrypto.ts';
+
 interface AssetsFetcher {
   fetch(request: Request): Promise<Response>;
 }
@@ -12,19 +29,92 @@ export interface Env {
   WORKSPACE_KV?: KVNamespaceLike;
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
+  SESSION_SECRET?: string;
 }
 
 const TELEGRAM_API_BASE = 'https://api.telegram.org';
 const CHAT_ID_PATTERN = /^(?:-\d{5,20}|\d{5,20}|@[a-zA-Z0-9_]{5,64})$/;
 const WORKSPACE_KV_KEY = 'pos_workspace_v1';
+const AUTH_SIGNING_KEY_KV = 'auth_signing_key_v1';
+const AUTH_META_KV = 'auth_meta_v1';
+const AUTH_USER_PREFIX = 'auth_user:';
 
 const rateBuckets = new Map<string, number[]>();
+let fallbackWorkerSigningSecret: string | null = null;
 
-function jsonResponse(payload: unknown, status = 200): Response {
+function jsonResponse(
+  payload: unknown,
+  status = 200,
+  extraHeaders?: Record<string, string>
+): Response {
   return new Response(JSON.stringify(payload), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...extraHeaders,
+    },
   });
+}
+
+function isSecureRequest(request: Request): boolean {
+  try {
+    const url = new URL(request.url);
+    return url.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
+  } catch {
+    return request.headers.get('x-forwarded-proto') === 'https';
+  }
+}
+
+async function resolveSessionSecret(env: Env): Promise<string> {
+  const configured = sanitizeText(env.SESSION_SECRET, 256);
+  if (configured.length >= 16) {
+    return configured;
+  }
+  if (env.WORKSPACE_KV) {
+    const existing = await env.WORKSPACE_KV.get(AUTH_SIGNING_KEY_KV);
+    if (existing && existing.length >= 32) {
+      return existing;
+    }
+    const generated = generateRandomSecretHex(32);
+    await env.WORKSPACE_KV.put(AUTH_SIGNING_KEY_KV, generated);
+    return generated;
+  }
+  if (!fallbackWorkerSigningSecret) {
+    fallbackWorkerSigningSecret = generateRandomSecretHex(32);
+  }
+  return fallbackWorkerSigningSecret;
+}
+
+async function getAuthenticatedUser(request: Request, env: Env): Promise<AuthUser | null> {
+  const token = extractAuthToken(
+    request.headers.get('authorization'),
+    request.headers.get('cookie')
+  );
+  if (!token) return null;
+  const secret = await resolveSessionSecret(env);
+  const payload = await verifySessionToken(token, secret);
+  if (!payload) return null;
+
+  if (env.WORKSPACE_KV) {
+    const rawUser = await env.WORKSPACE_KV.get(`${AUTH_USER_PREFIX}${payload.email}`);
+    if (!rawUser) return null;
+    try {
+      const parsed = JSON.parse(rawUser) as StoredAuthUser;
+      if (parsed.id !== payload.sub) return null;
+      return toPublicAuthUser(parsed);
+    } catch {
+      return null;
+    }
+  }
+
+  return {
+    id: payload.sub,
+    name: payload.name,
+    email: payload.email,
+    role: payload.role,
+    createdAt: new Date(payload.iat).toISOString(),
+  };
 }
 
 function verifySameOrigin(request: Request): Response | null {
@@ -283,7 +373,171 @@ export default {
       request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
       'cf-client';
 
+    if (url.pathname === '/api/auth/session' && request.method === 'GET') {
+      const user = await getAuthenticatedUser(request, env);
+      return jsonResponse({
+        authenticated: Boolean(user),
+        user,
+        provider: env.WORKSPACE_KV ? 'cloudflare_kv' : 'unconfigured',
+        kvConfigured: Boolean(env.WORKSPACE_KV),
+      });
+    }
+
+    if (url.pathname === '/api/auth/register' && request.method === 'POST') {
+      const originErr = verifySameOrigin(request);
+      if (originErr) return originErr;
+      const headerErr = requireAjaxHeader(request);
+      if (headerErr) return headerErr;
+      if (!checkRateLimit(`auth-reg:${clientIp}`, 15)) {
+        return jsonResponse({ error: 'Too many account requests. Please wait a minute.' }, 429);
+      }
+      if (!env.WORKSPACE_KV) {
+        return jsonResponse(
+          {
+            error:
+              'Cloudflare WORKSPACE_KV binding is not configured. Bind WORKSPACE_KV in wrangler.jsonc to store workspace accounts.',
+          },
+          503
+        );
+      }
+
+      const body = (await request.json().catch(() => ({}))) as {
+        name?: unknown;
+        email?: unknown;
+        password?: unknown;
+      };
+      const name = sanitizeText(body.name, 80);
+      const email = normalizeEmail(body.email);
+      const password = typeof body.password === 'string' ? body.password : '';
+
+      if (name.length < 2) {
+        return jsonResponse({ error: 'Full name must be at least 2 characters.' }, 400);
+      }
+      if (!isValidEmail(email)) {
+        return jsonResponse({ error: 'Enter a valid email address.' }, 400);
+      }
+      if (password.length < 8 || password.length > 128) {
+        return jsonResponse(
+          { error: 'Password must be between 8 and 128 characters.' },
+          400
+        );
+      }
+
+      const existing = await env.WORKSPACE_KV.get(`${AUTH_USER_PREFIX}${email}`);
+      if (existing) {
+        return jsonResponse({ error: 'An account with this email already exists.' }, 409);
+      }
+
+      let currentUserCount = 0;
+      try {
+        const metaRaw = await env.WORKSPACE_KV.get(AUTH_META_KV);
+        if (metaRaw) {
+          const meta = JSON.parse(metaRaw) as { userCount?: number };
+          if (typeof meta.userCount === 'number' && Number.isFinite(meta.userCount)) {
+            currentUserCount = meta.userCount;
+          }
+        }
+      } catch {
+        currentUserCount = 0;
+      }
+
+      const storedUser: StoredAuthUser = {
+        id: generateUserId(),
+        name,
+        email,
+        role: currentUserCount === 0 ? 'admin' : 'operator',
+        passwordHash: await hashPassword(password),
+        createdAt: new Date().toISOString(),
+      };
+
+      await env.WORKSPACE_KV.put(`${AUTH_USER_PREFIX}${email}`, JSON.stringify(storedUser));
+      await env.WORKSPACE_KV.put(
+        AUTH_META_KV,
+        JSON.stringify({ userCount: currentUserCount + 1 })
+      );
+
+      const publicUser = toPublicAuthUser(storedUser);
+      const secret = await resolveSessionSecret(env);
+      const token = await createSessionToken(publicUser, secret);
+      return jsonResponse(
+        { user: publicUser, token, provider: 'cloudflare_kv', kvConfigured: true },
+        201,
+        { 'Set-Cookie': buildSessionCookie(token, isSecureRequest(request)) }
+      );
+    }
+
+    if (url.pathname === '/api/auth/login' && request.method === 'POST') {
+      const originErr = verifySameOrigin(request);
+      if (originErr) return originErr;
+      const headerErr = requireAjaxHeader(request);
+      if (headerErr) return headerErr;
+      if (!checkRateLimit(`auth-login:${clientIp}`, 20)) {
+        return jsonResponse({ error: 'Too many sign-in attempts. Please wait a minute.' }, 429);
+      }
+      if (!env.WORKSPACE_KV) {
+        return jsonResponse(
+          {
+            error:
+              'Cloudflare WORKSPACE_KV binding is not configured. Bind WORKSPACE_KV in wrangler.jsonc to sign in.',
+          },
+          503
+        );
+      }
+
+      const body = (await request.json().catch(() => ({}))) as {
+        email?: unknown;
+        password?: unknown;
+      };
+      const email = normalizeEmail(body.email);
+      const password = typeof body.password === 'string' ? body.password : '';
+
+      if (!isValidEmail(email) || !password) {
+        return jsonResponse({ error: 'Email and password are required.' }, 400);
+      }
+
+      const rawUser = await env.WORKSPACE_KV.get(`${AUTH_USER_PREFIX}${email}`);
+      if (!rawUser) {
+        return jsonResponse({ error: 'Invalid email or password.' }, 401);
+      }
+
+      let storedUser: StoredAuthUser;
+      try {
+        storedUser = JSON.parse(rawUser) as StoredAuthUser;
+      } catch {
+        return jsonResponse({ error: 'Stored account record is invalid.' }, 500);
+      }
+
+      const passwordOk = await verifyPassword(password, storedUser.passwordHash);
+      if (!passwordOk) {
+        return jsonResponse({ error: 'Invalid email or password.' }, 401);
+      }
+
+      const publicUser = toPublicAuthUser(storedUser);
+      const secret = await resolveSessionSecret(env);
+      const token = await createSessionToken(publicUser, secret);
+      return jsonResponse(
+        { user: publicUser, token, provider: 'cloudflare_kv', kvConfigured: true },
+        200,
+        { 'Set-Cookie': buildSessionCookie(token, isSecureRequest(request)) }
+      );
+    }
+
+    if (url.pathname === '/api/auth/logout' && request.method === 'POST') {
+      const originErr = verifySameOrigin(request);
+      if (originErr) return originErr;
+      const headerErr = requireAjaxHeader(request);
+      if (headerErr) return headerErr;
+      return jsonResponse({ ok: true }, 200, {
+        'Set-Cookie': buildClearSessionCookie(isSecureRequest(request)),
+      });
+    }
+
     if (url.pathname === '/api/workspace') {
+      const authUser = await getAuthenticatedUser(request, env);
+      if (!authUser) {
+        return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
+      }
+
       if (request.method === 'GET') {
         if (!env.WORKSPACE_KV) {
           return jsonResponse({ enabled: false });
@@ -318,7 +572,7 @@ export default {
             return jsonResponse({ error: 'Invalid workspace payload.' }, 400);
           }
           await env.WORKSPACE_KV.put(WORKSPACE_KV_KEY, JSON.stringify(ws));
-          return jsonResponse({ ok: true });
+          return jsonResponse({ ok: true, updatedBy: authUser.email });
         } catch {
           return jsonResponse({ error: 'Failed to save workspace to Cloudflare KV.' }, 500);
         }
@@ -326,6 +580,11 @@ export default {
     }
 
     if (url.pathname === '/api/telegram/status' && request.method === 'GET') {
+      const authUser = await getAuthenticatedUser(request, env);
+      if (!authUser) {
+        return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
+      }
+
       const botToken = sanitizeText(env.TELEGRAM_BOT_TOKEN, 200);
       const defaultChatId = sanitizeText(env.TELEGRAM_CHAT_ID, 80);
       let botUsername: string | undefined;
@@ -361,6 +620,10 @@ export default {
       if (originErr) return originErr;
       const headerErr = requireAjaxHeader(request);
       if (headerErr) return headerErr;
+      const authUser = await getAuthenticatedUser(request, env);
+      if (!authUser) {
+        return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
+      }
       if (!checkRateLimit(clientIp)) {
         return jsonResponse({ error: 'Too many alert requests. Please wait a minute.' }, 429);
       }
@@ -424,6 +687,10 @@ export default {
       if (originErr) return originErr;
       const headerErr = requireAjaxHeader(request);
       if (headerErr) return headerErr;
+      const authUser = await getAuthenticatedUser(request, env);
+      if (!authUser) {
+        return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
+      }
       if (!checkRateLimit(clientIp)) {
         return jsonResponse({ error: 'Too many alert requests. Please wait a minute.' }, 429);
       }
