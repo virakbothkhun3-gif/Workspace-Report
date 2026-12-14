@@ -6,7 +6,7 @@ import {
   formatInstallByLabel,
   parseInstallByEntry,
 } from '../utils/staffEntryHelpers';
-import { getMonthLabelFromIso, getTodayIsoDate } from '../utils/uatHelpers';
+import { getTodayIsoDate, normalizeLiveMonthLabel } from '../utils/uatHelpers';
 import { BranchSelectFields } from './BranchSelectFields';
 
 interface LiveTerminalModalProps {
@@ -163,7 +163,7 @@ export function LiveTerminalModal({
 
     onSave(
       {
-        month: getMonthLabelFromIso(integratedDate.trim()),
+        month: normalizeLiveMonthLabel(undefined, integratedDate.trim()),
         posType: posType.trim(),
         outletName: outletName.trim(),
         address: address.trim(),
@@ -371,6 +371,12 @@ export function LiveTerminalModal({
                   errors.integratedDate ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
                 }`}
               />
+              <p className="mt-1 text-[11px] text-zinc-500">
+                Table Month:{' '}
+                <span className="font-medium text-zinc-700">
+                  {normalizeLiveMonthLabel(undefined, integratedDate) || '—'}
+                </span>
+              </p>
             </div>
 
             <div>

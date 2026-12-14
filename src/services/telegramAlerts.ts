@@ -1,5 +1,3 @@
-import { User } from 'firebase/auth';
-
 const TELEGRAM_SETTINGS_KEY = 'pos_ops_telegram_alerts_v1';
 
 export interface TelegramAlertSettings {
@@ -129,42 +127,25 @@ export function resolveTargetChatId(
   return isValidTelegramChatId(fallbackChatId) ? fallbackChatId : '';
 }
 
-async function getAuthHeaders(user: User | null): Promise<Record<string, string>> {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'X-Requested-With': 'XMLHttpRequest',
-  };
-  if (user) {
-    const token = await user.getIdToken();
-    headers.Authorization = `Bearer ${token}`;
-  }
-  return headers;
-}
+const REQUEST_HEADERS: Record<string, string> = {
+  'Content-Type': 'application/json',
+  'X-Requested-With': 'XMLHttpRequest',
+};
 
-export async function fetchTelegramStatus(user: User | null): Promise<TelegramServerStatus> {
-  const headers: Record<string, string> = {};
-  if (user) {
-    const token = await user.getIdToken();
-    headers.Authorization = `Bearer ${token}`;
-  }
-  const res = await fetch('/api/telegram/status', { headers });
+export async function fetchTelegramStatus(): Promise<TelegramServerStatus> {
+  const res = await fetch('/api/telegram/status', {
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+  });
   if (!res.ok) {
     throw new Error('Unable to check Telegram status.');
   }
   return (await res.json()) as TelegramServerStatus;
 }
 
-export async function sendTelegramTestAlert(
-  user: User | null,
-  chatId: string
-): Promise<{ chatId: string }> {
-  if (!user) {
-    throw new Error('Please sign in with Google first to send a test Telegram alert.');
-  }
-  const headers = await getAuthHeaders(user);
+export async function sendTelegramTestAlert(chatId: string): Promise<{ chatId: string }> {
   const res = await fetch('/api/telegram/test', {
     method: 'POST',
-    headers,
+    headers: REQUEST_HEADERS,
     body: JSON.stringify({ chatId: chatId.trim() }),
   });
   const data = (await res.json()) as { ok?: boolean; chatId?: string; error?: string };
@@ -175,7 +156,6 @@ export async function sendTelegramTestAlert(
 }
 
 export async function dispatchTelegramAlert(
-  user: User | null,
   settings: TelegramAlertSettings,
   payload: TelegramNotifyPayload
 ): Promise<TelegramDispatchResult> {
@@ -195,16 +175,12 @@ export async function dispatchTelegramAlert(
   ) {
     return { sent: false, skippedReason: 'both_disabled' };
   }
-  if (!user) {
-    return { sent: false, skippedReason: 'not_signed_in' };
-  }
 
   const targetChatId = resolveTargetChatId(payload.telegramGroup || '', settings);
   try {
-    const headers = await getAuthHeaders(user);
     const res = await fetch('/api/telegram/notify', {
       method: 'POST',
-      headers,
+      headers: REQUEST_HEADERS,
       body: JSON.stringify({
         ...payload,
         ...(targetChatId ? { targetChatId } : {}),

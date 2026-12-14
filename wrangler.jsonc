@@ -1,0 +1,15 @@
+{
+  "name": "oc-worker",
+  "main": "worker.ts",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  }
+  // Optional: attach a Cloudflare KV namespace named WORKSPACE_KV to share workspace data across devices:
+  // "kv_namespaces": [
+  //   { "binding": "WORKSPACE_KV", "id": "YOUR_KV_NAMESPACE_ID" }
+  // ]
+}

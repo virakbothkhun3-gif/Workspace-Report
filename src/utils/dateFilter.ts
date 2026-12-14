@@ -31,24 +31,49 @@ export function createDefaultPeriodFilter(initialYear?: string): PeriodFilterVal
   };
 }
 
+function toYearMonthKeyFromLabel(label: string | undefined): string {
+  if (!label) return '';
+  const parsed = new Date(`1 ${label.trim()}`);
+  if (!Number.isNaN(parsed.getTime())) {
+    return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}`;
+  }
+  const ym = label.trim().match(/^(\d{4})[-/](\d{1,2})/);
+  if (ym) {
+    return `${ym[1]}-${ym[2].padStart(2, '0')}`;
+  }
+  return '';
+}
+
 export function matchesPeriodFilter(
   isoDate: string | undefined,
-  filter: PeriodFilterValue
+  filter: PeriodFilterValue,
+  fallbackMonthLabel?: string
 ): boolean {
   if (filter.mode === 'all') return true;
-  const normalized = (isoDate ?? '').trim();
-  if (!normalized) return false;
+  const normalized = (isoDate ?? '').trim().replace(/\//g, '-');
 
+  if (normalized) {
+    if (filter.mode === 'year') {
+      return filter.year ? normalized.startsWith(filter.year) : true;
+    }
+    if (filter.mode === 'month') {
+      return filter.month ? normalized.startsWith(filter.month) : true;
+    }
+    if (filter.mode === 'day') {
+      return filter.day ? normalized.slice(0, 10) === filter.day : true;
+    }
+    return true;
+  }
+
+  const ymKey = toYearMonthKeyFromLabel(fallbackMonthLabel);
+  if (!ymKey) return false;
   if (filter.mode === 'year') {
-    return filter.year ? normalized.startsWith(filter.year) : true;
+    return filter.year ? ymKey.startsWith(filter.year) : true;
   }
   if (filter.mode === 'month') {
-    return filter.month ? normalized.startsWith(filter.month) : true;
+    return filter.month ? ymKey === filter.month : true;
   }
-  if (filter.mode === 'day') {
-    return filter.day ? normalized.slice(0, 10) === filter.day : true;
-  }
-  return true;
+  return false;
 }
 
 export function extractAvailableYears(dates: Array<string | undefined>): string[] {
@@ -58,7 +83,7 @@ export function extractAvailableYears(dates: Array<string | undefined>): string[
 
   for (const d of dates) {
     if (!d) continue;
-    const match = d.trim().match(/^(\d{4})/);
+    const match = d.trim().match(/\b(\d{4})\b/);
     if (match) {
       years.add(match[1]);
     }

@@ -1,12 +1,7 @@
 import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import {
   ArrowRight,
-  Cloud,
-  CloudUpload,
   FileSpreadsheet,
-  LogIn,
-  LogOut,
   Menu,
   RotateCcw,
   Send,
@@ -28,17 +23,10 @@ import {
   LEGACY_PLACEHOLDER_BRANCHES,
   shouldUpgradeInstallByToUnified,
 } from './data/staffDirectory';
-import { auth, googleProvider } from './firebase';
 import {
-  ensureWorkspaceMembership,
-  markUatReturnedInCloud,
-  publishWorkspaceToCloud,
-  saveLiveTerminalToCloud,
-  saveMasterListToCloud,
-  saveUatTerminalToCloud,
-  saveVendorToCloud,
-  subscribeWorkspaceCollections,
-} from './services/firestoreSync';
+  fetchCloudflareWorkspace,
+  saveCloudflareWorkspace,
+} from './services/cloudflareSync';
 import {
   dispatchTelegramAlert,
   isUatCompletedStatus,
@@ -58,7 +46,7 @@ import {
 } from './types/pos';
 import { exportFullWorkbook, parseWorkbookFile } from './utils/excelSync';
 import { deriveBranchesFromInstallBy, parseInstallByEntry } from './utils/staffEntryHelpers';
-import { getTodayIsoDate } from './utils/uatHelpers';
+import { getTodayIsoDate, normalizeLiveMonthLabel } from './utils/uatHelpers';
 
 const STORAGE_KEY = 'operation_workspace_pos_v1';
 
@@ -91,6 +79,7 @@ function loadInitialState(): PosWorkspaceState {
           })),
           liveTerminals: parsed.liveTerminals.map((l) => ({
             ...l,
+            month: normalizeLiveMonthLabel(l.month, l.integratedDate),
             installerName: l.installerName ?? '',
             branchCode: l.branchCode ?? '',
             branchName: l.branchName ?? '',
@@ -118,21 +107,13 @@ function loadInitialState(): PosWorkspaceState {
   return createSeedWorkspaceState();
 }
 
-type SyncState = 'local' | 'connecting' | 'needs-seed' | 'live' | 'syncing';
-
 export default function App() {
   const [workspace, setWorkspace] = useState<PosWorkspaceState>(loadInitialState);
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
-
-  // Firebase Auth & Real-Time Sync State
-  const [authReady, setAuthReady] = useState(false);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [syncState, setSyncState] = useState<SyncState>('local');
-  const [syncProgressText, setSyncProgressText] = useState('');
-  const [cloudSyncVersion, setCloudSyncVersion] = useState(0);
+  const [cloudflareSyncEnabled, setCloudflareSyncEnabled] = useState(false);
 
   // Cross-view filters
   const [uatQuickFilter, setUatQuickFilter] = useState<UatQuickFilter>('All');
@@ -155,7 +136,7 @@ export default function App() {
   );
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const pendingLocalImportRef = useRef<PosWorkspaceState | null>(null);
+  const hasMutatedRef = useRef(false);
 
   const addToast = useCallback(
     (type: ToastMessage['type'], title: string, description?: string) => {
@@ -181,195 +162,35 @@ export default function App() {
     }
   }, [workspace]);
 
-  // Auth Readiness Gate
+  // Load Cloudflare KV workspace when bound on Cloudflare Worker
   useEffect(() => {
-    const unsubAuth = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-      setAuthReady(true);
-      if (!user) {
-        setSyncState('local');
+    let cancelled = false;
+    void fetchCloudflareWorkspace().then((res) => {
+      if (cancelled || !res.enabled) return;
+      setCloudflareSyncEnabled(true);
+      if (res.workspace) {
+        setWorkspace(res.workspace);
       }
     });
-    return unsubAuth;
-  }, []);
-
-  // Real-Time Firestore Listeners when authenticated
-  useEffect(() => {
-    if (!authReady || !currentUser) return;
-
-    let cancelled = false;
-    let unsubSnapshots: (() => void) | null = null;
-
-    async function initRealtimeSync() {
-      setSyncState('connecting');
-      try {
-        const seeded = await ensureWorkspaceMembership(currentUser!);
-        if (cancelled) return;
-
-        if (pendingLocalImportRef.current) {
-          const imported = pendingLocalImportRef.current;
-          pendingLocalImportRef.current = null;
-          await publishWorkspaceToCloud(imported, currentUser!, (label) => {
-            setSyncProgressText(label);
-          });
-          setSyncProgressText('');
-          if (cancelled) return;
-        } else if (!seeded) {
-          setSyncState('needs-seed');
-          return;
-        }
-
-        setSyncState('live');
-        unsubSnapshots = subscribeWorkspaceCollections({
-          onUat: (rows, isRemote, changeCount) => {
-            if (rows.length > 0) {
-              setWorkspace((prev) => ({
-                ...prev,
-                uatTerminals: rows,
-                lastUpdated: new Date().toISOString(),
-              }));
-            }
-            if (isRemote) {
-              addToast(
-                'info',
-                'Live Sync: UAT Tracker updated',
-                `${changeCount} change${changeCount > 1 ? 's' : ''} synced from team.`
-              );
-            }
-          },
-          onLive: (rows, isRemote, changeCount) => {
-            if (rows.length > 0) {
-              setWorkspace((prev) => ({
-                ...prev,
-                liveTerminals: rows,
-                lastUpdated: new Date().toISOString(),
-              }));
-            }
-            if (isRemote) {
-              addToast(
-                'info',
-                'Live Sync: Live Terminals updated',
-                `${changeCount} change${changeCount > 1 ? 's' : ''} synced from team.`
-              );
-            }
-          },
-          onVendors: (rows, isRemote, changeCount) => {
-            if (rows.length > 0) {
-              setWorkspace((prev) => ({
-                ...prev,
-                vendors: rows,
-                lastUpdated: new Date().toISOString(),
-              }));
-            }
-            if (isRemote) {
-              addToast(
-                'info',
-                'Live Sync: Vendor Matrix updated',
-                `${changeCount} change${changeCount > 1 ? 's' : ''} synced from team.`
-              );
-            }
-          },
-          onMasterLists: (lists, isRemote) => {
-            if (Object.keys(lists).length > 0) {
-              const nextLists = { ...lists };
-              const shouldUpgradeInstallBy =
-                !isRemote && shouldUpgradeInstallByToUnified(nextLists.installBy);
-              const shouldUpgradeBranches =
-                !isRemote &&
-                isLegacyPlaceholderList(nextLists.branches, LEGACY_PLACEHOLDER_BRANCHES);
-
-              if (shouldUpgradeInstallBy) {
-                nextLists.installBy = INITIAL_MASTER_LISTS.installBy;
-                void saveMasterListToCloud('installBy', INITIAL_MASTER_LISTS.installBy, currentUser!.uid);
-              }
-              if (shouldUpgradeBranches) {
-                nextLists.branches = INITIAL_MASTER_LISTS.branches;
-                void saveMasterListToCloud('branches', INITIAL_MASTER_LISTS.branches, currentUser!.uid);
-              }
-
-              setWorkspace((prev) => ({
-                ...prev,
-                masterLists: {
-                  ...prev.masterLists,
-                  ...nextLists,
-                },
-                lastUpdated: new Date().toISOString(),
-              }));
-            }
-            if (isRemote) {
-              addToast('info', 'Live Sync: Master Lists updated', 'Dropdowns refreshed from team.');
-            }
-          },
-          onListenerError: () => {
-            setSyncState('local');
-            addToast(
-              'error',
-              'Cloud sync interrupted',
-              'Switched to local mode. Check your permissions or network connection.'
-            );
-          },
-        });
-      } catch (error) {
-        if (cancelled) return;
-        setSyncProgressText('');
-        setSyncState('local');
-        addToast(
-          'error',
-          'Cloud sync unavailable',
-          error instanceof Error ? error.message : 'Unable to connect to Firestore.'
-        );
-      }
-    }
-
-    void initRealtimeSync();
-
     return () => {
       cancelled = true;
-      if (unsubSnapshots) unsubSnapshots();
     };
-  }, [authReady, currentUser, cloudSyncVersion, addToast]);
+  }, []);
 
-  const handleSignIn = async () => {
-    try {
-      await signInWithPopup(auth, googleProvider);
-      addToast('success', 'Signed in with Google', 'Connecting to real-time team workspace...');
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Sign-in cancelled.';
-      addToast('error', 'Google Sign-In failed', msg);
-    }
-  };
-
-  const handleSignOut = async () => {
-    await signOut(auth);
-    setSyncState('local');
-    addToast('info', 'Signed out', 'Switched to local browser mode.');
-  };
-
-  const handlePublishToCloud = async (targetState: PosWorkspaceState = workspace) => {
-    if (!currentUser) return;
-    setSyncState('syncing');
-    try {
-      await publishWorkspaceToCloud(targetState, currentUser, (label) => {
-        setSyncProgressText(label);
+  // Debounced sync to Cloudflare KV when enabled and modified
+  useEffect(() => {
+    if (!cloudflareSyncEnabled || !hasMutatedRef.current) return;
+    const timer = setTimeout(() => {
+      void saveCloudflareWorkspace(workspace).catch((error) => {
+        addToast(
+          'error',
+          'Cloudflare sync failed',
+          error instanceof Error ? error.message : 'Saved locally, failed to update Cloudflare storage.'
+        );
       });
-      setSyncProgressText('');
-      setSyncState('live');
-      setCloudSyncVersion((v) => v + 1);
-      addToast(
-        'success',
-        'Live Sync Active',
-        'All collections are now synced to Cloud Firestore in real time.'
-      );
-    } catch (error) {
-      setSyncProgressText('');
-      setSyncState('needs-seed');
-      addToast(
-        'error',
-        'Cloud sync failed',
-        error instanceof Error ? error.message : 'Unable to write to Firestore.'
-      );
-    }
-  };
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [cloudflareSyncEnabled, workspace, addToast]);
 
   const counts = useMemo(
     () => ({
@@ -410,12 +231,6 @@ export default function App() {
     (result: TelegramDispatchResult, successTitle: string) => {
       if (result.sent) {
         addToast('success', successTitle, `Alert sent to Telegram group ${result.chatId}.`);
-      } else if (result.skippedReason === 'not_signed_in') {
-        addToast(
-          'info',
-          'Telegram alert skipped',
-          'Sign in with Google to send Group Telegram alerts.'
-        );
       } else if (result.error) {
         addToast('warning', 'Telegram alert not sent', result.error);
       }
@@ -466,11 +281,12 @@ export default function App() {
     }
   };
 
-  // UAT Actions (Local optimistic + real-time Firestore push)
+  // UAT Actions
   const handleSaveUat = async (
     data: Omit<UatTerminal, 'id' | 'no'>,
     editingId?: string
   ) => {
+    hasMutatedRef.current = true;
     const existing = editingId
       ? workspace.uatTerminals.find((u) => u.id === editingId)
       : undefined;
@@ -519,18 +335,6 @@ export default function App() {
     setUatModalOpen(false);
     setEditingUat(null);
 
-    if (currentUser && syncState === 'live') {
-      try {
-        await saveUatTerminalToCloud(targetRecord, currentUser.uid, !editingId);
-      } catch (error) {
-        addToast(
-          'error',
-          'Cloud save failed',
-          error instanceof Error ? error.message : 'Saved locally, but failed to sync UAT record.'
-        );
-      }
-    }
-
     if (!wasCompleted && isNowCompleted) {
       const pendingUnits = nextUatList.filter(
         (u) => !u.returnDate?.trim() && !isUatCompletedStatus(u.posTestStatus)
@@ -541,7 +345,7 @@ export default function App() {
           ).length
         : undefined;
 
-      const alertResult = await dispatchTelegramAlert(currentUser, telegramSettings, {
+      const alertResult = await dispatchTelegramAlert(telegramSettings, {
         eventType: 'uat_completed',
         terminalName: targetRecord.terminalName,
         serialNumber: targetRecord.serialNumber,
@@ -565,6 +369,7 @@ export default function App() {
   };
 
   const handleMarkReturned = async (terminal: UatTerminal) => {
+    hasMutatedRef.current = true;
     const today = getTodayIsoDate();
     const nextUatList = workspace.uatTerminals.map((u) =>
       u.id === terminal.id
@@ -594,18 +399,6 @@ export default function App() {
       `${terminal.serialNumber} return date set to ${today}.`
     );
 
-    if (currentUser && syncState === 'live') {
-      try {
-        await markUatReturnedInCloud(terminal.id, today, currentUser.uid);
-      } catch (error) {
-        addToast(
-          'error',
-          'Cloud save failed',
-          error instanceof Error ? error.message : 'Saved locally, but failed to sync return date.'
-        );
-      }
-    }
-
     const pendingUnits = nextUatList.filter(
       (u) => !u.returnDate?.trim() && !isUatCompletedStatus(u.posTestStatus)
     );
@@ -615,7 +408,7 @@ export default function App() {
         ).length
       : undefined;
 
-    const alertResult = await dispatchTelegramAlert(currentUser, telegramSettings, {
+    const alertResult = await dispatchTelegramAlert(telegramSettings, {
       eventType: 'uat_completed',
       terminalName: terminal.terminalName,
       serialNumber: terminal.serialNumber,
@@ -642,6 +435,7 @@ export default function App() {
     data: Omit<LiveTerminal, 'id' | 'no'>,
     options: { editingId?: string; promoteUatId?: string }
   ) => {
+    hasMutatedRef.current = true;
     const today = getTodayIsoDate();
     let targetLive: LiveTerminal;
     const promotedUat = options.promoteUatId
@@ -649,10 +443,12 @@ export default function App() {
       : undefined;
     let nextLiveCount = workspace.liveTerminals.length;
 
+    const normalizedMonth = normalizeLiveMonthLabel(data.month, data.integratedDate);
     if (options.editingId) {
       const existing = workspace.liveTerminals.find((l) => l.id === options.editingId);
       targetLive = {
         ...data,
+        month: normalizedMonth,
         id: options.editingId,
         no: existing?.no ?? 1,
       };
@@ -669,6 +465,7 @@ export default function App() {
         workspace.liveTerminals.reduce((max, l) => Math.max(max, l.no), 0) + 1;
       targetLive = {
         ...data,
+        month: normalizedMonth,
         id: `live-${Date.now()}`,
         no: nextNo,
       };
@@ -709,24 +506,8 @@ export default function App() {
     setEditingLive(null);
     setPromoteUatTarget(null);
 
-    if (currentUser && syncState === 'live') {
-      try {
-        await saveLiveTerminalToCloud(targetLive, currentUser.uid, {
-          isNew: !options.editingId,
-          promoteUat: promotedUat,
-          todayIso: today,
-        });
-      } catch (error) {
-        addToast(
-          'error',
-          'Cloud save failed',
-          error instanceof Error ? error.message : 'Saved locally, but failed to sync Live terminal.'
-        );
-      }
-    }
-
     if (!options.editingId) {
-      const alertResult = await dispatchTelegramAlert(currentUser, telegramSettings, {
+      const alertResult = await dispatchTelegramAlert(telegramSettings, {
         eventType: promotedUat ? 'uat_promoted_live' : 'live_added',
         terminalName: targetLive.outletName,
         serialNumber: promotedUat?.serialNumber,
@@ -756,27 +537,17 @@ export default function App() {
 
   // Vendor Actions
   const handleUpdateVendor = async (updated: VendorInfo) => {
+    hasMutatedRef.current = true;
     setWorkspace((prev) => ({
       ...prev,
       vendors: prev.vendors.map((v) => (v.id === updated.id ? updated : v)),
       lastUpdated: new Date().toISOString(),
     }));
     addToast('success', 'Vendor updated', `${updated.vendorName} saved.`);
-
-    if (currentUser && syncState === 'live') {
-      try {
-        await saveVendorToCloud(updated, currentUser.uid);
-      } catch (error) {
-        addToast(
-          'error',
-          'Cloud save failed',
-          error instanceof Error ? error.message : 'Saved locally, but failed to sync vendor.'
-        );
-      }
-    }
   };
 
   const handleAddVendor = async (vendor: Omit<VendorInfo, 'id'>) => {
+    hasMutatedRef.current = true;
     const newItem: VendorInfo = {
       ...vendor,
       id: `v-${Date.now()}`,
@@ -797,18 +568,6 @@ export default function App() {
       lastUpdated: new Date().toISOString(),
     }));
     addToast('success', 'Vendor added', `${vendor.vendorName} added to Matrix & System Team.`);
-
-    if (currentUser && syncState === 'live') {
-      try {
-        await saveVendorToCloud(newItem, currentUser.uid, nextSystemTeam);
-      } catch (error) {
-        addToast(
-          'error',
-          'Cloud save failed',
-          error instanceof Error ? error.message : 'Saved locally, but failed to sync new vendor.'
-        );
-      }
-    }
   };
 
   const handleViewVendorTerminals = (vendorName: string, target: 'live' | 'uat') => {
@@ -828,6 +587,7 @@ export default function App() {
 
   // Master Lists Actions
   const handleUpdateMasterList = async (key: MasterListKey, nextValues: string[]) => {
+    hasMutatedRef.current = true;
     const derivedBranches =
       key === 'installBy'
         ? deriveBranchesFromInstallBy(nextValues, workspace.masterLists.branches)
@@ -849,24 +609,9 @@ export default function App() {
         ? `${nextValues.length} staff & branch entries synced across UAT & Live forms.`
         : 'Dropdown options synchronized across all forms.'
     );
-
-    if (currentUser && syncState === 'live') {
-      try {
-        await saveMasterListToCloud(key, nextValues, currentUser.uid);
-        if (derivedBranches) {
-          await saveMasterListToCloud('branches', derivedBranches, currentUser.uid);
-        }
-      } catch (error) {
-        addToast(
-          'error',
-          'Cloud save failed',
-          error instanceof Error ? error.message : 'Saved locally, but failed to sync list.'
-        );
-      }
-    }
   };
 
-  // Excel Workbook Import (pushes to cloud automatically if signed in)
+  // Excel Workbook Import
   const handleImportWorkbook = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -894,69 +639,24 @@ export default function App() {
       return;
     }
 
+    hasMutatedRef.current = true;
     setWorkspace(nextState);
-    if (currentUser) {
-      pendingLocalImportRef.current = null;
-      const onlyListsChanged =
-        syncState === 'live' &&
-        nextState.uatTerminals === workspace.uatTerminals &&
-        nextState.liveTerminals === workspace.liveTerminals &&
-        nextState.vendors === workspace.vendors;
-
-      try {
-        if (onlyListsChanged) {
-          const keys = Object.keys(nextState.masterLists) as MasterListKey[];
-          const changedKeys = keys.filter(
-            (k) =>
-              JSON.stringify(nextState.masterLists[k]) !== JSON.stringify(workspace.masterLists[k])
-          );
-          await Promise.all(
-            changedKeys.map((k) =>
-              saveMasterListToCloud(k, nextState.masterLists[k], currentUser.uid)
-            )
-          );
-          addToast(
-            'success',
-            'Staff & master lists synced to team',
-            `Synced: ${importedSheets.join(', ')}`
-          );
-        } else {
-          addToast(
-            'info',
-            'Excel imported — syncing to team...',
-            `Loaded: ${importedSheets.join(', ')}`
-          );
-          await handlePublishToCloud(nextState);
-        }
-      } catch (err) {
-        addToast(
-          'error',
-          'Imported locally, cloud sync failed',
-          err instanceof Error ? err.message : 'Please try syncing to cloud again.'
-        );
-      }
-    } else {
-      pendingLocalImportRef.current = nextState;
-      addToast(
-        'success',
-        'Excel workbook imported',
-        `Loaded: ${importedSheets.join(', ')}. Click "Sign in to Sync" to push to team cloud.`
-      );
-    }
+    addToast(
+      'success',
+      'Excel workbook imported',
+      `Loaded: ${importedSheets.join(', ')}${cloudflareSyncEnabled ? ' and synced to Cloudflare.' : '.'}`
+    );
   };
 
   const handleResetSeed = async () => {
+    hasMutatedRef.current = true;
     const seeded = createSeedWorkspaceState();
     setWorkspace(seeded);
-    if (currentUser && syncState === 'live') {
-      await handlePublishToCloud(seeded);
-    } else {
-      addToast(
-        'info',
-        'Workspace reset to baseline report',
-        'Restored 141 UAT, 1,445 Live POS, and 22 Vendor records.'
-      );
-    }
+    addToast(
+      'info',
+      'Workspace reset to baseline report',
+      'Restored 141 UAT, 1,445 Live POS, and 22 Vendor records.'
+    );
   };
 
   const sectionMeta = SECTION_TITLES[activeSection];
@@ -1042,40 +742,6 @@ export default function App() {
                   {sectionMeta.sourceSheet}
                 </span>
               </div>
-
-              {/* Real-Time Sync Status */}
-              <div className="hidden md:flex items-center gap-2 pl-3 ml-1 border-l border-zinc-200 text-xs whitespace-nowrap">
-                {syncState === 'live' && (
-                  <span className="inline-flex items-center gap-1.5 text-emerald-700 font-medium">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                    Live Sync Active
-                  </span>
-                )}
-                {syncState === 'connecting' && (
-                  <span className="inline-flex items-center gap-1.5 text-amber-700 font-medium">
-                    <span className="h-2 w-2 rounded-full bg-amber-500" />
-                    Connecting Sync...
-                  </span>
-                )}
-                {syncState === 'syncing' && (
-                  <span className="inline-flex items-center gap-1.5 text-[#2d5c86] font-medium tabular-nums">
-                    <Cloud className="h-3.5 w-3.5" />
-                    {syncProgressText || 'Syncing to Cloud...'}
-                  </span>
-                )}
-                {syncState === 'needs-seed' && (
-                  <span className="inline-flex items-center gap-1.5 text-amber-700 font-medium">
-                    <span className="h-2 w-2 rounded-full bg-amber-500" />
-                    Cloud Ready · Not Synced
-                  </span>
-                )}
-                {syncState === 'local' && (
-                  <span className="inline-flex items-center gap-1.5 text-zinc-500 font-medium">
-                    <span className="h-2 w-2 rounded-full bg-zinc-400" />
-                    Local Mode
-                  </span>
-                )}
-              </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -1086,26 +752,6 @@ export default function App() {
                 onChange={handleImportWorkbook}
                 className="hidden"
               />
-              {currentUser ? (
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  title={`Signed in as ${currentUser.email || 'Team Member'}`}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-200 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Sign Out
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleSignIn}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 border border-[#2d5c86]/25 rounded-full hover:bg-[#2d5c86]/15 whitespace-nowrap transition-colors"
-                >
-                  <LogIn className="h-3.5 w-3.5" />
-                  Sign in to Sync
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setTelegramModalOpen(true)}
@@ -1149,28 +795,6 @@ export default function App() {
               </button>
             </div>
           </header>
-
-          {/* Cloud Sync Onboarding Banner when signed in and Firestore workspace is empty */}
-          {currentUser && syncState === 'needs-seed' && (
-            <div className="bg-[#2d5c86]/10 border-b border-[#2d5c86]/20 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2 text-zinc-900">
-                <CloudUpload className="h-4 w-4 text-[#2d5c86] shrink-0" />
-                <span>
-                  Signed in as <strong>{currentUser.email}</strong>. Push the baseline workbook (
-                  {workspace.uatTerminals.length} UAT,{' '}
-                  {workspace.liveTerminals.length.toLocaleString()} Live,{' '}
-                  {workspace.vendors.length} Vendors) to Firestore to start real-time multi-user sync.
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => handlePublishToCloud(workspace)}
-                className="px-4 py-1.5 rounded-full bg-[#111111] text-white font-medium hover:bg-zinc-800 whitespace-nowrap"
-              >
-                Publish Workbook to Cloud
-              </button>
-            </div>
-          )}
 
           {/* Main Content Viewport */}
           <main className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
@@ -1292,7 +916,6 @@ export default function App() {
 
       <TelegramAlertsModal
         open={telegramModalOpen}
-        currentUser={currentUser}
         settings={telegramSettings}
         knownGroupNames={knownTelegramGroups}
         onClose={() => setTelegramModalOpen(false)}
@@ -1307,7 +930,6 @@ export default function App() {
               : 'Telegram alerts are currently paused.'
           );
         }}
-        onSignIn={handleSignIn}
         onNotify={addToast}
       />
 

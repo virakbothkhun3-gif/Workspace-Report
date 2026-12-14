@@ -14,6 +14,7 @@ import {
   deriveBranchesFromInstallBy,
   parseInstallByEntry,
 } from '../utils/staffEntryHelpers';
+import { normalizeLiveMonthLabel } from '../utils/uatHelpers';
 import { PeriodFilterControl } from './PeriodFilterControl';
 
 interface LiveTerminalsViewProps {
@@ -168,7 +169,11 @@ export function LiveTerminalsView({
   }, [terminals, masterLists.installBy, masterLists.branches]);
 
   const availableYears = useMemo(
-    () => extractAvailableYears(terminals.map((t) => t.integratedDate)),
+    () =>
+      extractAvailableYears([
+        ...terminals.map((t) => t.integratedDate),
+        ...terminals.map((t) => normalizeLiveMonthLabel(t.month, t.integratedDate)),
+      ]),
     [terminals]
   );
 
@@ -180,7 +185,8 @@ export function LiveTerminalsView({
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return terminals.filter((t) => {
-      if (!matchesPeriodFilter(t.integratedDate, periodFilter)) return false;
+      const displayMonth = normalizeLiveMonthLabel(t.month, t.integratedDate);
+      if (!matchesPeriodFilter(t.integratedDate, periodFilter, displayMonth)) return false;
       if (locationFilter && t.location !== locationFilter) return false;
       if (posTypeFilter && t.posType !== posTypeFilter) return false;
       if (statusFilter && t.status.toUpperCase() !== statusFilter.toUpperCase()) return false;
@@ -208,6 +214,7 @@ export function LiveTerminalsView({
       if (!q) return true;
       const staffEntry = staffLookup.get((t.installerName ?? '').trim().toLowerCase());
       return (
+        displayMonth.toLowerCase().includes(q) ||
         t.tid.toLowerCase().includes(q) ||
         t.mid.toLowerCase().includes(q) ||
         t.outletName.toLowerCase().includes(q) ||
@@ -449,6 +456,7 @@ export function LiveTerminalsView({
             <tbody className="divide-y divide-zinc-100">
               {pageRows.map((row) => {
                 const missingSystem = !row.systemCompany?.trim();
+                const displayMonth = normalizeLiveMonthLabel(row.month, row.integratedDate);
                 const staffEntry = staffLookup.get((row.installerName ?? '').trim().toLowerCase());
                 return (
                   <tr
@@ -460,7 +468,9 @@ export function LiveTerminalsView({
                     }`}
                   >
                     <td className="py-2.5 px-3 tabular-nums text-zinc-500">{row.no}</td>
-                    <td className="py-2.5 px-3 whitespace-nowrap text-zinc-600">{row.month}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-zinc-600">
+                      {displayMonth || '—'}
+                    </td>
                     <td className="py-2.5 px-3 whitespace-nowrap text-zinc-700">
                       {row.posType}
                     </td>

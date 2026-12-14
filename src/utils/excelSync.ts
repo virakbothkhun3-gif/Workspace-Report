@@ -13,7 +13,7 @@ import {
   formatInstallByEntry,
   parseInstallByEntry,
 } from './staffEntryHelpers';
-import { calculateDaysPending, getAgingStatus, getMonthLabelFromIso } from './uatHelpers';
+import { calculateDaysPending, getAgingStatus, normalizeLiveMonthLabel } from './uatHelpers';
 
 function normalizeExcelDate(val: unknown): string {
   if (val === null || val === undefined || val === '') return '';
@@ -232,7 +232,7 @@ export function exportLiveToFile(
 ) {
   const sheetData = rows.map((r, idx) => ({
     'No.': idx + 1,
-    Month: r.month || getMonthLabelFromIso(r.integratedDate),
+    Month: normalizeLiveMonthLabel(r.month, r.integratedDate),
     'POS Type': r.posType,
     'Outlet Name': r.outletName,
     Address: r.address,
@@ -292,7 +292,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
 
   const liveRows = state.liveTerminals.map((r, idx) => ({
     'No.': idx + 1,
-    Month: r.month || getMonthLabelFromIso(r.integratedDate),
+    Month: normalizeLiveMonthLabel(r.month, r.integratedDate),
     'POS Type': r.posType,
     'Outlet Name': r.outletName,
     Address: r.address,
@@ -962,7 +962,10 @@ export async function parseWorkbookFile(
         return {
           id: `live-imp-${i + 1}`,
           no: Number(getField(r, ['No.', 'No'])) || i + 1,
-          month: getField(r, ['Month']) || getMonthLabelFromIso(integratedDate),
+          month: normalizeLiveMonthLabel(
+            getRawField(r, ['Month', 'Live Month', 'Integration Month']),
+            integratedDate
+          ),
           posType: getField(r, ['POS Type', 'Model', 'Terminal Model']),
           outletName: getField(r, ['Outlet Name', 'Outlet', 'Merchant Name', 'Terminal Name']),
           address: getField(r, ['Address']),

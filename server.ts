@@ -1,6 +1,4 @@
 import 'dotenv/config';
-import crypto from 'node:crypto';
-import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -10,164 +8,10 @@ import type { NextFunction, Request, Response } from 'express';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
 
-interface FirebaseAppletConfig {
-  projectId?: string;
-}
-
-function loadFirebaseProjectId(): string {
-  try {
-    const raw = fs.readFileSync(path.join(__dirname, 'firebase-applet-config.json'), 'utf8');
-    const parsed = JSON.parse(raw) as FirebaseAppletConfig;
-    return typeof parsed.projectId === 'string' ? parsed.projectId.trim() : '';
-  } catch {
-    return '';
-  }
-}
-
-const FIREBASE_PROJECT_ID = loadFirebaseProjectId();
-const GOOGLE_CERTS_URL =
-  'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
 const TELEGRAM_API_BASE = 'https://api.telegram.org';
 const CHAT_ID_PATTERN = /^(?:-\d{5,20}|\d{5,20}|@[a-zA-Z0-9_]{5,64})$/;
 
-interface CertCache {
-  certs: Record<string, string>;
-  expiresAt: number;
-}
-
-let certCache: CertCache | null = null;
-
-async function getGooglePublicCerts(): Promise<Record<string, string>> {
-  const now = Date.now();
-  if (certCache && now < certCache.expiresAt) {
-    return certCache.certs;
-  }
-  const response = await fetch(GOOGLE_CERTS_URL, {
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) {
-    throw new Error('Failed to fetch Firebase verification certificates.');
-  }
-  const certs = (await response.json()) as Record<string, string>;
-  const cacheControl = response.headers.get('cache-control') || '';
-  const maxAgeMatch = cacheControl.match(/max-age=(\d+)/i);
-  const maxAgeSec = maxAgeMatch ? Math.min(86400, Math.max(60, Number(maxAgeMatch[1]))) : 3600;
-  certCache = {
-    certs,
-    expiresAt: now + maxAgeSec * 1000,
-  };
-  return certs;
-}
-
-function decodeBase64Url(segment: string): Buffer {
-  const normalized = segment.replace(/-/g, '+').replace(/_/g, '/');
-  const padLen = (4 - (normalized.length % 4)) % 4;
-  return Buffer.from(normalized + '='.repeat(padLen), 'base64');
-}
-
-interface VerifiedFirebaseUser {
-  uid: string;
-  email: string;
-}
-
-interface FirebaseJwtHeader {
-  alg?: string;
-  kid?: string;
-}
-
-interface FirebaseJwtPayload {
-  aud?: string;
-  iss?: string;
-  sub?: string;
-  exp?: number;
-  iat?: number;
-  auth_time?: number;
-  email?: string;
-  email_verified?: boolean;
-}
-
-async function verifyFirebaseIdToken(token: string): Promise<VerifiedFirebaseUser> {
-  if (!FIREBASE_PROJECT_ID) {
-    throw new Error('Firebase project ID is not configured.');
-  }
-  const parts = token.split('.');
-  if (parts.length !== 3) {
-    throw new Error('Malformed authorization token.');
-  }
-  const [headerB64, payloadB64, signatureB64] = parts;
-  const header = JSON.parse(decodeBase64Url(headerB64).toString('utf8')) as FirebaseJwtHeader;
-  const payload = JSON.parse(decodeBase64Url(payloadB64).toString('utf8')) as FirebaseJwtPayload;
-
-  if (header.alg !== 'RS256' || typeof header.kid !== 'string' || !header.kid) {
-    throw new Error('Unsupported token signing algorithm.');
-  }
-
-  const certs = await getGooglePublicCerts();
-  const certPem = certs[header.kid];
-  if (!certPem) {
-    throw new Error('Token signing certificate not found.');
-  }
-
-  const verifier = crypto.createVerify('RSA-SHA256');
-  verifier.update(`${headerB64}.${payloadB64}`);
-  verifier.end();
-  const validSignature = verifier.verify(certPem, decodeBase64Url(signatureB64));
-  if (!validSignature) {
-    throw new Error('Invalid token signature.');
-  }
-
-  const nowSec = Math.floor(Date.now() / 1000);
-  if (
-    payload.aud !== FIREBASE_PROJECT_ID ||
-    payload.iss !== `https://securetoken.google.com/${FIREBASE_PROJECT_ID}` ||
-    typeof payload.sub !== 'string' ||
-    payload.sub.length === 0 ||
-    payload.sub.length > 128
-  ) {
-    throw new Error('Token audience or subject mismatch.');
-  }
-  if (typeof payload.exp !== 'number' || payload.exp <= nowSec) {
-    throw new Error('Session token has expired.');
-  }
-  if (typeof payload.iat !== 'number' || payload.iat > nowSec + 300) {
-    throw new Error('Invalid token issued-at timestamp.');
-  }
-  if (payload.email_verified !== true) {
-    throw new Error('Verified email account is required.');
-  }
-
-  return {
-    uid: payload.sub,
-    email: typeof payload.email === 'string' ? payload.email : '',
-  };
-}
-
-interface AuthenticatedRequest extends Request {
-  authUser?: VerifiedFirebaseUser;
-}
-
-async function requireFirebaseAuth(
-  req: AuthenticatedRequest,
-  res: Response,
-  next: NextFunction
-): Promise<void> {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    res.status(401).json({ error: 'Google sign-in is required to send Telegram alerts.' });
-    return;
-  }
-  const token = authHeader.slice(7).trim();
-  if (!token) {
-    res.status(401).json({ error: 'Missing authentication token.' });
-    return;
-  }
-  try {
-    req.authUser = await verifyFirebaseIdToken(token);
-    next();
-  } catch {
-    res.status(401).json({ error: 'Invalid or expired sign-in session. Please sign in again.' });
-  }
-}
+let botUsernameCache: { tokenHash: string; username?: string; expiresAt: number } | null = null;
 
 function verifySameOrigin(req: Request, res: Response, next: NextFunction): void {
   const origin = req.headers.origin;
@@ -188,19 +32,37 @@ function verifySameOrigin(req: Request, res: Response, next: NextFunction): void
   next();
 }
 
+function requireAjaxHeader(req: Request, res: Response, next: NextFunction): void {
+  if (req.headers['x-requested-with'] !== 'XMLHttpRequest') {
+    res.status(403).json({ error: 'Missing required request header.' });
+    return;
+  }
+  next();
+}
+
 const rateBuckets = new Map<string, number[]>();
 
-function checkUserRateLimit(uid: string, limitPerMinute = 30): boolean {
+function checkClientRateLimit(clientKey: string, limitPerMinute = 30): boolean {
   const now = Date.now();
   const windowStart = now - 60_000;
-  const recent = (rateBuckets.get(uid) || []).filter((ts) => ts > windowStart);
+  const recent = (rateBuckets.get(clientKey) || []).filter((ts) => ts > windowStart);
   if (recent.length >= limitPerMinute) {
-    rateBuckets.set(uid, recent);
+    rateBuckets.set(clientKey, recent);
     return false;
   }
   recent.push(now);
-  rateBuckets.set(uid, recent);
+  rateBuckets.set(clientKey, recent);
   return true;
+}
+
+function getClientKey(req: Request): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  const firstIp = Array.isArray(forwarded)
+    ? forwarded[0]
+    : typeof forwarded === 'string'
+      ? forwarded.split(',')[0]
+      : '';
+  return (firstIp || req.ip || 'local').trim();
 }
 
 function sanitizeText(value: unknown, maxLen = 240): string {
@@ -227,6 +89,31 @@ function resolveChatId(preferredChatId: string, groupField: string): string | nu
     }
   }
   return null;
+}
+
+async function resolveBotUsername(botToken: string): Promise<string | undefined> {
+  const now = Date.now();
+  if (botUsernameCache && botUsernameCache.tokenHash === botToken && now < botUsernameCache.expiresAt) {
+    return botUsernameCache.username;
+  }
+  try {
+    const meRes = await fetch(
+      `${TELEGRAM_API_BASE}/bot${encodeURIComponent(botToken)}/getMe`,
+      { signal: AbortSignal.timeout(6000) }
+    );
+    if (meRes.ok) {
+      const meJson = (await meRes.json()) as {
+        ok?: boolean;
+        result?: { username?: string };
+      };
+      const username = meJson.ok ? meJson.result?.username : undefined;
+      botUsernameCache = { tokenHash: botToken, username, expiresAt: now + 300_000 };
+      return username;
+    }
+  } catch {
+    // Ignore transient Telegram API lookup errors
+  }
+  return undefined;
 }
 
 async function callTelegramSendMessage(
@@ -289,7 +176,7 @@ interface NotifyBody {
   totalLiveCount?: number;
 }
 
-function buildTelegramMessage(body: NotifyBody, actorEmail: string): string | null {
+function buildTelegramMessage(body: NotifyBody): string | null {
   const eventType = sanitizeText(body.eventType, 40);
   const terminalName = escapeHtml(sanitizeText(body.terminalName, 180) || '—');
   const serialNumber = escapeHtml(sanitizeText(body.serialNumber, 80) || '—');
@@ -312,7 +199,6 @@ function buildTelegramMessage(body: NotifyBody, actorEmail: string): string | nu
   const branchName = escapeHtml(sanitizeText(body.branchName, 120) || '—');
   const telegramGroup = escapeHtml(sanitizeText(body.telegramGroup, 120) || '—');
   const remarks = escapeHtml(sanitizeText(body.remarks, 240));
-  const actor = escapeHtml(sanitizeText(actorEmail, 120) || 'Team Member');
 
   if (eventType === 'uat_completed') {
     const remainingTotal =
@@ -353,7 +239,6 @@ function buildTelegramMessage(body: NotifyBody, actorEmail: string): string | nu
         lines.push(`<b>Remaining Pending UAT:</b> ${remainingTotal} units`);
       }
     }
-    lines.push(`<b>Updated by:</b> ${actor}`);
     return lines.join('\n');
   }
 
@@ -383,7 +268,6 @@ function buildTelegramMessage(body: NotifyBody, actorEmail: string): string | nu
     if (totalLive !== null) {
       lines.push(`<b>Total Live Terminals:</b> ${totalLive.toLocaleString()}`);
     }
-    lines.push(`<b>Added by:</b> ${actor}`);
     return lines.join('\n');
   }
 
@@ -412,7 +296,6 @@ function buildTelegramMessage(body: NotifyBody, actorEmail: string): string | nu
     if (totalLive !== null) {
       lines.push(`<b>Total Live Terminals:</b> ${totalLive.toLocaleString()}`);
     }
-    lines.push(`<b>Updated by:</b> ${actor}`);
     return lines.join('\n');
   }
 
@@ -424,32 +307,14 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '64kb' }));
 
-  app.get('/api/telegram/status', async (req: Request, res: Response) => {
+  app.get('/api/workspace', (_req: Request, res: Response) => {
+    res.json({ enabled: false });
+  });
+
+  app.get('/api/telegram/status', async (_req: Request, res: Response) => {
     const botToken = sanitizeText(process.env.TELEGRAM_BOT_TOKEN, 200);
     const defaultChatId = sanitizeText(process.env.TELEGRAM_CHAT_ID, 80);
-
-    let botUsername: string | undefined;
-    const authHeader = req.headers.authorization;
-    if (botToken && authHeader?.startsWith('Bearer ')) {
-      try {
-        await verifyFirebaseIdToken(authHeader.slice(7).trim());
-        const meRes = await fetch(
-          `${TELEGRAM_API_BASE}/bot${encodeURIComponent(botToken)}/getMe`,
-          { signal: AbortSignal.timeout(6000) }
-        );
-        if (meRes.ok) {
-          const meJson = (await meRes.json()) as {
-            ok?: boolean;
-            result?: { username?: string };
-          };
-          if (meJson.ok && meJson.result?.username) {
-            botUsername = meJson.result.username;
-          }
-        }
-      } catch {
-        // Return status without botUsername when token verification or lookup fails
-      }
-    }
+    const botUsername = botToken ? await resolveBotUsername(botToken) : undefined;
 
     res.json({
       configured: Boolean(botToken),
@@ -461,10 +326,9 @@ async function startServer() {
   app.post(
     '/api/telegram/test',
     verifySameOrigin,
-    requireFirebaseAuth,
-    async (req: AuthenticatedRequest, res: Response) => {
-      const uid = req.authUser?.uid || '';
-      if (!checkUserRateLimit(uid)) {
+    requireAjaxHeader,
+    async (req: Request, res: Response) => {
+      if (!checkClientRateLimit(getClientKey(req))) {
         res.status(429).json({ error: 'Too many alert requests. Please wait a minute.' });
         return;
       }
@@ -473,7 +337,7 @@ async function startServer() {
       if (!botToken) {
         res.status(503).json({
           error:
-            'Telegram Bot Token is not configured on the server. Add TELEGRAM_BOT_TOKEN in Settings -> Secrets.',
+            'Telegram Bot Token is not configured on the server. Add TELEGRAM_BOT_TOKEN in Secrets.',
         });
         return;
       }
@@ -495,12 +359,10 @@ async function startServer() {
         return;
       }
 
-      const actor = escapeHtml(req.authUser?.email || 'Team Member');
       const testMessage = [
         '🔔 <b>POS Operations Telegram Alert Connected</b>',
         '━━━━━━━━━━━━━━━━━━',
         'Test alert verified for <b>UAT Terminal Completed</b> and <b>Live Terminal Added</b> notifications.',
-        `<b>Triggered by:</b> ${actor}`,
       ].join('\n');
 
       try {
@@ -521,10 +383,9 @@ async function startServer() {
   app.post(
     '/api/telegram/notify',
     verifySameOrigin,
-    requireFirebaseAuth,
-    async (req: AuthenticatedRequest, res: Response) => {
-      const uid = req.authUser?.uid || '';
-      if (!checkUserRateLimit(uid)) {
+    requireAjaxHeader,
+    async (req: Request, res: Response) => {
+      if (!checkClientRateLimit(getClientKey(req))) {
         res.status(429).json({ error: 'Too many alert requests. Please wait a minute.' });
         return;
       }
@@ -532,8 +393,7 @@ async function startServer() {
       const botToken = sanitizeText(process.env.TELEGRAM_BOT_TOKEN, 200);
       if (!botToken) {
         res.status(503).json({
-          error:
-            'TELEGRAM_BOT_TOKEN is not configured in server secrets yet.',
+          error: 'TELEGRAM_BOT_TOKEN is not configured in server secrets yet.',
         });
         return;
       }
@@ -547,7 +407,7 @@ async function startServer() {
         return;
       }
 
-      const htmlText = buildTelegramMessage(body, req.authUser?.email || '');
+      const htmlText = buildTelegramMessage(body);
       if (!htmlText) {
         res.status(400).json({ error: 'Unsupported Telegram alert eventType.' });
         return;
@@ -557,8 +417,7 @@ async function startServer() {
       const resolvedChatId = resolveChatId(requestedChatId, groupField);
       if (!resolvedChatId) {
         res.status(400).json({
-          error:
-            'No Telegram Group Chat ID configured for this alert.',
+          error: 'No Telegram Group Chat ID configured for this alert.',
         });
         return;
       }

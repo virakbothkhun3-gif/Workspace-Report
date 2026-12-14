@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { User } from 'firebase/auth';
-import { CheckCircle2, Download, LogIn, Plus, Send, Trash2, X } from 'lucide-react';
+import { CheckCircle2, Download, Plus, Send, Trash2, X } from 'lucide-react';
 import {
   TelegramAlertSettings,
   TelegramServerStatus,
@@ -14,23 +13,19 @@ const TELEGRAM_BOT_LOGO_URL = '/src/assets/images/telegram_bot_logo_179723609977
 
 interface TelegramAlertsModalProps {
   open: boolean;
-  currentUser: User | null;
   settings: TelegramAlertSettings;
   knownGroupNames: string[];
   onClose: () => void;
   onSaveSettings: (next: TelegramAlertSettings) => void;
-  onSignIn: () => void;
   onNotify: (type: 'success' | 'error' | 'info', title: string, description?: string) => void;
 }
 
 export function TelegramAlertsModal({
   open,
-  currentUser,
   settings,
   knownGroupNames,
   onClose,
   onSaveSettings,
-  onSignIn,
   onNotify,
 }: TelegramAlertsModalProps) {
   const [draft, setDraft] = useState<TelegramAlertSettings>(settings);
@@ -53,7 +48,7 @@ export function TelegramAlertsModal({
 
     let cancelled = false;
     setLoadingStatus(true);
-    fetchTelegramStatus(currentUser)
+    fetchTelegramStatus()
       .then((status) => {
         if (!cancelled) setServerStatus(status);
       })
@@ -67,7 +62,7 @@ export function TelegramAlertsModal({
     return () => {
       cancelled = true;
     };
-  }, [open, settings, currentUser]);
+  }, [open, settings]);
 
   const unmappedKnownGroups = useMemo(
     () => knownGroupNames.filter((g) => g && !(g in draft.groupRoutes)),
@@ -137,7 +132,7 @@ export function TelegramAlertsModal({
     }
     setSendingTest(true);
     try {
-      const result = await sendTelegramTestAlert(currentUser, draft.defaultChatId);
+      const result = await sendTelegramTestAlert(draft.defaultChatId);
       onNotify(
         'success',
         'Test alert sent to Telegram',
@@ -272,8 +267,8 @@ export function TelegramAlertsModal({
               )}
             </div>
             <p className="text-xs text-[#52525b] leading-relaxed">
-              For security, your Telegram Bot Token is stored only on the server via{' '}
-              <strong className="text-zinc-800">Settings → Secrets</strong> (
+              For security, your Telegram Bot Token is stored only on the server / Cloudflare
+              Worker Secrets (
               <code className="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-zinc-200">
                 TELEGRAM_BOT_TOKEN
               </code>{' '}
@@ -284,22 +279,6 @@ export function TelegramAlertsModal({
               ). Add your bot to your Telegram group so it can post alerts.
             </p>
           </div>
-
-          {!currentUser && (
-            <div className="rounded-2xl border border-[#2d5c86]/25 bg-[#2d5c86]/5 p-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-zinc-800">
-                Sign in with Google to authorize sending alerts to your Telegram group.
-              </p>
-              <button
-                type="button"
-                onClick={onSignIn}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-white bg-[#111111] hover:bg-zinc-800 whitespace-nowrap"
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                Sign in with Google
-              </button>
-            </div>
-          )}
 
           {/* Event Toggles */}
           <div className="space-y-3">
@@ -473,7 +452,7 @@ export function TelegramAlertsModal({
         <div className="px-6 py-4 border-t border-zinc-200 bg-zinc-50 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
-            disabled={sendingTest || !currentUser || !serverStatus?.configured}
+            disabled={sendingTest || !serverStatus?.configured}
             onClick={handleTest}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 border border-[#2d5c86]/25 hover:bg-[#2d5c86]/15 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
           >
