@@ -55,6 +55,105 @@
   -webkit-text-fill-color: transparent;
 }
 
+/*
+ * From Uiverse.io by PriyanshuGupta28 - https://uiverse.io/PriyanshuGupta28/chilly-eagle-55
+ * MIT License, Copyright (c) PriyanshuGupta28 (Priyanshu Gupta)
+ */
+.uiverse-icon-item {
+  position: relative;
+}
+
+.uiverse-icon-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  color: #3f3f46;
+  background-color: #ffffff;
+  border: 1px solid #d4d4d8;
+  transition: all 0.3s ease-in-out;
+}
+
+.uiverse-icon-btn svg {
+  position: relative;
+  z-index: 1;
+}
+
+.uiverse-icon-btn .uiverse-filled {
+  position: absolute;
+  top: auto;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  background-color: #10243a;
+  transition: all 0.3s ease-in-out;
+}
+
+.uiverse-icon-item:hover .uiverse-icon-btn,
+.uiverse-icon-btn:focus-visible {
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 8px 20px rgba(16, 36, 58, 0.18);
+  outline: none;
+}
+
+.uiverse-icon-item:hover .uiverse-icon-btn .uiverse-filled,
+.uiverse-icon-btn:focus-visible .uiverse-filled {
+  height: 100%;
+}
+
+.uiverse-icon-tooltip {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffffff;
+  padding: 5px 10px;
+  border-radius: 6px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  z-index: 30;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+  transition: all 0.3s ease;
+}
+
+.uiverse-icon-item:hover .uiverse-icon-tooltip,
+.uiverse-icon-item:focus-within .uiverse-icon-tooltip {
+  opacity: 1;
+  visibility: visible;
+  top: calc(100% + 8px);
+}
+
+.uiverse-icon-btn[data-action="telegram"] .uiverse-filled,
+.uiverse-icon-btn[data-action="telegram"] ~ .uiverse-icon-tooltip {
+  background-color: #0088cc;
+}
+
+.uiverse-icon-btn[data-action="reset"] .uiverse-filled,
+.uiverse-icon-btn[data-action="reset"] ~ .uiverse-icon-tooltip {
+  background-color: #475569;
+}
+
+.uiverse-icon-btn[data-action="import"] .uiverse-filled,
+.uiverse-icon-btn[data-action="import"] ~ .uiverse-icon-tooltip {
+  background-color: #2d5c86;
+}
+
+.uiverse-icon-btn[data-action="logout"] .uiverse-filled,
+.uiverse-icon-btn[data-action="logout"] ~ .uiverse-icon-tooltip {
+  background-color: #dc2626;
+}
+
 /* Horizontal Card Scroller without visible scrollbar */
 .cards-scroller {
   scrollbar-width: none;

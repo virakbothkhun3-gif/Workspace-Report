@@ -826,33 +826,55 @@ export default function App() {
                 onChange={handleImportWorkbook}
                 className="hidden"
               />
-              <button
-                type="button"
-                onClick={() => setTelegramModalOpen(true)}
-                title="Telegram Alerts"
-                aria-label="Telegram Alerts"
-                className="inline-flex items-center justify-center w-9 h-9 text-zinc-800 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 transition-colors shrink-0"
-              >
-                <Send className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={handleResetSeed}
-                title="Reset Data"
-                aria-label="Reset Data"
-                className="hidden xl:inline-flex items-center justify-center w-9 h-9 text-zinc-700 bg-white border border-zinc-200 rounded-full hover:bg-zinc-100 transition-colors shrink-0"
-              >
-                <RotateCcw className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                title="Import .xlsx"
-                aria-label="Import .xlsx"
-                className="inline-flex items-center justify-center w-9 h-9 text-zinc-800 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 transition-colors shrink-0"
-              >
-                <Upload className="h-4 w-4" />
-              </button>
+              {/* From Uiverse.io by PriyanshuGupta28 - https://uiverse.io/PriyanshuGupta28/chilly-eagle-55 */}
+              <div className="uiverse-icon-item inline-flex items-center justify-center">
+                <button
+                  type="button"
+                  data-action="telegram"
+                  onClick={() => setTelegramModalOpen(true)}
+                  aria-label="Telegram Alerts"
+                  className="uiverse-icon-btn"
+                >
+                  <span className="uiverse-filled" aria-hidden="true" />
+                  <Send className="h-4 w-4" />
+                </button>
+                <span className="uiverse-icon-tooltip" role="tooltip">
+                  Telegram Alerts
+                </span>
+              </div>
+
+              <div className="uiverse-icon-item hidden xl:inline-flex items-center justify-center">
+                <button
+                  type="button"
+                  data-action="reset"
+                  onClick={handleResetSeed}
+                  aria-label="Reset Data"
+                  className="uiverse-icon-btn"
+                >
+                  <span className="uiverse-filled" aria-hidden="true" />
+                  <RotateCcw className="h-4 w-4" />
+                </button>
+                <span className="uiverse-icon-tooltip" role="tooltip">
+                  Reset Data
+                </span>
+              </div>
+
+              <div className="uiverse-icon-item inline-flex items-center justify-center">
+                <button
+                  type="button"
+                  data-action="import"
+                  onClick={() => fileInputRef.current?.click()}
+                  aria-label="Import .xlsx"
+                  className="uiverse-icon-btn"
+                >
+                  <span className="uiverse-filled" aria-hidden="true" />
+                  <Upload className="h-4 w-4" />
+                </button>
+                <span className="uiverse-icon-tooltip" role="tooltip">
+                  Import .xlsx
+                </span>
+              </div>
+
               <button
                 type="button"
                 onClick={() => {
@@ -868,15 +890,22 @@ export default function App() {
                 <FileSpreadsheet className="h-3.5 w-3.5" />
                 Export Workbook
               </button>
-              <button
-                type="button"
-                onClick={() => void handleSignOut()}
-                title={`Sign Out (@${authUser.username})`}
-                aria-label="Sign Out"
-                className="inline-flex items-center justify-center w-9 h-9 text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 transition-colors shrink-0"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
+
+              <div className="uiverse-icon-item inline-flex items-center justify-center">
+                <button
+                  type="button"
+                  data-action="logout"
+                  onClick={() => void handleSignOut()}
+                  aria-label={`Sign Out (@${authUser.username})`}
+                  className="uiverse-icon-btn"
+                >
+                  <span className="uiverse-filled" aria-hidden="true" />
+                  <LogOut className="h-4 w-4" />
+                </button>
+                <span className="uiverse-icon-tooltip" role="tooltip">
+                  Sign Out
+                </span>
+              </div>
             </div>
           </header>
 
