@@ -7,9 +7,11 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
-  }
-  // Optional: attach a Cloudflare KV namespace named WORKSPACE_KV to share workspace data across devices:
-  // "kv_namespaces": [
-  //   { "binding": "WORKSPACE_KV", "id": "YOUR_KV_NAMESPACE_ID" }
-  // ]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "WORKSPACE_KV",
+      "id": "34f7f68caf4740e493cf448a23ba9bfe"
+    }
+  ]
 }
