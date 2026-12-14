@@ -1,3 +1,8 @@
+/*
+ * From Uiverse.io by sahilxkhadka - https://uiverse.io/sahilxkhadka/afraid-panther-70
+ * MIT License, Copyright (c) sahilxkhadka (Sahil Khadka)
+ */
+
 import { useState } from 'react';
 import {
   BarChart3,
@@ -44,13 +49,15 @@ export function Sidebar({
   currentUser,
   onSignOut,
 }: SidebarProps) {
-  const initials = currentUser.name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || '')
-    .join('') || 'OP';
+  const initials =
+    currentUser.name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || '')
+      .join('') || 'OP';
   const [logoFailed, setLogoFailed] = useState(false);
+
   const navItems: Array<{
     id: NavSection;
     label: string;
@@ -105,18 +112,45 @@ export function Sidebar({
     },
   ];
 
-  const renderContent = (isMobile: boolean) => (
-    <div className="flex h-full flex-col shell-navy-mesh text-white border-r border-white/15 select-none">
-      {/* Brand header */}
+  const renderContent = (isMobile: boolean) => {
+    const isCollapsedDesktop = collapsed && !isMobile;
+
+    return (
       <div
-        className={`flex items-center h-16 px-4 border-b border-white/15 ${
-          collapsed && !isMobile ? 'justify-center' : 'justify-between'
+        className={`card flex h-full flex-col bg-white shadow-md shadow-purple-200/50 rounded-2xl select-none border border-purple-100/80 ${
+          isCollapsedDesktop ? 'p-3' : 'p-5'
         }`}
       >
-        {(!collapsed || isMobile) && (
-          <div className="flex items-center gap-2.5 min-w-0">
-            {logoFailed ? (
-              <div className="h-8 w-8 rounded-lg bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
+        {/* Brand header */}
+        <div
+          className={`flex items-center pb-4 mb-4 border-b border-gray-100 ${
+            isCollapsedDesktop ? 'justify-center' : 'justify-between gap-2'
+          }`}
+        >
+          {!isCollapsedDesktop && (
+            <div className="flex items-center gap-2.5 min-w-0">
+              {logoFailed ? (
+                <div className="h-8 w-8 rounded-lg bg-gradient-to-r from-purple-400 to-purple-600 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
+                  OW
+                </div>
+              ) : (
+                <img
+                  src={WEBAPP_LOGO_URL}
+                  alt="Operation Workspace logo"
+                  referrerPolicy="no-referrer"
+                  onError={() => setLogoFailed(true)}
+                  className="h-8 w-8 rounded-lg object-cover border border-purple-100 shrink-0 bg-gray-900"
+                />
+              )}
+              <span className="text-sm font-semibold text-gray-900 tracking-[-0.02em] whitespace-nowrap">
+                Operation Workspace
+              </span>
+            </div>
+          )}
+
+          {isCollapsedDesktop &&
+            (logoFailed ? (
+              <div className="h-8 w-8 rounded-lg bg-gradient-to-r from-purple-400 to-purple-600 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
                 OW
               </div>
             ) : (
@@ -125,164 +159,146 @@ export function Sidebar({
                 alt="Operation Workspace logo"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoFailed(true)}
-                className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
+                className="h-8 w-8 rounded-lg object-cover border border-purple-100 shrink-0 bg-gray-900"
               />
-            )}
-            <span className="text-sm font-semibold text-white tracking-[-0.02em] whitespace-nowrap">
-              Operation Workspace
-            </span>
-          </div>
-        )}
-        {collapsed && !isMobile &&
-          (logoFailed ? (
-            <div className="h-8 w-8 rounded-lg bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
-              OW
-            </div>
-          ) : (
-            <img
-              src={WEBAPP_LOGO_URL}
-              alt="Operation Workspace logo"
-              referrerPolicy="no-referrer"
-              onError={() => setLogoFailed(true)}
-              className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
-            />
-          ))}
-        {isMobile ? (
-          <button
-            type="button"
-            onClick={onCloseMobile}
-            className="p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors"
-            aria-label="Close navigation menu"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            className={`p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors ${
-              collapsed ? 'hidden' : ''
-            }`}
-            aria-label="Collapse sidebar"
-            title="Collapse sidebar"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-        )}
-      </div>
+            ))}
 
-      {/* Navigation items */}
-      <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto" aria-label="Primary navigation">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeSection === item.id;
-          return (
+          {isMobile ? (
             <button
-              key={item.id}
               type="button"
-              onClick={() => {
-                onSelectSection(item.id);
-                if (isMobile) onCloseMobile();
-              }}
-              title={collapsed && !isMobile ? `${item.label} (${item.sheetHint})` : undefined}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
-                isActive
-                  ? 'bg-white text-[#10243a] shadow-sm'
-                  : 'text-white/85 hover:bg-white/15 hover:text-white'
-              } ${collapsed && !isMobile ? 'justify-center px-2' : 'justify-between'}`}
+              onClick={onCloseMobile}
+              className="p-1.5 rounded-full text-gray-500 hover:text-gray-900 hover:bg-purple-100 transition-all ease-linear"
+              aria-label="Close navigation menu"
             >
-              <span className="flex items-center gap-3 min-w-0">
-                <Icon
-                  className={`h-4 w-4 shrink-0 ${
-                    isActive ? 'text-[#10243a]' : 'text-white/70'
-                  }`}
-                />
-                {(!collapsed || isMobile) && (
-                  <span className="whitespace-nowrap">{item.label}</span>
-                )}
-              </span>
-              {(!collapsed || isMobile) && item.count !== undefined && (
-                <span
-                  className={`text-xs tabular-nums font-medium ${
-                    isActive ? 'text-[#2d5c86]' : 'text-white/65'
-                  }`}
-                >
-                  {item.count.toLocaleString()}
-                </span>
-              )}
+              <X className="h-4 w-4" />
             </button>
-          );
-        })}
-      </nav>
-
-      {/* Expand button when collapsed on desktop */}
-      {collapsed && !isMobile && (
-        <div className="p-3 border-t border-white/15 flex flex-col items-center gap-2">
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="p-2 rounded-full text-white/75 hover:text-white hover:bg-white/15 transition-colors"
-            aria-label={`Sign out (@${currentUser.username})`}
-            title={`Sign out (${currentUser.name})`}
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            className="p-2 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors"
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className={`p-1.5 rounded-full text-gray-500 hover:text-gray-900 hover:bg-purple-100 transition-all ease-linear ${
+                collapsed ? 'hidden' : ''
+              }`}
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
         </div>
-      )}
 
-      {(!collapsed || isMobile) && (
-        <div className="border-t border-white/15">
-          <div className="px-3.5 py-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="h-8 w-8 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+        {/* Navigation items */}
+        <nav className="flex-1 overflow-y-auto -mx-1 px-1" aria-label="Primary navigation">
+          <ul className="w-full flex flex-col gap-2">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeSection === item.id;
+              return (
+                <li
+                  key={item.id}
+                  className="flex items-center justify-center cursor-pointer w-full whitespace-nowrap"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectSection(item.id);
+                      if (isMobile) onCloseMobile();
+                    }}
+                    title={isCollapsedDesktop ? `${item.label} (${item.sheetHint})` : undefined}
+                    className={`flex size-full items-center group font-semibold text-sm rounded-full bg-cover transition-all ease-linear ${
+                      isCollapsedDesktop ? 'justify-center p-3' : 'justify-between gap-3 px-4 py-3'
+                    } ${
+                      isActive
+                        ? 'bg-gradient-to-r from-purple-400 to-purple-600 text-white shadow-sm'
+                        : 'text-gray-700 hover:bg-purple-100 hover:shadow-inner focus:bg-gradient-to-r focus:from-purple-400 focus:to-purple-600 focus:text-white'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3.5 min-w-0">
+                      <Icon
+                        className={`h-5 w-5 shrink-0 transition-colors ${
+                          isActive
+                            ? 'text-white'
+                            : 'text-gray-900 group-focus:text-white'
+                        }`}
+                      />
+                      {!isCollapsedDesktop && (
+                        <span className="whitespace-nowrap">{item.label}</span>
+                      )}
+                    </span>
+                    {!isCollapsedDesktop && item.count !== undefined && (
+                      <span
+                        className={`text-xs tabular-nums font-semibold ${
+                          isActive
+                            ? 'text-white/95'
+                            : 'text-gray-500 group-focus:text-white/90'
+                        }`}
+                      >
+                        {item.count.toLocaleString()}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        {/* Bottom user profile & Logout pill */}
+        <div className="pt-4 mt-4 border-t border-gray-100 flex flex-col gap-2">
+          {!isCollapsedDesktop && (
+            <div className="px-2 py-1 flex items-center gap-2.5 min-w-0">
+              <div className="h-8 w-8 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center shrink-0">
                 {initials}
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-white truncate">
+                <div className="text-xs font-semibold text-gray-900 truncate">
                   {currentUser.name}
                 </div>
-                <div className="text-[11px] text-white/70 truncate">
+                <div className="text-[11px] text-gray-500 truncate">
                   @{currentUser.username}
                 </div>
               </div>
             </div>
+          )}
+
+          <button
+            type="button"
+            onClick={onSignOut}
+            title={isCollapsedDesktop ? `Logout (@${currentUser.username})` : undefined}
+            aria-label="Logout"
+            className={`flex w-full items-center group font-semibold text-sm rounded-full bg-cover hover:bg-purple-100 hover:shadow-inner focus:bg-gradient-to-r focus:from-purple-400 focus:to-purple-600 focus:text-white text-gray-700 transition-all ease-linear whitespace-nowrap ${
+              isCollapsedDesktop ? 'justify-center p-3' : 'gap-3.5 px-4 py-3'
+            }`}
+          >
+            <LogOut className="h-5 w-5 shrink-0 text-gray-900 group-focus:text-white transition-colors" />
+            {!isCollapsedDesktop && <span>Logout</span>}
+          </button>
+
+          {isCollapsedDesktop && (
             <button
               type="button"
-              onClick={onSignOut}
-              title="Sign Out"
-              aria-label="Sign Out"
-              className="p-2 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors shrink-0"
+              onClick={onToggleCollapse}
+              className="flex w-full items-center justify-center p-2.5 rounded-full text-gray-500 hover:text-gray-900 hover:bg-purple-100 transition-all ease-linear"
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
             >
-              <LogOut className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" />
             </button>
-          </div>
-          <div className="px-4 py-2.5 border-t border-white/10 text-xs text-white/75 flex items-center justify-between">
-            <span>POS Operations</span>
-            <span className="bronze-gradient-text font-bold tracking-tight">Ops</span>
-          </div>
+          )}
         </div>
-      )}
-    </div>
-  );
+      </div>
+    );
+  };
 
   return (
     <>
-      {/* Desktop collapsible sidebar */}
+      {/* Desktop collapsible sidebar card */}
       <aside
-        className={`hidden lg:block shrink-0 transition-[width] duration-200 ease-out bg-[#10243a] ${
-          collapsed ? 'w-[72px]' : 'w-[276px]'
+        className={`hidden lg:block shrink-0 transition-[width] duration-200 ease-out shell-navy-mesh p-2.5 ${
+          collapsed ? 'w-[92px]' : 'w-[296px]'
         }`}
       >
-        <div className="sticky top-0 h-screen">{renderContent(false)}</div>
+        <div className="sticky top-2.5 h-[calc(100vh-1.25rem)]">{renderContent(false)}</div>
       </aside>
 
       {/* Mobile / tablet slide-over drawer */}
@@ -293,7 +309,7 @@ export function Sidebar({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative z-50 w-[272px] max-w-[82vw] h-full shadow-2xl">
+          <div className="relative z-50 w-[292px] max-w-[84vw] h-full p-2.5 shadow-2xl">
             {renderContent(true)}
           </div>
         </div>
