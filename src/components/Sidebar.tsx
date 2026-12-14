@@ -128,7 +128,7 @@ export function Sidebar({
                 className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
               />
             )}
-            <span className="text-sm font-semibold tracking-[-0.02em] whitespace-nowrap uiverse-btn-shine">
+            <span className="text-sm font-semibold text-white tracking-[-0.02em] whitespace-nowrap">
               Operation Workspace
             </span>
           </div>

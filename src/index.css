@@ -55,38 +55,6 @@
   -webkit-text-fill-color: transparent;
 }
 
-/*
- * From Uiverse.io by neerajbaniwal - https://uiverse.io/neerajbaniwal/hungry-mule-59
- * MIT License, Copyright (c) neerajbaniwal (Neeraj)
- */
-.uiverse-btn-shine {
-  display: inline-block;
-  color: #ffffff;
-  background: linear-gradient(to right, #9f9f9f 0, #ffffff 10%, #868686 20%);
-  background-position: 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: uiverse-shine 3s infinite linear;
-  animation-fill-mode: forwards;
-  -webkit-text-size-adjust: none;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-@keyframes uiverse-shine {
-  0% {
-    background-position: 0;
-  }
-  60% {
-    background-position: 180px;
-  }
-  100% {
-    background-position: 180px;
-  }
-}
-
 /* Horizontal Card Scroller without visible scrollbar */
 .cards-scroller {
   scrollbar-width: none;
