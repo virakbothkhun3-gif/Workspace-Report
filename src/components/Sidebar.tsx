@@ -59,7 +59,7 @@ function getGroupForSection(section: NavSection): AccordionGroupId {
   if (section === 'monthly' || section === 'monthlyInstaller' || section === 'monthlyPin') {
     return 'monthlyReport';
   }
-  if (section === 'terminalReport' || section === 'vendors' || section === 'lists') {
+  if (section === 'vendors' || section === 'lists') {
     return 'fleetSetup';
   }
   return 'operations';
@@ -130,6 +130,12 @@ export function Sidebar({
           icon: Radio,
           count: counts.liveTotal,
         },
+        {
+          id: 'terminalReport',
+          label: 'Terminal Report',
+          sheetHint: 'Fleet & Model Summary',
+          icon: FileText,
+        },
       ],
     },
     {
@@ -166,12 +172,6 @@ export function Sidebar({
       label: 'Fleet & Setup',
       icon: Building2,
       items: [
-        {
-          id: 'terminalReport',
-          label: 'Terminal Report',
-          sheetHint: 'Fleet & Model Summary',
-          icon: FileText,
-        },
         {
           id: 'vendors',
           label: 'Vendor Matrix',
