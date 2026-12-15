@@ -14,6 +14,8 @@ import { DashboardView } from './components/DashboardView';
 import { LiveTerminalModal } from './components/LiveTerminalModal';
 import { LiveTerminalsView } from './components/LiveTerminalsView';
 import { MasterListsView } from './components/MasterListsView';
+import { MerchantPinChangeView } from './components/MerchantPinChangeView';
+import { MonthlyInstallerView } from './components/MonthlyInstallerView';
 import { MonthlyReportView } from './components/MonthlyReportView';
 import { Sidebar } from './components/Sidebar';
 import { TelegramAlertsModal } from './components/TelegramAlertsModal';
@@ -48,6 +50,7 @@ import {
 import {
   LiveTerminal,
   MasterListKey,
+  MerchantPinChangeRecord,
   NavSection,
   PosWorkspaceState,
   ToastMessage,
@@ -64,7 +67,9 @@ const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }>
   dashboard: { title: 'Dashboard', sourceSheet: 'DB & Overview_Calc' },
   uat: { title: 'UAT', sourceSheet: 'POS UAT' },
   live: { title: 'Live Terminals', sourceSheet: 'Integration' },
-  monthly: { title: 'Monthly Report', sourceSheet: 'Monthly POS Summary' },
+  monthly: { title: 'Monthly Summary', sourceSheet: 'Monthly POS Summary' },
+  monthlyInstaller: { title: 'Installer Name', sourceSheet: 'Monthly by Installer' },
+  monthlyPin: { title: 'Merchant change PIN', sourceSheet: 'Monthly PIN Requests' },
   terminalReport: { title: 'Terminal Report', sourceSheet: 'Fleet & Model Summary' },
   vendors: { title: 'Vendor Matrix', sourceSheet: 'Vendor Information' },
   lists: { title: 'Master Lists', sourceSheet: 'List' },
@@ -110,6 +115,9 @@ function loadInitialState(): PosWorkspaceState {
                 ? INITIAL_MASTER_LISTS.branches
                 : parsed.masterLists.branches,
           },
+          merchantPinLogs: Array.isArray(parsed.merchantPinLogs)
+            ? parsed.merchantPinLogs
+            : [],
         };
       }
     }
@@ -139,6 +147,7 @@ export default function App() {
   const [liveVendorFilter, setLiveVendorFilter] = useState('');
   const [liveYearFilter, setLiveYearFilter] = useState('');
   const [liveMonthFilter, setLiveMonthFilter] = useState('');
+  const [liveInstallerFilter, setLiveInstallerFilter] = useState('');
   const [liveMissingCompanyOnly, setLiveMissingCompanyOnly] = useState(false);
 
   // Modals
@@ -239,8 +248,14 @@ export default function App() {
       uatPending: workspace.uatTerminals.filter((u) => !u.returnDate?.trim()).length,
       liveTotal: workspace.liveTerminals.length,
       vendorsTotal: workspace.vendors.length,
+      pinLogsTotal: (workspace.merchantPinLogs ?? []).length,
     }),
-    [workspace.uatTerminals, workspace.liveTerminals, workspace.vendors]
+    [
+      workspace.uatTerminals,
+      workspace.liveTerminals,
+      workspace.vendors,
+      workspace.merchantPinLogs,
+    ]
   );
 
   const knownTelegramGroups = useMemo(() => {
@@ -291,6 +306,7 @@ export default function App() {
       liveVendor?: string;
       liveYear?: string;
       liveMonth?: string;
+      liveInstaller?: string;
       editUatId?: string;
       editLiveId?: string;
     }
@@ -313,6 +329,7 @@ export default function App() {
       setLivePosTypeFilter(options?.livePosType ?? '');
       setLiveYearFilter(options?.liveYear ?? '');
       setLiveMonthFilter(options?.liveMonth ?? '');
+      setLiveInstallerFilter(options?.liveInstaller ?? '');
       setLiveVendorFilter(options?.liveVendor ?? '');
       if (options?.editLiveId) {
         const found = workspace.liveTerminals.find((l) => l.id === options.editLiveId);
@@ -622,12 +639,67 @@ export default function App() {
       setLivePosTypeFilter('');
       setLiveYearFilter('');
       setLiveMonthFilter('');
+      setLiveInstallerFilter('');
       setActiveSection('live');
     } else {
       setUatVendorFilter(vendorName);
       setUatQuickFilter('All');
       setActiveSection('uat');
     }
+  };
+
+  // Merchant PIN Change Actions
+  const handleSaveMerchantPinLog = (
+    data: Omit<MerchantPinChangeRecord, 'id'>,
+    editingId?: string
+  ) => {
+    hasMutatedRef.current = true;
+    if (editingId) {
+      setWorkspace((prev) => ({
+        ...prev,
+        merchantPinLogs: (prev.merchantPinLogs ?? []).map((item) =>
+          item.id === editingId ? { ...data, id: editingId } : item
+        ),
+        lastUpdated: new Date().toISOString(),
+      }));
+      addToast('success', 'PIN change updated', `${data.outletName} (${data.tid || data.mid})`);
+    } else {
+      const nextRecord: MerchantPinChangeRecord = {
+        ...data,
+        id: `pin-${Date.now()}`,
+      };
+      setWorkspace((prev) => ({
+        ...prev,
+        merchantPinLogs: [nextRecord, ...(prev.merchantPinLogs ?? [])],
+        lastUpdated: new Date().toISOString(),
+      }));
+      addToast('success', 'PIN change logged', `${data.outletName} (${data.pinAction})`);
+    }
+  };
+
+  const handleTogglePinLogStatus = (record: MerchantPinChangeRecord) => {
+    hasMutatedRef.current = true;
+    const order = ['Pending', 'Completed', 'Verified'];
+    const idx = order.findIndex((s) => s.toLowerCase() === record.status.toLowerCase());
+    const nextStatus = order[(idx + 1) % order.length];
+    setWorkspace((prev) => ({
+      ...prev,
+      merchantPinLogs: (prev.merchantPinLogs ?? []).map((item) =>
+        item.id === record.id ? { ...item, status: nextStatus } : item
+      ),
+      lastUpdated: new Date().toISOString(),
+    }));
+    addToast('info', 'PIN status updated', `${record.outletName} marked as ${nextStatus}.`);
+  };
+
+  const handleDeleteMerchantPinLog = (id: string) => {
+    hasMutatedRef.current = true;
+    setWorkspace((prev) => ({
+      ...prev,
+      merchantPinLogs: (prev.merchantPinLogs ?? []).filter((item) => item.id !== id),
+      lastUpdated: new Date().toISOString(),
+    }));
+    addToast('info', 'PIN record removed', 'Deleted entry from Merchant change PIN log.');
   };
 
   // Master Lists Actions
@@ -755,6 +827,7 @@ export default function App() {
             setLivePosTypeFilter('');
             setLiveYearFilter('');
             setLiveMonthFilter('');
+            setLiveInstallerFilter('');
           }
         }}
         collapsed={sidebarCollapsed}
@@ -956,12 +1029,14 @@ export default function App() {
               initialMissingSystemOnly={liveMissingCompanyOnly}
               initialYearFilter={liveYearFilter}
               initialMonthFilter={liveMonthFilter}
+              initialInstallerFilter={liveInstallerFilter}
               onClearExternalFilters={() => {
                 setLiveLocationFilter('');
                 setLivePosTypeFilter('');
                 setLiveVendorFilter('');
                 setLiveYearFilter('');
                 setLiveMonthFilter('');
+                setLiveInstallerFilter('');
                 setLiveMissingCompanyOnly(false);
               }}
               onOpenAddModal={() => {
@@ -984,6 +1059,34 @@ export default function App() {
               uatTerminals={workspace.uatTerminals}
               onViewLiveMonth={(monthKey) => handleNavigate('live', { liveMonth: monthKey })}
               onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
+            />
+          )}
+
+          {activeSection === 'monthlyInstaller' && (
+            <MonthlyInstallerView
+              liveTerminals={workspace.liveTerminals}
+              uatTerminals={workspace.uatTerminals}
+              masterLists={workspace.masterLists}
+              onViewLiveByInstaller={(installerName, monthKey) =>
+                handleNavigate('live', {
+                  liveInstaller: installerName,
+                  liveMonth: monthKey,
+                })
+              }
+              onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
+            />
+          )}
+
+          {activeSection === 'monthlyPin' && (
+            <MerchantPinChangeView
+              records={workspace.merchantPinLogs ?? []}
+              liveTerminals={workspace.liveTerminals}
+              masterLists={workspace.masterLists}
+              onSaveRecord={handleSaveMerchantPinLog}
+              onToggleStatus={handleTogglePinLogStatus}
+              onDeleteRecord={handleDeleteMerchantPinLog}
+              onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
+              onValidationError={(msg) => addToast('error', 'Validation error', msg)}
             />
           )}
 

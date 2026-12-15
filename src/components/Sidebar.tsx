@@ -1,21 +1,42 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BarChart3,
   Building2,
+  CalendarRange,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
   FileText,
+  KeyRound,
   LayoutDashboard,
   ListChecks,
   LogOut,
   Radio,
+  UserCheck,
   X,
 } from 'lucide-react';
 import type { AuthUser } from '../../shared/authCrypto';
 import { NavSection } from '../types/pos';
 
 const WEBAPP_LOGO_URL = '/assets/aistudio/Logo_eb34ec6f.jpg';
+
+type AccordionGroupId = 'operations' | 'monthlyReport' | 'fleetSetup';
+
+interface NavSubItem {
+  id: NavSection;
+  label: string;
+  sheetHint: string;
+  icon: typeof LayoutDashboard;
+  count?: number;
+}
+
+interface NavGroup {
+  id: AccordionGroupId;
+  label: string;
+  icon: typeof LayoutDashboard;
+  items: NavSubItem[];
+}
 
 interface SidebarProps {
   activeSection: NavSection;
@@ -28,9 +49,20 @@ interface SidebarProps {
     uatPending: number;
     liveTotal: number;
     vendorsTotal: number;
+    pinLogsTotal?: number;
   };
   currentUser: AuthUser;
   onSignOut: () => void;
+}
+
+function getGroupForSection(section: NavSection): AccordionGroupId {
+  if (section === 'monthly' || section === 'monthlyInstaller' || section === 'monthlyPin') {
+    return 'monthlyReport';
+  }
+  if (section === 'terminalReport' || section === 'vendors' || section === 'lists') {
+    return 'fleetSetup';
+  }
+  return 'operations';
 }
 
 export function Sidebar({
@@ -44,78 +76,155 @@ export function Sidebar({
   currentUser,
   onSignOut,
 }: SidebarProps) {
-  const initials = currentUser.name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || '')
-    .join('') || 'OP';
+  const initials =
+    currentUser.name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || '')
+      .join('') || 'OP';
   const [logoFailed, setLogoFailed] = useState(false);
-  const navItems: Array<{
-    id: NavSection;
-    label: string;
-    sheetHint: string;
-    icon: typeof LayoutDashboard;
-    count?: number;
-  }> = [
+
+  const [openGroups, setOpenGroups] = useState<Record<AccordionGroupId, boolean>>({
+    operations: true,
+    monthlyReport: true,
+    fleetSetup: false,
+  });
+
+  // Automatically ensure the active section's accordion group opens in place on external navigation
+  useEffect(() => {
+    const targetGroup = getGroupForSection(activeSection);
+    setOpenGroups((prev) => (prev[targetGroup] ? prev : { ...prev, [targetGroup]: true }));
+  }, [activeSection]);
+
+  const toggleGroup = (groupId: AccordionGroupId) => {
+    setOpenGroups((prev) => ({
+      ...prev,
+      [groupId]: !prev[groupId],
+    }));
+  };
+
+  const navGroups: NavGroup[] = [
     {
-      id: 'dashboard',
-      label: 'Dashboard',
-      sheetHint: 'DB & Overview_Calc',
+      id: 'operations',
+      label: 'Operations',
       icon: LayoutDashboard,
+      items: [
+        {
+          id: 'dashboard',
+          label: 'Dashboard',
+          sheetHint: 'DB & Overview_Calc',
+          icon: LayoutDashboard,
+        },
+        {
+          id: 'uat',
+          label: 'UAT',
+          sheetHint: 'POS UAT',
+          icon: ClipboardCheck,
+          count: counts.uatPending,
+        },
+        {
+          id: 'live',
+          label: 'Live Terminals',
+          sheetHint: 'Integration',
+          icon: Radio,
+          count: counts.liveTotal,
+        },
+      ],
     },
     {
-      id: 'uat',
-      label: 'UAT',
-      sheetHint: 'POS UAT',
-      icon: ClipboardCheck,
-      count: counts.uatPending,
-    },
-    {
-      id: 'live',
-      label: 'Live Terminals',
-      sheetHint: 'Integration',
-      icon: Radio,
-      count: counts.liveTotal,
-    },
-    {
-      id: 'monthly',
+      id: 'monthlyReport',
       label: 'Monthly Report',
-      sheetHint: 'Monthly POS Summary',
       icon: BarChart3,
+      items: [
+        {
+          id: 'monthly',
+          label: 'Monthly Summary',
+          sheetHint: 'Monthly POS Summary',
+          icon: CalendarRange,
+        },
+        {
+          id: 'monthlyInstaller',
+          label: 'Installer Name',
+          sheetHint: 'Monthly by Installer',
+          icon: UserCheck,
+        },
+        {
+          id: 'monthlyPin',
+          label: 'Merchant change PIN',
+          sheetHint: 'Monthly PIN Requests',
+          icon: KeyRound,
+          count:
+            counts.pinLogsTotal && counts.pinLogsTotal > 0
+              ? counts.pinLogsTotal
+              : undefined,
+        },
+      ],
     },
     {
-      id: 'terminalReport',
-      label: 'Terminal Report',
-      sheetHint: 'Fleet & Model Summary',
-      icon: FileText,
-    },
-    {
-      id: 'vendors',
-      label: 'Vendor Matrix',
-      sheetHint: 'Vendor Information',
+      id: 'fleetSetup',
+      label: 'Fleet & Setup',
       icon: Building2,
-      count: counts.vendorsTotal,
-    },
-    {
-      id: 'lists',
-      label: 'Master Lists',
-      sheetHint: 'List',
-      icon: ListChecks,
+      items: [
+        {
+          id: 'terminalReport',
+          label: 'Terminal Report',
+          sheetHint: 'Fleet & Model Summary',
+          icon: FileText,
+        },
+        {
+          id: 'vendors',
+          label: 'Vendor Matrix',
+          sheetHint: 'Vendor Information',
+          icon: Building2,
+          count: counts.vendorsTotal,
+        },
+        {
+          id: 'lists',
+          label: 'Master Lists',
+          sheetHint: 'List',
+          icon: ListChecks,
+        },
+      ],
     },
   ];
 
-  const renderContent = (isMobile: boolean) => (
-    <div className="flex h-full flex-col shell-navy-mesh text-white border-r border-white/15 select-none">
-      {/* Brand header */}
-      <div
-        className={`flex items-center h-16 px-4 border-b border-white/15 ${
-          collapsed && !isMobile ? 'justify-center' : 'justify-between'
-        }`}
-      >
-        {(!collapsed || isMobile) && (
-          <div className="flex items-center gap-2.5 min-w-0">
-            {logoFailed ? (
+  const allFlatItems = navGroups.flatMap((g) => g.items);
+
+  const renderContent = (isMobile: boolean) => {
+    const isCollapsedDesktop = collapsed && !isMobile;
+
+    return (
+      <div className="flex h-full flex-col shell-navy-mesh text-white border-r border-white/15 select-none">
+        {/* Brand header */}
+        <div
+          className={`flex items-center h-16 px-4 border-b border-white/15 ${
+            isCollapsedDesktop ? 'justify-center' : 'justify-between'
+          }`}
+        >
+          {!isCollapsedDesktop && (
+            <div className="flex items-center gap-2.5 min-w-0">
+              {logoFailed ? (
+                <div className="h-8 w-8 rounded-lg bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
+                  OW
+                </div>
+              ) : (
+                <img
+                  src={WEBAPP_LOGO_URL}
+                  alt="Operation Workspace logo"
+                  referrerPolicy="no-referrer"
+                  onError={() => setLogoFailed(true)}
+                  className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
+                />
+              )}
+              <span className="text-sm font-semibold text-white tracking-[-0.02em] whitespace-nowrap">
+                Operation Workspace
+              </span>
+            </div>
+          )}
+
+          {isCollapsedDesktop &&
+            (logoFailed ? (
               <div className="h-8 w-8 rounded-lg bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
                 OW
               </div>
@@ -127,152 +236,216 @@ export function Sidebar({
                 onError={() => setLogoFailed(true)}
                 className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
               />
-            )}
-            <span className="text-sm font-semibold text-white tracking-[-0.02em] whitespace-nowrap">
-              Operation Workspace
-            </span>
-          </div>
-        )}
-        {collapsed && !isMobile &&
-          (logoFailed ? (
-            <div className="h-8 w-8 rounded-lg bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
-              OW
+            ))}
+
+          {isMobile ? (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors"
+              aria-label="Close navigation menu"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className={`p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors ${
+                collapsed ? 'hidden' : ''
+              }`}
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Navigation items */}
+        <nav className="flex-1 px-3 py-4 overflow-y-auto" aria-label="Primary navigation">
+          {isCollapsedDesktop ? (
+            <div className="space-y-1.5">
+              {allFlatItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onSelectSection(item.id)}
+                    title={`${item.label} (${item.sheetHint})`}
+                    className={`w-full flex items-center justify-center px-2 py-2.5 rounded-full text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-white text-[#10243a] shadow-sm'
+                        : 'text-white/85 hover:bg-white/15 hover:text-white'
+                    }`}
+                  >
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${
+                        isActive ? 'text-[#10243a]' : 'text-white/75'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
             </div>
           ) : (
-            <img
-              src={WEBAPP_LOGO_URL}
-              alt="Operation Workspace logo"
-              referrerPolicy="no-referrer"
-              onError={() => setLogoFailed(true)}
-              className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
-            />
-          ))}
-        {isMobile ? (
-          <button
-            type="button"
-            onClick={onCloseMobile}
-            className="p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors"
-            aria-label="Close navigation menu"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            className={`p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors ${
-              collapsed ? 'hidden' : ''
-            }`}
-            aria-label="Collapse sidebar"
-            title="Collapse sidebar"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-        )}
-      </div>
+            <div className="space-y-2.5">
+              {navGroups.map((group) => {
+                const GroupIcon = group.icon;
+                const isOpen = openGroups[group.id];
+                const hasActiveChild = group.items.some((item) => item.id === activeSection);
 
-      {/* Navigation items */}
-      <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto" aria-label="Primary navigation">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeSection === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                onSelectSection(item.id);
-                if (isMobile) onCloseMobile();
-              }}
-              title={collapsed && !isMobile ? `${item.label} (${item.sheetHint})` : undefined}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
-                isActive
-                  ? 'bg-white text-[#10243a] shadow-sm'
-                  : 'text-white/85 hover:bg-white/15 hover:text-white'
-              } ${collapsed && !isMobile ? 'justify-center px-2' : 'justify-between'}`}
-            >
-              <span className="flex items-center gap-3 min-w-0">
-                <Icon
-                  className={`h-4 w-4 shrink-0 ${
-                    isActive ? 'text-[#10243a]' : 'text-white/70'
-                  }`}
-                />
-                {(!collapsed || isMobile) && (
-                  <span className="whitespace-nowrap">{item.label}</span>
-                )}
-              </span>
-              {(!collapsed || isMobile) && item.count !== undefined && (
-                <span
-                  className={`text-xs tabular-nums font-medium ${
-                    isActive ? 'text-[#2d5c86]' : 'text-white/65'
-                  }`}
-                >
-                  {item.count.toLocaleString()}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
+                return (
+                  <div
+                    key={group.id}
+                    className="rounded-2xl bg-white/[0.06] border border-white/10 overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleGroup(group.id)}
+                      aria-expanded={isOpen}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors whitespace-nowrap ${
+                        hasActiveChild || isOpen
+                          ? 'text-white'
+                          : 'text-white/75 hover:text-white'
+                      } hover:bg-white/10`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <GroupIcon className="h-4 w-4 shrink-0 text-white/80" />
+                        <span className="text-xs font-semibold uppercase tracking-[0.06em] whitespace-nowrap">
+                          {group.label}
+                        </span>
+                      </span>
+                      <span className="flex items-center gap-1.5 shrink-0">
+                        {!isOpen && hasActiveChild && (
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-white"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <ChevronDown
+                          className={`h-4 w-4 text-white/70 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </span>
+                    </button>
 
-      {/* Expand button when collapsed on desktop */}
-      {collapsed && !isMobile && (
-        <div className="p-3 border-t border-white/15 flex flex-col items-center gap-2">
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="p-2 rounded-full text-white/75 hover:text-white hover:bg-white/15 transition-colors"
-            aria-label={`Sign out (@${currentUser.username})`}
-            title={`Sign out (${currentUser.name})`}
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            className="p-2 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors"
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      )}
-
-      {(!collapsed || isMobile) && (
-        <div className="border-t border-white/15">
-          <div className="px-3.5 py-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="h-8 w-8 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold flex items-center justify-center shrink-0">
-                {initials}
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs font-semibold text-white truncate">
-                  {currentUser.name}
-                </div>
-                <div className="text-[11px] text-white/70 truncate">
-                  @{currentUser.username}
-                </div>
-              </div>
+                    <div
+                      className={`grid transition-[grid-template-rows] duration-200 ease-out ${
+                        isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="px-2 pb-2 pt-1 space-y-1 border-t border-white/10">
+                          {group.items.map((item) => {
+                            const Icon = item.icon;
+                            const isActive = activeSection === item.id;
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => {
+                                  onSelectSection(item.id);
+                                  if (isMobile) onCloseMobile();
+                                }}
+                                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
+                                  isActive
+                                    ? 'bg-white text-[#10243a] shadow-sm'
+                                    : 'text-white/85 hover:bg-white/15 hover:text-white'
+                                }`}
+                              >
+                                <span className="flex items-center gap-2.5 min-w-0">
+                                  <Icon
+                                    className={`h-4 w-4 shrink-0 ${
+                                      isActive ? 'text-[#10243a]' : 'text-white/70'
+                                    }`}
+                                  />
+                                  <span className="whitespace-nowrap">{item.label}</span>
+                                </span>
+                                {item.count !== undefined && (
+                                  <span
+                                    className={`text-xs tabular-nums font-medium ${
+                                      isActive ? 'text-[#2d5c86]' : 'text-white/65'
+                                    }`}
+                                  >
+                                    {item.count.toLocaleString()}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
+          )}
+        </nav>
+
+        {/* Expand button when collapsed on desktop */}
+        {isCollapsedDesktop && (
+          <div className="p-3 border-t border-white/15 flex flex-col items-center gap-2">
             <button
               type="button"
               onClick={onSignOut}
-              title="Sign Out"
-              aria-label="Sign Out"
-              className="p-2 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors shrink-0"
+              className="p-2 rounded-full text-white/75 hover:text-white hover:bg-white/15 transition-colors"
+              aria-label={`Sign out (@${currentUser.username})`}
+              title={`Sign out (${currentUser.name})`}
             >
               <LogOut className="h-4 w-4" />
             </button>
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className="p-2 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors"
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
-          <div className="px-4 py-2.5 border-t border-white/10 text-xs text-white/75 flex items-center justify-between">
-            <span>POS Operations</span>
-            <span className="bronze-gradient-text font-bold tracking-tight">Ops</span>
+        )}
+
+        {!isCollapsedDesktop && (
+          <div className="border-t border-white/15">
+            <div className="px-3.5 py-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="h-8 w-8 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                  {initials}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-white truncate">
+                    {currentUser.name}
+                  </div>
+                  <div className="text-[11px] text-white/70 truncate">
+                    @{currentUser.username}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onSignOut}
+                title="Sign Out"
+                aria-label="Sign Out"
+                className="p-2 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors shrink-0"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="px-4 py-2.5 border-t border-white/10 text-xs text-white/75 flex items-center justify-between">
+              <span>POS Operations</span>
+              <span className="bronze-gradient-text font-bold tracking-tight">Ops</span>
+            </div>
           </div>
-        </div>
-      )}
-    </div>
-  );
+        )}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -293,7 +466,7 @@ export function Sidebar({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative z-50 w-[272px] max-w-[82vw] h-full shadow-2xl">
+          <div className="relative z-50 w-[276px] max-w-[82vw] h-full shadow-2xl">
             {renderContent(true)}
           </div>
         </div>

@@ -2,6 +2,7 @@ import * as XLSX from 'xlsx';
 import {
   LiveTerminal,
   MasterLists,
+  MerchantPinChangeRecord,
   PosWorkspaceState,
   UatTerminal,
   VendorInfo,
@@ -300,6 +301,81 @@ export function exportMonthlyReportToFile(
     XLSX.writeFile(wb, `Monthly_POS_Report_${dateTag}.csv`, { bookType: 'csv' });
   } else {
     XLSX.writeFile(wb, `Monthly_POS_Report_${dateTag}.xlsx`);
+  }
+}
+
+export function exportMonthlyInstallerToFile(
+  rows: Array<{
+    installerName: string;
+    staffId: string;
+    branchLabel: string;
+    liveTotal: number;
+    liveActive: number;
+    livePending: number;
+    liveInactive: number;
+    uatIssued: number;
+    uatReturned: number;
+    topPosType: string;
+  }>,
+  periodLabel: string,
+  format: 'xlsx' | 'csv'
+) {
+  const sheetData = rows.map((r, idx) => ({
+    'No.': idx + 1,
+    Period: periodLabel,
+    'Staff ID': r.staffId,
+    'Installer Name': r.installerName,
+    Branch: r.branchLabel,
+    'Live Total': r.liveTotal,
+    LIVE: r.liveActive,
+    PENDING: r.livePending,
+    INACTIVE: r.liveInactive,
+    'UAT Issued': r.uatIssued,
+    'UAT Returned': r.uatReturned,
+    'Top POS Model': r.topPosType,
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(sheetData);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Monthly Installer');
+  const dateTag = new Date().toISOString().slice(0, 10);
+  if (format === 'csv') {
+    XLSX.writeFile(wb, `Monthly_Installer_Report_${dateTag}.csv`, { bookType: 'csv' });
+  } else {
+    XLSX.writeFile(wb, `Monthly_Installer_Report_${dateTag}.xlsx`);
+  }
+}
+
+export function exportMerchantPinToFile(
+  rows: MerchantPinChangeRecord[],
+  format: 'xlsx' | 'csv',
+  installByList?: string[]
+) {
+  const sheetData = rows.map((r, idx) => ({
+    'No.': idx + 1,
+    Month: normalizeLiveMonthLabel(r.month, r.changeDate),
+    'Change Date': r.changeDate,
+    'Outlet Name': r.outletName,
+    MID: r.mid,
+    TID: r.tid,
+    'POS Type': r.posType,
+    'PIN Action': r.pinAction,
+    Status: r.status,
+    'Staff ID': resolveStaffId(r.handledBy, installByList),
+    'Handled By': r.handledBy,
+    'BRANCH CODE': r.branchCode,
+    'BRANCHES NAME': r.branchName,
+    Remark: r.remark,
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(sheetData);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Merchant PIN Change');
+  const dateTag = new Date().toISOString().slice(0, 10);
+  if (format === 'csv') {
+    XLSX.writeFile(wb, `Merchant_PIN_Change_${dateTag}.csv`, { bookType: 'csv' });
+  } else {
+    XLSX.writeFile(wb, `Merchant_PIN_Change_${dateTag}.xlsx`);
   }
 }
 
@@ -1221,6 +1297,7 @@ export async function parseWorkbookFile(
       liveTerminals,
       vendors,
       masterLists,
+      merchantPinLogs: fallback.merchantPinLogs ?? [],
       lastUpdated: new Date().toISOString(),
     },
     importedSheets,

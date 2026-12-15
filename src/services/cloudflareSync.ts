@@ -22,6 +22,14 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
       branchCode: l.branchCode ?? '',
       branchName: l.branchName ?? '',
     })),
+    merchantPinLogs: Array.isArray(state.merchantPinLogs)
+      ? state.merchantPinLogs.map((p) => ({
+          ...p,
+          month: normalizeLiveMonthLabel(p.month, p.changeDate),
+          branchCode: p.branchCode ?? '',
+          branchName: p.branchName ?? '',
+        }))
+      : [],
   };
 }
 

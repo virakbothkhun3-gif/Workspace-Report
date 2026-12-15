@@ -26,6 +26,7 @@ interface LiveTerminalsViewProps {
   initialMissingSystemOnly: boolean;
   initialYearFilter?: string;
   initialMonthFilter?: string;
+  initialInstallerFilter?: string;
   onClearExternalFilters: () => void;
   onOpenAddModal: () => void;
   onOpenEditModal: (terminal: LiveTerminal) => void;
@@ -61,6 +62,7 @@ export function LiveTerminalsView({
   initialMissingSystemOnly,
   initialYearFilter = '',
   initialMonthFilter = '',
+  initialInstallerFilter = '',
   onClearExternalFilters,
   onOpenAddModal,
   onOpenEditModal,
@@ -73,7 +75,7 @@ export function LiveTerminalsView({
     initialMissingSystemOnly ? '__MISSING__' : initialVendorFilter
   );
   const [statusFilter, setStatusFilter] = useState('');
-  const [installerFilter, setInstallerFilter] = useState('');
+  const [installerFilter, setInstallerFilter] = useState(initialInstallerFilter);
   const [branchFilter, setBranchFilter] = useState('');
   const [periodFilter, setPeriodFilter] = useState<PeriodFilterValue>(() => {
     const base = createDefaultPeriodFilter(initialYearFilter);
@@ -96,6 +98,10 @@ export function LiveTerminalsView({
   useEffect(() => {
     setPosTypeFilter(initialPosTypeFilter);
   }, [initialPosTypeFilter]);
+
+  useEffect(() => {
+    setInstallerFilter(initialInstallerFilter);
+  }, [initialInstallerFilter]);
 
   useEffect(() => {
     if (initialMissingSystemOnly) {

@@ -3,6 +3,8 @@ export type NavSection =
   | 'uat'
   | 'live'
   | 'monthly'
+  | 'monthlyInstaller'
+  | 'monthlyPin'
   | 'terminalReport'
   | 'vendors'
   | 'lists';
@@ -70,6 +72,22 @@ export interface VendorInfo {
   integrationMethod: string;
 }
 
+export interface MerchantPinChangeRecord {
+  id: string;
+  month: string;
+  changeDate: string; // YYYY-MM-DD
+  outletName: string;
+  mid: string;
+  tid: string;
+  posType: string;
+  branchCode: string;
+  branchName: string;
+  handledBy: string;
+  pinAction: 'Change Merchant PIN' | 'Reset Merchant PIN' | 'Unlock PIN' | 'Initial PIN Setup' | string;
+  status: 'Completed' | 'Pending' | 'Verified' | string;
+  remark: string;
+}
+
 export interface MasterLists {
   systemTeam: string[];
   installBy: string[];
@@ -88,6 +106,7 @@ export interface PosWorkspaceState {
   liveTerminals: LiveTerminal[];
   vendors: VendorInfo[];
   masterLists: MasterLists;
+  merchantPinLogs?: MerchantPinChangeRecord[];
   lastUpdated: string;
 }
 
