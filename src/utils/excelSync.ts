@@ -15,6 +15,10 @@ import {
   formatInstallByEntry,
   parseInstallByEntry,
 } from './staffEntryHelpers';
+import {
+  deduplicateInstallerRecords,
+  normalizeMerchantStatus,
+} from './installerHelpers';
 import { calculateDaysPending, getAgingStatus, normalizeLiveMonthLabel } from './uatHelpers';
 
 function normalizeExcelDate(val: unknown): string {
@@ -1451,7 +1455,7 @@ function extractInstallerReportsFromSheet(
     if (!hasMarker) return [];
   }
 
-  return raw
+  const mapped = raw
     .filter(
       (r) =>
         getField(r, [
@@ -1486,7 +1490,9 @@ function extractInstallerReportsFromSheet(
         ),
         chargingDock: getField(r, ['Charging Dock', 'Dock']),
         simCard: getField(r, ['Sim CARD', 'SIM Card', 'Sim Card', 'SIM']),
-        merchantStatus: getField(r, ['MERCHANT STATUS', 'Merchant Status']),
+        merchantStatus: normalizeMerchantStatus(
+          getField(r, ['MERCHANT STATUS', 'Merchant Status'])
+        ),
         installDate: normalizeExcelDate(
           getRawField(r, ['Install date', 'Install Date', 'Integrated Date', 'Installed Date'])
         ),
@@ -1495,6 +1501,8 @@ function extractInstallerReportsFromSheet(
         branchName,
       };
     });
+
+  return deduplicateInstallerRecords(mapped).cleaned;
 }
 
 export async function parseInstallerReportFile(

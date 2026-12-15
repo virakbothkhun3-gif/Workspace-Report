@@ -1,5 +1,9 @@
 import { generateSeedInstallerReports } from '../data/seedData';
 import { PosWorkspaceState } from '../types/pos';
+import {
+  deduplicateInstallerRecords,
+  normalizeMerchantStatus,
+} from '../utils/installerHelpers';
 import { normalizeLiveMonthLabel } from '../utils/uatHelpers';
 import { getAuthHeaders } from './authService';
 
@@ -17,6 +21,41 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
     branchName: l.branchName ?? '',
   }));
 
+  let installerReports = Array.isArray(state.installerReports)
+    ? state.installerReports.map((r, idx) => ({
+        ...r,
+        no: r.no || idx + 1,
+        types: r.types ?? '',
+        serialNumber: r.serialNumber ?? '',
+        tid: r.tid ?? '',
+        mid: r.mid ?? '',
+        merchantName: r.merchantName ?? '',
+        location: r.location ?? '',
+        status: r.status ?? 'LIVE',
+        address: r.address ?? '',
+        posStand: r.posStand ?? 'No',
+        posStandInstallDate: r.posStandInstallDate ?? '',
+        chargingDock: r.chargingDock ?? 'No',
+        simCard: r.simCard ?? '',
+        merchantStatus: normalizeMerchantStatus(r.merchantStatus),
+        installDate: r.installDate ?? '',
+        installBy: r.installBy ?? '',
+        branchCode: r.branchCode ?? '',
+        branchName: r.branchName ?? '',
+      }))
+    : generateSeedInstallerReports(normalizedLive);
+
+  // If legacy seed installerReports had no REPLACE entries (from prior Active/Pending seed), refresh seed rows cleanly
+  const isLegacySeedOnly =
+    installerReports.length > 0 &&
+    installerReports.every((r) => /^inst-\d{4}$/.test(r.id)) &&
+    !installerReports.some((r) => r.merchantStatus === 'REPLACE');
+  if (isLegacySeedOnly) {
+    installerReports = generateSeedInstallerReports(normalizedLive);
+  } else {
+    installerReports = deduplicateInstallerRecords(installerReports).cleaned;
+  }
+
   return {
     ...state,
     uatTerminals: (state.uatTerminals ?? []).map((u) => ({
@@ -33,29 +72,7 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
           branchName: p.branchName ?? '',
         }))
       : [],
-    installerReports: Array.isArray(state.installerReports)
-      ? state.installerReports.map((r, idx) => ({
-          ...r,
-          no: r.no || idx + 1,
-          types: r.types ?? '',
-          serialNumber: r.serialNumber ?? '',
-          tid: r.tid ?? '',
-          mid: r.mid ?? '',
-          merchantName: r.merchantName ?? '',
-          location: r.location ?? '',
-          status: r.status ?? 'LIVE',
-          address: r.address ?? '',
-          posStand: r.posStand ?? 'No',
-          posStandInstallDate: r.posStandInstallDate ?? '',
-          chargingDock: r.chargingDock ?? 'No',
-          simCard: r.simCard ?? '',
-          merchantStatus: r.merchantStatus ?? 'Active',
-          installDate: r.installDate ?? '',
-          installBy: r.installBy ?? '',
-          branchCode: r.branchCode ?? '',
-          branchName: r.branchName ?? '',
-        }))
-      : generateSeedInstallerReports(normalizedLive),
+    installerReports,
   };
 }
 

@@ -613,6 +613,10 @@ export function generateSeedInstallerReports(
     .sort((a, b) => (b.integratedDate || '').localeCompare(a.integratedDate || ''))
     .slice(0, 120);
 
+  const usedMerchants = new Set<string>();
+  const usedTids = new Set<string>();
+  const usedSerials = new Set<string>();
+
   return recentSource.map((t, index) => {
     const num = index + 1;
     const hasStand = index % 4 !== 1;
@@ -625,18 +629,37 @@ export function generateSeedInstallerReports(
         : t.posType.includes('V2')
           ? 'WPQ2V'
           : 'WPQ2U';
+
+    let serialNumber = `${snPrefix}${String(260100 + num)}`;
+    while (usedSerials.has(serialNumber.toLowerCase())) {
+      serialNumber = `${snPrefix}${String(260100 + num + usedSerials.size)}`;
+    }
+    usedSerials.add(serialNumber.toLowerCase());
+
+    let tid = t.tid || String(88009000 + num);
+    while (usedTids.has(tid.toLowerCase())) {
+      tid = String(Number(tid) + 10000 + num);
+    }
+    usedTids.add(tid.toLowerCase());
+
+    let merchantName = t.outletName || `Merchant #${num}`;
+    if (usedMerchants.has(merchantName.toLowerCase())) {
+      merchantName = `${merchantName} #${num}`;
+    }
+    usedMerchants.add(merchantName.toLowerCase());
+
     const statusUpper = (t.status || 'LIVE').toUpperCase();
-    const merchantStatus =
-      statusUpper === 'LIVE' ? 'Active' : statusUpper === 'PENDING' ? 'Pending' : 'Inactive';
+    // ~72% NEW deployments, ~28% REPLACE deployments
+    const merchantStatus = index % 7 === 2 || index % 7 === 5 ? 'REPLACE' : 'NEW';
 
     return {
       id: `inst-${String(num).padStart(4, '0')}`,
       no: num,
       types: t.posType || 'Wizar POS Q2 Pro',
-      serialNumber: `${snPrefix}${String(260100 + num)}`,
-      tid: t.tid,
-      mid: t.mid,
-      merchantName: t.outletName,
+      serialNumber,
+      tid,
+      mid: `85500${String(200000 + num).padStart(6, '0')}`,
+      merchantName,
       location: t.location || 'Phnom Penh',
       status: statusUpper,
       address: t.address || '',

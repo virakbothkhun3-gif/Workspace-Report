@@ -63,6 +63,10 @@ import {
   VendorInfo,
 } from './types/pos';
 import { exportFullWorkbook, parseWorkbookFile } from './utils/excelSync';
+import {
+  deduplicateInstallerRecords,
+  normalizeMerchantStatus,
+} from './utils/installerHelpers';
 import { deriveBranchesFromInstallBy, parseInstallByEntry } from './utils/staffEntryHelpers';
 import { getTodayIsoDate, normalizeLiveMonthLabel } from './utils/uatHelpers';
 
@@ -123,9 +127,23 @@ function loadInitialState(): PosWorkspaceState {
           merchantPinLogs: Array.isArray(parsed.merchantPinLogs)
             ? parsed.merchantPinLogs
             : [],
-          installerReports: Array.isArray(parsed.installerReports)
-            ? parsed.installerReports
-            : generateSeedInstallerReports(parsed.liveTerminals),
+          installerReports: (() => {
+            if (!Array.isArray(parsed.installerReports)) {
+              return generateSeedInstallerReports(parsed.liveTerminals);
+            }
+            const normalizedRows = parsed.installerReports.map((r, idx) => ({
+              ...r,
+              no: r.no || idx + 1,
+              merchantStatus: normalizeMerchantStatus(r.merchantStatus),
+            }));
+            const isLegacySeedOnly =
+              normalizedRows.length > 0 &&
+              normalizedRows.every((r) => /^inst-\d{4}$/.test(r.id)) &&
+              !normalizedRows.some((r) => r.merchantStatus === 'REPLACE');
+            return isLegacySeedOnly
+              ? generateSeedInstallerReports(parsed.liveTerminals)
+              : deduplicateInstallerRecords(normalizedRows).cleaned;
+          })(),
         };
       }
     }
@@ -756,15 +774,36 @@ export default function App() {
 
   const handleImportInstallerReports = (imported: InstallerReportRecord[]) => {
     hasMutatedRef.current = true;
+    const { cleaned } = deduplicateInstallerRecords(imported);
     setWorkspace((prev) => ({
       ...prev,
-      installerReports: imported,
+      installerReports: cleaned,
       lastUpdated: new Date().toISOString(),
     }));
     addToast(
       'success',
       'Installer Name sheet imported',
-      `Loaded ${imported.length.toLocaleString()} installation records.`
+      `Loaded ${cleaned.length.toLocaleString()} unique installation records.`
+    );
+  };
+
+  const handleDeduplicateInstallerReports = () => {
+    const current = workspace.installerReports ?? [];
+    const { cleaned, removedCount } = deduplicateInstallerRecords(current);
+    if (removedCount === 0) {
+      addToast('info', 'No duplicates found', 'All Installer Name records are already unique.');
+      return;
+    }
+    hasMutatedRef.current = true;
+    setWorkspace((prev) => ({
+      ...prev,
+      installerReports: cleaned,
+      lastUpdated: new Date().toISOString(),
+    }));
+    addToast(
+      'success',
+      'Duplicates fixed',
+      `Merged and removed ${removedCount} duplicate record${removedCount === 1 ? '' : 's'}.`
     );
   };
 
@@ -1136,6 +1175,7 @@ export default function App() {
               onSaveRecord={handleSaveInstallerReport}
               onDeleteRecord={handleDeleteInstallerReport}
               onImportRecords={handleImportInstallerReports}
+              onDeduplicateRecords={handleDeduplicateInstallerReports}
               onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
               onValidationError={(msg) => addToast('error', 'Validation error', msg)}
             />

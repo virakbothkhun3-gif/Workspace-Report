@@ -1,11 +1,13 @@
 import { ChangeEvent, FormEvent, useMemo, useRef, useState } from 'react';
 import {
+  AlertCircle,
   ChevronLeft,
   ChevronRight,
   Download,
   Pencil,
   Plus,
   Search,
+  Sparkles,
   Trash2,
   Upload,
   UserCheck,
@@ -17,6 +19,10 @@ import {
   exportInstallerReportTableToFile,
   parseInstallerReportFile,
 } from '../utils/excelSync';
+import {
+  analyzeInstallerDuplicates,
+  normalizeMerchantStatus,
+} from '../utils/installerHelpers';
 import {
   ParsedInstallByEntry,
   deriveBranchesFromInstallBy,
@@ -35,6 +41,7 @@ interface MonthlyInstallerViewProps {
   ) => void;
   onDeleteRecord: (id: string) => void;
   onImportRecords: (records: InstallerReportRecord[]) => void;
+  onDeduplicateRecords: () => void;
   onNotifyExport: (message: string) => void;
   onValidationError: (message: string) => void;
 }
@@ -43,7 +50,7 @@ const PAGE_SIZE = 50;
 
 const SIM_OPTIONS = ['Smart', 'Cellcard', 'Metfone', 'Seatel', 'Wi-Fi Only', 'No SIM'];
 const YES_NO_OPTIONS = ['Yes', 'No', 'Pending', 'N/A'];
-const MERCHANT_STATUS_OPTIONS = ['Active', 'New Merchant', 'Pending', 'Inactive', 'Closed'];
+const MERCHANT_STATUS_OPTIONS = ['NEW', 'REPLACE', 'Pending', 'Inactive'];
 const TERMINAL_STATUS_OPTIONS = ['LIVE', 'PENDING', 'INACTIVE'];
 const LOCATION_OPTIONS = [
   'Phnom Penh',
@@ -83,13 +90,15 @@ function formatMonthKeyLabel(monthKey: string): string {
 function StatusPill({ value }: { value: string }) {
   const upper = (value || '').trim().toUpperCase();
   const styles =
-    upper === 'LIVE' || upper === 'ACTIVE' || upper === 'INSTALLED'
+    upper === 'NEW' || upper === 'LIVE' || upper === 'ACTIVE' || upper === 'INSTALLED'
       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-      : upper === 'PENDING' || upper === 'NEW MERCHANT'
-        ? 'bg-amber-50 text-amber-800 border-amber-200'
-        : upper === 'INACTIVE' || upper === 'CLOSED'
-          ? 'bg-red-50 text-red-700 border-red-200'
-          : 'bg-zinc-100 text-zinc-700 border-zinc-200';
+      : upper === 'REPLACE' || upper === 'REPLACEMENT'
+        ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+        : upper === 'PENDING'
+          ? 'bg-amber-50 text-amber-800 border-amber-200'
+          : upper === 'INACTIVE' || upper === 'CLOSED'
+            ? 'bg-red-50 text-red-700 border-red-200'
+            : 'bg-zinc-100 text-zinc-700 border-zinc-200';
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border whitespace-nowrap ${styles}`}
@@ -144,6 +153,7 @@ export function MonthlyInstallerView({
   onSaveRecord,
   onDeleteRecord,
   onImportRecords,
+  onDeduplicateRecords,
   onNotifyExport,
   onValidationError,
 }: MonthlyInstallerViewProps) {
@@ -156,6 +166,7 @@ export function MonthlyInstallerView({
   const [hardwareFilter, setHardwareFilter] = useState<
     '' | 'stand_yes' | 'stand_no' | 'dock_yes' | 'sim_yes'
   >('');
+  const [duplicatesOnly, setDuplicatesOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
@@ -176,7 +187,7 @@ export function MonthlyInstallerView({
     posStandInstallDate: getTodayIsoDate(),
     chargingDock: 'Yes',
     simCard: 'Smart',
-    merchantStatus: 'Active',
+    merchantStatus: 'NEW',
     installDate: getTodayIsoDate(),
     installBy: '',
     branchCode: '',
@@ -184,6 +195,11 @@ export function MonthlyInstallerView({
   });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const duplicateAnalysis = useMemo(
+    () => analyzeInstallerDuplicates(records),
+    [records]
+  );
 
   const staffLookup = useMemo(() => {
     const map = new Map<string, ParsedInstallByEntry>();
@@ -209,6 +225,31 @@ export function MonthlyInstallerView({
     () => deriveBranchesFromInstallBy(masterLists.installBy ?? [], masterLists.branches ?? []),
     [masterLists.installBy, masterLists.branches]
   );
+
+  const merchantStatusOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const opt of MERCHANT_STATUS_OPTIONS) {
+      map.set(opt.toLowerCase(), opt);
+    }
+    for (const r of records) {
+      const clean = r.merchantStatus?.trim();
+      if (clean && !map.has(clean.toLowerCase())) {
+        map.set(clean.toLowerCase(), clean);
+      }
+    }
+    return Array.from(map.values());
+  }, [records]);
+
+  const merchantStatusCounts = useMemo(() => {
+    let newCount = 0;
+    let replaceCount = 0;
+    for (const r of records) {
+      const upper = (r.merchantStatus || '').trim().toUpperCase();
+      if (upper === 'NEW' || upper === 'NEW MERCHANT') newCount += 1;
+      else if (upper === 'REPLACE' || upper === 'REPLACEMENT') replaceCount += 1;
+    }
+    return { newCount, replaceCount };
+  }, [records]);
 
   const availableYears = useMemo(
     () => extractAvailableYears(records.map((r) => r.installDate)),
@@ -255,6 +296,8 @@ export function MonthlyInstallerView({
   const filteredRecords = useMemo(() => {
     const q = search.trim().toLowerCase();
     return records.filter((r) => {
+      if (duplicatesOnly && !duplicateAnalysis.duplicateRowIds.has(r.id)) return false;
+
       const mk = (r.installDate || '').trim().slice(0, 7);
       if (activeMonthFilter && mk !== activeMonthFilter) return false;
       if (!activeMonthFilter && yearFilter && !mk.startsWith(`${yearFilter}-`)) return false;
@@ -269,7 +312,7 @@ export function MonthlyInstallerView({
       }
       if (
         merchantStatusFilter &&
-        r.merchantStatus.trim().toLowerCase() !== merchantStatusFilter.toLowerCase()
+        r.merchantStatus.trim().toUpperCase() !== merchantStatusFilter.toUpperCase()
       ) {
         return false;
       }
@@ -289,6 +332,7 @@ export function MonthlyInstallerView({
         r.location.toLowerCase().includes(q) ||
         r.address.toLowerCase().includes(q) ||
         r.simCard.toLowerCase().includes(q) ||
+        r.merchantStatus.toLowerCase().includes(q) ||
         r.installBy.toLowerCase().includes(q) ||
         staffId.toLowerCase().includes(q) ||
         r.branchCode.toLowerCase().includes(q) ||
@@ -297,6 +341,8 @@ export function MonthlyInstallerView({
     });
   }, [
     records,
+    duplicatesOnly,
+    duplicateAnalysis.duplicateRowIds,
     search,
     installerFilter,
     yearFilter,
@@ -315,11 +361,11 @@ export function MonthlyInstallerView({
     const installers = new Set(
       filteredRecords.map((r) => (r.installBy || 'Unassigned').trim().toLowerCase())
     );
-    const liveCount = filteredRecords.filter(
-      (r) => r.status.trim().toUpperCase() === 'LIVE'
+    const newMerchants = filteredRecords.filter(
+      (r) => r.merchantStatus.trim().toUpperCase() === 'NEW'
     ).length;
-    const activeMerchants = filteredRecords.filter(
-      (r) => r.merchantStatus.trim().toLowerCase() === 'active'
+    const replaceMerchants = filteredRecords.filter(
+      (r) => r.merchantStatus.trim().toUpperCase() === 'REPLACE'
     ).length;
     const standCount = filteredRecords.filter((r) => isAffirmative(r.posStand)).length;
     const dockCount = filteredRecords.filter((r) => isAffirmative(r.chargingDock)).length;
@@ -327,13 +373,32 @@ export function MonthlyInstallerView({
     return {
       total: filteredRecords.length,
       installerCount: installers.size,
-      liveCount,
-      activeMerchants,
+      newMerchants,
+      replaceMerchants,
       standCount,
       dockCount,
       simCount,
     };
   }, [filteredRecords]);
+
+  // Modal duplicate conflict check
+  const modalDuplicateConflicts = useMemo(() => {
+    if (!modalOpen) return { tidMatch: null as InstallerReportRecord | null, snMatch: null as InstallerReportRecord | null };
+    const cleanTid = form.tid.trim().toLowerCase();
+    const cleanSn = form.serialNumber.trim().toLowerCase();
+    const tidMatch = cleanTid
+      ? records.find(
+          (r) => r.id !== editingRecord?.id && r.tid.trim().toLowerCase() === cleanTid
+        ) ?? null
+      : null;
+    const snMatch = cleanSn
+      ? records.find(
+          (r) =>
+            r.id !== editingRecord?.id && r.serialNumber.trim().toLowerCase() === cleanSn
+        ) ?? null
+      : null;
+    return { tidMatch, snMatch };
+  }, [modalOpen, form.tid, form.serialNumber, records, editingRecord]);
 
   const openCreateModal = () => {
     const today = getTodayIsoDate();
@@ -352,7 +417,7 @@ export function MonthlyInstallerView({
       posStandInstallDate: today,
       chargingDock: 'Yes',
       simCard: 'Smart',
-      merchantStatus: 'Active',
+      merchantStatus: merchantStatusFilter === 'REPLACE' ? 'REPLACE' : 'NEW',
       installDate: today,
       installBy: installerFilter && installerFilter !== 'Unassigned' ? installerFilter : '',
       branchCode: '',
@@ -377,7 +442,7 @@ export function MonthlyInstallerView({
       posStandInstallDate: row.posStandInstallDate,
       chargingDock: row.chargingDock,
       simCard: row.simCard,
-      merchantStatus: row.merchantStatus,
+      merchantStatus: normalizeMerchantStatus(row.merchantStatus),
       installDate: row.installDate,
       installBy: row.installBy,
       branchCode: row.branchCode,
@@ -400,8 +465,6 @@ export function MonthlyInstallerView({
       location: found.location || prev.location,
       status: statusUpper,
       address: found.address || prev.address,
-      merchantStatus:
-        statusUpper === 'LIVE' ? 'Active' : statusUpper === 'PENDING' ? 'Pending' : 'Inactive',
       installDate: found.integratedDate || prev.installDate,
       installBy: found.installerName || prev.installBy,
       branchCode: found.branchCode || prev.branchCode,
@@ -419,6 +482,18 @@ export function MonthlyInstallerView({
       onValidationError('Please enter a TID or Serial Number.');
       return;
     }
+    if (modalDuplicateConflicts.tidMatch) {
+      onValidationError(
+        `Duplicate TID (${form.tid.trim()}) already belongs to "${modalDuplicateConflicts.tidMatch.merchantName}".`
+      );
+      return;
+    }
+    if (modalDuplicateConflicts.snMatch) {
+      onValidationError(
+        `Duplicate Serial Number (${form.serialNumber.trim()}) already belongs to "${modalDuplicateConflicts.snMatch.merchantName}".`
+      );
+      return;
+    }
     onSaveRecord(
       {
         types: form.types.trim(),
@@ -433,7 +508,7 @@ export function MonthlyInstallerView({
         posStandInstallDate: form.posStandInstallDate.trim(),
         chargingDock: form.chargingDock.trim(),
         simCard: form.simCard.trim(),
-        merchantStatus: form.merchantStatus.trim(),
+        merchantStatus: normalizeMerchantStatus(form.merchantStatus),
         installDate: form.installDate.trim(),
         installBy: form.installBy.trim(),
         branchCode: form.branchCode.trim(),
@@ -453,7 +528,7 @@ export function MonthlyInstallerView({
       const parsed = await parseInstallerReportFile(file, masterLists);
       if (parsed.length === 0) {
         onValidationError(
-          'No matching Installer Name columns found. Expected TYPES, Serial Number, TID, MID, Merchant Name, POS STAND, Charging Dock, Sim CARD, Install by.'
+          'No matching Installer Name columns found. Expected TYPES, Serial Number, TID, MID, Merchant Name, POS STAND, Charging Dock, Sim CARD, MERCHANT STATUS, Install by.'
         );
         return;
       }
@@ -471,7 +546,8 @@ export function MonthlyInstallerView({
       activeMonthFilter ||
       statusFilter ||
       merchantStatusFilter ||
-      hardwareFilter
+      hardwareFilter ||
+      duplicatesOnly
   );
 
   return (
@@ -547,6 +623,69 @@ export function MonthlyInstallerView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Primary MERCHANT STATUS filter (NEW / REPLACE) */}
+          <div className="inline-flex items-center rounded-full border border-zinc-300 bg-zinc-50 p-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setMerchantStatusFilter('');
+                setPage(1);
+              }}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
+                merchantStatusFilter === ''
+                  ? 'bg-[#10243a] text-white'
+                  : 'text-zinc-700 hover:text-[#111111]'
+              }`}
+            >
+              All ({records.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMerchantStatusFilter((prev) => (prev === 'NEW' ? '' : 'NEW'));
+                setPage(1);
+              }}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+                merchantStatusFilter === 'NEW'
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-emerald-800 hover:bg-emerald-100/70'
+              }`}
+            >
+              NEW ({merchantStatusCounts.newCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMerchantStatusFilter((prev) => (prev === 'REPLACE' ? '' : 'REPLACE'));
+                setPage(1);
+              }}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+                merchantStatusFilter === 'REPLACE'
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-indigo-800 hover:bg-indigo-100/70'
+              }`}
+            >
+              REPLACE ({merchantStatusCounts.replaceCount})
+            </button>
+          </div>
+
+          <select
+            value={merchantStatusFilter}
+            onChange={(e) => {
+              setMerchantStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by MERCHANT STATUS"
+            className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+          >
+            <option value="">All Merchant Status</option>
+            {merchantStatusOptions.map((ms) => (
+              <option key={ms} value={ms}>
+                MERCHANT STATUS: {ms}
+              </option>
+            ))}
+          </select>
+
           <select
             value={installerFilter}
             onChange={(e) => {
@@ -617,23 +756,6 @@ export function MonthlyInstallerView({
           </select>
 
           <select
-            value={merchantStatusFilter}
-            onChange={(e) => {
-              setMerchantStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            aria-label="Filter by merchant status"
-            className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
-          >
-            <option value="">All Merchant Status</option>
-            {MERCHANT_STATUS_OPTIONS.map((ms) => (
-              <option key={ms} value={ms}>
-                {ms}
-              </option>
-            ))}
-          </select>
-
-          <select
             value={hardwareFilter}
             onChange={(e) => {
               setHardwareFilter(e.target.value as typeof hardwareFilter);
@@ -660,6 +782,7 @@ export function MonthlyInstallerView({
                 setStatusFilter('');
                 setMerchantStatusFilter('');
                 setHardwareFilter('');
+                setDuplicatesOnly(false);
                 setPage(1);
               }}
               className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-[#111111] rounded-full hover:bg-zinc-100"
@@ -670,6 +793,59 @@ export function MonthlyInstallerView({
           )}
         </div>
       </div>
+
+      {/* Duplicate Detection & One-Click Fix Banner */}
+      {duplicateAnalysis.totalConflictingRows > 0 && (
+        <div className="rounded-[20px] border border-amber-300 bg-amber-50 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 text-xs text-amber-900">
+            <AlertCircle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold">
+                Duplicate information detected across {duplicateAnalysis.totalConflictingRows}{' '}
+                rows
+              </p>
+              <p className="text-amber-800 mt-0.5">
+                {duplicateAnalysis.duplicateTidCount > 0 &&
+                  `${duplicateAnalysis.duplicateTidCount} duplicate TID(s) · `}
+                {duplicateAnalysis.duplicateSerialCount > 0 &&
+                  `${duplicateAnalysis.duplicateSerialCount} duplicate Serial Number(s) · `}
+                {duplicateAnalysis.duplicateCompositeCount > 0 &&
+                  `${duplicateAnalysis.duplicateCompositeCount} duplicate merchant entries · `}
+                Merge and clean redundant copies while preserving filled hardware fields.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setDuplicatesOnly((prev) => !prev);
+                setPage(1);
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                duplicatesOnly
+                  ? 'bg-amber-900 text-white border-amber-900'
+                  : 'bg-white text-amber-900 border-amber-300 hover:bg-amber-100'
+              }`}
+            >
+              {duplicatesOnly ? 'Showing Duplicates' : 'Show Duplicates Only'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onDeduplicateRecords();
+                setDuplicatesOnly(false);
+                setPage(1);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium bg-[#111111] text-white hover:bg-zinc-800 transition-colors"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Fix All Duplicates
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 4-Column Easy-to-Scan KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -684,13 +860,35 @@ export function MonthlyInstallerView({
         </div>
 
         <div className="bg-white border border-zinc-200 rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b]">Terminal &amp; Merchant Status</p>
-          <p className="mt-2 text-2xl font-semibold text-emerald-700 tabular-nums tracking-[-0.02em]">
-            {kpis.liveCount.toLocaleString()}
-          </p>
-          <p className="mt-1.5 text-xs text-zinc-500 tabular-nums">
-            LIVE terminals · {kpis.activeMerchants.toLocaleString()} Active merchants
-          </p>
+          <p className="text-xs font-medium text-[#52525b]">Merchant Status (NEW / REPLACE)</p>
+          <div className="mt-2 flex items-baseline gap-3 tabular-nums">
+            <button
+              type="button"
+              onClick={() => {
+                setMerchantStatusFilter((prev) => (prev === 'NEW' ? '' : 'NEW'));
+                setPage(1);
+              }}
+              className="text-2xl font-semibold text-emerald-700 hover:underline tracking-[-0.02em]"
+              title="Filter by NEW"
+            >
+              {kpis.newMerchants.toLocaleString()}{' '}
+              <span className="text-xs font-semibold uppercase">NEW</span>
+            </button>
+            <span className="text-zinc-300">/</span>
+            <button
+              type="button"
+              onClick={() => {
+                setMerchantStatusFilter((prev) => (prev === 'REPLACE' ? '' : 'REPLACE'));
+                setPage(1);
+              }}
+              className="text-2xl font-semibold text-indigo-700 hover:underline tracking-[-0.02em]"
+              title="Filter by REPLACE"
+            >
+              {kpis.replaceMerchants.toLocaleString()}{' '}
+              <span className="text-xs font-semibold uppercase">REPLACE</span>
+            </button>
+          </div>
+          <p className="mt-1.5 text-xs text-zinc-500">Click NEW or REPLACE to filter instantly</p>
         </div>
 
         <div className="bg-white border border-zinc-200 rounded-[20px] p-5">
@@ -766,8 +964,8 @@ export function MonthlyInstallerView({
               Installer Name — Terminal &amp; Accessory Deployment Table
             </h2>
             <p className="text-xs text-[#52525b]">
-              Organized into Terminal Details, Hardware Accessories &amp; SIM, and Installer Branch
-              assignment.
+              Filter by MERCHANT STATUS (NEW / REPLACE), hardware accessories, or installer.
+              Duplicate TIDs and Serial Numbers are automatically checked.
             </p>
           </div>
           <span className="text-xs text-zinc-500 tabular-nums">
@@ -818,7 +1016,14 @@ export function MonthlyInstallerView({
                 <th className="py-2.5 px-3 whitespace-nowrap">Charging Dock</th>
                 <th className="py-2.5 px-3 whitespace-nowrap">Sim CARD</th>
                 <th className="py-2.5 px-3 whitespace-nowrap border-r border-zinc-200">
-                  MERCHANT STATUS
+                  <div className="flex items-center gap-1.5">
+                    <span>MERCHANT STATUS</span>
+                    {merchantStatusFilter && (
+                      <span className="px-1.5 py-0.5 rounded bg-[#2d5c86] text-white text-[10px] font-semibold">
+                        {merchantStatusFilter}
+                      </span>
+                    )}
+                  </div>
                 </th>
                 <th className="py-2.5 px-3 whitespace-nowrap">Install date</th>
                 <th className="py-2.5 px-3 whitespace-nowrap">Install by</th>
@@ -834,9 +1039,16 @@ export function MonthlyInstallerView({
                 const rowNumber = (safePage - 1) * PAGE_SIZE + idx + 1;
                 const staffMeta = staffLookup.get((row.installBy || '').trim().toLowerCase());
                 const isDeleting = confirmDeleteId === row.id;
+                const dupReasons = duplicateAnalysis.duplicateReasons.get(row.id) ?? [];
+                const isDuplicate = dupReasons.length > 0;
 
                 return (
-                  <tr key={row.id} className="hover:bg-zinc-50/90 transition-colors">
+                  <tr
+                    key={row.id}
+                    className={`transition-colors ${
+                      isDuplicate ? 'bg-amber-50/50 hover:bg-amber-50/80' : 'hover:bg-zinc-50/90'
+                    }`}
+                  >
                     <td className="py-2.5 px-3 text-zinc-500 tabular-nums whitespace-nowrap">
                       {row.no || rowNumber}
                     </td>
@@ -844,15 +1056,28 @@ export function MonthlyInstallerView({
                       {row.types || '—'}
                     </td>
                     <td className="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">
-                      {row.serialNumber || '—'}
+                      <span>{row.serialNumber || '—'}</span>
+                      {dupReasons.includes('Duplicate Serial Number') && (
+                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-sans font-semibold">
+                          Dup S/N
+                        </span>
+                      )}
                     </td>
                     <td className="py-2.5 px-3 font-mono text-zinc-800 whitespace-nowrap">
-                      {row.tid || '—'}
+                      <span>{row.tid || '—'}</span>
+                      {dupReasons.includes('Duplicate TID') && (
+                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-sans font-semibold">
+                          Dup TID
+                        </span>
+                      )}
                     </td>
                     <td className="py-2.5 px-3 font-mono text-zinc-600 whitespace-nowrap">
                       {row.mid || '—'}
                     </td>
-                    <td className="py-2.5 px-3 font-semibold text-[#111111] whitespace-nowrap max-w-[200px] truncate" title={row.merchantName}>
+                    <td
+                      className="py-2.5 px-3 font-semibold text-[#111111] whitespace-nowrap max-w-[200px] truncate"
+                      title={row.merchantName}
+                    >
                       {row.merchantName || '—'}
                     </td>
                     <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">
@@ -908,7 +1133,10 @@ export function MonthlyInstallerView({
                     <td className="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">
                       {row.branchCode || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap max-w-[180px] truncate border-r border-zinc-100" title={row.branchName}>
+                    <td
+                      className="py-2.5 px-3 text-zinc-700 whitespace-nowrap max-w-[180px] truncate border-r border-zinc-100"
+                      title={row.branchName}
+                    >
                       {row.branchName || '—'}
                     </td>
                     <td className="py-2.5 px-3 text-right whitespace-nowrap">
@@ -1001,8 +1229,8 @@ export function MonthlyInstallerView({
                   {editingRecord ? 'Edit Installation Record' : 'Add Installation Record'}
                 </h2>
                 <p className="text-xs text-[#52525b]">
-                  Complete terminal identity, POS Stand, Charging Dock, Sim CARD, and installer
-                  branch details.
+                  Complete terminal identity, POS Stand, Charging Dock, Sim CARD, MERCHANT STATUS
+                  (NEW / REPLACE), and branch details.
                 </p>
               </div>
               <button
@@ -1016,6 +1244,28 @@ export function MonthlyInstallerView({
             </div>
 
             <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5 text-xs">
+              {(modalDuplicateConflicts.tidMatch || modalDuplicateConflicts.snMatch) && (
+                <div className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
+                  <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                  <div className="space-y-0.5">
+                    {modalDuplicateConflicts.tidMatch && (
+                      <p>
+                        <strong>Duplicate TID:</strong>{' '}
+                        <span className="font-mono">{form.tid}</span> is already assigned to{' '}
+                        <strong>{modalDuplicateConflicts.tidMatch.merchantName}</strong>.
+                      </p>
+                    )}
+                    {modalDuplicateConflicts.snMatch && (
+                      <p>
+                        <strong>Duplicate Serial Number:</strong>{' '}
+                        <span className="font-mono">{form.serialNumber}</span> is already assigned
+                        to <strong>{modalDuplicateConflicts.snMatch.merchantName}</strong>.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {!editingRecord && liveTerminals.length > 0 && (
                 <div className="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200">
                   <label className="block font-semibold text-zinc-700 mb-1.5">
@@ -1068,7 +1318,11 @@ export function MonthlyInstallerView({
                       value={form.serialNumber}
                       onChange={(e) => setForm((p) => ({ ...p, serialNumber: e.target.value }))}
                       placeholder="e.g. WPQ2P260101"
-                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white font-mono text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                      className={`w-full rounded-xl border px-3 py-2 font-mono text-[#111111] focus:outline-none focus:ring-2 ${
+                        modalDuplicateConflicts.snMatch
+                          ? 'border-red-400 bg-red-50/40 focus:ring-red-500'
+                          : 'border-zinc-300 bg-white focus:ring-[#2d5c86]'
+                      }`}
                     />
                   </div>
 
@@ -1079,7 +1333,11 @@ export function MonthlyInstallerView({
                       value={form.tid}
                       onChange={(e) => setForm((p) => ({ ...p, tid: e.target.value }))}
                       placeholder="Terminal ID"
-                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white font-mono text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                      className={`w-full rounded-xl border px-3 py-2 font-mono text-[#111111] focus:outline-none focus:ring-2 ${
+                        modalDuplicateConflicts.tidMatch
+                          ? 'border-red-400 bg-red-50/40 focus:ring-red-500'
+                          : 'border-zinc-300 bg-white focus:ring-[#2d5c86]'
+                      }`}
                     />
                   </div>
 
@@ -1243,7 +1501,7 @@ export function MonthlyInstallerView({
                       onChange={(e) => setForm((p) => ({ ...p, merchantStatus: e.target.value }))}
                       className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
                     >
-                      {MERCHANT_STATUS_OPTIONS.map((ms) => (
+                      {merchantStatusOptions.map((ms) => (
                         <option key={ms} value={ms}>
                           {ms}
                         </option>
@@ -1316,7 +1574,11 @@ export function MonthlyInstallerView({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full text-xs font-medium text-white bg-[#111111] hover:bg-zinc-800 transition-colors"
+                  disabled={
+                    Boolean(modalDuplicateConflicts.tidMatch) ||
+                    Boolean(modalDuplicateConflicts.snMatch)
+                  }
+                  className="px-5 py-2 rounded-full text-xs font-medium text-white bg-[#111111] hover:bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {editingRecord ? 'Save Changes' : 'Add Record'}
                 </button>
