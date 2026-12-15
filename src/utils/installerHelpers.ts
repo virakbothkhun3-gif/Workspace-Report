@@ -15,7 +15,14 @@ export function normalizeMerchantStatus(value: string | undefined): string {
   const lower = clean.toLowerCase();
   if (lower === 'new' || lower === 'new merchant' || lower === 'active') return 'NEW';
   if (lower === 'replace' || lower === 'replacement' || lower === 'replaced') return 'REPLACE';
-  if (lower === 'hold' || lower === 'on hold' || lower === 'on-hold' || lower === 'held') {
+  if (
+    lower === 'hold' ||
+    lower === 'on hold' ||
+    lower === 'on-hold' ||
+    lower === 'held' ||
+    lower === 'pending' ||
+    lower === 'inactive'
+  ) {
     return 'HOLD';
   }
   return clean;

@@ -50,7 +50,7 @@ const PAGE_SIZE = 50;
 
 const SIM_OPTIONS = ['Smart', 'Cellcard', 'Metfone', 'Seatel', 'Wi-Fi Only', 'No SIM'];
 const YES_NO_OPTIONS = ['Yes', 'No', 'Pending', 'N/A'];
-const MERCHANT_STATUS_OPTIONS = ['NEW', 'REPLACE', 'HOLD', 'Pending', 'Inactive'];
+const MERCHANT_STATUS_OPTIONS = ['NEW', 'REPLACE', 'HOLD'];
 const TERMINAL_STATUS_OPTIONS = ['LIVE', 'PENDING', 'HOLD', 'INACTIVE'];
 const LOCATION_OPTIONS = [
   'Phnom Penh',
@@ -232,9 +232,11 @@ export function MonthlyInstallerView({
       map.set(opt.toLowerCase(), opt);
     }
     for (const r of records) {
-      const clean = r.merchantStatus?.trim();
-      if (clean && !map.has(clean.toLowerCase())) {
-        map.set(clean.toLowerCase(), clean);
+      const normalized = normalizeMerchantStatus(r.merchantStatus);
+      const clean = normalized.trim();
+      const lower = clean.toLowerCase();
+      if (clean && lower !== 'pending' && lower !== 'inactive' && !map.has(lower)) {
+        map.set(lower, clean);
       }
     }
     return Array.from(map.values());
