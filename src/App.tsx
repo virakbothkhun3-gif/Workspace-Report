@@ -139,7 +139,8 @@ function loadInitialState(): PosWorkspaceState {
             const isLegacySeedOnly =
               normalizedRows.length > 0 &&
               normalizedRows.every((r) => /^inst-\d{4}$/.test(r.id)) &&
-              !normalizedRows.some((r) => r.merchantStatus === 'REPLACE');
+              (!normalizedRows.some((r) => r.merchantStatus === 'REPLACE') ||
+                !normalizedRows.some((r) => r.merchantStatus === 'HOLD'));
             return isLegacySeedOnly
               ? generateSeedInstallerReports(parsed.liveTerminals)
               : deduplicateInstallerRecords(normalizedRows).cleaned;

@@ -649,8 +649,13 @@ export function generateSeedInstallerReports(
     usedMerchants.add(merchantName.toLowerCase());
 
     const statusUpper = (t.status || 'LIVE').toUpperCase();
-    // ~72% NEW deployments, ~28% REPLACE deployments
-    const merchantStatus = index % 7 === 2 || index % 7 === 5 ? 'REPLACE' : 'NEW';
+    // Distribute NEW (~65%), REPLACE (~24%), and HOLD (~11%)
+    const merchantStatus =
+      statusUpper === 'PENDING' || index % 11 === 4
+        ? 'HOLD'
+        : index % 7 === 2 || index % 7 === 5
+          ? 'REPLACE'
+          : 'NEW';
 
     return {
       id: `inst-${String(num).padStart(4, '0')}`,

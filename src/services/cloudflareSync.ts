@@ -45,11 +45,12 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
       }))
     : generateSeedInstallerReports(normalizedLive);
 
-  // If legacy seed installerReports had no REPLACE entries (from prior Active/Pending seed), refresh seed rows cleanly
+  // If legacy seed installerReports are missing REPLACE/HOLD entries, refresh seed rows cleanly
   const isLegacySeedOnly =
     installerReports.length > 0 &&
     installerReports.every((r) => /^inst-\d{4}$/.test(r.id)) &&
-    !installerReports.some((r) => r.merchantStatus === 'REPLACE');
+    (!installerReports.some((r) => r.merchantStatus === 'REPLACE') ||
+      !installerReports.some((r) => r.merchantStatus === 'HOLD'));
   if (isLegacySeedOnly) {
     installerReports = generateSeedInstallerReports(normalizedLive);
   } else {

@@ -50,8 +50,8 @@ const PAGE_SIZE = 50;
 
 const SIM_OPTIONS = ['Smart', 'Cellcard', 'Metfone', 'Seatel', 'Wi-Fi Only', 'No SIM'];
 const YES_NO_OPTIONS = ['Yes', 'No', 'Pending', 'N/A'];
-const MERCHANT_STATUS_OPTIONS = ['NEW', 'REPLACE', 'Pending', 'Inactive'];
-const TERMINAL_STATUS_OPTIONS = ['LIVE', 'PENDING', 'INACTIVE'];
+const MERCHANT_STATUS_OPTIONS = ['NEW', 'REPLACE', 'HOLD', 'Pending', 'Inactive'];
+const TERMINAL_STATUS_OPTIONS = ['LIVE', 'PENDING', 'HOLD', 'INACTIVE'];
 const LOCATION_OPTIONS = [
   'Phnom Penh',
   'Sihanoukville',
@@ -94,7 +94,7 @@ function StatusPill({ value }: { value: string }) {
       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
       : upper === 'REPLACE' || upper === 'REPLACEMENT'
         ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-        : upper === 'PENDING'
+        : upper === 'HOLD' || upper === 'ON HOLD' || upper === 'PENDING'
           ? 'bg-amber-50 text-amber-800 border-amber-200'
           : upper === 'INACTIVE' || upper === 'CLOSED'
             ? 'bg-red-50 text-red-700 border-red-200'
@@ -243,12 +243,14 @@ export function MonthlyInstallerView({
   const merchantStatusCounts = useMemo(() => {
     let newCount = 0;
     let replaceCount = 0;
+    let holdCount = 0;
     for (const r of records) {
       const upper = (r.merchantStatus || '').trim().toUpperCase();
       if (upper === 'NEW' || upper === 'NEW MERCHANT') newCount += 1;
       else if (upper === 'REPLACE' || upper === 'REPLACEMENT') replaceCount += 1;
+      else if (upper === 'HOLD' || upper === 'ON HOLD' || upper === 'ON-HOLD') holdCount += 1;
     }
-    return { newCount, replaceCount };
+    return { newCount, replaceCount, holdCount };
   }, [records]);
 
   const availableYears = useMemo(
@@ -367,6 +369,9 @@ export function MonthlyInstallerView({
     const replaceMerchants = filteredRecords.filter(
       (r) => r.merchantStatus.trim().toUpperCase() === 'REPLACE'
     ).length;
+    const holdMerchants = filteredRecords.filter(
+      (r) => r.merchantStatus.trim().toUpperCase() === 'HOLD'
+    ).length;
     const standCount = filteredRecords.filter((r) => isAffirmative(r.posStand)).length;
     const dockCount = filteredRecords.filter((r) => isAffirmative(r.chargingDock)).length;
     const simCount = filteredRecords.filter((r) => hasSimCard(r.simCard)).length;
@@ -375,6 +380,7 @@ export function MonthlyInstallerView({
       installerCount: installers.size,
       newMerchants,
       replaceMerchants,
+      holdMerchants,
       standCount,
       dockCount,
       simCount,
@@ -417,7 +423,12 @@ export function MonthlyInstallerView({
       posStandInstallDate: today,
       chargingDock: 'Yes',
       simCard: 'Smart',
-      merchantStatus: merchantStatusFilter === 'REPLACE' ? 'REPLACE' : 'NEW',
+      merchantStatus:
+        merchantStatusFilter === 'REPLACE'
+          ? 'REPLACE'
+          : merchantStatusFilter === 'HOLD'
+            ? 'HOLD'
+            : 'NEW',
       installDate: today,
       installBy: installerFilter && installerFilter !== 'Unassigned' ? installerFilter : '',
       branchCode: '',
@@ -623,7 +634,7 @@ export function MonthlyInstallerView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Primary MERCHANT STATUS filter (NEW / REPLACE) */}
+          {/* Primary MERCHANT STATUS filter (NEW / REPLACE / HOLD) */}
           <div className="inline-flex items-center rounded-full border border-zinc-300 bg-zinc-50 p-0.5">
             <button
               type="button"
@@ -666,6 +677,20 @@ export function MonthlyInstallerView({
               }`}
             >
               REPLACE ({merchantStatusCounts.replaceCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMerchantStatusFilter((prev) => (prev === 'HOLD' ? '' : 'HOLD'));
+                setPage(1);
+              }}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+                merchantStatusFilter === 'HOLD'
+                  ? 'bg-amber-600 text-white'
+                  : 'text-amber-800 hover:bg-amber-100/70'
+              }`}
+            >
+              HOLD ({merchantStatusCounts.holdCount})
             </button>
           </div>
 
@@ -860,19 +885,21 @@ export function MonthlyInstallerView({
         </div>
 
         <div className="bg-white border border-zinc-200 rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b]">Merchant Status (NEW / REPLACE)</p>
-          <div className="mt-2 flex items-baseline gap-3 tabular-nums">
+          <p className="text-xs font-medium text-[#52525b]">
+            Merchant Status (NEW / REPLACE / HOLD)
+          </p>
+          <div className="mt-2 flex flex-wrap items-baseline gap-2.5 tabular-nums">
             <button
               type="button"
               onClick={() => {
                 setMerchantStatusFilter((prev) => (prev === 'NEW' ? '' : 'NEW'));
                 setPage(1);
               }}
-              className="text-2xl font-semibold text-emerald-700 hover:underline tracking-[-0.02em]"
+              className="text-xl font-semibold text-emerald-700 hover:underline tracking-[-0.02em]"
               title="Filter by NEW"
             >
               {kpis.newMerchants.toLocaleString()}{' '}
-              <span className="text-xs font-semibold uppercase">NEW</span>
+              <span className="text-[11px] font-semibold uppercase">NEW</span>
             </button>
             <span className="text-zinc-300">/</span>
             <button
@@ -881,14 +908,29 @@ export function MonthlyInstallerView({
                 setMerchantStatusFilter((prev) => (prev === 'REPLACE' ? '' : 'REPLACE'));
                 setPage(1);
               }}
-              className="text-2xl font-semibold text-indigo-700 hover:underline tracking-[-0.02em]"
+              className="text-xl font-semibold text-indigo-700 hover:underline tracking-[-0.02em]"
               title="Filter by REPLACE"
             >
               {kpis.replaceMerchants.toLocaleString()}{' '}
-              <span className="text-xs font-semibold uppercase">REPLACE</span>
+              <span className="text-[11px] font-semibold uppercase">REPLACE</span>
+            </button>
+            <span className="text-zinc-300">/</span>
+            <button
+              type="button"
+              onClick={() => {
+                setMerchantStatusFilter((prev) => (prev === 'HOLD' ? '' : 'HOLD'));
+                setPage(1);
+              }}
+              className="text-xl font-semibold text-amber-700 hover:underline tracking-[-0.02em]"
+              title="Filter by HOLD"
+            >
+              {kpis.holdMerchants.toLocaleString()}{' '}
+              <span className="text-[11px] font-semibold uppercase">HOLD</span>
             </button>
           </div>
-          <p className="mt-1.5 text-xs text-zinc-500">Click NEW or REPLACE to filter instantly</p>
+          <p className="mt-1.5 text-xs text-zinc-500">
+            Click NEW, REPLACE, or HOLD to filter instantly
+          </p>
         </div>
 
         <div className="bg-white border border-zinc-200 rounded-[20px] p-5">
@@ -964,7 +1006,7 @@ export function MonthlyInstallerView({
               Installer Name — Terminal &amp; Accessory Deployment Table
             </h2>
             <p className="text-xs text-[#52525b]">
-              Filter by MERCHANT STATUS (NEW / REPLACE), hardware accessories, or installer.
+              Filter by MERCHANT STATUS (NEW / REPLACE / HOLD), hardware accessories, or installer.
               Duplicate TIDs and Serial Numbers are automatically checked.
             </p>
           </div>
@@ -1230,7 +1272,7 @@ export function MonthlyInstallerView({
                 </h2>
                 <p className="text-xs text-[#52525b]">
                   Complete terminal identity, POS Stand, Charging Dock, Sim CARD, MERCHANT STATUS
-                  (NEW / REPLACE), and branch details.
+                  (NEW / REPLACE / HOLD), and branch details.
                 </p>
               </div>
               <button
