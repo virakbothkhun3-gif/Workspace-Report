@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import {
+  InstallerReportRecord,
   LiveTerminal,
   MasterLists,
   MerchantPinChangeRecord,
@@ -346,6 +347,42 @@ export function exportMonthlyInstallerToFile(
   }
 }
 
+export function exportInstallerReportTableToFile(
+  rows: InstallerReportRecord[],
+  format: 'xlsx' | 'csv'
+) {
+  const sheetData = rows.map((r, idx) => ({
+    'No.': idx + 1,
+    TYPES: r.types,
+    'Serial Number': r.serialNumber,
+    TID: r.tid,
+    MID: r.mid,
+    'Merchant Name': r.merchantName,
+    Location: r.location,
+    Status: r.status,
+    Address: r.address,
+    'POS STAND': r.posStand,
+    'INSTALL DATE (POS STAND)': r.posStandInstallDate,
+    'Charging Dock': r.chargingDock,
+    'Sim CARD': r.simCard,
+    'MERCHANT STATUS': r.merchantStatus,
+    'Install date': r.installDate,
+    'Install by': r.installBy,
+    'Branch Code': r.branchCode,
+    'Branch Name': r.branchName,
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(sheetData);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Installer Name');
+  const dateTag = new Date().toISOString().slice(0, 10);
+  if (format === 'csv') {
+    XLSX.writeFile(wb, `Installer_Name_Report_${dateTag}.csv`, { bookType: 'csv' });
+  } else {
+    XLSX.writeFile(wb, `Installer_Name_Report_${dateTag}.xlsx`);
+  }
+}
+
 export function exportMerchantPinToFile(
   rows: MerchantPinChangeRecord[],
   format: 'xlsx' | 'csv',
@@ -529,8 +566,32 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
     Branches: branches[i] ?? '',
   }));
 
+  const installerRows = (state.installerReports ?? []).map((r, idx) => ({
+    'No.': idx + 1,
+    TYPES: r.types,
+    'Serial Number': r.serialNumber,
+    TID: r.tid,
+    MID: r.mid,
+    'Merchant Name': r.merchantName,
+    Location: r.location,
+    Status: r.status,
+    Address: r.address,
+    'POS STAND': r.posStand,
+    'INSTALL DATE (POS STAND)': r.posStandInstallDate,
+    'Charging Dock': r.chargingDock,
+    'Sim CARD': r.simCard,
+    'MERCHANT STATUS': r.merchantStatus,
+    'Install date': r.installDate,
+    'Install by': r.installBy,
+    'Branch Code': r.branchCode,
+    'Branch Name': r.branchName,
+  }));
+
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(uatRows), 'POS UAT');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(liveRows), 'Integration');
+  if (installerRows.length > 0) {
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(installerRows), 'Installer Name');
+  }
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(vendorRows), 'Vendor Information');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(installByRows), 'Install by');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(listRows), 'List');
@@ -948,6 +1009,7 @@ export async function parseWorkbookFile(
   let uatTerminals = fallback.uatTerminals;
   let liveTerminals = fallback.liveTerminals;
   let vendors = fallback.vendors;
+  let installerReports = fallback.installerReports ?? [];
   const masterLists: MasterLists = {
     ...fallback.masterLists,
     branches: [...(fallback.masterLists.branches ?? [])],
@@ -1214,18 +1276,43 @@ export async function parseWorkbookFile(
     }
   }
 
-  // Fallback for single-sheet standalone staff file uploaded via header "Import .xlsx"
+  const installerSheetName = findSheet([
+    'Installer Name',
+    'Installer Report',
+    'Install Log',
+    'POS Installation',
+    'Installation',
+  ]);
+  if (installerSheetName) {
+    const parsedInstaller = extractInstallerReportsFromSheet(
+      wb.Sheets[installerSheetName],
+      masterLists.branches
+    );
+    if (parsedInstaller.length > 0) {
+      installerReports = parsedInstaller;
+      importedSheets.push(`${installerSheetName} (${parsedInstaller.length})`);
+    }
+  }
+
+  // Fallback for single-sheet standalone files uploaded via header "Import .xlsx"
   if (importedSheets.length === 0 && wb.SheetNames.length > 0) {
-    const extracted = extractStaffNamesFromWorkbook(wb);
-    if (extracted.length > 0) {
-      masterLists.installBy = extracted;
-      masterLists.branches = deriveBranchesFromInstallBy(extracted, masterLists.branches);
-      importedSheets.push(`Install by (${extracted.length})`);
+    const firstSheet = wb.Sheets[wb.SheetNames[0]];
+    const parsedInstaller = extractInstallerReportsFromSheet(firstSheet, masterLists.branches, true);
+    if (parsedInstaller.length > 0) {
+      installerReports = parsedInstaller;
+      importedSheets.push(`Installer Name (${parsedInstaller.length})`);
+    } else {
+      const extracted = extractStaffNamesFromWorkbook(wb);
+      if (extracted.length > 0) {
+        masterLists.installBy = extracted;
+        masterLists.branches = deriveBranchesFromInstallBy(extracted, masterLists.branches);
+        importedSheets.push(`Install by (${extracted.length})`);
+      }
     }
   }
 
   // Auto-merge newly imported Installer Names and Branches into Master Lists when UAT or Live sheets are imported
-  if (uatSheetName || liveSheetName) {
+  if (uatSheetName || liveSheetName || installerSheetName) {
     const installerMap = new Map<string, string>();
     for (const raw of masterLists.installBy) {
       const parsed = parseInstallByEntry(raw);
@@ -1287,6 +1374,29 @@ export async function parseWorkbookFile(
         }
       }
     }
+    if (installerSheetName) {
+      for (const r of installerReports) {
+        if (r.installBy?.trim()) {
+          const key = r.installBy.trim().toLowerCase();
+          if (!installerMap.has(key)) {
+            installerMap.set(
+              key,
+              formatInstallByEntry({
+                name: r.installBy,
+                branchCode: r.branchCode,
+                branchName: r.branchName,
+              })
+            );
+          }
+        }
+        if (r.branchCode?.trim()) {
+          const key = r.branchCode.trim().toLowerCase();
+          if (!branchCodeMap.has(key)) {
+            branchCodeMap.set(key, formatBranchEntry(r.branchCode, r.branchName || r.branchCode));
+          }
+        }
+      }
+    }
     masterLists.installBy = Array.from(installerMap.values());
     masterLists.branches = Array.from(branchCodeMap.values());
   }
@@ -1298,9 +1408,110 @@ export async function parseWorkbookFile(
       vendors,
       masterLists,
       merchantPinLogs: fallback.merchantPinLogs ?? [],
+      installerReports,
       lastUpdated: new Date().toISOString(),
     },
     importedSheets,
     availableSheets: wb.SheetNames,
   };
+}
+
+function extractInstallerReportsFromSheet(
+  sheet: XLSX.WorkSheet,
+  branches: string[],
+  requireHardwareMarker = false
+): InstallerReportRecord[] {
+  const raw = sheetToSmartObjects(sheet, [
+    'TYPES',
+    'Serial Number',
+    'TID',
+    'MID',
+    'Merchant Name',
+    'Location',
+    'Status',
+    'POS STAND',
+    'INSTALL DATE (POS STAND)',
+    'Charging Dock',
+    'Sim CARD',
+    'MERCHANT STATUS',
+    'Install date',
+    'Install by',
+    'Branch Code',
+    'Branch Name',
+  ]);
+  if (raw.length === 0) return [];
+
+  if (requireHardwareMarker) {
+    const firstKeys = Object.keys(raw[0] || {}).map((k) => normHeader(k));
+    const hasMarker =
+      firstKeys.some((k) => k.includes('pos stand')) ||
+      firstKeys.some((k) => k.includes('charging dock')) ||
+      firstKeys.some((k) => k.includes('sim card')) ||
+      firstKeys.some((k) => k.includes('merchant status'));
+    if (!hasMarker) return [];
+  }
+
+  return raw
+    .filter(
+      (r) =>
+        getField(r, [
+          'Merchant Name',
+          'Outlet Name',
+          'TID',
+          'MID',
+          'Serial Number',
+          'Install by',
+        ]) !== ''
+    )
+    .map((r, i) => {
+      const branchCode = getField(r, ['Branch Code', 'BRANCH CODE', 'Branch ID', 'Br Code']);
+      let branchName = getField(r, ['Branch Name', 'BRANCHES NAME', 'Branches Name', 'Branch']);
+      if (branchCode && !branchName) {
+        branchName = findBranchByCode(branches, branchCode)?.name ?? '';
+      }
+      return {
+        id: `inst-imp-${Date.now()}-${i + 1}`,
+        no: Number(getField(r, ['No.', 'No'])) || i + 1,
+        types: getField(r, ['TYPES', 'POS Type', 'Type', 'Terminal Type', 'Model']),
+        serialNumber: getField(r, ['Serial Number', 'Serial', 'S/N']),
+        tid: getField(r, ['TID', 'Terminal ID']),
+        mid: getField(r, ['MID', 'Merchant ID']),
+        merchantName: getField(r, ['Merchant Name', 'Outlet Name', 'Terminal Name', 'Merchant']),
+        location: getField(r, ['Location', 'Province', 'City']),
+        status: getField(r, ['Status']) || 'LIVE',
+        address: getField(r, ['Address']),
+        posStand: getField(r, ['POS STAND', 'POS Stand']),
+        posStandInstallDate: normalizeExcelDate(
+          getRawField(r, ['INSTALL DATE (POS STAND)', 'Install Date (POS Stand)', 'POS Stand Date'])
+        ),
+        chargingDock: getField(r, ['Charging Dock', 'Dock']),
+        simCard: getField(r, ['Sim CARD', 'SIM Card', 'Sim Card', 'SIM']),
+        merchantStatus: getField(r, ['MERCHANT STATUS', 'Merchant Status']),
+        installDate: normalizeExcelDate(
+          getRawField(r, ['Install date', 'Install Date', 'Integrated Date', 'Installed Date'])
+        ),
+        installBy: getField(r, ['Install by', 'Install By', 'Installer Name', 'Installed By']),
+        branchCode,
+        branchName,
+      };
+    });
+}
+
+export async function parseInstallerReportFile(
+  file: File,
+  masterLists: MasterLists
+): Promise<InstallerReportRecord[]> {
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf, { type: 'array', cellDates: false });
+  const preferred = wb.SheetNames.find((name) =>
+    ['installer name', 'installer report', 'install log', 'pos installation', 'installation'].some(
+      (candidate) => normHeader(name) === candidate
+    )
+  );
+  const sheetOrder = preferred ? [preferred, ...wb.SheetNames.filter((n) => n !== preferred)] : wb.SheetNames;
+  for (const name of sheetOrder) {
+    const parsed = extractInstallerReportsFromSheet(wb.Sheets[name], masterLists.branches);
+    if (parsed.length > 0) return parsed;
+  }
+  return [];
 }

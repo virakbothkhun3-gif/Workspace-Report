@@ -1,64 +1,75 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, Download, Search, UserCheck, X } from 'lucide-react';
-import { LiveTerminal, MasterLists, UatTerminal } from '../types/pos';
+import { ChangeEvent, FormEvent, useMemo, useRef, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  Upload,
+  UserCheck,
+  X,
+} from 'lucide-react';
+import { InstallerReportRecord, LiveTerminal, MasterLists } from '../types/pos';
 import { extractAvailableYears } from '../utils/dateFilter';
-import { exportMonthlyInstallerToFile } from '../utils/excelSync';
-import { ParsedInstallByEntry, parseInstallByEntry } from '../utils/staffEntryHelpers';
-import { getTodayIsoDate, normalizeLiveMonthLabel } from '../utils/uatHelpers';
+import {
+  exportInstallerReportTableToFile,
+  parseInstallerReportFile,
+} from '../utils/excelSync';
+import {
+  ParsedInstallByEntry,
+  deriveBranchesFromInstallBy,
+  parseInstallByEntry,
+} from '../utils/staffEntryHelpers';
+import { getTodayIsoDate } from '../utils/uatHelpers';
+import { BranchSelectFields } from './BranchSelectFields';
 
 interface MonthlyInstallerViewProps {
+  records: InstallerReportRecord[];
   liveTerminals: LiveTerminal[];
-  uatTerminals: UatTerminal[];
   masterLists: MasterLists;
-  onViewLiveByInstaller: (installerName: string, monthKey?: string) => void;
+  onSaveRecord: (
+    data: Omit<InstallerReportRecord, 'id' | 'no'>,
+    editingId?: string
+  ) => void;
+  onDeleteRecord: (id: string) => void;
+  onImportRecords: (records: InstallerReportRecord[]) => void;
   onNotifyExport: (message: string) => void;
+  onValidationError: (message: string) => void;
 }
 
-export interface InstallerMonthlyRow {
-  key: string;
-  installerName: string;
-  staffId: string;
-  branchLabel: string;
-  liveTotal: number;
-  liveActive: number;
-  livePending: number;
-  liveInactive: number;
-  uatIssued: number;
-  uatReturned: number;
-  topPosType: string;
+const PAGE_SIZE = 50;
+
+const SIM_OPTIONS = ['Smart', 'Cellcard', 'Metfone', 'Seatel', 'Wi-Fi Only', 'No SIM'];
+const YES_NO_OPTIONS = ['Yes', 'No', 'Pending', 'N/A'];
+const MERCHANT_STATUS_OPTIONS = ['Active', 'New Merchant', 'Pending', 'Inactive', 'Closed'];
+const TERMINAL_STATUS_OPTIONS = ['LIVE', 'PENDING', 'INACTIVE'];
+const LOCATION_OPTIONS = [
+  'Phnom Penh',
+  'Sihanoukville',
+  'Kandal',
+  'Siem Reap',
+  'Battambang',
+  'Other Provinces',
+];
+
+function isAffirmative(val: string): boolean {
+  const lower = val.trim().toLowerCase();
+  return (
+    lower === 'yes' ||
+    lower === 'y' ||
+    lower === 'installed' ||
+    lower === 'provided' ||
+    lower === 'done' ||
+    lower === 'true'
+  );
 }
 
-const MONTH_ABBR_TO_NUM: Record<string, string> = {
-  jan: '01',
-  feb: '02',
-  mar: '03',
-  apr: '04',
-  may: '05',
-  jun: '06',
-  jul: '07',
-  aug: '08',
-  sep: '09',
-  oct: '10',
-  nov: '11',
-  dec: '12',
-};
-
-function resolveMonthKey(isoDate: string | undefined, monthLabel?: string): string {
-  const cleanIso = (isoDate ?? '').trim().replace(/\//g, '-');
-  const ymd = cleanIso.match(/^(\d{4})-(\d{1,2})/);
-  if (ymd) {
-    const m = Number(ymd[2]);
-    if (m >= 1 && m <= 12) {
-      return `${ymd[1]}-${String(m).padStart(2, '0')}`;
-    }
-  }
-  const normalized = normalizeLiveMonthLabel(monthLabel, isoDate);
-  const labelMatch = normalized.match(/^([A-Za-z]{3})\s+(\d{4})$/);
-  if (labelMatch) {
-    const m = MONTH_ABBR_TO_NUM[labelMatch[1].toLowerCase()];
-    if (m) return `${labelMatch[2]}-${m}`;
-  }
-  return '';
+function hasSimCard(val: string): boolean {
+  const lower = val.trim().toLowerCase();
+  if (!lower) return false;
+  return !['no', 'none', 'n/a', 'na', '-', 'no sim', 'wi-fi only', 'wifi only'].includes(lower);
 }
 
 function formatMonthKeyLabel(monthKey: string): string {
@@ -69,78 +80,110 @@ function formatMonthKeyLabel(monthKey: string): string {
   return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
-function getTopItem(counts: Map<string, number>, fallback = '—'): string {
-  let bestKey = '';
-  let bestVal = 0;
-  for (const [k, v] of counts.entries()) {
-    if (v > bestVal) {
-      bestVal = v;
-      bestKey = k;
-    }
-  }
-  return bestKey || fallback;
+function StatusPill({ value }: { value: string }) {
+  const upper = (value || '').trim().toUpperCase();
+  const styles =
+    upper === 'LIVE' || upper === 'ACTIVE' || upper === 'INSTALLED'
+      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      : upper === 'PENDING' || upper === 'NEW MERCHANT'
+        ? 'bg-amber-50 text-amber-800 border-amber-200'
+        : upper === 'INACTIVE' || upper === 'CLOSED'
+          ? 'bg-red-50 text-red-700 border-red-200'
+          : 'bg-zinc-100 text-zinc-700 border-zinc-200';
+  return (
+    <span
+      className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border whitespace-nowrap ${styles}`}
+    >
+      {value || '—'}
+    </span>
+  );
+}
+
+function HardwarePill({ value }: { value: string }) {
+  const clean = (value || '').trim();
+  if (!clean) return <span className="text-zinc-400">—</span>;
+  const lower = clean.toLowerCase();
+  const styles = isAffirmative(clean)
+    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+    : lower === 'pending'
+      ? 'bg-amber-50 text-amber-800 border-amber-200'
+      : 'bg-zinc-100 text-zinc-600 border-zinc-200';
+  return (
+    <span
+      className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border whitespace-nowrap ${styles}`}
+    >
+      {clean}
+    </span>
+  );
+}
+
+interface InstallerFormState {
+  types: string;
+  serialNumber: string;
+  tid: string;
+  mid: string;
+  merchantName: string;
+  location: string;
+  status: string;
+  address: string;
+  posStand: string;
+  posStandInstallDate: string;
+  chargingDock: string;
+  simCard: string;
+  merchantStatus: string;
+  installDate: string;
+  installBy: string;
+  branchCode: string;
+  branchName: string;
 }
 
 export function MonthlyInstallerView({
+  records,
   liveTerminals,
-  uatTerminals,
   masterLists,
-  onViewLiveByInstaller,
+  onSaveRecord,
+  onDeleteRecord,
+  onImportRecords,
   onNotifyExport,
+  onValidationError,
 }: MonthlyInstallerViewProps) {
-  const availableYears = useMemo(
-    () =>
-      extractAvailableYears([
-        ...liveTerminals.map((t) => t.integratedDate),
-        ...liveTerminals.map((t) => normalizeLiveMonthLabel(t.month, t.integratedDate)),
-        ...uatTerminals.map((u) => u.installDate),
-        ...uatTerminals.map((u) => u.returnDate),
-      ]),
-    [liveTerminals, uatTerminals]
-  );
+  const [search, setSearch] = useState('');
+  const [installerFilter, setInstallerFilter] = useState('');
+  const [yearFilter, setYearFilter] = useState('');
+  const [monthFilter, setMonthFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [merchantStatusFilter, setMerchantStatusFilter] = useState('');
+  const [hardwareFilter, setHardwareFilter] = useState<
+    '' | 'stand_yes' | 'stand_no' | 'dock_yes' | 'sim_yes'
+  >('');
+  const [page, setPage] = useState(1);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
-  const defaultYear = useMemo(() => {
-    const currentYear = getTodayIsoDate().slice(0, 4);
-    if (
-      liveTerminals.some((t) =>
-        resolveMonthKey(t.integratedDate, t.month).startsWith(`${currentYear}-`)
-      )
-    ) {
-      return currentYear;
-    }
-    return availableYears[0] || '';
-  }, [liveTerminals, availableYears]);
+  // Modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingRecord, setEditingRecord] = useState<InstallerReportRecord | null>(null);
+  const [selectedLiveId, setSelectedLiveId] = useState('');
+  const [form, setForm] = useState<InstallerFormState>({
+    types: masterLists.posType[0] ?? 'Wizar POS Q2 Pro',
+    serialNumber: '',
+    tid: '',
+    mid: '',
+    merchantName: '',
+    location: 'Phnom Penh',
+    status: 'LIVE',
+    address: '',
+    posStand: 'Yes',
+    posStandInstallDate: getTodayIsoDate(),
+    chargingDock: 'Yes',
+    simCard: 'Smart',
+    merchantStatus: 'Active',
+    installDate: getTodayIsoDate(),
+    installBy: '',
+    branchCode: '',
+    branchName: '',
+  });
 
-  const [yearFilter, setYearFilter] = useState<string>(defaultYear);
-  const [monthFilter, setMonthFilter] = useState<string>('');
-  const [locationFilter, setLocationFilter] = useState<string>('');
-  const [search, setSearch] = useState<string>('');
-  const [selectedInstallerKey, setSelectedInstallerKey] = useState<string>('');
-
-  const availableMonths = useMemo(() => {
-    const set = new Set<string>();
-    for (const t of liveTerminals) {
-      const mk = resolveMonthKey(t.integratedDate, t.month);
-      if (mk && (!yearFilter || mk.startsWith(`${yearFilter}-`))) set.add(mk);
-    }
-    for (const u of uatTerminals) {
-      const mkInstall = resolveMonthKey(u.installDate);
-      if (mkInstall && (!yearFilter || mkInstall.startsWith(`${yearFilter}-`))) set.add(mkInstall);
-      const mkReturn = resolveMonthKey(u.returnDate);
-      if (mkReturn && (!yearFilter || mkReturn.startsWith(`${yearFilter}-`))) set.add(mkReturn);
-    }
-    return Array.from(set).sort((a, b) => b.localeCompare(a));
-  }, [liveTerminals, uatTerminals, yearFilter]);
-
-  const activeMonthFilter = useMemo(() => {
-    if (!monthFilter) return '';
-    return availableMonths.includes(monthFilter) ? monthFilter : '';
-  }, [monthFilter, availableMonths]);
-
-  const locationOptions = useMemo(
-    () => Array.from(new Set(liveTerminals.map((t) => t.location).filter(Boolean))).sort(),
-    [liveTerminals]
-  );
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const staffLookup = useMemo(() => {
     const map = new Map<string, ParsedInstallByEntry>();
@@ -153,201 +196,382 @@ export function MonthlyInstallerView({
     return map;
   }, [masterLists.installBy]);
 
-  const matchesSelectedPeriod = (mk: string) => {
-    if (!mk) return false;
-    if (activeMonthFilter) return mk === activeMonthFilter;
-    if (yearFilter) return mk.startsWith(`${yearFilter}-`);
-    return true;
-  };
-
-  const filteredLive = useMemo(() => {
-    return liveTerminals.filter((t) => {
-      const mk = resolveMonthKey(t.integratedDate, t.month);
-      if (!matchesSelectedPeriod(mk)) return false;
-      if (locationFilter && t.location !== locationFilter) return false;
-      return true;
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [liveTerminals, yearFilter, activeMonthFilter, locationFilter]);
-
-  const installerRows = useMemo<InstallerMonthlyRow[]>(() => {
-    const map = new Map<
-      string,
-      {
-        installerName: string;
-        staffId: string;
-        branchCounts: Map<string, number>;
-        liveTotal: number;
-        liveActive: number;
-        livePending: number;
-        liveInactive: number;
-        uatIssued: number;
-        uatReturned: number;
-        posCounts: Map<string, number>;
-      }
-    >();
-
-    const ensureBucket = (rawName: string, fallbackBranchCode = '', fallbackBranchName = '') => {
-      const cleanName = rawName.trim() || 'Unassigned Installer';
-      const key = cleanName.toLowerCase();
-      let bucket = map.get(key);
-      if (!bucket) {
-        const staffMeta = staffLookup.get(key);
-        const defaultBranch =
-          staffMeta?.branchCode && staffMeta?.branchName
-            ? `${staffMeta.branchCode} — ${staffMeta.branchName}`
-            : staffMeta?.branchCode || staffMeta?.branchName || '';
-        const branchCounts = new Map<string, number>();
-        if (defaultBranch) branchCounts.set(defaultBranch, 0);
-        bucket = {
-          installerName: staffMeta?.name || cleanName,
-          staffId: staffMeta?.staffId || '',
-          branchCounts,
-          liveTotal: 0,
-          liveActive: 0,
-          livePending: 0,
-          liveInactive: 0,
-          uatIssued: 0,
-          uatReturned: 0,
-          posCounts: new Map(),
-        };
-        map.set(key, bucket);
-      }
-      const rowBranch =
-        fallbackBranchCode.trim() && fallbackBranchName.trim()
-          ? `${fallbackBranchCode.trim()} — ${fallbackBranchName.trim()}`
-          : fallbackBranchCode.trim() || fallbackBranchName.trim();
-      if (rowBranch) {
-        bucket.branchCounts.set(rowBranch, (bucket.branchCounts.get(rowBranch) ?? 0) + 1);
-      }
-      return bucket;
-    };
-
-    for (const t of filteredLive) {
-      const b = ensureBucket(t.installerName, t.branchCode, t.branchName);
-      b.liveTotal += 1;
-      const status = (t.status || 'LIVE').toUpperCase();
-      if (status === 'LIVE') b.liveActive += 1;
-      else if (status === 'PENDING') b.livePending += 1;
-      else b.liveInactive += 1;
-
-      if (t.posType?.trim()) {
-        b.posCounts.set(t.posType.trim(), (b.posCounts.get(t.posType.trim()) ?? 0) + 1);
-      }
-    }
-
-    if (!locationFilter) {
-      for (const u of uatTerminals) {
-        const installMk = resolveMonthKey(u.installDate);
-        if (matchesSelectedPeriod(installMk)) {
-          ensureBucket(u.installBy, u.branchCode, u.branchName).uatIssued += 1;
-        }
-        const returnMk = resolveMonthKey(u.returnDate);
-        if (matchesSelectedPeriod(returnMk)) {
-          ensureBucket(u.installBy, u.branchCode, u.branchName).uatReturned += 1;
-        }
-      }
-    }
-
-    const q = search.trim().toLowerCase();
-    return Array.from(map.entries())
-      .map(([key, b]) => ({
-        key,
-        installerName: b.installerName,
-        staffId: b.staffId || '—',
-        branchLabel: getTopItem(b.branchCounts),
-        liveTotal: b.liveTotal,
-        liveActive: b.liveActive,
-        livePending: b.livePending,
-        liveInactive: b.liveInactive,
-        uatIssued: b.uatIssued,
-        uatReturned: b.uatReturned,
-        topPosType: getTopItem(b.posCounts),
-      }))
-      .filter((row) => {
-        if (!q) return true;
-        return (
-          row.installerName.toLowerCase().includes(q) ||
-          row.staffId.toLowerCase().includes(q) ||
-          row.branchLabel.toLowerCase().includes(q) ||
-          row.topPosType.toLowerCase().includes(q)
-        );
-      })
-      .sort(
-        (a, b) =>
-          b.liveTotal - a.liveTotal ||
-          b.uatIssued - a.uatIssued ||
-          a.installerName.localeCompare(b.installerName)
-      );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filteredLive, uatTerminals, locationFilter, staffLookup, search, yearFilter, activeMonthFilter]);
-
-  const activeSelectedRow = useMemo(
-    () => installerRows.find((r) => r.key === selectedInstallerKey) ?? null,
-    [installerRows, selectedInstallerKey]
+  const installByOptions = useMemo(
+    () =>
+      (masterLists.installBy ?? [])
+        .map(parseInstallByEntry)
+        .filter((e) => Boolean(e.name))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [masterLists.installBy]
   );
 
-  const focusedLiveTerminals = useMemo(() => {
-    if (!activeSelectedRow) return [];
-    return filteredLive
-      .filter(
-        (t) =>
-          (t.installerName.trim() || 'Unassigned Installer').toLowerCase() === activeSelectedRow.key
-      )
-      .slice(0, 12);
-  }, [filteredLive, activeSelectedRow]);
+  const branchOptions = useMemo(
+    () => deriveBranchesFromInstallBy(masterLists.installBy ?? [], masterLists.branches ?? []),
+    [masterLists.installBy, masterLists.branches]
+  );
 
-  const summary = useMemo(() => {
-    const totalLive = installerRows.reduce((sum, r) => sum + r.liveTotal, 0);
-    const totalActive = installerRows.reduce((sum, r) => sum + r.liveActive, 0);
-    const totalPending = installerRows.reduce((sum, r) => sum + r.livePending, 0);
-    const totalInactive = installerRows.reduce((sum, r) => sum + r.liveInactive, 0);
-    const totalUatIssued = installerRows.reduce((sum, r) => sum + r.uatIssued, 0);
-    const totalUatReturned = installerRows.reduce((sum, r) => sum + r.uatReturned, 0);
-    const liveRate = totalLive > 0 ? Math.round((totalActive / totalLive) * 100) : 0;
-    const topInstaller = installerRows[0] ?? null;
+  const availableYears = useMemo(
+    () => extractAvailableYears(records.map((r) => r.installDate)),
+    [records]
+  );
+
+  const availableMonths = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of records) {
+      const mk = (r.installDate || '').trim().slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(mk) && (!yearFilter || mk.startsWith(`${yearFilter}-`))) {
+        set.add(mk);
+      }
+    }
+    return Array.from(set).sort((a, b) => b.localeCompare(a));
+  }, [records, yearFilter]);
+
+  const activeMonthFilter = useMemo(
+    () => (monthFilter && availableMonths.includes(monthFilter) ? monthFilter : ''),
+    [monthFilter, availableMonths]
+  );
+
+  const installerSummaryChips = useMemo(() => {
+    const counts = new Map<string, { name: string; staffId: string; count: number }>();
+    for (const r of records) {
+      const name = r.installBy?.trim() || 'Unassigned';
+      const key = name.toLowerCase();
+      const existing = counts.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        counts.set(key, {
+          name,
+          staffId: staffLookup.get(key)?.staffId ?? '',
+          count: 1,
+        });
+      }
+    }
+    return Array.from(counts.values()).sort(
+      (a, b) => b.count - a.count || a.name.localeCompare(b.name)
+    );
+  }, [records, staffLookup]);
+
+  const filteredRecords = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return records.filter((r) => {
+      const mk = (r.installDate || '').trim().slice(0, 7);
+      if (activeMonthFilter && mk !== activeMonthFilter) return false;
+      if (!activeMonthFilter && yearFilter && !mk.startsWith(`${yearFilter}-`)) return false;
+      if (
+        installerFilter &&
+        (r.installBy?.trim() || 'Unassigned').toLowerCase() !== installerFilter.toLowerCase()
+      ) {
+        return false;
+      }
+      if (statusFilter && r.status.trim().toUpperCase() !== statusFilter.toUpperCase()) {
+        return false;
+      }
+      if (
+        merchantStatusFilter &&
+        r.merchantStatus.trim().toLowerCase() !== merchantStatusFilter.toLowerCase()
+      ) {
+        return false;
+      }
+      if (hardwareFilter === 'stand_yes' && !isAffirmative(r.posStand)) return false;
+      if (hardwareFilter === 'stand_no' && isAffirmative(r.posStand)) return false;
+      if (hardwareFilter === 'dock_yes' && !isAffirmative(r.chargingDock)) return false;
+      if (hardwareFilter === 'sim_yes' && !hasSimCard(r.simCard)) return false;
+
+      if (!q) return true;
+      const staffId = staffLookup.get((r.installBy || '').trim().toLowerCase())?.staffId ?? '';
+      return (
+        r.types.toLowerCase().includes(q) ||
+        r.serialNumber.toLowerCase().includes(q) ||
+        r.tid.toLowerCase().includes(q) ||
+        r.mid.toLowerCase().includes(q) ||
+        r.merchantName.toLowerCase().includes(q) ||
+        r.location.toLowerCase().includes(q) ||
+        r.address.toLowerCase().includes(q) ||
+        r.simCard.toLowerCase().includes(q) ||
+        r.installBy.toLowerCase().includes(q) ||
+        staffId.toLowerCase().includes(q) ||
+        r.branchCode.toLowerCase().includes(q) ||
+        r.branchName.toLowerCase().includes(q)
+      );
+    });
+  }, [
+    records,
+    search,
+    installerFilter,
+    yearFilter,
+    activeMonthFilter,
+    statusFilter,
+    merchantStatusFilter,
+    hardwareFilter,
+    staffLookup,
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRecords.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageRows = filteredRecords.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const kpis = useMemo(() => {
+    const installers = new Set(
+      filteredRecords.map((r) => (r.installBy || 'Unassigned').trim().toLowerCase())
+    );
+    const liveCount = filteredRecords.filter(
+      (r) => r.status.trim().toUpperCase() === 'LIVE'
+    ).length;
+    const activeMerchants = filteredRecords.filter(
+      (r) => r.merchantStatus.trim().toLowerCase() === 'active'
+    ).length;
+    const standCount = filteredRecords.filter((r) => isAffirmative(r.posStand)).length;
+    const dockCount = filteredRecords.filter((r) => isAffirmative(r.chargingDock)).length;
+    const simCount = filteredRecords.filter((r) => hasSimCard(r.simCard)).length;
     return {
-      installerCount: installerRows.length,
-      totalLive,
-      totalActive,
-      totalPending,
-      totalInactive,
-      totalUatIssued,
-      totalUatReturned,
-      liveRate,
-      topInstaller,
+      total: filteredRecords.length,
+      installerCount: installers.size,
+      liveCount,
+      activeMerchants,
+      standCount,
+      dockCount,
+      simCount,
     };
-  }, [installerRows]);
+  }, [filteredRecords]);
 
-  const periodLabel = activeMonthFilter
-    ? formatMonthKeyLabel(activeMonthFilter)
-    : yearFilter
-      ? `Year ${yearFilter}`
-      : 'All Years';
+  const openCreateModal = () => {
+    const today = getTodayIsoDate();
+    setEditingRecord(null);
+    setSelectedLiveId('');
+    setForm({
+      types: masterLists.posType[0] ?? 'Wizar POS Q2 Pro',
+      serialNumber: '',
+      tid: '',
+      mid: '',
+      merchantName: '',
+      location: 'Phnom Penh',
+      status: 'LIVE',
+      address: '',
+      posStand: 'Yes',
+      posStandInstallDate: today,
+      chargingDock: 'Yes',
+      simCard: 'Smart',
+      merchantStatus: 'Active',
+      installDate: today,
+      installBy: installerFilter && installerFilter !== 'Unassigned' ? installerFilter : '',
+      branchCode: '',
+      branchName: '',
+    });
+    setModalOpen(true);
+  };
+
+  const openEditModal = (row: InstallerReportRecord) => {
+    setEditingRecord(row);
+    setSelectedLiveId('');
+    setForm({
+      types: row.types,
+      serialNumber: row.serialNumber,
+      tid: row.tid,
+      mid: row.mid,
+      merchantName: row.merchantName,
+      location: row.location,
+      status: row.status,
+      address: row.address,
+      posStand: row.posStand,
+      posStandInstallDate: row.posStandInstallDate,
+      chargingDock: row.chargingDock,
+      simCard: row.simCard,
+      merchantStatus: row.merchantStatus,
+      installDate: row.installDate,
+      installBy: row.installBy,
+      branchCode: row.branchCode,
+      branchName: row.branchName,
+    });
+    setModalOpen(true);
+  };
+
+  const handleQuickFillFromLive = (liveId: string) => {
+    setSelectedLiveId(liveId);
+    const found = liveTerminals.find((t) => t.id === liveId);
+    if (!found) return;
+    const statusUpper = (found.status || 'LIVE').toUpperCase();
+    setForm((prev) => ({
+      ...prev,
+      types: found.posType || prev.types,
+      tid: found.tid,
+      mid: found.mid,
+      merchantName: found.outletName,
+      location: found.location || prev.location,
+      status: statusUpper,
+      address: found.address || prev.address,
+      merchantStatus:
+        statusUpper === 'LIVE' ? 'Active' : statusUpper === 'PENDING' ? 'Pending' : 'Inactive',
+      installDate: found.integratedDate || prev.installDate,
+      installBy: found.installerName || prev.installBy,
+      branchCode: found.branchCode || prev.branchCode,
+      branchName: found.branchName || prev.branchName,
+    }));
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!form.merchantName.trim()) {
+      onValidationError('Merchant Name is required.');
+      return;
+    }
+    if (!form.tid.trim() && !form.serialNumber.trim()) {
+      onValidationError('Please enter a TID or Serial Number.');
+      return;
+    }
+    onSaveRecord(
+      {
+        types: form.types.trim(),
+        serialNumber: form.serialNumber.trim(),
+        tid: form.tid.trim(),
+        mid: form.mid.trim(),
+        merchantName: form.merchantName.trim(),
+        location: form.location.trim(),
+        status: form.status.trim() || 'LIVE',
+        address: form.address.trim(),
+        posStand: form.posStand.trim(),
+        posStandInstallDate: form.posStandInstallDate.trim(),
+        chargingDock: form.chargingDock.trim(),
+        simCard: form.simCard.trim(),
+        merchantStatus: form.merchantStatus.trim(),
+        installDate: form.installDate.trim(),
+        installBy: form.installBy.trim(),
+        branchCode: form.branchCode.trim(),
+        branchName: form.branchName.trim(),
+      },
+      editingRecord?.id
+    );
+    setModalOpen(false);
+    setEditingRecord(null);
+  };
+
+  const handleFileImport = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const parsed = await parseInstallerReportFile(file, masterLists);
+      if (parsed.length === 0) {
+        onValidationError(
+          'No matching Installer Name columns found. Expected TYPES, Serial Number, TID, MID, Merchant Name, POS STAND, Charging Dock, Sim CARD, Install by.'
+        );
+        return;
+      }
+      onImportRecords(parsed);
+      setPage(1);
+    } catch {
+      onValidationError('Unable to read the selected Excel or CSV file.');
+    }
+  };
+
+  const hasFilters = Boolean(
+    search ||
+      installerFilter ||
+      yearFilter ||
+      activeMonthFilter ||
+      statusFilter ||
+      merchantStatusFilter ||
+      hardwareFilter
+  );
 
   return (
     <div className="space-y-5">
-      {/* Filter & Export Controls */}
-      <div className="bg-white border border-zinc-200 rounded-[20px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-          <div className="relative flex-1 min-w-[200px] max-w-xs">
+      {/* Filter & Actions Bar */}
+      <div className="bg-white border border-zinc-200 rounded-[20px] p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="relative flex-1 min-w-[240px] max-w-md">
             <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search installer, Staff ID, branch..."
-              className="w-full rounded-full border border-zinc-300 pl-9 pr-3.5 py-1.5 text-xs bg-white text-[#111111] placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search Merchant, Serial No., TID, MID, Install by, Branch..."
+              className="w-full rounded-full border border-zinc-300 pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
             />
           </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".xlsx,.xls,.csv"
+              onChange={handleFileImport}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              Import Sheet
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                exportInstallerReportTableToFile(filteredRecords, 'csv');
+                onNotifyExport(
+                  `Exported ${filteredRecords.length.toLocaleString()} Installer Name rows to CSV.`
+                );
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                exportInstallerReportTableToFile(filteredRecords, 'xlsx');
+                onNotifyExport(
+                  `Exported ${filteredRecords.length.toLocaleString()} Installer Name rows to Excel (.xlsx).`
+                );
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export XLSX
+            </button>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 whitespace-nowrap transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add Installation
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={installerFilter}
+            onChange={(e) => {
+              setInstallerFilter(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by Install by"
+            className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+          >
+            <option value="">All Installers</option>
+            {installerSummaryChips.map((c) => (
+              <option key={c.name} value={c.name}>
+                {c.staffId ? `${c.staffId} — ${c.name}` : c.name} ({c.count})
+              </option>
+            ))}
+          </select>
 
           <select
             value={yearFilter}
             onChange={(e) => {
               setYearFilter(e.target.value);
               setMonthFilter('');
+              setPage(1);
             }}
-            aria-label="Filter installer report by year"
+            aria-label="Filter by Install year"
             className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-[#111111] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
           >
             <option value="">All Years</option>
@@ -360,8 +584,11 @@ export function MonthlyInstallerView({
 
           <select
             value={activeMonthFilter}
-            onChange={(e) => setMonthFilter(e.target.value)}
-            aria-label="Filter installer report by month"
+            onChange={(e) => {
+              setMonthFilter(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by Install month"
             className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-[#111111] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
           >
             <option value="">All Months</option>
@@ -373,28 +600,67 @@ export function MonthlyInstallerView({
           </select>
 
           <select
-            value={locationFilter}
-            onChange={(e) => setLocationFilter(e.target.value)}
-            aria-label="Filter installer report by location"
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by terminal status"
             className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
           >
-            <option value="">All Locations</option>
-            {locationOptions.map((loc) => (
-              <option key={loc} value={loc}>
-                {loc}
+            <option value="">All Status</option>
+            {TERMINAL_STATUS_OPTIONS.map((s) => (
+              <option key={s} value={s}>
+                {s}
               </option>
             ))}
           </select>
 
-          {(search || activeMonthFilter || locationFilter || yearFilter !== '') && (
+          <select
+            value={merchantStatusFilter}
+            onChange={(e) => {
+              setMerchantStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by merchant status"
+            className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+          >
+            <option value="">All Merchant Status</option>
+            {MERCHANT_STATUS_OPTIONS.map((ms) => (
+              <option key={ms} value={ms}>
+                {ms}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={hardwareFilter}
+            onChange={(e) => {
+              setHardwareFilter(e.target.value as typeof hardwareFilter);
+              setPage(1);
+            }}
+            aria-label="Filter by hardware accessories"
+            className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+          >
+            <option value="">All Accessories &amp; SIM</option>
+            <option value="stand_yes">POS Stand: Yes</option>
+            <option value="stand_no">POS Stand: No</option>
+            <option value="dock_yes">Charging Dock: Yes</option>
+            <option value="sim_yes">SIM Card: Provided</option>
+          </select>
+
+          {hasFilters && (
             <button
               type="button"
               onClick={() => {
                 setSearch('');
-                setMonthFilter('');
-                setLocationFilter('');
+                setInstallerFilter('');
                 setYearFilter('');
-                setSelectedInstallerKey('');
+                setMonthFilter('');
+                setStatusFilter('');
+                setMerchantStatusFilter('');
+                setHardwareFilter('');
+                setPage(1);
               }}
               className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-[#111111] rounded-full hover:bg-zinc-100"
             >
@@ -403,245 +669,660 @@ export function MonthlyInstallerView({
             </button>
           )}
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              exportMonthlyInstallerToFile(installerRows, periodLabel, 'csv');
-              onNotifyExport(
-                `Exported ${installerRows.length} installer rows (${periodLabel}) to CSV.`
-              );
-            }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export CSV
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              exportMonthlyInstallerToFile(installerRows, periodLabel, 'xlsx');
-              onNotifyExport(
-                `Exported ${installerRows.length} installer rows (${periodLabel}) to Excel (.xlsx).`
-              );
-            }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export XLSX
-          </button>
-        </div>
       </div>
 
-      {/* 4-Column KPI Strip */}
+      {/* 4-Column Easy-to-Scan KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="bg-white border border-zinc-200 rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b]">Active Installers ({periodLabel})</p>
+          <p className="text-xs font-medium text-[#52525b]">Total Installations</p>
           <p className="mt-2 text-2xl font-semibold text-[#111111] tabular-nums tracking-[-0.02em]">
-            {summary.installerCount.toLocaleString()}
+            {kpis.total.toLocaleString()}
           </p>
-          <p className="mt-1.5 text-xs text-zinc-500 truncate">
-            {summary.topInstaller
-              ? `Top: ${summary.topInstaller.installerName} (${summary.topInstaller.liveTotal})`
-              : 'No installer records in range'}
+          <p className="mt-1.5 text-xs text-zinc-500 tabular-nums">
+            Across {kpis.installerCount} installer{kpis.installerCount === 1 ? '' : 's'}
           </p>
         </div>
 
         <div className="bg-white border border-zinc-200 rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b]">Live Deployments</p>
-          <p className="mt-2 text-2xl font-semibold text-[#111111] tabular-nums tracking-[-0.02em]">
-            {summary.totalLive.toLocaleString()}
+          <p className="text-xs font-medium text-[#52525b]">Terminal &amp; Merchant Status</p>
+          <p className="mt-2 text-2xl font-semibold text-emerald-700 tabular-nums tracking-[-0.02em]">
+            {kpis.liveCount.toLocaleString()}
           </p>
           <p className="mt-1.5 text-xs text-zinc-500 tabular-nums">
-            {summary.totalActive.toLocaleString()} Live · {summary.totalPending.toLocaleString()}{' '}
-            Pending · {summary.totalInactive.toLocaleString()} Inactive
+            LIVE terminals · {kpis.activeMerchants.toLocaleString()} Active merchants
           </p>
         </div>
 
         <div className="bg-white border border-zinc-200 rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b]">Active Live Rate</p>
+          <p className="text-xs font-medium text-[#52525b]">POS Stand &amp; Charging Dock</p>
           <p className="mt-2 text-2xl font-semibold text-[#111111] tabular-nums tracking-[-0.02em]">
-            {summary.liveRate}%
+            {kpis.standCount.toLocaleString()}
           </p>
           <p className="mt-1.5 text-xs text-zinc-500 tabular-nums">
-            {summary.totalActive.toLocaleString()} active out of{' '}
-            {summary.totalLive.toLocaleString()} installed
+            With POS Stand · {kpis.dockCount.toLocaleString()} with Charging Dock
           </p>
         </div>
 
         <div className="bg-white border border-zinc-200 rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b]">UAT Handled ({periodLabel})</p>
-          <p className="mt-2 text-2xl font-semibold text-[#111111] tabular-nums tracking-[-0.02em]">
-            {summary.totalUatIssued.toLocaleString()}
+          <p className="text-xs font-medium text-[#52525b]">SIM Card Provisioned</p>
+          <p className="mt-2 text-2xl font-semibold text-[#2d5c86] tabular-nums tracking-[-0.02em]">
+            {kpis.simCount.toLocaleString()}
           </p>
           <p className="mt-1.5 text-xs text-zinc-500 tabular-nums">
-            Issued · {summary.totalUatReturned.toLocaleString()} Returned to Stock
+            Terminals fitted with cellular SIM card
           </p>
         </div>
       </div>
 
-      {/* Installer Breakdown Table */}
+      {/* Quick Installer Selector Chips */}
+      {installerSummaryChips.length > 0 && (
+        <div className="bg-white border border-zinc-200 rounded-[20px] px-4 py-3 flex items-center gap-2 overflow-x-auto">
+          <span className="text-xs font-semibold text-zinc-600 shrink-0 mr-1 flex items-center gap-1.5">
+            <UserCheck className="h-3.5 w-3.5 text-[#2d5c86]" />
+            Install by:
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setInstallerFilter('');
+              setPage(1);
+            }}
+            className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
+              installerFilter === ''
+                ? 'bg-[#10243a] text-white'
+                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+            }`}
+          >
+            All ({records.length})
+          </button>
+          {installerSummaryChips.slice(0, 14).map((chip) => {
+            const isSelected = installerFilter.toLowerCase() === chip.name.toLowerCase();
+            return (
+              <button
+                key={chip.name}
+                type="button"
+                onClick={() => {
+                  setInstallerFilter(isSelected ? '' : chip.name);
+                  setPage(1);
+                }}
+                className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors tabular-nums ${
+                  isSelected
+                    ? 'bg-[#2d5c86] text-white'
+                    : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                }`}
+              >
+                {chip.name} ({chip.count})
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 18-Column Structured Table */}
       <div className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
         <div className="px-5 py-4 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <UserCheck className="h-4 w-4 text-[#2d5c86]" />
-            <div>
-              <h2 className="text-sm font-semibold text-[#111111]">
-                Monthly Report by Installer Name ({periodLabel})
-              </h2>
-              <p className="text-xs text-[#52525b]">
-                Click an installer row to inspect recent outlets or jump directly to their Live
-                Terminals.
-              </p>
-            </div>
+          <div>
+            <h2 className="text-sm font-semibold text-[#111111]">
+              Installer Name — Terminal &amp; Accessory Deployment Table
+            </h2>
+            <p className="text-xs text-[#52525b]">
+              Organized into Terminal Details, Hardware Accessories &amp; SIM, and Installer Branch
+              assignment.
+            </p>
           </div>
           <span className="text-xs text-zinc-500 tabular-nums">
-            {installerRows.length} installer{installerRows.length === 1 ? '' : 's'}
+            Showing {pageRows.length} of {filteredRecords.length.toLocaleString()} record
+            {filteredRecords.length === 1 ? '' : 's'}
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-600 font-semibold">
-                <th className="py-3 px-4 whitespace-nowrap">Installer Name</th>
-                <th className="py-3 px-4 whitespace-nowrap">Staff ID</th>
-                <th className="py-3 px-4 whitespace-nowrap">Branch</th>
-                <th className="py-3 px-4 whitespace-nowrap text-right">Live Total</th>
-                <th className="py-3 px-4 whitespace-nowrap text-right">LIVE</th>
-                <th className="py-3 px-4 whitespace-nowrap text-right">PENDING</th>
-                <th className="py-3 px-4 whitespace-nowrap text-right">INACTIVE</th>
-                <th className="py-3 px-4 whitespace-nowrap text-right">UAT Issued</th>
-                <th className="py-3 px-4 whitespace-nowrap text-right">UAT Returned</th>
-                <th className="py-3 px-4 whitespace-nowrap">Top POS Model</th>
-                <th className="py-3 px-4 whitespace-nowrap text-right">Open</th>
+              {/* Tier 1: Easy-to-understand Column Group Bar */}
+              <tr className="border-b border-zinc-200 text-[11px] font-semibold tracking-wide uppercase">
+                <th
+                  colSpan={9}
+                  className="py-2 px-3 bg-zinc-100/80 text-zinc-700 border-r border-zinc-200"
+                >
+                  1. Terminal &amp; Merchant Identity
+                </th>
+                <th
+                  colSpan={5}
+                  className="py-2 px-3 bg-sky-50/80 text-[#2d5c86] border-r border-zinc-200"
+                >
+                  2. Accessories, SIM &amp; Merchant Status
+                </th>
+                <th
+                  colSpan={4}
+                  className="py-2 px-3 bg-emerald-50/70 text-emerald-800 border-r border-zinc-200"
+                >
+                  3. Install &amp; Branch
+                </th>
+                <th className="py-2 px-3 bg-zinc-50 text-zinc-600 text-right">Actions</th>
+              </tr>
+
+              {/* Tier 2: Exact 18 Requested Column Names */}
+              <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-700 font-semibold">
+                <th className="py-2.5 px-3 whitespace-nowrap">No.</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">TYPES</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Serial Number</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">TID</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">MID</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Merchant Name</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Location</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Status</th>
+                <th className="py-2.5 px-3 whitespace-nowrap border-r border-zinc-200">Address</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">POS STAND</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">INSTALL DATE (POS STAND)</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Charging Dock</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Sim CARD</th>
+                <th className="py-2.5 px-3 whitespace-nowrap border-r border-zinc-200">
+                  MERCHANT STATUS
+                </th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Install date</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Install by</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Branch Code</th>
+                <th className="py-2.5 px-3 whitespace-nowrap border-r border-zinc-200">
+                  Branch Name
+                </th>
+                <th className="py-2.5 px-3 whitespace-nowrap text-right">Edit</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
-              {installerRows.map((row) => {
-                const isSelected = activeSelectedRow?.key === row.key;
+              {pageRows.map((row, idx) => {
+                const rowNumber = (safePage - 1) * PAGE_SIZE + idx + 1;
+                const staffMeta = staffLookup.get((row.installBy || '').trim().toLowerCase());
+                const isDeleting = confirmDeleteId === row.id;
+
                 return (
-                  <tr
-                    key={row.key}
-                    onClick={() =>
-                      setSelectedInstallerKey((prev) => (prev === row.key ? '' : row.key))
-                    }
-                    className={`cursor-pointer transition-colors ${
-                      isSelected ? 'bg-[#2d5c86]/5' : 'hover:bg-zinc-50'
-                    }`}
-                  >
-                    <td className="py-3 px-4 font-semibold text-[#111111] whitespace-nowrap">
-                      {row.installerName}
+                  <tr key={row.id} className="hover:bg-zinc-50/90 transition-colors">
+                    <td className="py-2.5 px-3 text-zinc-500 tabular-nums whitespace-nowrap">
+                      {row.no || rowNumber}
                     </td>
-                    <td className="py-3 px-4 font-mono text-zinc-600 whitespace-nowrap">
-                      {row.staffId}
+                    <td className="py-2.5 px-3 text-zinc-800 font-medium whitespace-nowrap">
+                      {row.types || '—'}
                     </td>
-                    <td className="py-3 px-4 text-zinc-600 whitespace-nowrap max-w-[220px] truncate">
-                      {row.branchLabel}
+                    <td className="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">
+                      {row.serialNumber || '—'}
                     </td>
-                    <td className="py-3 px-4 text-right font-semibold text-[#111111] tabular-nums">
-                      {row.liveTotal.toLocaleString()}
+                    <td className="py-2.5 px-3 font-mono text-zinc-800 whitespace-nowrap">
+                      {row.tid || '—'}
                     </td>
-                    <td className="py-3 px-4 text-right text-emerald-700 font-medium tabular-nums">
-                      {row.liveActive.toLocaleString()}
+                    <td className="py-2.5 px-3 font-mono text-zinc-600 whitespace-nowrap">
+                      {row.mid || '—'}
                     </td>
-                    <td className="py-3 px-4 text-right text-amber-700 font-medium tabular-nums">
-                      {row.livePending.toLocaleString()}
+                    <td className="py-2.5 px-3 font-semibold text-[#111111] whitespace-nowrap max-w-[200px] truncate" title={row.merchantName}>
+                      {row.merchantName || '—'}
                     </td>
-                    <td className="py-3 px-4 text-right text-red-700 font-medium tabular-nums">
-                      {row.liveInactive.toLocaleString()}
+                    <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">
+                      {row.location || '—'}
                     </td>
-                    <td className="py-3 px-4 text-right text-zinc-700 tabular-nums">
-                      {row.uatIssued.toLocaleString()}
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      <StatusPill value={row.status} />
                     </td>
-                    <td className="py-3 px-4 text-right text-zinc-700 tabular-nums">
-                      {row.uatReturned.toLocaleString()}
+                    <td
+                      className="py-2.5 px-3 text-zinc-600 whitespace-nowrap max-w-[210px] truncate border-r border-zinc-100"
+                      title={row.address}
+                    >
+                      {row.address || '—'}
                     </td>
-                    <td className="py-3 px-4 text-zinc-700 whitespace-nowrap">{row.topPosType}</td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onViewLiveByInstaller(
-                            row.installerName === 'Unassigned Installer' ? '' : row.installerName,
-                            activeMonthFilter || undefined
-                          );
-                        }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-[#2d5c86] hover:bg-[#2d5c86]/10 transition-colors"
-                      >
-                        View Live
-                        <ArrowRight className="h-3 w-3" />
-                      </button>
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      <HardwarePill value={row.posStand} />
+                    </td>
+                    <td className="py-2.5 px-3 text-zinc-600 tabular-nums whitespace-nowrap">
+                      {row.posStandInstallDate || '—'}
+                    </td>
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      <HardwarePill value={row.chargingDock} />
+                    </td>
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      {row.simCard ? (
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border whitespace-nowrap ${
+                            hasSimCard(row.simCard)
+                              ? 'bg-sky-50 text-sky-700 border-sky-200'
+                              : 'bg-zinc-100 text-zinc-600 border-zinc-200'
+                          }`}
+                        >
+                          {row.simCard}
+                        </span>
+                      ) : (
+                        <span className="text-zinc-400">—</span>
+                      )}
+                    </td>
+                    <td className="py-2.5 px-3 whitespace-nowrap border-r border-zinc-100">
+                      <StatusPill value={row.merchantStatus} />
+                    </td>
+                    <td className="py-2.5 px-3 text-zinc-700 tabular-nums whitespace-nowrap">
+                      {row.installDate || '—'}
+                    </td>
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      <div className="font-medium text-[#111111]">{row.installBy || '—'}</div>
+                      {staffMeta?.staffId && (
+                        <div className="text-[10px] font-mono text-zinc-400">
+                          ID: {staffMeta.staffId}
+                        </div>
+                      )}
+                    </td>
+                    <td className="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">
+                      {row.branchCode || '—'}
+                    </td>
+                    <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap max-w-[180px] truncate border-r border-zinc-100" title={row.branchName}>
+                      {row.branchName || '—'}
+                    </td>
+                    <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(row)}
+                          title="Edit installation record"
+                          aria-label={`Edit ${row.merchantName}`}
+                          className="p-1.5 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100 transition-colors"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        {isDeleting ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onDeleteRecord(row.id);
+                              setConfirmDeleteId(null);
+                            }}
+                            className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-600 text-white hover:bg-red-700"
+                          >
+                            Confirm
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(row.id)}
+                            title="Delete record"
+                            aria-label={`Delete ${row.merchantName}`}
+                            className="p-1.5 rounded-full text-zinc-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );
               })}
 
-              {installerRows.length === 0 && (
+              {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={11} className="py-12 text-center text-sm text-[#52525b]">
-                    No installer activity found for the selected filter.
+                  <td colSpan={19} className="py-12 text-center text-sm text-[#52525b]">
+                    No Installer Name records match your current filters.
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="px-5 py-3 border-t border-zinc-200 flex items-center justify-between text-xs text-zinc-600">
+            <span className="tabular-nums">
+              Page {safePage} of {totalPages}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-zinc-300 bg-white hover:bg-zinc-100 disabled:opacity-40 disabled:pointer-events-none"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                Prev
+              </button>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-zinc-300 bg-white hover:bg-zinc-100 disabled:opacity-40 disabled:pointer-events-none"
+              >
+                Next
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Selected Installer Outlet Preview */}
-      {activeSelectedRow && (
-        <div className="bg-white border border-zinc-200 rounded-[20px] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <h3 className="text-sm font-semibold text-[#111111]">
-                {activeSelectedRow.installerName} — Live Outlets ({periodLabel})
-              </h3>
-              <p className="text-xs text-[#52525b]">
-                Showing up to 12 matching Live Terminal deployments
-              </p>
+      {/* Add / Edit Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white rounded-[24px] shadow-2xl border border-zinc-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden my-auto">
+            <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold text-[#111111]">
+                  {editingRecord ? 'Edit Installation Record' : 'Add Installation Record'}
+                </h2>
+                <p className="text-xs text-[#52525b]">
+                  Complete terminal identity, POS Stand, Charging Dock, Sim CARD, and installer
+                  branch details.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="p-2 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100"
+                aria-label="Close modal"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setSelectedInstallerKey('')}
-              className="text-xs font-medium text-zinc-600 hover:text-[#111111] px-2.5 py-1 rounded-full hover:bg-zinc-100"
-            >
-              Close preview
-            </button>
-          </div>
 
-          {focusedLiveTerminals.length === 0 ? (
-            <p className="text-xs text-[#52525b] py-3">
-              No Live Terminal records for {activeSelectedRow.installerName} in {periodLabel}.
-            </p>
-          ) : (
-            <div className="divide-y divide-zinc-100">
-              {focusedLiveTerminals.map((t) => (
-                <div
-                  key={t.id}
-                  className="py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs"
-                >
-                  <div className="min-w-0">
-                    <span className="font-semibold text-[#111111]">{t.outletName}</span>
-                    <span className="text-zinc-400 mx-1.5">·</span>
-                    <span className="font-mono text-zinc-600">TID {t.tid}</span>
-                    {t.posType && (
-                      <>
-                        <span className="text-zinc-400 mx-1.5">·</span>
-                        <span className="text-zinc-600">{t.posType}</span>
-                      </>
-                    )}
+            <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5 text-xs">
+              {!editingRecord && liveTerminals.length > 0 && (
+                <div className="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200">
+                  <label className="block font-semibold text-zinc-700 mb-1.5">
+                    Quick-fill from Live Terminal (optional)
+                  </label>
+                  <select
+                    value={selectedLiveId}
+                    onChange={(e) => handleQuickFillFromLive(e.target.value)}
+                    className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                  >
+                    <option value="">-- Select a Live Terminal to auto-fill --</option>
+                    {liveTerminals.slice(0, 200).map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.outletName} · TID {t.tid} ({t.posType || 'POS'})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {/* Section 1 */}
+              <div>
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-2.5">
+                  1. Terminal &amp; Merchant Identity
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">TYPES</label>
+                    <input
+                      type="text"
+                      list="inst-pos-types"
+                      value={form.types}
+                      onChange={(e) => setForm((p) => ({ ...p, types: e.target.value }))}
+                      placeholder="e.g. Wizar POS Q2 Pro"
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    />
+                    <datalist id="inst-pos-types">
+                      {masterLists.posType.map((pt) => (
+                        <option key={pt} value={pt} />
+                      ))}
+                    </datalist>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0 tabular-nums text-zinc-600">
-                    <span>{t.integratedDate || t.month}</span>
-                    <span className="font-medium text-emerald-700">{t.status}</span>
+
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">
+                      Serial Number
+                    </label>
+                    <input
+                      type="text"
+                      value={form.serialNumber}
+                      onChange={(e) => setForm((p) => ({ ...p, serialNumber: e.target.value }))}
+                      placeholder="e.g. WPQ2P260101"
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white font-mono text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">TID</label>
+                    <input
+                      type="text"
+                      value={form.tid}
+                      onChange={(e) => setForm((p) => ({ ...p, tid: e.target.value }))}
+                      placeholder="Terminal ID"
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white font-mono text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">MID</label>
+                    <input
+                      type="text"
+                      value={form.mid}
+                      onChange={(e) => setForm((p) => ({ ...p, mid: e.target.value }))}
+                      placeholder="Merchant ID"
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white font-mono text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block font-semibold text-zinc-700 mb-1">
+                      Merchant Name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={form.merchantName}
+                      onChange={(e) => setForm((p) => ({ ...p, merchantName: e.target.value }))}
+                      placeholder="Merchant outlet name"
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">Location</label>
+                    <input
+                      type="text"
+                      list="inst-locations"
+                      value={form.location}
+                      onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))}
+                      placeholder="City / Province"
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    />
+                    <datalist id="inst-locations">
+                      {LOCATION_OPTIONS.map((loc) => (
+                        <option key={loc} value={loc} />
+                      ))}
+                    </datalist>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">Status</label>
+                    <select
+                      value={form.status}
+                      onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    >
+                      {TERMINAL_STATUS_OPTIONS.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">Address</label>
+                    <input
+                      type="text"
+                      value={form.address}
+                      onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))}
+                      placeholder="Street, Sangkat, Khan"
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    />
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
+              </div>
+
+              {/* Section 2 */}
+              <div>
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#2d5c86] mb-2.5">
+                  2. Accessories, SIM Card &amp; Merchant Status
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">POS STAND</label>
+                    <select
+                      value={form.posStand}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setForm((p) => ({
+                          ...p,
+                          posStand: val,
+                          posStandInstallDate:
+                            isAffirmative(val) && !p.posStandInstallDate
+                              ? p.installDate || getTodayIsoDate()
+                              : !isAffirmative(val)
+                                ? ''
+                                : p.posStandInstallDate,
+                        }));
+                      }}
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    >
+                      {YES_NO_OPTIONS.map((o) => (
+                        <option key={o} value={o}>
+                          {o}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">
+                      INSTALL DATE (POS STAND)
+                    </label>
+                    <input
+                      type="date"
+                      value={form.posStandInstallDate}
+                      onChange={(e) =>
+                        setForm((p) => ({ ...p, posStandInstallDate: e.target.value }))
+                      }
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">
+                      Charging Dock
+                    </label>
+                    <select
+                      value={form.chargingDock}
+                      onChange={(e) => setForm((p) => ({ ...p, chargingDock: e.target.value }))}
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    >
+                      {YES_NO_OPTIONS.map((o) => (
+                        <option key={o} value={o}>
+                          {o}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">Sim CARD</label>
+                    <input
+                      type="text"
+                      list="inst-sim-options"
+                      value={form.simCard}
+                      onChange={(e) => setForm((p) => ({ ...p, simCard: e.target.value }))}
+                      placeholder="e.g. Smart / Cellcard / Metfone"
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    />
+                    <datalist id="inst-sim-options">
+                      {SIM_OPTIONS.map((s) => (
+                        <option key={s} value={s} />
+                      ))}
+                    </datalist>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">
+                      MERCHANT STATUS
+                    </label>
+                    <select
+                      value={form.merchantStatus}
+                      onChange={(e) => setForm((p) => ({ ...p, merchantStatus: e.target.value }))}
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    >
+                      {MERCHANT_STATUS_OPTIONS.map((ms) => (
+                        <option key={ms} value={ms}>
+                          {ms}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 3 */}
+              <div>
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800 mb-2.5">
+                  3. Installation &amp; Branch
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">Install date</label>
+                    <input
+                      type="date"
+                      value={form.installDate}
+                      onChange={(e) => setForm((p) => ({ ...p, installDate: e.target.value }))}
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">Install by</label>
+                    <input
+                      type="text"
+                      list="inst-staff-names"
+                      value={form.installBy}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const match = staffLookup.get(val.trim().toLowerCase());
+                        setForm((p) => ({
+                          ...p,
+                          installBy: val,
+                          branchCode: p.branchCode || match?.branchCode || '',
+                          branchName: p.branchName || match?.branchName || '',
+                        }));
+                      }}
+                      placeholder="Installer name"
+                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                    />
+                    <datalist id="inst-staff-names">
+                      {installByOptions.map((opt) => (
+                        <option key={opt.raw || opt.name} value={opt.name} />
+                      ))}
+                    </datalist>
+                  </div>
+
+                  <BranchSelectFields
+                    branches={branchOptions}
+                    branchCode={form.branchCode}
+                    branchName={form.branchName}
+                    onChange={(nextCode, nextName) =>
+                      setForm((p) => ({ ...p, branchCode: nextCode, branchName: nextName }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 flex items-center justify-end gap-2 border-t border-zinc-100">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="px-4 py-2 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-full text-xs font-medium text-white bg-[#111111] hover:bg-zinc-800 transition-colors"
+                >
+                  {editingRecord ? 'Save Changes' : 'Add Record'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

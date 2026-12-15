@@ -1,3 +1,4 @@
+import { generateSeedInstallerReports } from '../data/seedData';
 import { PosWorkspaceState } from '../types/pos';
 import { normalizeLiveMonthLabel } from '../utils/uatHelpers';
 import { getAuthHeaders } from './authService';
@@ -8,6 +9,14 @@ interface CloudflareWorkspaceGetResponse {
 }
 
 export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceState {
+  const normalizedLive = (state.liveTerminals ?? []).map((l) => ({
+    ...l,
+    month: normalizeLiveMonthLabel(l.month, l.integratedDate),
+    installerName: l.installerName ?? '',
+    branchCode: l.branchCode ?? '',
+    branchName: l.branchName ?? '',
+  }));
+
   return {
     ...state,
     uatTerminals: (state.uatTerminals ?? []).map((u) => ({
@@ -15,13 +24,7 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
       branchCode: u.branchCode ?? '',
       branchName: u.branchName ?? '',
     })),
-    liveTerminals: (state.liveTerminals ?? []).map((l) => ({
-      ...l,
-      month: normalizeLiveMonthLabel(l.month, l.integratedDate),
-      installerName: l.installerName ?? '',
-      branchCode: l.branchCode ?? '',
-      branchName: l.branchName ?? '',
-    })),
+    liveTerminals: normalizedLive,
     merchantPinLogs: Array.isArray(state.merchantPinLogs)
       ? state.merchantPinLogs.map((p) => ({
           ...p,
@@ -30,6 +33,29 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
           branchName: p.branchName ?? '',
         }))
       : [],
+    installerReports: Array.isArray(state.installerReports)
+      ? state.installerReports.map((r, idx) => ({
+          ...r,
+          no: r.no || idx + 1,
+          types: r.types ?? '',
+          serialNumber: r.serialNumber ?? '',
+          tid: r.tid ?? '',
+          mid: r.mid ?? '',
+          merchantName: r.merchantName ?? '',
+          location: r.location ?? '',
+          status: r.status ?? 'LIVE',
+          address: r.address ?? '',
+          posStand: r.posStand ?? 'No',
+          posStandInstallDate: r.posStandInstallDate ?? '',
+          chargingDock: r.chargingDock ?? 'No',
+          simCard: r.simCard ?? '',
+          merchantStatus: r.merchantStatus ?? 'Active',
+          installDate: r.installDate ?? '',
+          installBy: r.installBy ?? '',
+          branchCode: r.branchCode ?? '',
+          branchName: r.branchName ?? '',
+        }))
+      : generateSeedInstallerReports(normalizedLive),
   };
 }
 

@@ -1,4 +1,5 @@
 import {
+  InstallerReportRecord,
   LiveTerminal,
   MasterLists,
   PosWorkspaceState,
@@ -604,12 +605,63 @@ function generateSeedLiveTerminals(): LiveTerminal[] {
   return list;
 }
 
+export function generateSeedInstallerReports(
+  liveTerminals: LiveTerminal[]
+): InstallerReportRecord[] {
+  const simProviders = ['Smart', 'Cellcard', 'Metfone', 'Smart', 'Wi-Fi Only'];
+  const recentSource = [...liveTerminals]
+    .sort((a, b) => (b.integratedDate || '').localeCompare(a.integratedDate || ''))
+    .slice(0, 120);
+
+  return recentSource.map((t, index) => {
+    const num = index + 1;
+    const hasStand = index % 4 !== 1;
+    const hasDock = index % 5 !== 2;
+    const simCard = simProviders[index % simProviders.length];
+    const snPrefix = t.posType.includes('Pro')
+      ? 'WPQ2P'
+      : t.posType.includes('Q2P')
+        ? 'WP2P'
+        : t.posType.includes('V2')
+          ? 'WPQ2V'
+          : 'WPQ2U';
+    const statusUpper = (t.status || 'LIVE').toUpperCase();
+    const merchantStatus =
+      statusUpper === 'LIVE' ? 'Active' : statusUpper === 'PENDING' ? 'Pending' : 'Inactive';
+
+    return {
+      id: `inst-${String(num).padStart(4, '0')}`,
+      no: num,
+      types: t.posType || 'Wizar POS Q2 Pro',
+      serialNumber: `${snPrefix}${String(260100 + num)}`,
+      tid: t.tid,
+      mid: t.mid,
+      merchantName: t.outletName,
+      location: t.location || 'Phnom Penh',
+      status: statusUpper,
+      address: t.address || '',
+      posStand: hasStand ? 'Yes' : 'No',
+      posStandInstallDate: hasStand ? t.integratedDate : '',
+      chargingDock: hasDock ? 'Yes' : 'No',
+      simCard,
+      merchantStatus,
+      installDate: t.integratedDate,
+      installBy: t.installerName,
+      branchCode: t.branchCode,
+      branchName: t.branchName,
+    };
+  });
+}
+
 export function createSeedWorkspaceState(): PosWorkspaceState {
+  const liveTerminals = generateSeedLiveTerminals();
   return {
     uatTerminals: generateSeedUatTerminals(),
-    liveTerminals: generateSeedLiveTerminals(),
+    liveTerminals,
     vendors: INITIAL_VENDORS,
     masterLists: INITIAL_MASTER_LISTS,
+    merchantPinLogs: [],
+    installerReports: generateSeedInstallerReports(liveTerminals),
     lastUpdated: new Date().toISOString(),
   };
 }

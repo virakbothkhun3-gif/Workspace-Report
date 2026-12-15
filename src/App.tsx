@@ -24,7 +24,11 @@ import { ToastContainer } from './components/ToastContainer';
 import { UatTerminalModal } from './components/UatTerminalModal';
 import { UatQuickFilter, UatTrackerView } from './components/UatTrackerView';
 import { VendorMatrixView } from './components/VendorMatrixView';
-import { createSeedWorkspaceState, INITIAL_MASTER_LISTS } from './data/seedData';
+import {
+  createSeedWorkspaceState,
+  generateSeedInstallerReports,
+  INITIAL_MASTER_LISTS,
+} from './data/seedData';
 import {
   isLegacyPlaceholderList,
   LEGACY_PLACEHOLDER_BRANCHES,
@@ -48,6 +52,7 @@ import {
   TelegramDispatchResult,
 } from './services/telegramAlerts';
 import {
+  InstallerReportRecord,
   LiveTerminal,
   MasterListKey,
   MerchantPinChangeRecord,
@@ -118,6 +123,9 @@ function loadInitialState(): PosWorkspaceState {
           merchantPinLogs: Array.isArray(parsed.merchantPinLogs)
             ? parsed.merchantPinLogs
             : [],
+          installerReports: Array.isArray(parsed.installerReports)
+            ? parsed.installerReports
+            : generateSeedInstallerReports(parsed.liveTerminals),
         };
       }
     }
@@ -702,6 +710,64 @@ export default function App() {
     addToast('info', 'PIN record removed', 'Deleted entry from Merchant change PIN log.');
   };
 
+  // Installer Name Table Actions
+  const handleSaveInstallerReport = (
+    data: Omit<InstallerReportRecord, 'id' | 'no'>,
+    editingId?: string
+  ) => {
+    hasMutatedRef.current = true;
+    if (editingId) {
+      setWorkspace((prev) => ({
+        ...prev,
+        installerReports: (prev.installerReports ?? []).map((item) =>
+          item.id === editingId ? { ...data, id: editingId, no: item.no } : item
+        ),
+        lastUpdated: new Date().toISOString(),
+      }));
+      addToast('success', 'Installation updated', `${data.merchantName} (${data.tid || data.serialNumber})`);
+    } else {
+      setWorkspace((prev) => {
+        const list = prev.installerReports ?? [];
+        const nextNo = list.reduce((max, item) => Math.max(max, item.no || 0), 0) + 1;
+        const nextRecord: InstallerReportRecord = {
+          ...data,
+          id: `inst-${Date.now()}`,
+          no: nextNo,
+        };
+        return {
+          ...prev,
+          installerReports: [nextRecord, ...list],
+          lastUpdated: new Date().toISOString(),
+        };
+      });
+      addToast('success', 'Installation added', `${data.merchantName} assigned to ${data.installBy || 'Unassigned'}`);
+    }
+  };
+
+  const handleDeleteInstallerReport = (id: string) => {
+    hasMutatedRef.current = true;
+    setWorkspace((prev) => ({
+      ...prev,
+      installerReports: (prev.installerReports ?? []).filter((item) => item.id !== id),
+      lastUpdated: new Date().toISOString(),
+    }));
+    addToast('info', 'Installation removed', 'Deleted entry from Installer Name table.');
+  };
+
+  const handleImportInstallerReports = (imported: InstallerReportRecord[]) => {
+    hasMutatedRef.current = true;
+    setWorkspace((prev) => ({
+      ...prev,
+      installerReports: imported,
+      lastUpdated: new Date().toISOString(),
+    }));
+    addToast(
+      'success',
+      'Installer Name sheet imported',
+      `Loaded ${imported.length.toLocaleString()} installation records.`
+    );
+  };
+
   // Master Lists Actions
   const handleUpdateMasterList = async (key: MasterListKey, nextValues: string[]) => {
     hasMutatedRef.current = true;
@@ -1064,16 +1130,14 @@ export default function App() {
 
           {activeSection === 'monthlyInstaller' && (
             <MonthlyInstallerView
+              records={workspace.installerReports ?? []}
               liveTerminals={workspace.liveTerminals}
-              uatTerminals={workspace.uatTerminals}
               masterLists={workspace.masterLists}
-              onViewLiveByInstaller={(installerName, monthKey) =>
-                handleNavigate('live', {
-                  liveInstaller: installerName,
-                  liveMonth: monthKey,
-                })
-              }
+              onSaveRecord={handleSaveInstallerReport}
+              onDeleteRecord={handleDeleteInstallerReport}
+              onImportRecords={handleImportInstallerReports}
               onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
+              onValidationError={(msg) => addToast('error', 'Validation error', msg)}
             />
           )}
 

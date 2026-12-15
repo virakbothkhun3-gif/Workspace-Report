@@ -88,6 +88,28 @@ export interface MerchantPinChangeRecord {
   remark: string;
 }
 
+export interface InstallerReportRecord {
+  id: string;
+  no: number;
+  types: string;
+  serialNumber: string;
+  tid: string;
+  mid: string;
+  merchantName: string;
+  location: string;
+  status: string;
+  address: string;
+  posStand: string;
+  posStandInstallDate: string; // YYYY-MM-DD or ''
+  chargingDock: string;
+  simCard: string;
+  merchantStatus: string;
+  installDate: string; // YYYY-MM-DD or ''
+  installBy: string;
+  branchCode: string;
+  branchName: string;
+}
+
 export interface MasterLists {
   systemTeam: string[];
   installBy: string[];
@@ -107,6 +129,7 @@ export interface PosWorkspaceState {
   vendors: VendorInfo[];
   masterLists: MasterLists;
   merchantPinLogs?: MerchantPinChangeRecord[];
+  installerReports?: InstallerReportRecord[];
   lastUpdated: string;
 }
 
