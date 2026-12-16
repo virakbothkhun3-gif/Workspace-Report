@@ -12,6 +12,7 @@ interface MasterListsViewProps {
   masterLists: MasterLists;
   onUpdateList: (key: MasterListKey, nextValues: string[]) => void;
   onNotifyError: (message: string) => void;
+  canImportExport?: boolean;
 }
 
 const LIST_DEFINITIONS: Array<{
@@ -61,6 +62,7 @@ export function MasterListsView({
   masterLists,
   onUpdateList,
   onNotifyError,
+  canImportExport = true,
 }: MasterListsViewProps) {
   const [activeKey, setActiveKey] = useState<MasterListKey>('installBy');
   const [listSearch, setListSearch] = useState('');
@@ -104,7 +106,7 @@ export function MasterListsView({
   const handleStaffFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
+    if (!canImportExport || !file) return;
     try {
       const names = await parseStaffListFile(file);
       if (names.length === 0) {
@@ -122,6 +124,7 @@ export function MasterListsView({
   };
 
   const applyStaffImport = (mode: 'replace' | 'merge') => {
+    if (!canImportExport) return;
     if (parsedStaffCandidates.length === 0) {
       onNotifyError('Attach a staff file or paste at least one staff row first.');
       return;
@@ -305,33 +308,62 @@ export function MasterListsView({
 
           {isInstallByTab && (
             <div className="flex flex-wrap items-center gap-2">
-              <input
-                ref={staffFileInputRef}
-                type="file"
-                accept=".xlsx,.xls,.csv,.txt,.tsv"
-                onChange={handleStaffFileChange}
-                className="hidden"
-              />
+              {canImportExport && (
+                <input
+                  ref={staffFileInputRef}
+                  type="file"
+                  accept=".xlsx,.xls,.csv,.txt,.tsv"
+                  onChange={handleStaffFileChange}
+                  className="hidden"
+                />
+              )}
               <button
                 type="button"
-                onClick={() => staffFileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 border border-[#2d5c86]/25 rounded-full hover:bg-[#2d5c86]/15 whitespace-nowrap transition-colors"
+                disabled={!canImportExport}
+                onClick={() => {
+                  if (!canImportExport) return;
+                  staffFileInputRef.current?.click();
+                }}
+                title={
+                  canImportExport
+                    ? 'Attach Staff File (.xlsx, .xls, .csv, .txt)'
+                    : 'Admin only — operators cannot import or export data'
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 border border-[#2d5c86]/25 rounded-full hover:bg-[#2d5c86]/15 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#2d5c86]/10"
               >
                 <Upload className="h-3.5 w-3.5" />
                 Attach Staff File
               </button>
               <button
                 type="button"
-                onClick={() => setImportOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+                disabled={!canImportExport}
+                onClick={() => {
+                  if (!canImportExport) return;
+                  setImportOpen((prev) => !prev);
+                }}
+                title={
+                  canImportExport
+                    ? 'Paste staff list rows to import'
+                    : 'Admin only — operators cannot import or export data'
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
               >
                 <FileSpreadsheet className="h-3.5 w-3.5" />
-                {importOpen ? 'Close Import' : 'Paste List'}
+                {canImportExport && importOpen ? 'Close Import' : 'Paste List'}
               </button>
               <button
                 type="button"
-                onClick={() => exportStaffToFile(currentItems, 'xlsx')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+                disabled={!canImportExport}
+                onClick={() => {
+                  if (!canImportExport) return;
+                  exportStaffToFile(currentItems, 'xlsx');
+                }}
+                title={
+                  canImportExport
+                    ? 'Export Install by directory to .xlsx'
+                    : 'Admin only — operators cannot import or export data'
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
               >
                 <Download className="h-3.5 w-3.5" />
                 Export .xlsx
@@ -341,7 +373,7 @@ export function MasterListsView({
         </div>
 
         {/* Staff & Branch Bulk Attach & Sync Panel */}
-        {isInstallByTab && importOpen && (
+        {canImportExport && isInstallByTab && importOpen && (
           <div className="p-5 border-b border-zinc-200 bg-zinc-50/90 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>

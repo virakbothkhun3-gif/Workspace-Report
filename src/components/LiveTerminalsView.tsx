@@ -31,6 +31,7 @@ import { PeriodFilterControl } from './PeriodFilterControl';
 interface LiveTerminalsViewProps {
   terminals: LiveTerminal[];
   masterLists: MasterLists;
+  canExport?: boolean;
   initialLocationFilter: string;
   initialPosTypeFilter: string;
   initialVendorFilter: string;
@@ -132,6 +133,7 @@ function LiveStatusBadge({ status }: { status: string }) {
 export function LiveTerminalsView({
   terminals,
   masterLists,
+  canExport = true,
   initialLocationFilter,
   initialPosTypeFilter,
   initialVendorFilter,
@@ -542,24 +544,34 @@ export function LiveTerminalsView({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              disabled={!canExport}
               onClick={() => {
+                if (!canExport) return;
                 exportLiveToFile(filtered, 'csv', masterLists.installBy);
                 onNotifyExport(`Exported ${filtered.length.toLocaleString()} live rows to CSV.`);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+              title={
+                canExport ? 'Export Live rows to CSV' : 'Admin only — operators cannot export data'
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
             </button>
             <button
               type="button"
+              disabled={!canExport}
               onClick={() => {
+                if (!canExport) return;
                 exportLiveToFile(filtered, 'xlsx', masterLists.installBy);
                 onNotifyExport(
                   `Exported ${filtered.length.toLocaleString()} live rows to Excel (.xlsx).`
                 );
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+              title={
+                canExport ? 'Export Live rows to XLSX' : 'Admin only — operators cannot export data'
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               Export XLSX

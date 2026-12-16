@@ -33,6 +33,7 @@ export type UatQuickFilter =
 interface UatTrackerViewProps {
   terminals: UatTerminal[];
   masterLists: MasterLists;
+  canExport?: boolean;
   quickFilter: UatQuickFilter;
   onQuickFilterChange: (filter: UatQuickFilter) => void;
   vendorFilter: string;
@@ -68,6 +69,7 @@ function AgingBadge({ status }: { status: AgingStatus }) {
 export function UatTrackerView({
   terminals,
   masterLists,
+  canExport = true,
   quickFilter,
   onQuickFilterChange,
   vendorFilter,
@@ -193,22 +195,32 @@ export function UatTrackerView({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              disabled={!canExport}
               onClick={() => {
+                if (!canExport) return;
                 exportUatToFile(filtered, 'csv', masterLists.installBy);
                 onNotifyExport(`Exported ${filtered.length} UAT rows to CSV.`);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+              title={
+                canExport ? 'Export UAT to CSV' : 'Admin only — operators cannot export data'
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
             </button>
             <button
               type="button"
+              disabled={!canExport}
               onClick={() => {
+                if (!canExport) return;
                 exportUatToFile(filtered, 'xlsx', masterLists.installBy);
                 onNotifyExport(`Exported ${filtered.length} UAT rows to Excel (.xlsx).`);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+              title={
+                canExport ? 'Export UAT to XLSX' : 'Admin only — operators cannot export data'
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               Export XLSX

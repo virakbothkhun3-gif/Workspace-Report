@@ -416,7 +416,7 @@ export function Sidebar({
                     {currentUser.name}
                   </div>
                   <div className="text-[11px] text-white/70 truncate">
-                    @{currentUser.username}
+                    @{currentUser.username} · {currentUser.role}
                   </div>
                 </div>
               </div>

@@ -772,6 +772,10 @@ export default function App() {
   };
 
   const handleImportInstallerReports = (imported: InstallerReportRecord[]) => {
+    if (authUser?.role === 'operator') {
+      addToast('error', 'Permission denied', 'Operators cannot import data.');
+      return;
+    }
     hasMutatedRef.current = true;
     const { cleaned } = deduplicateInstallerRecords(imported);
     setWorkspace((prev) => ({
@@ -837,6 +841,10 @@ export default function App() {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (authUser?.role === 'operator') {
+      addToast('error', 'Permission denied', 'Operators cannot import workbooks or data.');
+      return;
+    }
 
     let parsedResult: Awaited<ReturnType<typeof parseWorkbookFile>>;
     try {
@@ -917,6 +925,8 @@ export default function App() {
     );
   }
 
+  const canImportExport = authUser.role !== 'operator';
+
   return (
     <div className="min-h-screen flex bg-[#10243a] text-zinc-900">
       <Sidebar
@@ -996,13 +1006,15 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".xlsx,.xls,.csv,.txt,.tsv"
-                onChange={handleImportWorkbook}
-                className="hidden"
-              />
+              {canImportExport && (
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".xlsx,.xls,.csv,.txt,.tsv"
+                  onChange={handleImportWorkbook}
+                  className="hidden"
+                />
+              )}
               {/* From Uiverse.io by PriyanshuGupta28 - https://uiverse.io/PriyanshuGupta28/chilly-eagle-55 */}
               <div className="uiverse-icon-item inline-flex items-center justify-center">
                 <button
@@ -1040,21 +1052,34 @@ export default function App() {
                 <button
                   type="button"
                   data-action="import"
-                  onClick={() => fileInputRef.current?.click()}
-                  aria-label="Import .xlsx"
-                  className="uiverse-icon-btn"
+                  disabled={!canImportExport}
+                  onClick={() => {
+                    if (!canImportExport) return;
+                    fileInputRef.current?.click();
+                  }}
+                  aria-label={canImportExport ? 'Import .xlsx' : 'Import .xlsx (Admin only)'}
+                  title={
+                    canImportExport
+                      ? 'Import .xlsx'
+                      : 'Admin only — operators cannot import data'
+                  }
+                  className={`uiverse-icon-btn ${
+                    !canImportExport ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''
+                  }`}
                 >
                   <span className="uiverse-filled" aria-hidden="true" />
                   <Upload className="h-4 w-4" />
                 </button>
                 <span className="uiverse-icon-tooltip" role="tooltip">
-                  Import .xlsx
+                  {canImportExport ? 'Import .xlsx' : 'Import .xlsx (Admin only)'}
                 </span>
               </div>
 
               <button
                 type="button"
+                disabled={!canImportExport}
                 onClick={() => {
+                  if (!canImportExport) return;
                   exportFullWorkbook(workspace);
                   addToast(
                     'success',
@@ -1062,7 +1087,12 @@ export default function App() {
                     'Downloaded full POS_Integration_UAT_Report.xlsx'
                   );
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 whitespace-nowrap transition-colors"
+                title={
+                  canImportExport
+                    ? 'Export full Excel workbook'
+                    : 'Admin only — operators cannot export workbook'
+                }
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
               >
                 <FileSpreadsheet className="h-3.5 w-3.5" />
                 Export Workbook
@@ -1101,6 +1131,7 @@ export default function App() {
             <UatTrackerView
               terminals={workspace.uatTerminals}
               masterLists={workspace.masterLists}
+              canExport={canImportExport}
               quickFilter={uatQuickFilter}
               onQuickFilterChange={setUatQuickFilter}
               vendorFilter={uatVendorFilter}
@@ -1127,6 +1158,7 @@ export default function App() {
             <LiveTerminalsView
               terminals={workspace.liveTerminals}
               masterLists={workspace.masterLists}
+              canExport={canImportExport}
               initialLocationFilter={liveLocationFilter}
               initialPosTypeFilter={livePosTypeFilter}
               initialVendorFilter={liveVendorFilter}
@@ -1161,6 +1193,7 @@ export default function App() {
             <MonthlyReportView
               liveTerminals={workspace.liveTerminals}
               uatTerminals={workspace.uatTerminals}
+              canExport={canImportExport}
               onViewLiveMonth={(monthKey) => handleNavigate('live', { liveMonth: monthKey })}
               onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
             />
@@ -1171,6 +1204,7 @@ export default function App() {
               records={workspace.installerReports ?? []}
               liveTerminals={workspace.liveTerminals}
               masterLists={workspace.masterLists}
+              canImportExport={canImportExport}
               onSaveRecord={handleSaveInstallerReport}
               onDeleteRecord={handleDeleteInstallerReport}
               onImportRecords={handleImportInstallerReports}
@@ -1185,6 +1219,7 @@ export default function App() {
               records={workspace.merchantPinLogs ?? []}
               liveTerminals={workspace.liveTerminals}
               masterLists={workspace.masterLists}
+              canExport={canImportExport}
               onSaveRecord={handleSaveMerchantPinLog}
               onToggleStatus={handleTogglePinLogStatus}
               onDeleteRecord={handleDeleteMerchantPinLog}
@@ -1208,6 +1243,7 @@ export default function App() {
           {activeSection === 'lists' && (
             <MasterListsView
               masterLists={workspace.masterLists}
+              canImportExport={canImportExport}
               onUpdateList={handleUpdateMasterList}
               onNotifyError={(msg) => addToast('error', 'Validation error', msg)}
             />

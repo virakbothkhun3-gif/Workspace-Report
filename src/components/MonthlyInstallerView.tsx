@@ -50,6 +50,7 @@ interface MonthlyInstallerViewProps {
   onDeduplicateRecords: () => void;
   onNotifyExport: (message: string) => void;
   onValidationError: (message: string) => void;
+  canImportExport?: boolean;
 }
 
 const PAGE_SIZE = 50;
@@ -200,6 +201,7 @@ export function MonthlyInstallerView({
   onDeduplicateRecords,
   onNotifyExport,
   onValidationError,
+  canImportExport = true,
 }: MonthlyInstallerViewProps) {
   const [search, setSearch] = useState('');
   const [installerFilter, setInstallerFilter] = useState('');
@@ -686,7 +688,7 @@ export function MonthlyInstallerView({
   const handleFileImport = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
+    if (!canImportExport || !file) return;
     try {
       const parsed = await parseInstallerReportFile(file, masterLists);
       if (parsed.length === 0) {
@@ -735,43 +737,68 @@ export function MonthlyInstallerView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".xlsx,.xls,.csv"
-              onChange={handleFileImport}
-              className="hidden"
-            />
+            {canImportExport && (
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                onChange={handleFileImport}
+                className="hidden"
+              />
+            )}
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+              disabled={!canImportExport}
+              onClick={() => {
+                if (!canImportExport) return;
+                fileInputRef.current?.click();
+              }}
+              title={
+                canImportExport
+                  ? 'Import Installer Sheet (.xlsx, .xls, .csv)'
+                  : 'Admin only — operators cannot import or export data'
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
             >
               <Upload className="h-3.5 w-3.5" />
               Import Sheet
             </button>
             <button
               type="button"
+              disabled={!canImportExport}
               onClick={() => {
+                if (!canImportExport) return;
                 exportInstallerReportTableToFile(filteredRecords, 'csv');
                 onNotifyExport(
                   `Exported ${filteredRecords.length.toLocaleString()} Installer Name rows to CSV.`
                 );
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+              title={
+                canImportExport
+                  ? 'Export Installer Name to CSV'
+                  : 'Admin only — operators cannot import or export data'
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
             </button>
             <button
               type="button"
+              disabled={!canImportExport}
               onClick={() => {
+                if (!canImportExport) return;
                 exportInstallerReportTableToFile(filteredRecords, 'xlsx');
                 onNotifyExport(
                   `Exported ${filteredRecords.length.toLocaleString()} Installer Name rows to Excel (.xlsx).`
                 );
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
+              title={
+                canImportExport
+                  ? 'Export Installer Name to XLSX'
+                  : 'Admin only — operators cannot import or export data'
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
             >
               <Download className="h-3.5 w-3.5" />
               Export XLSX
