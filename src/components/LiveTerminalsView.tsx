@@ -452,7 +452,7 @@ export function LiveTerminalsView({
         </div>
       </div>
 
-      {/* Integrations Live Grid — Exact 19 Columns */}
+      {/* Integrations Live Grid — 15 Columns */}
       <div className="bg-white border border-zinc-200 rounded-[18px] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
@@ -471,10 +471,6 @@ export function LiveTerminalsView({
                 <th className="py-2 px-2.5 whitespace-nowrap">System Company</th>
                 <th className="py-2 px-2.5 whitespace-nowrap">Status</th>
                 <th className="py-2 px-2.5 whitespace-nowrap">Integrated Date</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">Staff ID</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">Install By</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">BRANCH CODE</th>
-                <th className="py-2 px-2.5 whitespace-nowrap min-w-[140px]">BRANCHES NAME</th>
                 <th className="py-2 px-2.5 whitespace-nowrap">Group Telegram</th>
                 <th className="py-2 px-2.5 whitespace-nowrap sticky right-0 z-10 bg-zinc-50 border-l border-zinc-200 text-right">
                   Edit
@@ -485,13 +481,6 @@ export function LiveTerminalsView({
               {pageRows.map((row) => {
                 const missingSystem = !row.systemCompany?.trim();
                 const displayMonth = normalizeLiveMonthLabel(row.month, row.integratedDate);
-                const staffEntry = staffLookup.get((row.installerName ?? '').trim().toLowerCase());
-                const directoryEntry = findStaffDirectoryEntry(row.installerName ?? '');
-                const resolvedStaffId = staffEntry?.staffId || directoryEntry?.staffId || '';
-                const resolvedBranchCode =
-                  row.branchCode || staffEntry?.branchCode || directoryEntry?.branchCode || '';
-                const resolvedBranchName =
-                  row.branchName || staffEntry?.branchName || directoryEntry?.branchName || '';
                 return (
                   <tr
                     key={row.id}
@@ -550,21 +539,6 @@ export function LiveTerminalsView({
                     <td className="py-2 px-2.5 tabular-nums whitespace-nowrap text-zinc-700">
                       {row.integratedDate}
                     </td>
-                    <td className="py-2 px-2.5 font-mono tabular-nums whitespace-nowrap text-zinc-600">
-                      {resolvedStaffId || '—'}
-                    </td>
-                    <td className="py-2 px-2.5 whitespace-nowrap text-zinc-700">
-                      {row.installerName || '—'}
-                    </td>
-                    <td className="py-2 px-2.5 font-mono tabular-nums whitespace-nowrap text-zinc-700">
-                      {resolvedBranchCode || '—'}
-                    </td>
-                    <td
-                      className="py-2 px-2.5 whitespace-nowrap text-zinc-700 max-w-[165px] truncate"
-                      title={resolvedBranchName}
-                    >
-                      {resolvedBranchName || '—'}
-                    </td>
                     <td
                       className="py-2 px-2.5 whitespace-nowrap text-zinc-600 max-w-[160px] truncate"
                       title={row.groupTelegram}
@@ -594,7 +568,7 @@ export function LiveTerminalsView({
 
               {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={19} className="py-10 text-center text-sm text-[#52525b]">
+                  <td colSpan={15} className="py-10 text-center text-sm text-[#52525b]">
                     No Live terminals match your search or filter criteria.
                   </td>
                 </tr>
