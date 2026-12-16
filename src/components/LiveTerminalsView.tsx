@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, Pencil, Plus, Search, X } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Download,
+  Filter,
+  Pencil,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react';
 import { findStaffDirectoryEntry } from '../data/staffDirectory';
 import { LiveTerminal, MasterLists } from '../types/pos';
 import { formatBranchEntry, parseBranchEntry } from '../utils/branchHelpers';
@@ -35,6 +45,71 @@ interface LiveTerminalsViewProps {
 }
 
 const PAGE_SIZE = 50;
+
+const MONTH_INDEX: Record<string, number> = {
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12,
+};
+
+function getMonthSortScore(label: string): number {
+  const m = label.trim().match(/^([A-Za-z]{3})\s+(\d{4})$/);
+  if (!m) return 0;
+  const monthNum = MONTH_INDEX[m[1].toLowerCase()] ?? 0;
+  const yearNum = Number(m[2]);
+  return yearNum * 100 + monthNum;
+}
+
+interface ColumnFiltersState {
+  no: string;
+  month: string;
+  outletName: string;
+  address: string;
+  mid: string;
+  tid: string;
+  serviceType: string;
+  merchantType: string;
+  integratedDate: string;
+  groupTelegram: string;
+}
+
+const EMPTY_COLUMN_FILTERS: ColumnFiltersState = {
+  no: '',
+  month: '',
+  outletName: '',
+  address: '',
+  mid: '',
+  tid: '',
+  serviceType: '',
+  merchantType: '',
+  integratedDate: '',
+  groupTelegram: '',
+};
+
+type SortKey =
+  | 'no'
+  | 'month'
+  | 'posType'
+  | 'outletName'
+  | 'address'
+  | 'mid'
+  | 'tid'
+  | 'location'
+  | 'serviceType'
+  | 'merchantType'
+  | 'systemCompany'
+  | 'status'
+  | 'integratedDate'
+  | 'groupTelegram';
 
 function LiveStatusBadge({ status }: { status: string }) {
   const upper = status.toUpperCase();
@@ -90,6 +165,12 @@ export function LiveTerminalsView({
     }
     return base;
   });
+  const [showTableFilters, setShowTableFilters] = useState(true);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(EMPTY_COLUMN_FILTERS);
+  const [sortConfig, setSortConfig] = useState<{
+    key: SortKey | null;
+    direction: 'asc' | 'desc';
+  }>({ key: null, direction: 'asc' });
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -140,10 +221,79 @@ export function LiveTerminalsView({
     installerFilter,
     branchFilter,
     periodFilter,
+    columnFilters,
+    sortConfig,
   ]);
 
   const locationOptions = useMemo(() => {
     return Array.from(new Set(terminals.map((t) => t.location).filter(Boolean))).sort();
+  }, [terminals]);
+
+  const monthOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const t of terminals) {
+      const label = normalizeLiveMonthLabel(t.month, t.integratedDate).trim();
+      if (label && !map.has(label.toLowerCase())) {
+        map.set(label.toLowerCase(), label);
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => {
+      const diff = getMonthSortScore(b) - getMonthSortScore(a);
+      return diff !== 0 ? diff : a.localeCompare(b);
+    });
+  }, [terminals]);
+
+  const posTypeOptions = useMemo(() => {
+    const set = new Set<string>(masterLists.posType ?? []);
+    for (const t of terminals) {
+      if (t.posType?.trim()) set.add(t.posType.trim());
+    }
+    return Array.from(set).sort();
+  }, [terminals, masterLists.posType]);
+
+  const serviceTypeOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const t of terminals) {
+      if (t.serviceType?.trim()) set.add(t.serviceType.trim());
+    }
+    return Array.from(set).sort();
+  }, [terminals]);
+
+  const merchantTypeOptions = useMemo(() => {
+    const set = new Set<string>(masterLists.merchantType ?? []);
+    for (const t of terminals) {
+      if (t.merchantType?.trim()) set.add(t.merchantType.trim());
+    }
+    return Array.from(set).sort();
+  }, [terminals, masterLists.merchantType]);
+
+  const systemCompanyOptions = useMemo(() => {
+    const set = new Set<string>(masterLists.systemTeam ?? []);
+    for (const t of terminals) {
+      if (t.systemCompany?.trim()) set.add(t.systemCompany.trim());
+    }
+    return Array.from(set).sort();
+  }, [terminals, masterLists.systemTeam]);
+
+  const statusOptions = useMemo(() => {
+    const set = new Set<string>((masterLists.liveStatus ?? []).map((s) => s.toUpperCase()));
+    for (const t of terminals) {
+      if (t.status?.trim()) set.add(t.status.trim().toUpperCase());
+    }
+    return Array.from(set);
+  }, [terminals, masterLists.liveStatus]);
+
+  const statusCounts = useMemo(() => {
+    let live = 0;
+    let pending = 0;
+    let inactive = 0;
+    for (const t of terminals) {
+      const upper = (t.status || '').trim().toUpperCase();
+      if (upper === 'LIVE') live += 1;
+      else if (upper === 'PENDING') pending += 1;
+      else if (upper === 'INACTIVE') inactive += 1;
+    }
+    return { live, pending, inactive };
   }, [terminals]);
 
   const staffLookup = useMemo(() => {
@@ -207,9 +357,55 @@ export function LiveTerminalsView({
     [terminals]
   );
 
+  const updateColumnFilter = <K extends keyof ColumnFiltersState>(
+    key: K,
+    value: ColumnFiltersState[K]
+  ) => {
+    setColumnFilters((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const toggleSort = (key: SortKey) => {
+    setSortConfig((prev) => {
+      if (prev.key !== key) return { key, direction: 'asc' };
+      if (prev.direction === 'asc') return { key, direction: 'desc' };
+      return { key: null, direction: 'asc' };
+    });
+  };
+
+  const clearTableFilters = () => {
+    setColumnFilters(EMPTY_COLUMN_FILTERS);
+    setLocationFilter('');
+    setPosTypeFilter('');
+    setSystemFilter('');
+    setStatusFilter('');
+    onClearExternalFilters();
+  };
+
+  const activeTableFilterCount = useMemo(() => {
+    const colCount = Object.values(columnFilters).filter((v) => v.trim() !== '').length;
+    return (
+      colCount +
+      (locationFilter ? 1 : 0) +
+      (posTypeFilter ? 1 : 0) +
+      (systemFilter ? 1 : 0) +
+      (statusFilter ? 1 : 0)
+    );
+  }, [columnFilters, locationFilter, posTypeFilter, systemFilter, statusFilter]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return terminals.filter((t) => {
+    const cfNo = columnFilters.no.trim().toLowerCase();
+    const cfMonth = columnFilters.month.trim().toLowerCase();
+    const cfOutlet = columnFilters.outletName.trim().toLowerCase();
+    const cfAddress = columnFilters.address.trim().toLowerCase();
+    const cfMid = columnFilters.mid.trim().toLowerCase();
+    const cfTid = columnFilters.tid.trim().toLowerCase();
+    const cfService = columnFilters.serviceType.trim().toLowerCase();
+    const cfMerchant = columnFilters.merchantType.trim().toLowerCase();
+    const cfDate = columnFilters.integratedDate.trim().toLowerCase();
+    const cfTelegram = columnFilters.groupTelegram.trim().toLowerCase();
+
+    const matched = terminals.filter((t) => {
       const displayMonth = normalizeLiveMonthLabel(t.month, t.integratedDate);
       if (!matchesPeriodFilter(t.integratedDate, periodFilter, displayMonth)) return false;
       if (locationFilter && t.location !== locationFilter) return false;
@@ -236,6 +432,18 @@ export function LiveTerminalsView({
         return false;
       }
 
+      // Per-column filters
+      if (cfNo && !String(t.no).toLowerCase().includes(cfNo)) return false;
+      if (cfMonth && displayMonth.trim().toLowerCase() !== cfMonth) return false;
+      if (cfOutlet && !t.outletName.toLowerCase().includes(cfOutlet)) return false;
+      if (cfAddress && !t.address.toLowerCase().includes(cfAddress)) return false;
+      if (cfMid && !t.mid.toLowerCase().includes(cfMid)) return false;
+      if (cfTid && !t.tid.toLowerCase().includes(cfTid)) return false;
+      if (cfService && (t.serviceType || '').trim().toLowerCase() !== cfService) return false;
+      if (cfMerchant && (t.merchantType || '').trim().toLowerCase() !== cfMerchant) return false;
+      if (cfDate && !t.integratedDate.toLowerCase().includes(cfDate)) return false;
+      if (cfTelegram && !(t.groupTelegram || '').toLowerCase().includes(cfTelegram)) return false;
+
       if (!q) return true;
       const staffEntry = staffLookup.get((t.installerName ?? '').trim().toLowerCase());
       const directoryEntry = findStaffDirectoryEntry(t.installerName ?? '');
@@ -246,12 +454,36 @@ export function LiveTerminalsView({
         t.mid.toLowerCase().includes(q) ||
         t.outletName.toLowerCase().includes(q) ||
         t.address.toLowerCase().includes(q) ||
+        t.systemCompany.toLowerCase().includes(q) ||
         (t.installerName ?? '').toLowerCase().includes(q) ||
         staffId.toLowerCase().includes(q) ||
         (t.branchCode ?? '').toLowerCase().includes(q) ||
         (t.branchName ?? '').toLowerCase().includes(q) ||
         (t.groupTelegram ?? '').toLowerCase().includes(q)
       );
+    });
+
+    if (!sortConfig.key) return matched;
+    const key = sortConfig.key;
+    const dir = sortConfig.direction === 'asc' ? 1 : -1;
+    return [...matched].sort((a, b) => {
+      if (key === 'no') {
+        return ((a.no || 0) - (b.no || 0)) * dir;
+      }
+      if (key === 'month') {
+        const ma = normalizeLiveMonthLabel(a.month, a.integratedDate);
+        const mb = normalizeLiveMonthLabel(b.month, b.integratedDate);
+        const sa = getMonthSortScore(ma);
+        const sb = getMonthSortScore(mb);
+        if (sa !== sb) return (sa - sb) * dir;
+        return ma.localeCompare(mb) * dir;
+      }
+      const va = String(a[key] ?? '').trim();
+      const vb = String(b[key] ?? '').trim();
+      if (!va && !vb) return 0;
+      if (!va) return 1;
+      if (!vb) return -1;
+      return va.localeCompare(vb, undefined, { numeric: true, sensitivity: 'base' }) * dir;
     });
   }, [
     terminals,
@@ -263,6 +495,8 @@ export function LiveTerminalsView({
     installerFilter,
     branchFilter,
     periodFilter,
+    columnFilters,
+    sortConfig,
     staffLookup,
   ]);
 
@@ -272,28 +506,36 @@ export function LiveTerminalsView({
 
   const hasActiveFilters = Boolean(
     search ||
-      locationFilter ||
-      posTypeFilter ||
-      systemFilter ||
-      statusFilter ||
       installerFilter ||
       branchFilter ||
-      periodFilter.mode !== 'all'
+      periodFilter.mode !== 'all' ||
+      activeTableFilterCount > 0
   );
+
+  const renderSortIcon = (key: SortKey) => {
+    if (sortConfig.key !== key) {
+      return <ArrowUpDown className="h-3 w-3 text-zinc-300 group-hover:text-zinc-500 shrink-0" />;
+    }
+    return sortConfig.direction === 'asc' ? (
+      <ArrowUp className="h-3 w-3 text-[#2d5c86] shrink-0" />
+    ) : (
+      <ArrowDown className="h-3 w-3 text-[#2d5c86] shrink-0" />
+    );
+  };
 
   return (
     <div className="space-y-3">
       {/* Filter & Actions Bar */}
       <div className="bg-white border border-zinc-200 rounded-[18px] p-3.5 sm:p-4 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="relative flex-1 min-w-[240px] max-w-md">
             <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Fast search by TID, MID, Outlet, Installer, Branch..."
-              className="w-full rounded-full border border-zinc-300 pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              placeholder="Fast search by TID, MID, Outlet, System Co., Group..."
+              className="w-full rounded-full border border-zinc-300 pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
             />
           </div>
 
@@ -313,7 +555,9 @@ export function LiveTerminalsView({
               type="button"
               onClick={() => {
                 exportLiveToFile(filtered, 'xlsx', masterLists.installBy);
-                onNotifyExport(`Exported ${filtered.length.toLocaleString()} live rows to Excel (.xlsx).`);
+                onNotifyExport(
+                  `Exported ${filtered.length.toLocaleString()} live rows to Excel (.xlsx).`
+                );
               }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors"
             >
@@ -331,67 +575,77 @@ export function LiveTerminalsView({
           </div>
         </div>
 
-        {/* Multi-column Dropdown & Day/Month/Year Period Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* Status Quick Pills, Secondary Filters & Period Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={locationFilter}
-              onChange={(e) => setLocationFilter(e.target.value)}
-              className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
-              aria-label="Filter by location"
-            >
-              <option value="">All Locations</option>
-              {locationOptions.map((loc) => (
-                <option key={loc} value={loc}>
-                  {loc}
-                </option>
-              ))}
-            </select>
+            <div className="inline-flex items-center rounded-full border border-zinc-300 bg-zinc-50 p-0.5">
+              <button
+                type="button"
+                onClick={() => setStatusFilter('')}
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
+                  statusFilter === ''
+                    ? 'bg-[#10243a] text-white'
+                    : 'text-zinc-700 hover:text-[#111111]'
+                }`}
+              >
+                All ({terminals.length.toLocaleString()})
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setStatusFilter((prev) => (prev.toUpperCase() === 'LIVE' ? '' : 'LIVE'))
+                }
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+                  statusFilter.toUpperCase() === 'LIVE'
+                    ? 'bg-emerald-600 text-white'
+                    : 'text-emerald-800 hover:bg-emerald-100/70'
+                }`}
+              >
+                LIVE ({statusCounts.live.toLocaleString()})
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setStatusFilter((prev) => (prev.toUpperCase() === 'PENDING' ? '' : 'PENDING'))
+                }
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+                  statusFilter.toUpperCase() === 'PENDING'
+                    ? 'bg-amber-600 text-white'
+                    : 'text-amber-800 hover:bg-amber-100/70'
+                }`}
+              >
+                PENDING ({statusCounts.pending.toLocaleString()})
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setStatusFilter((prev) => (prev.toUpperCase() === 'INACTIVE' ? '' : 'INACTIVE'))
+                }
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+                  statusFilter.toUpperCase() === 'INACTIVE'
+                    ? 'bg-red-600 text-white'
+                    : 'text-red-800 hover:bg-red-100/70'
+                }`}
+              >
+                INACTIVE ({statusCounts.inactive.toLocaleString()})
+              </button>
+            </div>
 
-            <select
-              value={posTypeFilter}
-              onChange={(e) => setPosTypeFilter(e.target.value)}
-              className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
-              aria-label="Filter by POS Type"
-            >
-              <option value="">All POS Types</option>
-              {masterLists.posType.map((model) => (
-                <option key={model} value={model}>
-                  {model}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={systemFilter}
-              onChange={(e) => setSystemFilter(e.target.value)}
-              className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
-              aria-label="Filter by System Company"
-            >
-              <option value="">All System Companies</option>
-              <option value="__MISSING__">
-                Missing System Company ({missingSystemCount.toLocaleString()})
-              </option>
-              {masterLists.systemTeam.map((sys) => (
-                <option key={sys} value={sys}>
-                  {sys}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
-              aria-label="Filter by Status"
-            >
-              <option value="">All Statuses</option>
-              {masterLists.liveStatus.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+            {missingSystemCount > 0 && (
+              <button
+                type="button"
+                onClick={() =>
+                  setSystemFilter((prev) => (prev === '__MISSING__' ? '' : '__MISSING__'))
+                }
+                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors whitespace-nowrap tabular-nums ${
+                  systemFilter === '__MISSING__'
+                    ? 'bg-amber-900 text-white border-amber-900'
+                    : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
+                }`}
+              >
+                Missing System ({missingSystemCount.toLocaleString()})
+              </button>
+            )}
 
             <select
               value={installerFilter}
@@ -410,7 +664,7 @@ export function LiveTerminalsView({
             <select
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
-              className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86] max-w-[200px]"
+              className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86] max-w-[180px]"
               aria-label="Filter by Branch"
             >
               <option value="">All Branches</option>
@@ -426,19 +680,16 @@ export function LiveTerminalsView({
                 type="button"
                 onClick={() => {
                   setSearch('');
-                  setLocationFilter('');
-                  setPosTypeFilter('');
-                  setSystemFilter('');
-                  setStatusFilter('');
                   setInstallerFilter('');
                   setBranchFilter('');
                   setPeriodFilter((prev) => ({ ...prev, mode: 'all' }));
-                  onClearExternalFilters();
+                  setSortConfig({ key: null, direction: 'asc' });
+                  clearTableFilters();
                 }}
                 className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-[#111111] rounded-full hover:bg-zinc-100"
               >
                 <X className="h-3.5 w-3.5" />
-                Reset filters
+                Reset
               </button>
             )}
           </div>
@@ -452,30 +703,334 @@ export function LiveTerminalsView({
         </div>
       </div>
 
-      {/* Integrations Live Grid — 15 Columns */}
+      {/* Integrations Live Grid — 15 Columns with In-Table Column Filters & Sorting */}
       <div className="bg-white border border-zinc-200 rounded-[18px] overflow-hidden">
+        <div className="px-4 py-2.5 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-[#111111]">
+              Integrations Live — Terminal Directory
+            </h2>
+            <p className="text-[11px] text-[#52525b]">
+              Filter directly inside Month or any column below, or click any column header to sort.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {activeTableFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={clearTableFilters}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-sky-50 text-[#2d5c86] border border-sky-200 hover:bg-sky-100 transition-colors"
+              >
+                <X className="h-3 w-3" />
+                Clear Column Filters ({activeTableFilterCount})
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowTableFilters((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                showTableFilters
+                  ? 'bg-[#10243a] text-white border-[#10243a]'
+                  : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
+              }`}
+            >
+              <Filter className="h-3 w-3" />
+              {showTableFilters ? 'Column Filters On' : 'Column Filters Off'}
+            </button>
+            <span className="text-xs text-zinc-500 tabular-nums ml-1">
+              Showing {pageRows.length} of {filtered.length.toLocaleString()} record
+              {filtered.length === 1 ? '' : 's'}
+            </span>
+          </div>
+        </div>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-700 font-semibold">
-                <th className="py-2 px-2.5 whitespace-nowrap">No.</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">Month</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">POS Type</th>
-                <th className="py-2 px-2.5 whitespace-nowrap min-w-[160px]">Outlet Name</th>
-                <th className="py-2 px-2.5 whitespace-nowrap min-w-[160px]">Address</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">MID</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">TID</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">Location</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">Service Type</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">Merchant Type</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">System Company</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">Status</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">Integrated Date</th>
-                <th className="py-2 px-2.5 whitespace-nowrap">Group Telegram</th>
+                {(
+                  [
+                    { key: 'no', label: 'No.', extraClass: '' },
+                    { key: 'month', label: 'Month', extraClass: '' },
+                    { key: 'posType', label: 'POS Type', extraClass: '' },
+                    { key: 'outletName', label: 'Outlet Name', extraClass: 'min-w-[160px]' },
+                    { key: 'address', label: 'Address', extraClass: 'min-w-[160px]' },
+                    { key: 'mid', label: 'MID', extraClass: '' },
+                    { key: 'tid', label: 'TID', extraClass: '' },
+                    { key: 'location', label: 'Location', extraClass: '' },
+                    { key: 'serviceType', label: 'Service Type', extraClass: '' },
+                    { key: 'merchantType', label: 'Merchant Type', extraClass: '' },
+                    { key: 'systemCompany', label: 'System Company', extraClass: '' },
+                    { key: 'status', label: 'Status', extraClass: '' },
+                    { key: 'integratedDate', label: 'Integrated Date', extraClass: '' },
+                    { key: 'groupTelegram', label: 'Group Telegram', extraClass: '' },
+                  ] as Array<{ key: SortKey; label: string; extraClass: string }>
+                ).map((col) => (
+                  <th
+                    key={col.key}
+                    className={`py-2 px-2.5 whitespace-nowrap ${col.extraClass}`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleSort(col.key)}
+                      className="group inline-flex items-center gap-1 hover:text-[#10243a] transition-colors text-left font-semibold"
+                      title={`Sort by ${col.label}`}
+                    >
+                      <span>{col.label}</span>
+                      {col.key === 'month' && columnFilters.month && (
+                        <span className="px-1.5 py-0.5 rounded bg-[#2d5c86] text-white text-[10px] font-semibold">
+                          {columnFilters.month}
+                        </span>
+                      )}
+                      {renderSortIcon(col.key)}
+                    </button>
+                  </th>
+                ))}
                 <th className="py-2 px-2.5 whitespace-nowrap sticky right-0 z-10 bg-zinc-50 border-l border-zinc-200 text-right">
                   Edit
                 </th>
               </tr>
+
+              {/* In-Table Column Filter Row */}
+              {showTableFilters && (
+                <tr className="bg-zinc-50/70 border-b border-zinc-200">
+                  <th className="py-1 px-1.5 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.no}
+                      onChange={(e) => updateColumnFilter('no', e.target.value)}
+                      placeholder="#"
+                      aria-label="Filter No."
+                      className={`w-10 h-6.5 px-1.5 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.no
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <select
+                      value={columnFilters.month}
+                      onChange={(e) => updateColumnFilter('month', e.target.value)}
+                      aria-label="Filter Month column"
+                      className={`w-full min-w-[92px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.month
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Months</option>
+                      {monthOptions.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <select
+                      value={posTypeFilter}
+                      onChange={(e) => setPosTypeFilter(e.target.value)}
+                      aria-label="Filter POS Type column"
+                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        posTypeFilter
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All POS Types</option>
+                      {posTypeOptions.map((model) => (
+                        <option key={model} value={model}>
+                          {model}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.outletName}
+                      onChange={(e) => updateColumnFilter('outletName', e.target.value)}
+                      placeholder="Outlet..."
+                      aria-label="Filter Outlet Name column"
+                      className={`w-full min-w-[110px] h-6.5 px-1.5 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.outletName
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.address}
+                      onChange={(e) => updateColumnFilter('address', e.target.value)}
+                      placeholder="Address..."
+                      aria-label="Filter Address column"
+                      className={`w-full min-w-[110px] h-6.5 px-1.5 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.address
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.mid}
+                      onChange={(e) => updateColumnFilter('mid', e.target.value)}
+                      placeholder="MID..."
+                      aria-label="Filter MID column"
+                      className={`w-full min-w-[85px] h-6.5 px-1.5 rounded-md border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.mid
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.tid}
+                      onChange={(e) => updateColumnFilter('tid', e.target.value)}
+                      placeholder="TID..."
+                      aria-label="Filter TID column"
+                      className={`w-full min-w-[80px] h-6.5 px-1.5 rounded-md border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.tid
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <select
+                      value={locationFilter}
+                      onChange={(e) => setLocationFilter(e.target.value)}
+                      aria-label="Filter Location column"
+                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        locationFilter
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Locations</option>
+                      {locationOptions.map((loc) => (
+                        <option key={loc} value={loc}>
+                          {loc}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <select
+                      value={columnFilters.serviceType}
+                      onChange={(e) => updateColumnFilter('serviceType', e.target.value)}
+                      aria-label="Filter Service Type column"
+                      className={`w-full min-w-[92px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.serviceType
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Service</option>
+                      {serviceTypeOptions.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <select
+                      value={columnFilters.merchantType}
+                      onChange={(e) => updateColumnFilter('merchantType', e.target.value)}
+                      aria-label="Filter Merchant Type column"
+                      className={`w-full min-w-[96px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.merchantType
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Types</option>
+                      {merchantTypeOptions.map((mt) => (
+                        <option key={mt} value={mt}>
+                          {mt}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <select
+                      value={systemFilter}
+                      onChange={(e) => setSystemFilter(e.target.value)}
+                      aria-label="Filter System Company column"
+                      className={`w-full min-w-[115px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        systemFilter
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Systems</option>
+                      <option value="__MISSING__">
+                        Missing ({missingSystemCount.toLocaleString()})
+                      </option>
+                      {systemCompanyOptions.map((sys) => (
+                        <option key={sys} value={sys}>
+                          {sys}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                      aria-label="Filter Status column"
+                      className={`w-full min-w-[82px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        statusFilter
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Status</option>
+                      {statusOptions.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.integratedDate}
+                      onChange={(e) => updateColumnFilter('integratedDate', e.target.value)}
+                      placeholder="YYYY-MM-DD"
+                      aria-label="Filter Integrated Date column"
+                      className={`w-full min-w-[92px] h-6.5 px-1.5 rounded-md border text-[11px] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.integratedDate
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.groupTelegram}
+                      onChange={(e) => updateColumnFilter('groupTelegram', e.target.value)}
+                      placeholder="Group..."
+                      aria-label="Filter Group Telegram column"
+                      className={`w-full min-w-[95px] h-6.5 px-1.5 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.groupTelegram
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="sticky right-0 z-10 py-1 px-1.5 bg-zinc-50 border-l border-zinc-200" />
+                </tr>
+              )}
             </thead>
             <tbody className="divide-y divide-zinc-100">
               {pageRows.map((row) => {
