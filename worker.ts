@@ -119,7 +119,8 @@ async function getAuthenticatedUser(request: Request, env: Env): Promise<AuthUse
 function verifySameOrigin(request: Request): Response | null {
   const origin = request.headers.get('origin');
   if (origin) {
-    const expectedHost = request.headers.get('x-forwarded-host') || request.headers.get('host');
+    const rawHost = request.headers.get('x-forwarded-host') || request.headers.get('host');
+    const expectedHost = rawHost?.split(',')[0]?.trim() || new URL(request.url).host;
     try {
       const originHost = new URL(origin).host;
       if (!expectedHost || originHost !== expectedHost) {
@@ -734,6 +735,10 @@ export default {
       } catch {
         return jsonResponse({ error: 'Failed to reach Telegram Bot API.' }, 502);
       }
+    }
+
+    if (url.pathname.startsWith('/api/')) {
+      return jsonResponse({ error: 'API endpoint not found.' }, 404);
     }
 
     if (env.ASSETS) {
