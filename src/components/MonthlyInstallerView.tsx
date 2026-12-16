@@ -7,6 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  Eye,
+  EyeOff,
   Filter,
   Pencil,
   Plus,
@@ -210,6 +212,7 @@ export function MonthlyInstallerView({
   >('');
   const [duplicatesOnly, setDuplicatesOnly] = useState(false);
   const [showTableFilters, setShowTableFilters] = useState(true);
+  const [hideGroup2, setHideGroup2] = useState(false);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(EMPTY_COLUMN_FILTERS);
   const [sortConfig, setSortConfig] = useState<{
     key: SortKey | null;
@@ -1184,6 +1187,25 @@ export function MonthlyInstallerView({
             )}
             <button
               type="button"
+              onClick={() => setHideGroup2((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                hideGroup2
+                  ? 'bg-sky-50 text-[#2d5c86] border-sky-300 hover:bg-sky-100'
+                  : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
+              }`}
+              title={
+                hideGroup2
+                  ? 'Unhide 2. Accessories, SIM & Merchant Status columns'
+                  : 'Hide 2. Accessories, SIM & Merchant Status columns to save horizontal space'
+              }
+            >
+              {hideGroup2 ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+              {hideGroup2
+                ? 'Unhide 2. Accessories, SIM & Status (5)'
+                : 'Hide 2. Accessories, SIM & Status'}
+            </button>
+            <button
+              type="button"
               onClick={() => setShowTableFilters((prev) => !prev)}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                 showTableFilters
@@ -1212,17 +1234,43 @@ export function MonthlyInstallerView({
                 >
                   1. Terminal &amp; Merchant Identity
                 </th>
-                <th
-                  colSpan={5}
-                  className="py-2 px-3 bg-sky-50/80 text-[#2d5c86] border-r border-zinc-200"
-                >
-                  2. Accessories, SIM &amp; Merchant Status
-                </th>
+                {!hideGroup2 && (
+                  <th
+                    colSpan={5}
+                    className="py-2 px-3 bg-sky-50/80 text-[#2d5c86] border-r border-zinc-200"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span>2. Accessories, SIM &amp; Merchant Status</span>
+                      <button
+                        type="button"
+                        onClick={() => setHideGroup2(true)}
+                        title="Hide 2. Accessories, SIM & Merchant Status columns"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold normal-case tracking-normal bg-white/90 text-[#2d5c86] border border-sky-200 hover:bg-sky-100 transition-colors"
+                      >
+                        <EyeOff className="h-3 w-3" />
+                        Hide
+                      </button>
+                    </div>
+                  </th>
+                )}
                 <th
                   colSpan={4}
                   className="py-2 px-3 bg-emerald-50/70 text-emerald-800 border-r border-zinc-200"
                 >
-                  3. Install &amp; Branch
+                  <div className="flex items-center justify-between gap-2">
+                    <span>3. Install &amp; Branch</span>
+                    {hideGroup2 && (
+                      <button
+                        type="button"
+                        onClick={() => setHideGroup2(false)}
+                        title="Unhide 2. Accessories, SIM & Merchant Status columns"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold normal-case tracking-normal bg-sky-50 text-[#2d5c86] border border-sky-200 hover:bg-sky-100 transition-colors"
+                      >
+                        <Eye className="h-3 w-3" />
+                        Unhide 2. Accessories
+                      </button>
+                    )}
+                  </div>
                 </th>
                 <th className="py-2 px-3 bg-zinc-50 text-zinc-600 text-right">Actions</th>
               </tr>
@@ -1231,26 +1279,28 @@ export function MonthlyInstallerView({
               <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-700 font-semibold">
                 {(
                   [
-                    { key: 'no', label: 'No.', border: false },
-                    { key: 'types', label: 'TYPES', border: false },
-                    { key: 'serialNumber', label: 'Serial Number', border: false },
-                    { key: 'tid', label: 'TID', border: false },
-                    { key: 'mid', label: 'MID', border: false },
-                    { key: 'merchantName', label: 'Merchant Name', border: false },
-                    { key: 'location', label: 'Location', border: false },
-                    { key: 'status', label: 'Status', border: false },
-                    { key: 'address', label: 'Address', border: true },
-                    { key: 'posStand', label: 'POS STAND', border: false },
-                    { key: 'posStandInstallDate', label: 'INSTALL DATE (POS STAND)', border: false },
-                    { key: 'chargingDock', label: 'Charging Dock', border: false },
-                    { key: 'simCard', label: 'Sim CARD', border: false },
-                    { key: 'merchantStatus', label: 'MERCHANT STATUS', border: true },
-                    { key: 'installDate', label: 'Install date', border: false },
-                    { key: 'installBy', label: 'Install by', border: false },
-                    { key: 'branchCode', label: 'Branch Code', border: false },
-                    { key: 'branchName', label: 'Branch Name', border: true },
-                  ] as Array<{ key: SortKey; label: string; border: boolean }>
-                ).map((col) => {
+                    { key: 'no', label: 'No.', border: false, group: 1 },
+                    { key: 'types', label: 'TYPES', border: false, group: 1 },
+                    { key: 'serialNumber', label: 'Serial Number', border: false, group: 1 },
+                    { key: 'tid', label: 'TID', border: false, group: 1 },
+                    { key: 'mid', label: 'MID', border: false, group: 1 },
+                    { key: 'merchantName', label: 'Merchant Name', border: false, group: 1 },
+                    { key: 'location', label: 'Location', border: false, group: 1 },
+                    { key: 'status', label: 'Status', border: false, group: 1 },
+                    { key: 'address', label: 'Address', border: true, group: 1 },
+                    { key: 'posStand', label: 'POS STAND', border: false, group: 2 },
+                    { key: 'posStandInstallDate', label: 'INSTALL DATE (POS STAND)', border: false, group: 2 },
+                    { key: 'chargingDock', label: 'Charging Dock', border: false, group: 2 },
+                    { key: 'simCard', label: 'Sim CARD', border: false, group: 2 },
+                    { key: 'merchantStatus', label: 'MERCHANT STATUS', border: true, group: 2 },
+                    { key: 'installDate', label: 'Install date', border: false, group: 3 },
+                    { key: 'installBy', label: 'Install by', border: false, group: 3 },
+                    { key: 'branchCode', label: 'Branch Code', border: false, group: 3 },
+                    { key: 'branchName', label: 'Branch Name', border: true, group: 3 },
+                  ] as Array<{ key: SortKey; label: string; border: boolean; group: 1 | 2 | 3 }>
+                )
+                  .filter((col) => !(hideGroup2 && col.group === 2))
+                  .map((col) => {
                   const isSorted = sortConfig.key === col.key;
                   return (
                     <th
@@ -1434,99 +1484,103 @@ export function MonthlyInstallerView({
                       }`}
                     />
                   </th>
-                  <th className="py-1.5 px-2 font-normal">
-                    <select
-                      value={columnFilters.posStand}
-                      onChange={(e) => updateColumnFilter('posStand', e.target.value)}
-                      aria-label="Filter POS STAND column"
-                      className={`w-full min-w-[78px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
-                        columnFilters.posStand
-                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
-                          : 'border-zinc-300 bg-white text-zinc-700'
-                      }`}
-                    >
-                      <option value="">All</option>
-                      {tableColumnOptions.posStands.map((v) => (
-                        <option key={v} value={v}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
-                  </th>
-                  <th className="py-1.5 px-2 font-normal">
-                    <input
-                      type="text"
-                      value={columnFilters.posStandInstallDate}
-                      onChange={(e) => updateColumnFilter('posStandInstallDate', e.target.value)}
-                      placeholder="YYYY-MM..."
-                      aria-label="Filter INSTALL DATE (POS STAND) column"
-                      className={`w-full min-w-[95px] h-7 px-2 rounded-lg border text-[11px] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
-                        columnFilters.posStandInstallDate
-                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
-                          : 'border-zinc-300 bg-white text-zinc-700'
-                      }`}
-                    />
-                  </th>
-                  <th className="py-1.5 px-2 font-normal">
-                    <select
-                      value={columnFilters.chargingDock}
-                      onChange={(e) => updateColumnFilter('chargingDock', e.target.value)}
-                      aria-label="Filter Charging Dock column"
-                      className={`w-full min-w-[78px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
-                        columnFilters.chargingDock
-                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
-                          : 'border-zinc-300 bg-white text-zinc-700'
-                      }`}
-                    >
-                      <option value="">All</option>
-                      {tableColumnOptions.chargingDocks.map((v) => (
-                        <option key={v} value={v}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
-                  </th>
-                  <th className="py-1.5 px-2 font-normal">
-                    <select
-                      value={columnFilters.simCard}
-                      onChange={(e) => updateColumnFilter('simCard', e.target.value)}
-                      aria-label="Filter Sim CARD column"
-                      className={`w-full min-w-[85px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
-                        columnFilters.simCard
-                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
-                          : 'border-zinc-300 bg-white text-zinc-700'
-                      }`}
-                    >
-                      <option value="">All</option>
-                      {tableColumnOptions.simCards.map((v) => (
-                        <option key={v} value={v}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
-                  </th>
-                  <th className="py-1.5 px-2 font-normal border-r border-zinc-200">
-                    <select
-                      value={merchantStatusFilter}
-                      onChange={(e) => {
-                        setMerchantStatusFilter(e.target.value);
-                        setPage(1);
-                      }}
-                      aria-label="Filter MERCHANT STATUS column"
-                      className={`w-full min-w-[95px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
-                        merchantStatusFilter
-                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
-                          : 'border-zinc-300 bg-white text-zinc-700'
-                      }`}
-                    >
-                      <option value="">All</option>
-                      {merchantStatusOptions.map((ms) => (
-                        <option key={ms} value={ms}>
-                          {ms}
-                        </option>
-                      ))}
-                    </select>
-                  </th>
+                  {!hideGroup2 && (
+                    <>
+                      <th className="py-1.5 px-2 font-normal">
+                        <select
+                          value={columnFilters.posStand}
+                          onChange={(e) => updateColumnFilter('posStand', e.target.value)}
+                          aria-label="Filter POS STAND column"
+                          className={`w-full min-w-[78px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                            columnFilters.posStand
+                              ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                              : 'border-zinc-300 bg-white text-zinc-700'
+                          }`}
+                        >
+                          <option value="">All</option>
+                          {tableColumnOptions.posStands.map((v) => (
+                            <option key={v} value={v}>
+                              {v}
+                            </option>
+                          ))}
+                        </select>
+                      </th>
+                      <th className="py-1.5 px-2 font-normal">
+                        <input
+                          type="text"
+                          value={columnFilters.posStandInstallDate}
+                          onChange={(e) => updateColumnFilter('posStandInstallDate', e.target.value)}
+                          placeholder="YYYY-MM..."
+                          aria-label="Filter INSTALL DATE (POS STAND) column"
+                          className={`w-full min-w-[95px] h-7 px-2 rounded-lg border text-[11px] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                            columnFilters.posStandInstallDate
+                              ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                              : 'border-zinc-300 bg-white text-zinc-700'
+                          }`}
+                        />
+                      </th>
+                      <th className="py-1.5 px-2 font-normal">
+                        <select
+                          value={columnFilters.chargingDock}
+                          onChange={(e) => updateColumnFilter('chargingDock', e.target.value)}
+                          aria-label="Filter Charging Dock column"
+                          className={`w-full min-w-[78px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                            columnFilters.chargingDock
+                              ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                              : 'border-zinc-300 bg-white text-zinc-700'
+                          }`}
+                        >
+                          <option value="">All</option>
+                          {tableColumnOptions.chargingDocks.map((v) => (
+                            <option key={v} value={v}>
+                              {v}
+                            </option>
+                          ))}
+                        </select>
+                      </th>
+                      <th className="py-1.5 px-2 font-normal">
+                        <select
+                          value={columnFilters.simCard}
+                          onChange={(e) => updateColumnFilter('simCard', e.target.value)}
+                          aria-label="Filter Sim CARD column"
+                          className={`w-full min-w-[85px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                            columnFilters.simCard
+                              ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                              : 'border-zinc-300 bg-white text-zinc-700'
+                          }`}
+                        >
+                          <option value="">All</option>
+                          {tableColumnOptions.simCards.map((v) => (
+                            <option key={v} value={v}>
+                              {v}
+                            </option>
+                          ))}
+                        </select>
+                      </th>
+                      <th className="py-1.5 px-2 font-normal border-r border-zinc-200">
+                        <select
+                          value={merchantStatusFilter}
+                          onChange={(e) => {
+                            setMerchantStatusFilter(e.target.value);
+                            setPage(1);
+                          }}
+                          aria-label="Filter MERCHANT STATUS column"
+                          className={`w-full min-w-[95px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                            merchantStatusFilter
+                              ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                              : 'border-zinc-300 bg-white text-zinc-700'
+                          }`}
+                        >
+                          <option value="">All</option>
+                          {merchantStatusOptions.map((ms) => (
+                            <option key={ms} value={ms}>
+                              {ms}
+                            </option>
+                          ))}
+                        </select>
+                      </th>
+                    </>
+                  )}
                   <th className="py-1.5 px-2 font-normal">
                     <input
                       type="text"
@@ -1670,33 +1724,37 @@ export function MonthlyInstallerView({
                     >
                       {row.address || '—'}
                     </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
-                      <HardwarePill value={row.posStand} />
-                    </td>
-                    <td className="py-2.5 px-3 text-zinc-600 tabular-nums whitespace-nowrap">
-                      {row.posStandInstallDate || '—'}
-                    </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
-                      <HardwarePill value={row.chargingDock} />
-                    </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
-                      {row.simCard ? (
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border whitespace-nowrap ${
-                            hasSimCard(row.simCard)
-                              ? 'bg-sky-50 text-sky-700 border-sky-200'
-                              : 'bg-zinc-100 text-zinc-600 border-zinc-200'
-                          }`}
-                        >
-                          {row.simCard}
-                        </span>
-                      ) : (
-                        <span className="text-zinc-400">—</span>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap border-r border-zinc-100">
-                      <StatusPill value={row.merchantStatus} />
-                    </td>
+                    {!hideGroup2 && (
+                      <>
+                        <td className="py-2.5 px-3 whitespace-nowrap">
+                          <HardwarePill value={row.posStand} />
+                        </td>
+                        <td className="py-2.5 px-3 text-zinc-600 tabular-nums whitespace-nowrap">
+                          {row.posStandInstallDate || '—'}
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap">
+                          <HardwarePill value={row.chargingDock} />
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap">
+                          {row.simCard ? (
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border whitespace-nowrap ${
+                                hasSimCard(row.simCard)
+                                  ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                  : 'bg-zinc-100 text-zinc-600 border-zinc-200'
+                              }`}
+                            >
+                              {row.simCard}
+                            </span>
+                          ) : (
+                            <span className="text-zinc-400">—</span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap border-r border-zinc-100">
+                          <StatusPill value={row.merchantStatus} />
+                        </td>
+                      </>
+                    )}
                     <td className="py-2.5 px-3 text-zinc-700 tabular-nums whitespace-nowrap">
                       {row.installDate || '—'}
                     </td>
@@ -1758,7 +1816,7 @@ export function MonthlyInstallerView({
 
               {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={19} className="py-12 text-center text-sm text-[#52525b]">
+                  <td colSpan={hideGroup2 ? 14 : 19} className="py-12 text-center text-sm text-[#52525b]">
                     No Installer Name records match your current filters.
                   </td>
                 </tr>
