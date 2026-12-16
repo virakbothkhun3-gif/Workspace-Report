@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Download, Pencil, Plus, Search, X } from 'lucide-react';
+import { findStaffDirectoryEntry } from '../data/staffDirectory';
 import { LiveTerminal, MasterLists } from '../types/pos';
 import { formatBranchEntry, parseBranchEntry } from '../utils/branchHelpers';
 import {
@@ -237,15 +238,19 @@ export function LiveTerminalsView({
 
       if (!q) return true;
       const staffEntry = staffLookup.get((t.installerName ?? '').trim().toLowerCase());
+      const directoryEntry = findStaffDirectoryEntry(t.installerName ?? '');
+      const staffId = staffEntry?.staffId || directoryEntry?.staffId || '';
       return (
         displayMonth.toLowerCase().includes(q) ||
         t.tid.toLowerCase().includes(q) ||
         t.mid.toLowerCase().includes(q) ||
         t.outletName.toLowerCase().includes(q) ||
+        t.address.toLowerCase().includes(q) ||
         (t.installerName ?? '').toLowerCase().includes(q) ||
-        (staffEntry?.staffId ?? '').toLowerCase().includes(q) ||
+        staffId.toLowerCase().includes(q) ||
         (t.branchCode ?? '').toLowerCase().includes(q) ||
-        (t.branchName ?? '').toLowerCase().includes(q)
+        (t.branchName ?? '').toLowerCase().includes(q) ||
+        (t.groupTelegram ?? '').toLowerCase().includes(q)
       );
     });
   }, [
@@ -277,9 +282,9 @@ export function LiveTerminalsView({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Filter & Actions Bar */}
-      <div className="bg-white border border-zinc-200 rounded-[20px] p-4 sm:p-5 space-y-3">
+      <div className="bg-white border border-zinc-200 rounded-[18px] p-3.5 sm:p-4 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[240px] max-w-md">
             <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -447,32 +452,31 @@ export function LiveTerminalsView({
         </div>
       </div>
 
-      {/* Live Terminals Grid */}
-      <div className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
+      {/* Integrations Live Grid — Exact 19 Columns */}
+      <div className="bg-white border border-zinc-200 rounded-[18px] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-600 font-semibold">
-                <th className="py-3 px-3 whitespace-nowrap">No.</th>
-                <th className="py-3 px-3 whitespace-nowrap">Month</th>
-                <th className="py-3 px-3 whitespace-nowrap">POS Type</th>
-                <th className="py-3 px-3 whitespace-nowrap min-w-[180px]">Outlet Name</th>
-                <th className="py-3 px-3 whitespace-nowrap min-w-[180px]">Address</th>
-                <th className="py-3 px-3 whitespace-nowrap">MID</th>
-                <th className="py-3 px-3 whitespace-nowrap">TID</th>
-                <th className="py-3 px-3 whitespace-nowrap">Location</th>
-                <th className="py-3 px-3 whitespace-nowrap">Service Type</th>
-                <th className="py-3 px-3 whitespace-nowrap">Merchant Type</th>
-                <th className="py-3 px-3 whitespace-nowrap">System Company</th>
-                <th className="py-3 px-3 whitespace-nowrap">Status</th>
-                <th className="py-3 px-3 whitespace-nowrap">Integrated Date</th>
-                <th className="py-3 px-3 whitespace-nowrap">Staff ID</th>
-                <th className="py-3 px-3 whitespace-nowrap">Install by</th>
-                <th className="py-3 px-3 whitespace-nowrap">BRANCH CODE</th>
-                <th className="py-3 px-3 whitespace-nowrap min-w-[140px]">BRANCHES NAME</th>
-                <th className="py-3 px-3 whitespace-nowrap">Group Telegram</th>
-                <th className="py-3 px-3 whitespace-nowrap min-w-[160px]">Remark</th>
-                <th className="py-3 px-3 whitespace-nowrap sticky right-0 bg-zinc-50 border-l border-zinc-200 text-right">
+              <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-700 font-semibold">
+                <th className="py-2 px-2.5 whitespace-nowrap">No.</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">Month</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">POS Type</th>
+                <th className="py-2 px-2.5 whitespace-nowrap min-w-[160px]">Outlet Name</th>
+                <th className="py-2 px-2.5 whitespace-nowrap min-w-[160px]">Address</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">MID</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">TID</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">Location</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">Service Type</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">Merchant Type</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">System Company</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">Status</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">Integrated Date</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">Staff ID</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">Install By</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">BRANCH CODE</th>
+                <th className="py-2 px-2.5 whitespace-nowrap min-w-[140px]">BRANCHES NAME</th>
+                <th className="py-2 px-2.5 whitespace-nowrap">Group Telegram</th>
+                <th className="py-2 px-2.5 whitespace-nowrap sticky right-0 z-10 bg-zinc-50 border-l border-zinc-200 text-right">
                   Edit
                 </th>
               </tr>
@@ -482,73 +486,96 @@ export function LiveTerminalsView({
                 const missingSystem = !row.systemCompany?.trim();
                 const displayMonth = normalizeLiveMonthLabel(row.month, row.integratedDate);
                 const staffEntry = staffLookup.get((row.installerName ?? '').trim().toLowerCase());
+                const directoryEntry = findStaffDirectoryEntry(row.installerName ?? '');
+                const resolvedStaffId = staffEntry?.staffId || directoryEntry?.staffId || '';
+                const resolvedBranchCode =
+                  row.branchCode || staffEntry?.branchCode || directoryEntry?.branchCode || '';
+                const resolvedBranchName =
+                  row.branchName || staffEntry?.branchName || directoryEntry?.branchName || '';
                 return (
                   <tr
                     key={row.id}
-                    className={`transition-colors ${
+                    className={`group transition-colors ${
                       missingSystem
                         ? 'bg-amber-50/60 hover:bg-amber-50'
                         : 'hover:bg-zinc-50'
                     }`}
                   >
-                    <td className="py-2.5 px-3 tabular-nums text-zinc-500">{row.no}</td>
-                    <td className="py-2.5 px-3 whitespace-nowrap text-zinc-600">
+                    <td className="py-2 px-2.5 tabular-nums text-zinc-500 whitespace-nowrap">
+                      {row.no}
+                    </td>
+                    <td className="py-2 px-2.5 whitespace-nowrap text-zinc-600">
                       {displayMonth || '—'}
                     </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap text-zinc-700">
+                    <td className="py-2 px-2.5 whitespace-nowrap text-zinc-700">
                       {row.posType}
                     </td>
-                    <td className="py-2.5 px-3 font-medium text-[#111111]">{row.outletName}</td>
-                    <td className="py-2.5 px-3 text-zinc-600">{row.address || '—'}</td>
-                    <td className="py-2.5 px-3 font-mono tabular-nums text-zinc-600 whitespace-nowrap">
+                    <td
+                      className="py-2 px-2.5 font-medium text-[#111111] max-w-[180px] truncate"
+                      title={row.outletName}
+                    >
+                      {row.outletName}
+                    </td>
+                    <td
+                      className="py-2 px-2.5 text-zinc-600 max-w-[185px] truncate"
+                      title={row.address}
+                    >
+                      {row.address || '—'}
+                    </td>
+                    <td className="py-2 px-2.5 font-mono tabular-nums text-zinc-600 whitespace-nowrap">
                       {row.mid || '—'}
                     </td>
-                    <td className="py-2.5 px-3 font-mono tabular-nums font-medium text-[#111111] whitespace-nowrap">
+                    <td className="py-2 px-2.5 font-mono tabular-nums font-medium text-[#111111] whitespace-nowrap">
                       {row.tid}
                     </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap text-zinc-700">
+                    <td className="py-2 px-2.5 whitespace-nowrap text-zinc-700">
                       {row.location}
                     </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap text-zinc-600">
+                    <td className="py-2 px-2.5 whitespace-nowrap text-zinc-600">
                       {row.serviceType || '—'}
                     </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap text-zinc-600">
+                    <td className="py-2 px-2.5 whitespace-nowrap text-zinc-600">
                       {row.merchantType || '—'}
                     </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
+                    <td className="py-2 px-2.5 whitespace-nowrap">
                       {row.systemCompany ? (
                         <span className="font-medium text-zinc-800">{row.systemCompany}</span>
                       ) : (
                         <span className="text-amber-800 font-medium">Missing System Co.</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
+                    <td className="py-2 px-2.5 whitespace-nowrap">
                       <LiveStatusBadge status={row.status} />
                     </td>
-                    <td className="py-2.5 px-3 tabular-nums whitespace-nowrap text-zinc-700">
+                    <td className="py-2 px-2.5 tabular-nums whitespace-nowrap text-zinc-700">
                       {row.integratedDate}
                     </td>
-                    <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap text-zinc-600">
-                      {staffEntry?.staffId || '—'}
+                    <td className="py-2 px-2.5 font-mono tabular-nums whitespace-nowrap text-zinc-600">
+                      {resolvedStaffId || '—'}
                     </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap text-zinc-700">
+                    <td className="py-2 px-2.5 whitespace-nowrap text-zinc-700">
                       {row.installerName || '—'}
                     </td>
-                    <td className="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap text-zinc-700">
-                      {row.branchCode || staffEntry?.branchCode || '—'}
-                    </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap text-zinc-700">
-                      {row.branchName || staffEntry?.branchName || '—'}
-                    </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap text-zinc-600">
-                      {row.groupTelegram || '—'}
-                    </td>
-                    <td className="py-2.5 px-3 text-zinc-600 max-w-[220px] truncate" title={row.remark}>
-                      {row.remark || '—'}
+                    <td className="py-2 px-2.5 font-mono tabular-nums whitespace-nowrap text-zinc-700">
+                      {resolvedBranchCode || '—'}
                     </td>
                     <td
-                      className={`py-2 px-3 sticky right-0 border-l border-zinc-200 text-right ${
-                        missingSystem ? 'bg-amber-50/95' : 'bg-white'
+                      className="py-2 px-2.5 whitespace-nowrap text-zinc-700 max-w-[165px] truncate"
+                      title={resolvedBranchName}
+                    >
+                      {resolvedBranchName || '—'}
+                    </td>
+                    <td
+                      className="py-2 px-2.5 whitespace-nowrap text-zinc-600 max-w-[160px] truncate"
+                      title={row.groupTelegram}
+                    >
+                      {row.groupTelegram || '—'}
+                    </td>
+                    <td
+                      className={`py-1.5 px-2.5 sticky right-0 z-10 border-l border-zinc-200 text-right ${
+                        missingSystem
+                          ? 'bg-amber-50/95 group-hover:bg-amber-50'
+                          : 'bg-white group-hover:bg-zinc-50'
                       }`}
                     >
                       <button
@@ -567,7 +594,7 @@ export function LiveTerminalsView({
 
               {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={20} className="py-12 text-center text-sm text-[#52525b]">
+                  <td colSpan={19} className="py-10 text-center text-sm text-[#52525b]">
                     No Live terminals match your search or filter criteria.
                   </td>
                 </tr>
@@ -577,7 +604,7 @@ export function LiveTerminalsView({
         </div>
 
         {/* Pagination */}
-        <div className="px-5 py-3 border-t border-zinc-200 bg-zinc-50 flex flex-wrap items-center justify-between gap-3 text-xs text-[#52525b]">
+        <div className="px-4 py-2.5 border-t border-zinc-200 bg-zinc-50 flex flex-wrap items-center justify-between gap-3 text-xs text-[#52525b]">
           <div className="tabular-nums">
             Showing{' '}
             <span className="font-medium text-[#111111]">

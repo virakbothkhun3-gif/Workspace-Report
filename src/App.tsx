@@ -75,7 +75,7 @@ const STORAGE_KEY = 'operation_workspace_pos_v1';
 const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }> = {
   dashboard: { title: 'Dashboard', sourceSheet: 'DB & Overview_Calc' },
   uat: { title: 'UAT', sourceSheet: 'POS UAT' },
-  live: { title: 'Live Terminals', sourceSheet: 'Integration' },
+  live: { title: 'Integrations Live', sourceSheet: 'Integration' },
   monthly: { title: 'Monthly Summary', sourceSheet: 'Monthly POS Summary' },
   monthlyInstaller: { title: 'Installer Name', sourceSheet: 'Monthly by Installer' },
   monthlyPin: { title: 'Merchant change PIN', sourceSheet: 'Monthly PIN Requests' },

@@ -125,7 +125,7 @@ export function Sidebar({
         },
         {
           id: 'live',
-          label: 'Live Terminals',
+          label: 'Integrations Live',
           sheetHint: 'Integration',
           icon: Radio,
           count: counts.liveTotal,
