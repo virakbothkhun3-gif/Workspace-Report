@@ -1,5 +1,5 @@
+import type { AuthUser, StoredAuthUser } from './shared/authCrypto.ts';
 import {
-  AuthUser,
   buildClearSessionCookie,
   buildSessionCookie,
   createSessionToken,
@@ -9,7 +9,6 @@ import {
   hashPassword,
   isValidUsername,
   normalizeUsername,
-  StoredAuthUser,
   toPublicAuthUser,
   verifyPassword,
   verifySessionToken,

@@ -5,8 +5,8 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
+import type { AuthUser, StoredAuthUser } from './shared/authCrypto.ts';
 import {
-  AuthUser,
   buildClearSessionCookie,
   buildSessionCookie,
   createSessionToken,
@@ -16,7 +16,6 @@ import {
   hashPassword,
   isValidUsername,
   normalizeUsername,
-  StoredAuthUser,
   toPublicAuthUser,
   verifyPassword,
   verifySessionToken,
