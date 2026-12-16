@@ -298,6 +298,157 @@
   will-change: transform, opacity;
 }
 
+@keyframes christmas-sleigh-fly {
+  0% {
+    transform: translate3d(-560px, 26px, 0) rotate(-4deg) scale(0.94);
+    opacity: 0;
+  }
+  7% {
+    opacity: 1;
+  }
+  32% {
+    transform: translate3d(22vw, -12px, 0) rotate(-2deg) scale(1);
+  }
+  65% {
+    transform: translate3d(62vw, 6px, 0) rotate(2deg) scale(1);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(100vw + 540px), -22px, 0) rotate(-3deg) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes christmas-reindeer-prance {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0.5deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+}
+
+@keyframes christmas-leg-front {
+  0%,
+  100% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes christmas-leg-back {
+  0%,
+  100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(-20deg);
+  }
+}
+
+@keyframes christmas-rudolph-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes christmas-stardust-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 0.98;
+    transform: scale(1.2);
+  }
+}
+
+.christmas-sleigh-track {
+  animation: christmas-sleigh-fly 21s linear infinite;
+  will-change: transform, opacity;
+}
+
+.christmas-reindeer-bob {
+  animation: christmas-reindeer-prance 0.85s ease-in-out infinite;
+  will-change: transform;
+}
+
+.christmas-reindeer-bob-offset {
+  animation: christmas-reindeer-prance 0.85s ease-in-out -0.28s infinite;
+  will-change: transform;
+}
+
+.christmas-reindeer-bob-late {
+  animation: christmas-reindeer-prance 0.85s ease-in-out -0.56s infinite;
+  will-change: transform;
+}
+
+.christmas-leg-front {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+  animation: christmas-leg-front 0.85s ease-in-out infinite;
+}
+
+.christmas-leg-front-offset {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+  animation: christmas-leg-front 0.85s ease-in-out -0.28s infinite;
+}
+
+.christmas-leg-front-late {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+  animation: christmas-leg-front 0.85s ease-in-out -0.56s infinite;
+}
+
+.christmas-leg-back {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+  animation: christmas-leg-back 0.85s ease-in-out infinite;
+}
+
+.christmas-leg-back-offset {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+  animation: christmas-leg-back 0.85s ease-in-out -0.28s infinite;
+}
+
+.christmas-leg-back-late {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+  animation: christmas-leg-back 0.85s ease-in-out -0.56s infinite;
+}
+
+.christmas-rudolph-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: christmas-rudolph-pulse 1.1s ease-in-out infinite;
+}
+
+.christmas-stardust {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: christmas-stardust-twinkle 1.4s ease-in-out infinite;
+}
+
+.christmas-stardust-delay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: christmas-stardust-twinkle 1.6s ease-in-out -0.7s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

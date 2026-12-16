@@ -10,6 +10,64 @@ import {
 const WEBAPP_LOGO_URL = '/assets/aistudio/Logo_eb34ec6f.jpg';
 const USERNAME_PATTERN = /^[a-z0-9._-]{3,32}$/;
 
+const REINDEER_TEAM = [
+  {
+    id: 'reindeer-1',
+    transform: 'translate(185 22) scale(0.92)',
+    furFill: 'url(#deerFurBack)',
+    nearLeg: '#7c421d',
+    farLeg: '#4a2511',
+    bobClass: 'christmas-reindeer-bob',
+    frontLegClass: 'christmas-leg-front',
+    backLegClass: 'christmas-leg-back',
+    isRudolph: false,
+  },
+  {
+    id: 'reindeer-2',
+    transform: 'translate(255 17) scale(0.95)',
+    furFill: 'url(#deerFurLead)',
+    nearLeg: '#9a5220',
+    farLeg: '#5e2f14',
+    bobClass: 'christmas-reindeer-bob-offset',
+    frontLegClass: 'christmas-leg-front-offset',
+    backLegClass: 'christmas-leg-back-offset',
+    isRudolph: false,
+  },
+  {
+    id: 'reindeer-3',
+    transform: 'translate(328 12) scale(0.97)',
+    furFill: 'url(#deerFurBack)',
+    nearLeg: '#7c421d',
+    farLeg: '#4a2511',
+    bobClass: 'christmas-reindeer-bob-late',
+    frontLegClass: 'christmas-leg-front-late',
+    backLegClass: 'christmas-leg-back-late',
+    isRudolph: false,
+  },
+  {
+    id: 'reindeer-4',
+    transform: 'translate(404 7) scale(0.99)',
+    furFill: 'url(#deerFurLead)',
+    nearLeg: '#9a5220',
+    farLeg: '#5e2f14',
+    bobClass: 'christmas-reindeer-bob-offset',
+    frontLegClass: 'christmas-leg-front-offset',
+    backLegClass: 'christmas-leg-back-offset',
+    isRudolph: false,
+  },
+  {
+    id: 'rudolph',
+    transform: 'translate(482 2) scale(1.02)',
+    furFill: 'url(#deerFurLead)',
+    nearLeg: '#9a5220',
+    farLeg: '#5e2f14',
+    bobClass: 'christmas-reindeer-bob',
+    frontLegClass: 'christmas-leg-front',
+    backLegClass: 'christmas-leg-back',
+    isRudolph: true,
+  },
+] as const;
+
 interface AuthScreenProps {
   provider: AuthProviderKind;
   kvConfigured: boolean;
@@ -88,6 +146,254 @@ export function AuthScreen({
         <div className="christmas-aurora absolute -top-24 -left-20 h-72 w-72 sm:h-96 sm:w-96 rounded-full bg-emerald-400/15 blur-3xl" />
         <div className="christmas-aurora absolute -bottom-24 -right-16 h-72 w-72 sm:h-96 sm:w-96 rounded-full bg-rose-400/15 blur-3xl" />
         <div className="christmas-aurora absolute top-1/4 right-1/4 h-52 w-52 rounded-full bg-amber-300/10 blur-3xl" />
+
+        {/* Soft Glowing Winter Moon */}
+        <div className="absolute top-10 right-6 sm:top-12 sm:right-14 h-12 w-12 sm:h-16 sm:w-16 rounded-full bg-amber-100/25 shadow-[0_0_45px_rgba(254,243,199,0.4)] border border-amber-100/30" />
+
+        {/* Animated Realistic Santa Claus Sleigh & Five Prancing Reindeer */}
+        <div className="christmas-sleigh-track absolute top-7 sm:top-10 left-0">
+          <svg
+            viewBox="0 0 600 120"
+            className="w-[310px] sm:w-[460px] md:w-[560px] h-auto drop-shadow-[0_8px_18px_rgba(0,0,0,0.45)]"
+            fill="none"
+          >
+            <defs>
+              <linearGradient id="stardustTrail" x1="0%" y1="50%" x2="100%" y2="50%">
+                <stop offset="0%" stopColor="#fde68a" stopOpacity="0" />
+                <stop offset="65%" stopColor="#fcd34d" stopOpacity="0.32" />
+                <stop offset="100%" stopColor="#fef3c7" stopOpacity="0.72" />
+              </linearGradient>
+              <linearGradient id="sleighRed" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#dc2626" />
+                <stop offset="60%" stopColor="#991b1b" />
+                <stop offset="100%" stopColor="#6b1111" />
+              </linearGradient>
+              <linearGradient id="sleighGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#fef08a" />
+                <stop offset="50%" stopColor="#f59e0b" />
+                <stop offset="100%" stopColor="#b45309" />
+              </linearGradient>
+              <linearGradient id="deerFurBack" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#854d27" />
+                <stop offset="100%" stopColor="#4a2511" />
+              </linearGradient>
+              <linearGradient id="deerFurLead" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#a15c2d" />
+                <stop offset="100%" stopColor="#5e2f14" />
+              </linearGradient>
+              <radialGradient id="rudolphNoseGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#fff1f2" stopOpacity="1" />
+                <stop offset="30%" stopColor="#ef4444" stopOpacity="0.95" />
+                <stop offset="65%" stopColor="#dc2626" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#dc2626" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+
+            <g transform="translate(0 10)">
+              {/* Shimmering Stardust Magic Mist & Twinkling Stars Behind Sleigh */}
+              <path
+                d="M4 76 Q44 74 78 69 L80 79 Q42 84 4 82 Z"
+                fill="url(#stardustTrail)"
+              />
+              <path
+                d="M16 66 Q48 64 76 60"
+                stroke="#fde68a"
+                strokeWidth="1.2"
+                strokeDasharray="2 5"
+                opacity="0.65"
+              />
+              <g className="christmas-stardust">
+                <path d="M22 68 L23.5 72 L27.5 73.5 L23.5 75 L22 79 L20.5 75 L16.5 73.5 L20.5 72 Z" fill="#fef08a" />
+                <circle cx="48" cy="61" r="1.6" fill="#ffffff" />
+                <circle cx="64" cy="79" r="1.9" fill="#fcd34d" />
+              </g>
+              <g className="christmas-stardust-delay">
+                <path d="M39 78 L40 81 L43 82 L40 83 L39 86 L38 83 L35 82 L38 81 Z" fill="#fde68a" />
+                <circle cx="14" cy="79" r="1.4" fill="#fef3c7" />
+                <circle cx="56" cy="68" r="1.3" fill="#ffffff" />
+                <circle cx="71" cy="64" r="1.5" fill="#fde047" />
+              </g>
+
+              {/* Sleigh + Presents + Detailed Santa Claus */}
+              <g>
+                {/* Sleigh Back Runner (depth) */}
+                <path
+                  d="M74 84 H142 C151 84 156 78 152 72"
+                  stroke="#b45309"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+
+                {/* Toy Sack & Wrapped Presents Inside Sleigh */}
+                <path
+                  d="M84 62 C78 46 89 35 102 39 C110 42 113 51 111 63 Z"
+                  fill="#78350f"
+                  stroke="#92400e"
+                  strokeWidth="1"
+                />
+                {/* Gift Boxes */}
+                <rect x="88" y="47" width="12" height="12" rx="1.5" fill="#16a34a" transform="rotate(-10 88 47)" />
+                <path d="M93 46 L95 58 M88 52 L100 50" stroke="#fde047" strokeWidth="1.4" />
+                <rect x="99" y="44" width="11" height="11" rx="1.5" fill="#2563eb" transform="rotate(8 99 44)" />
+                <path d="M104 44 L103 55 M99 49 L110 51" stroke="#fecaca" strokeWidth="1.4" />
+
+                {/* Santa Claus */}
+                <g>
+                  <path
+                    d="M107 62 C106 47 113 42 122 42 C131 42 136 48 136 62 Z"
+                    fill="#dc2626"
+                  />
+                  <path d="M108 56 H135" stroke="#18181b" strokeWidth="3.2" />
+                  <rect x="120" y="54" width="5" height="4.5" rx="0.8" stroke="#fbbf24" strokeWidth="1.2" fill="#f59e0b" />
+                  <path
+                    d="M124 46 Q135 50 144 48"
+                    stroke="#b91c1c"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="144.5" cy="48" r="2.6" fill="#18181b" />
+                  <path
+                    d="M113 43 Q121 47 129 43"
+                    stroke="#fff7ed"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="122" cy="36" r="5.8" fill="#fed7aa" />
+                  <circle cx="124.8" cy="36.8" r="1.4" fill="#fb7185" opacity="0.7" />
+                  <path
+                    d="M115 37 C115 46 121 50 126 48 C130 46 131 41 128 37 C124 38 119 38 115 37 Z"
+                    fill="#ffffff"
+                  />
+                  <path
+                    d="M115 33 C115 24 123 21 129 25 C132 27 131 31 127 32 Z"
+                    fill="#dc2626"
+                  />
+                  <path d="M114 33 Q122 30 129 33" stroke="#ffffff" strokeWidth="3.2" strokeLinecap="round" />
+                  <circle cx="114.5" cy="27.5" r="2.2" fill="#ffffff" />
+                </g>
+
+                {/* Main Crimson Sleigh Body */}
+                <path
+                  d="M76 52 C80 68 92 76 112 76 H136 C145 76 150 69 150 61 C143 60 139 64 132 64 H103 C94 64 89 57 85 50 Z"
+                  fill="url(#sleighRed)"
+                  stroke="#fbbf24"
+                  strokeWidth="1.8"
+                />
+                <path
+                  d="M84 58 C92 67 104 69 124 69 C134 69 142 67 146 64"
+                  stroke="url(#sleighGold)"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+
+                {/* Front Gold Scroll Runner & Struts */}
+                <path
+                  d="M88 75 L84 85 M128 75 L131 85"
+                  stroke="url(#sleighGold)"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M72 86 H146 C155 86 161 79 157 72 C154 67 147 69 148 74 C149 77 152 77 153 75"
+                  stroke="url(#sleighGold)"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                />
+              </g>
+            </g>
+
+            {/* Taut Golden Reins Connecting Santa's Hand Across All 5 Reindeer */}
+            <path
+              d="M145 58 Q186 70 222 57 Q258 64 293 52 Q330 58 368 48 Q408 53 446 43 Q485 48 525 38"
+              stroke="rgba(253, 224, 71, 0.72)"
+              strokeWidth="1.15"
+              strokeLinecap="round"
+            />
+            <path
+              d="M145 58 Q192 76 226 60 Q262 67 297 55 Q334 61 372 51 Q412 56 450 46 Q488 51 529 41"
+              stroke="rgba(253, 224, 71, 0.5)"
+              strokeWidth="0.95"
+              strokeLinecap="round"
+            />
+
+            {/* 5 Prancing Reindeer Team in Staggered Gallop */}
+            {REINDEER_TEAM.map((deer) => (
+              <g key={deer.id} transform={deer.transform}>
+                <g className={deer.bobClass}>
+                  {/* Hind Leg (far) */}
+                  <path
+                    d="M16 47 L6 60 L-1 63"
+                    stroke={deer.farLeg}
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={deer.backLegClass}
+                  />
+                  {/* Front Leg (far) */}
+                  <path
+                    d="M39 46 L50 57 L57 54"
+                    stroke={deer.farLeg}
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={deer.frontLegClass}
+                  />
+
+                  {/* Muscular Torso, Neck & Head */}
+                  <path
+                    d="M9 44 C9 37 18 34 29 36 C37 37 40 35 44 29 L50 17 L61 19 C63 20 63 23 60 25 L52 26 L47 41 C45 47 37 50 27 50 C17 50 9 48 9 44 Z"
+                    fill={deer.furFill}
+                  />
+                  {/* Cream Belly & White Tail */}
+                  <path d="M15 47 Q28 50 39 46" stroke="#f3d8b8" strokeWidth="2.3" strokeLinecap="round" />
+                  <path d="M9 41 L3 37 L7 43 Z" fill="#ffffff" />
+                  {/* Ear */}
+                  <path d="M49 18 L44 13 L51 16 Z" fill={deer.nearLeg} />
+                  {/* Branching Antlers */}
+                  <path
+                    d="M51 17 L46 3 M49 11 L43 8 M47 6 L52 4 M53 17 L58 4 M56 10 L62 8"
+                    stroke="#e7cfa8"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                  {/* Red & Gold Harness Collar + Sleigh Bell */}
+                  <path d="M39 35 L47 42" stroke="#ef4444" strokeWidth="2.7" strokeLinecap="round" />
+                  <circle cx="43" cy="38.5" r="1.6" fill="#fde047" />
+                  {/* Eye */}
+                  <circle cx="54.5" cy="20" r="1" fill="#1c1917" />
+
+                  {/* Hind Leg (near) */}
+                  <path
+                    d="M14 46 L2 59 L-6 61"
+                    stroke={deer.nearLeg}
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={deer.backLegClass}
+                  />
+                  {/* Front Leg (near) */}
+                  <path
+                    d="M41 45 L53 55 L62 51"
+                    stroke={deer.nearLeg}
+                    strokeWidth="3.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={deer.frontLegClass}
+                  />
+
+                  {/* Rudolph's Glowing Red Nose on the Lead Reindeer */}
+                  {deer.isRudolph && (
+                    <>
+                      <circle cx="62.5" cy="21.5" r="9.5" fill="url(#rudolphNoseGlow)" className="christmas-rudolph-glow" />
+                      <circle cx="62.5" cy="21.5" r="2.4" fill="#ef4444" />
+                      <circle cx="62" cy="20.9" r="0.8" fill="#ffe4e6" />
+                    </>
+                  )}
+                </g>
+              </g>
+            ))}
+          </svg>
+        </div>
 
         {/* Subtle Twinkling Holiday String Lights Across Top Edge */}
         <div className="absolute top-0 inset-x-0 flex items-start justify-around px-3 sm:px-8 pt-1.5 sm:pt-2 opacity-85">
