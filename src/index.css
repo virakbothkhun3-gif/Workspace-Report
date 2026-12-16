@@ -190,6 +190,114 @@
   }
 }
 
+/* Christmas seasonal background animations */
+@keyframes christmas-snow-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--snow-opacity, 0.75);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 18px), 52vh, 0) rotate(140deg);
+  }
+  90% {
+    opacity: var(--snow-opacity, 0.75);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift, 18px) * -0.6), 110vh, 0) rotate(280deg);
+    opacity: 0;
+  }
+}
+
+@keyframes christmas-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes christmas-aurora {
+  0%,
+  100% {
+    transform: translate3d(-2%, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.06);
+    opacity: 0.8;
+  }
+}
+
+.christmas-snow-particle {
+  position: absolute;
+  top: -8%;
+  color: rgba(255, 255, 255, 0.9);
+  animation-name: christmas-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.christmas-snow-dot {
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(226, 232, 240, 0.35) 70%, transparent 100%);
+}
+
+.christmas-snow-particle:nth-child(1) { left: 4%; width: 6px; height: 6px; animation-duration: 11s; animation-delay: -2s; --snow-drift: 16px; --snow-opacity: 0.7; }
+.christmas-snow-particle:nth-child(2) { left: 9%; width: 14px; height: 14px; animation-duration: 14s; animation-delay: -7s; --snow-drift: -20px; --snow-opacity: 0.65; }
+.christmas-snow-particle:nth-child(3) { left: 14%; width: 5px; height: 5px; animation-duration: 9.5s; animation-delay: -4s; --snow-drift: 12px; --snow-opacity: 0.55; }
+.christmas-snow-particle:nth-child(4) { left: 19%; width: 12px; height: 12px; animation-duration: 15s; animation-delay: -11s; --snow-drift: 22px; --snow-opacity: 0.7; }
+.christmas-snow-particle:nth-child(5) { left: 24%; width: 7px; height: 7px; animation-duration: 10.5s; animation-delay: -1s; --snow-drift: -14px; --snow-opacity: 0.8; }
+.christmas-snow-particle:nth-child(6) { left: 29%; width: 16px; height: 16px; animation-duration: 16s; animation-delay: -9s; --snow-drift: 24px; --snow-opacity: 0.6; }
+.christmas-snow-particle:nth-child(7) { left: 34%; width: 5px; height: 5px; animation-duration: 8.5s; animation-delay: -5s; --snow-drift: -18px; --snow-opacity: 0.65; }
+.christmas-snow-particle:nth-child(8) { left: 39%; width: 11px; height: 11px; animation-duration: 13s; animation-delay: -3s; --snow-drift: 15px; --snow-opacity: 0.72; }
+.christmas-snow-particle:nth-child(9) { left: 44%; width: 6px; height: 6px; animation-duration: 10s; animation-delay: -8s; --snow-drift: -12px; --snow-opacity: 0.55; }
+.christmas-snow-particle:nth-child(10) { left: 49%; width: 15px; height: 15px; animation-duration: 15.5s; animation-delay: -6s; --snow-drift: 20px; --snow-opacity: 0.68; }
+.christmas-snow-particle:nth-child(11) { left: 54%; width: 5px; height: 5px; animation-duration: 9s; animation-delay: -12s; --snow-drift: -16px; --snow-opacity: 0.75; }
+.christmas-snow-particle:nth-child(12) { left: 59%; width: 12px; height: 12px; animation-duration: 13.5s; animation-delay: -2.5s; --snow-drift: 18px; --snow-opacity: 0.62; }
+.christmas-snow-particle:nth-child(13) { left: 64%; width: 7px; height: 7px; animation-duration: 11.5s; animation-delay: -10s; --snow-drift: -22px; --snow-opacity: 0.8; }
+.christmas-snow-particle:nth-child(14) { left: 69%; width: 14px; height: 14px; animation-duration: 14.5s; animation-delay: -4.5s; --snow-drift: 14px; --snow-opacity: 0.65; }
+.christmas-snow-particle:nth-child(15) { left: 74%; width: 5px; height: 5px; animation-duration: 9.2s; animation-delay: -7.5s; --snow-drift: -14px; --snow-opacity: 0.6; }
+.christmas-snow-particle:nth-child(16) { left: 79%; width: 13px; height: 13px; animation-duration: 16.5s; animation-delay: -1.5s; --snow-drift: 22px; --snow-opacity: 0.72; }
+.christmas-snow-particle:nth-child(17) { left: 84%; width: 6px; height: 6px; animation-duration: 10.2s; animation-delay: -6.5s; --snow-drift: -18px; --snow-opacity: 0.75; }
+.christmas-snow-particle:nth-child(18) { left: 89%; width: 15px; height: 15px; animation-duration: 14.2s; animation-delay: -13s; --snow-drift: 16px; --snow-opacity: 0.58; }
+.christmas-snow-particle:nth-child(19) { left: 94%; width: 6px; height: 6px; animation-duration: 9.8s; animation-delay: -3.8s; --snow-drift: -15px; --snow-opacity: 0.7; }
+.christmas-snow-particle:nth-child(20) { left: 22%; width: 8px; height: 8px; animation-duration: 12.2s; animation-delay: -14s; --snow-drift: 19px; --snow-opacity: 0.5; }
+.christmas-snow-particle:nth-child(21) { left: 47%; width: 7px; height: 7px; animation-duration: 11.8s; animation-delay: -9.2s; --snow-drift: -17px; --snow-opacity: 0.52; }
+.christmas-snow-particle:nth-child(22) { left: 71%; width: 8px; height: 8px; animation-duration: 12.8s; animation-delay: -11.4s; --snow-drift: 13px; --snow-opacity: 0.58; }
+
+.christmas-twinkle {
+  animation-name: christmas-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.christmas-twinkle:nth-child(odd) {
+  animation-duration: 2.6s;
+}
+.christmas-twinkle:nth-child(even) {
+  animation-duration: 3.4s;
+}
+.christmas-twinkle:nth-child(3n) {
+  animation-delay: -1.1s;
+}
+.christmas-twinkle:nth-child(3n + 1) {
+  animation-delay: -2.2s;
+}
+
+.christmas-aurora {
+  animation: christmas-aurora 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -200,4 +308,3 @@
     scroll-behavior: auto !important;
   }
 }
-

@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { AtSign, Cloud, Eye, EyeOff, Lock, LogIn, User, UserPlus } from 'lucide-react';
+import { AtSign, Cloud, Eye, EyeOff, Lock, LogIn, Snowflake, User, UserPlus } from 'lucide-react';
 import type { AuthUser } from '../../shared/authCrypto';
 import {
   AuthProviderKind,
@@ -81,8 +81,88 @@ export function AuthScreen({
   };
 
   return (
-    <div className="min-h-screen shell-navy-mesh flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-[308px] sm:max-w-[390px] bg-white rounded-[18px] sm:rounded-[22px] shadow-[0_24px_60px_rgba(0,0,0,0.28)] border border-white/20 overflow-hidden">
+    <div className="relative min-h-screen overflow-hidden shell-navy-mesh flex items-center justify-center p-4 sm:p-6">
+      {/* Animated Christmas Season Backdrop */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        {/* Soft Festive Winter Aurora Glows */}
+        <div className="christmas-aurora absolute -top-24 -left-20 h-72 w-72 sm:h-96 sm:w-96 rounded-full bg-emerald-400/15 blur-3xl" />
+        <div className="christmas-aurora absolute -bottom-24 -right-16 h-72 w-72 sm:h-96 sm:w-96 rounded-full bg-rose-400/15 blur-3xl" />
+        <div className="christmas-aurora absolute top-1/4 right-1/4 h-52 w-52 rounded-full bg-amber-300/10 blur-3xl" />
+
+        {/* Subtle Twinkling Holiday String Lights Across Top Edge */}
+        <div className="absolute top-0 inset-x-0 flex items-start justify-around px-3 sm:px-8 pt-1.5 sm:pt-2 opacity-85">
+          <span className="christmas-twinkle h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_10px_rgba(252,211,77,0.95)]" />
+          <span className="christmas-twinkle mt-1.5 h-2 w-2 rounded-full bg-rose-400 shadow-[0_0_10px_rgba(251,113,133,0.95)]" />
+          <span className="christmas-twinkle mt-2.5 h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.95)]" />
+          <span className="christmas-twinkle mt-1 h-2 w-2 rounded-full bg-amber-200 shadow-[0_0_10px_rgba(253,230,138,0.95)]" />
+          <span className="christmas-twinkle mt-2 h-2 w-2 rounded-full bg-sky-200 shadow-[0_0_10px_rgba(186,230,253,0.95)]" />
+          <span className="christmas-twinkle mt-0.5 h-2 w-2 rounded-full bg-rose-400 shadow-[0_0_10px_rgba(251,113,133,0.95)]" />
+          <span className="christmas-twinkle mt-2.5 h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.95)]" />
+          <span className="christmas-twinkle mt-1 h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_10px_rgba(252,211,77,0.95)]" />
+          <span className="christmas-twinkle mt-2 h-2 w-2 rounded-full bg-rose-300 shadow-[0_0_10px_rgba(253,164,175,0.95)] hidden sm:inline-block" />
+          <span className="christmas-twinkle mt-1 h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.95)] hidden sm:inline-block" />
+          <span className="christmas-twinkle mt-2 h-2 w-2 rounded-full bg-amber-200 shadow-[0_0_10px_rgba(253,230,138,0.95)] hidden sm:inline-block" />
+          <span className="christmas-twinkle mt-0.5 h-2 w-2 rounded-full bg-sky-200 shadow-[0_0_10px_rgba(186,230,253,0.95)] hidden sm:inline-block" />
+        </div>
+
+        {/* Gentle Falling Snowflakes & Winter Bokeh */}
+        <div className="absolute inset-0">
+          <span className="christmas-snow-particle christmas-snow-dot" />
+          <span className="christmas-snow-particle">
+            <Snowflake className="w-full h-full opacity-75" />
+          </span>
+          <span className="christmas-snow-particle christmas-snow-dot" />
+          <span className="christmas-snow-particle">
+            <Snowflake className="w-full h-full opacity-70" />
+          </span>
+          <span className="christmas-snow-particle christmas-snow-dot" />
+          <span className="christmas-snow-particle">
+            <Snowflake className="w-full h-full opacity-65" />
+          </span>
+          <span className="christmas-snow-particle christmas-snow-dot" />
+          <span className="christmas-snow-particle">
+            <Snowflake className="w-full h-full opacity-75" />
+          </span>
+          <span className="christmas-snow-particle christmas-snow-dot" />
+          <span className="christmas-snow-particle">
+            <Snowflake className="w-full h-full opacity-70" />
+          </span>
+          <span className="christmas-snow-particle christmas-snow-dot" />
+          <span className="christmas-snow-particle">
+            <Snowflake className="w-full h-full opacity-65" />
+          </span>
+          <span className="christmas-snow-particle christmas-snow-dot" />
+          <span className="christmas-snow-particle">
+            <Snowflake className="w-full h-full opacity-75" />
+          </span>
+          <span className="christmas-snow-particle christmas-snow-dot" />
+          <span className="christmas-snow-particle">
+            <Snowflake className="w-full h-full opacity-70" />
+          </span>
+          <span className="christmas-snow-particle christmas-snow-dot" />
+          <span className="christmas-snow-particle">
+            <Snowflake className="w-full h-full opacity-65" />
+          </span>
+          <span className="christmas-snow-particle christmas-snow-dot" />
+          <span className="christmas-snow-particle christmas-snow-dot" />
+          <span className="christmas-snow-particle christmas-snow-dot" />
+          <span className="christmas-snow-particle christmas-snow-dot" />
+        </div>
+
+        {/* Soft Frosted Snowy Horizon Silhouette */}
+        <svg
+          viewBox="0 0 1440 160"
+          preserveAspectRatio="none"
+          className="absolute bottom-0 inset-x-0 w-full h-16 sm:h-24 text-white/10"
+        >
+          <path
+            fill="currentColor"
+            d="M0,120 C240,70 420,145 720,105 C1020,65 1230,135 1440,95 L1440,160 L0,160 Z"
+          />
+        </svg>
+      </div>
+
+      <div className="relative z-10 w-full max-w-[308px] sm:max-w-[390px] bg-white rounded-[18px] sm:rounded-[22px] shadow-[0_24px_60px_rgba(0,0,0,0.28)] border border-white/20 overflow-hidden">
         {/* Card Header */}
         <div className="hero-mesh px-3.5 py-3 sm:px-5 sm:py-4.5 text-white">
           <div className="flex items-center gap-2.5">
