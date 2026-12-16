@@ -19,7 +19,6 @@ import { MonthlyInstallerView } from './components/MonthlyInstallerView';
 import { MonthlyReportView } from './components/MonthlyReportView';
 import { Sidebar } from './components/Sidebar';
 import { TelegramAlertsModal } from './components/TelegramAlertsModal';
-import { TerminalReportView } from './components/TerminalReportView';
 import { ToastContainer } from './components/ToastContainer';
 import { UatTerminalModal } from './components/UatTerminalModal';
 import { UatQuickFilter, UatTrackerView } from './components/UatTrackerView';
@@ -79,7 +78,6 @@ const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }>
   monthly: { title: 'Monthly Summary', sourceSheet: 'Monthly POS Summary' },
   monthlyInstaller: { title: 'Installer Name', sourceSheet: 'Monthly by Installer' },
   monthlyPin: { title: 'Merchant change PIN', sourceSheet: 'Monthly PIN Requests' },
-  terminalReport: { title: 'Terminal Report', sourceSheet: 'Fleet & Model Summary' },
   vendors: { title: 'Vendor Matrix', sourceSheet: 'Vendor Information' },
   lists: { title: 'Master Lists', sourceSheet: 'List' },
 };
@@ -1192,17 +1190,6 @@ export default function App() {
               onDeleteRecord={handleDeleteMerchantPinLog}
               onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
               onValidationError={(msg) => addToast('error', 'Validation error', msg)}
-            />
-          )}
-
-          {activeSection === 'terminalReport' && (
-            <TerminalReportView
-              liveTerminals={workspace.liveTerminals}
-              uatTerminals={workspace.uatTerminals}
-              masterLists={workspace.masterLists}
-              onViewLiveByFilter={(opts) => handleNavigate('live', opts)}
-              onViewUat={(filter) => handleNavigate('uat', { uatFilter: filter ?? 'All' })}
-              onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
             />
           )}
 

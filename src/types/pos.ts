@@ -5,7 +5,6 @@ export type NavSection =
   | 'monthly'
   | 'monthlyInstaller'
   | 'monthlyPin'
-  | 'terminalReport'
   | 'vendors'
   | 'lists';
 
