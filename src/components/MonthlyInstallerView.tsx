@@ -398,11 +398,10 @@ export function MonthlyInstallerView({
     const colCount = Object.values(columnFilters).filter((v) => v.trim() !== '').length;
     return (
       colCount +
-      (statusFilter ? 1 : 0) +
       (merchantStatusFilter ? 1 : 0) +
       (installerFilter ? 1 : 0)
     );
-  }, [columnFilters, statusFilter, merchantStatusFilter, installerFilter]);
+  }, [columnFilters, merchantStatusFilter, installerFilter]);
 
   const filteredRecords = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -1229,7 +1228,7 @@ export function MonthlyInstallerView({
               {/* Tier 1: Easy-to-understand Column Group Bar */}
               <tr className="border-b border-zinc-200 text-[11px] font-semibold tracking-wide uppercase">
                 <th
-                  colSpan={9}
+                  colSpan={8}
                   className="py-2 px-3 bg-zinc-100/80 text-zinc-700 border-r border-zinc-200"
                 >
                   1. Terminal &amp; Merchant Identity
@@ -1286,7 +1285,6 @@ export function MonthlyInstallerView({
                     { key: 'mid', label: 'MID', border: false, group: 1 },
                     { key: 'merchantName', label: 'Merchant Name', border: false, group: 1 },
                     { key: 'location', label: 'Location', border: false, group: 1 },
-                    { key: 'status', label: 'Status', border: false, group: 1 },
                     { key: 'address', label: 'Address', border: true, group: 1 },
                     { key: 'posStand', label: 'POS STAND', border: false, group: 2 },
                     { key: 'posStandInstallDate', label: 'INSTALL DATE (POS STAND)', border: false, group: 2 },
@@ -1444,28 +1442,6 @@ export function MonthlyInstallerView({
                       {tableColumnOptions.locations.map((loc) => (
                         <option key={loc} value={loc}>
                           {loc}
-                        </option>
-                      ))}
-                    </select>
-                  </th>
-                  <th className="py-1.5 px-2 font-normal">
-                    <select
-                      value={statusFilter}
-                      onChange={(e) => {
-                        setStatusFilter(e.target.value);
-                        setPage(1);
-                      }}
-                      aria-label="Filter Status column"
-                      className={`w-full min-w-[85px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
-                        statusFilter
-                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
-                          : 'border-zinc-300 bg-white text-zinc-700'
-                      }`}
-                    >
-                      <option value="">All</option>
-                      {TERMINAL_STATUS_OPTIONS.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
                         </option>
                       ))}
                     </select>
@@ -1715,9 +1691,6 @@ export function MonthlyInstallerView({
                     <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">
                       {row.location || '—'}
                     </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
-                      <StatusPill value={row.status} />
-                    </td>
                     <td
                       className="py-2.5 px-3 text-zinc-600 whitespace-nowrap max-w-[210px] truncate border-r border-zinc-100"
                       title={row.address}
@@ -1816,7 +1789,7 @@ export function MonthlyInstallerView({
 
               {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={hideGroup2 ? 15 : 19} className="py-12 text-center text-sm text-[#52525b]">
+                  <td colSpan={hideGroup2 ? 14 : 18} className="py-12 text-center text-sm text-[#52525b]">
                     No Installer Name records match your current filters.
                   </td>
                 </tr>
