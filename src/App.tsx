@@ -947,7 +947,7 @@ export default function App() {
 
       <div className="flex-1 min-w-0 flex flex-col shell-navy-mesh">
         {/* Top Slate-Navy Announcement Bar */}
-        <div className="text-white px-4 py-2.5 flex items-center justify-center gap-3 text-xs sm:text-sm font-medium">
+        <div className="text-white px-4 py-1.5 flex items-center justify-center gap-2.5 text-xs font-medium">
           <span className="bronze-gradient-text text-base sm:text-lg font-extrabold tracking-[-0.04em] shrink-0">
             POS Ops
           </span>
@@ -972,9 +972,9 @@ export default function App() {
         </div>
 
         {/* Rounded Workspace Frame */}
-        <div className="flex-1 flex flex-col bg-[#f4f5f7] rounded-t-[28px] overflow-x-clip">
+        <div className="flex-1 flex flex-col bg-[#f4f5f7] rounded-t-[24px] overflow-x-clip">
           {/* Top Workspace Header */}
-          <header className="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur-md border-b border-zinc-200/80 rounded-t-[28px] px-4 sm:px-6 flex items-center justify-between gap-4">
+          <header className="sticky top-0 z-20 h-14 bg-white/95 backdrop-blur-md border-b border-zinc-200/80 rounded-t-[24px] px-4 sm:px-5 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
@@ -1089,7 +1089,7 @@ export default function App() {
           </header>
 
           {/* Main Content Viewport */}
-          <main className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
+          <main className="flex-1 p-3 sm:p-4 lg:p-5 w-full mx-auto">
             {activeSection === 'dashboard' && (
               <DashboardView
                 uatTerminals={workspace.uatTerminals}

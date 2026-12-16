@@ -198,7 +198,7 @@ export function Sidebar({
       <div className="flex h-full flex-col shell-navy-mesh text-white border-r border-white/15 select-none">
         {/* Brand header */}
         <div
-          className={`flex items-center h-16 px-4 border-b border-white/15 ${
+          className={`flex items-center h-14 px-3.5 border-b border-white/15 ${
             isCollapsedDesktop ? 'justify-center' : 'justify-between'
           }`}
         >
@@ -263,7 +263,7 @@ export function Sidebar({
         </div>
 
         {/* Navigation items */}
-        <nav className="flex-1 px-3 py-4 overflow-y-auto" aria-label="Primary navigation">
+        <nav className="flex-1 px-2.5 py-3 overflow-y-auto" aria-label="Primary navigation">
           {isCollapsedDesktop ? (
             <div className="space-y-1.5">
               {allFlatItems.map((item) => {
@@ -291,7 +291,7 @@ export function Sidebar({
               })}
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {navGroups.map((group) => {
                 const GroupIcon = group.icon;
                 const isOpen = openGroups[group.id];
@@ -452,7 +452,7 @@ export function Sidebar({
       {/* Desktop collapsible sidebar */}
       <aside
         className={`hidden lg:block shrink-0 transition-[width] duration-200 ease-out bg-[#10243a] ${
-          collapsed ? 'w-[72px]' : 'w-[276px]'
+          collapsed ? 'w-[68px]' : 'w-[252px]'
         }`}
       >
         <div className="sticky top-0 h-screen">{renderContent(false)}</div>
@@ -466,7 +466,7 @@ export function Sidebar({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative z-50 w-[276px] max-w-[82vw] h-full shadow-2xl">
+          <div className="relative z-50 w-[256px] max-w-[82vw] h-full shadow-2xl">
             {renderContent(true)}
           </div>
         </div>

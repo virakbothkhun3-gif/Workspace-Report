@@ -205,7 +205,6 @@ export function MonthlyInstallerView({
   const [installerFilter, setInstallerFilter] = useState('');
   const [yearFilter, setYearFilter] = useState('');
   const [monthFilter, setMonthFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
   const [merchantStatusFilter, setMerchantStatusFilter] = useState('');
   const [hardwareFilter, setHardwareFilter] = useState<
     '' | 'stand_yes' | 'stand_no' | 'dock_yes' | 'sim_yes'
@@ -379,7 +378,6 @@ export function MonthlyInstallerView({
 
   const clearTableFilters = () => {
     setColumnFilters(EMPTY_COLUMN_FILTERS);
-    setStatusFilter('');
     setMerchantStatusFilter('');
     setInstallerFilter('');
     setPage(1);
@@ -431,9 +429,6 @@ export function MonthlyInstallerView({
         installerFilter &&
         (r.installBy?.trim() || 'Unassigned').toLowerCase() !== installerFilter.toLowerCase()
       ) {
-        return false;
-      }
-      if (statusFilter && r.status.trim().toUpperCase() !== statusFilter.toUpperCase()) {
         return false;
       }
       if (
@@ -505,7 +500,6 @@ export function MonthlyInstallerView({
     installerFilter,
     yearFilter,
     activeMonthFilter,
-    statusFilter,
     merchantStatusFilter,
     hardwareFilter,
     columnFilters,
@@ -715,7 +709,6 @@ export function MonthlyInstallerView({
       installerFilter ||
       yearFilter ||
       activeMonthFilter ||
-      statusFilter ||
       merchantStatusFilter ||
       hardwareFilter ||
       duplicatesOnly ||
@@ -723,10 +716,10 @@ export function MonthlyInstallerView({
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       {/* Filter & Actions Bar */}
-      <div className="bg-white border border-zinc-200 rounded-[20px] p-4 sm:p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white border border-zinc-200 rounded-[18px] p-3.5 sm:p-4 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="relative flex-1 min-w-[240px] max-w-md">
             <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -856,30 +849,13 @@ export function MonthlyInstallerView({
           </div>
 
           <select
-            value={merchantStatusFilter}
-            onChange={(e) => {
-              setMerchantStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            aria-label="Filter by MERCHANT STATUS"
-            className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
-          >
-            <option value="">All Merchant Status</option>
-            {merchantStatusOptions.map((ms) => (
-              <option key={ms} value={ms}>
-                MERCHANT STATUS: {ms}
-              </option>
-            ))}
-          </select>
-
-          <select
             value={installerFilter}
             onChange={(e) => {
               setInstallerFilter(e.target.value);
               setPage(1);
             }}
             aria-label="Filter by Install by"
-            className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+            className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-medium bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
           >
             <option value="">All Installers</option>
             {installerSummaryChips.map((c) => (
@@ -897,7 +873,7 @@ export function MonthlyInstallerView({
               setPage(1);
             }}
             aria-label="Filter by Install year"
-            className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-[#111111] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+            className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-medium bg-white text-[#111111] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
           >
             <option value="">All Years</option>
             {availableYears.map((y) => (
@@ -914,29 +890,12 @@ export function MonthlyInstallerView({
               setPage(1);
             }}
             aria-label="Filter by Install month"
-            className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-[#111111] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+            className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-medium bg-white text-[#111111] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
           >
             <option value="">All Months</option>
             {availableMonths.map((mk) => (
               <option key={mk} value={mk}>
                 {formatMonthKeyLabel(mk)}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            aria-label="Filter by terminal status"
-            className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
-          >
-            <option value="">All Status</option>
-            {TERMINAL_STATUS_OPTIONS.map((s) => (
-              <option key={s} value={s}>
-                {s}
               </option>
             ))}
           </select>
@@ -948,7 +907,7 @@ export function MonthlyInstallerView({
               setPage(1);
             }}
             aria-label="Filter by hardware accessories"
-            className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+            className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-medium bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
           >
             <option value="">All Accessories &amp; SIM</option>
             <option value="stand_yes">POS Stand: Yes</option>
@@ -965,7 +924,6 @@ export function MonthlyInstallerView({
                 setInstallerFilter('');
                 setYearFilter('');
                 setMonthFilter('');
-                setStatusFilter('');
                 setMerchantStatusFilter('');
                 setHardwareFilter('');
                 setDuplicatesOnly(false);
@@ -1036,33 +994,33 @@ export function MonthlyInstallerView({
       )}
 
       {/* 4-Column Easy-to-Scan KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="bg-white border border-zinc-200 rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b]">Total Installations</p>
-          <p className="mt-2 text-2xl font-semibold text-[#111111] tabular-nums tracking-[-0.02em]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div className="bg-white border border-zinc-200 rounded-[18px] p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-[#52525b]">Total Installations</p>
+          <p className="mt-1 text-xl font-semibold text-[#111111] tabular-nums tracking-[-0.02em]">
             {kpis.total.toLocaleString()}
           </p>
-          <p className="mt-1.5 text-xs text-zinc-500 tabular-nums">
+          <p className="mt-1 text-[11px] text-zinc-500 tabular-nums">
             Across {kpis.installerCount} installer{kpis.installerCount === 1 ? '' : 's'}
           </p>
         </div>
 
-        <div className="bg-white border border-zinc-200 rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b]">
+        <div className="bg-white border border-zinc-200 rounded-[18px] p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-[#52525b]">
             Merchant Status (NEW / REPLACE / HOLD)
           </p>
-          <div className="mt-2 flex flex-wrap items-baseline gap-2.5 tabular-nums">
+          <div className="mt-1 flex flex-wrap items-baseline gap-2 tabular-nums">
             <button
               type="button"
               onClick={() => {
                 setMerchantStatusFilter((prev) => (prev === 'NEW' ? '' : 'NEW'));
                 setPage(1);
               }}
-              className="text-xl font-semibold text-emerald-700 hover:underline tracking-[-0.02em]"
+              className="text-lg font-semibold text-emerald-700 hover:underline tracking-[-0.02em]"
               title="Filter by NEW"
             >
               {kpis.newMerchants.toLocaleString()}{' '}
-              <span className="text-[11px] font-semibold uppercase">NEW</span>
+              <span className="text-[10px] font-semibold uppercase">NEW</span>
             </button>
             <span className="text-zinc-300">/</span>
             <button
@@ -1071,11 +1029,11 @@ export function MonthlyInstallerView({
                 setMerchantStatusFilter((prev) => (prev === 'REPLACE' ? '' : 'REPLACE'));
                 setPage(1);
               }}
-              className="text-xl font-semibold text-indigo-700 hover:underline tracking-[-0.02em]"
+              className="text-lg font-semibold text-indigo-700 hover:underline tracking-[-0.02em]"
               title="Filter by REPLACE"
             >
               {kpis.replaceMerchants.toLocaleString()}{' '}
-              <span className="text-[11px] font-semibold uppercase">REPLACE</span>
+              <span className="text-[10px] font-semibold uppercase">REPLACE</span>
             </button>
             <span className="text-zinc-300">/</span>
             <button
@@ -1084,34 +1042,34 @@ export function MonthlyInstallerView({
                 setMerchantStatusFilter((prev) => (prev === 'HOLD' ? '' : 'HOLD'));
                 setPage(1);
               }}
-              className="text-xl font-semibold text-amber-700 hover:underline tracking-[-0.02em]"
+              className="text-lg font-semibold text-amber-700 hover:underline tracking-[-0.02em]"
               title="Filter by HOLD"
             >
               {kpis.holdMerchants.toLocaleString()}{' '}
-              <span className="text-[11px] font-semibold uppercase">HOLD</span>
+              <span className="text-[10px] font-semibold uppercase">HOLD</span>
             </button>
           </div>
-          <p className="mt-1.5 text-xs text-zinc-500">
+          <p className="mt-1 text-[11px] text-zinc-500">
             Click NEW, REPLACE, or HOLD to filter instantly
           </p>
         </div>
 
-        <div className="bg-white border border-zinc-200 rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b]">POS Stand &amp; Charging Dock</p>
-          <p className="mt-2 text-2xl font-semibold text-[#111111] tabular-nums tracking-[-0.02em]">
+        <div className="bg-white border border-zinc-200 rounded-[18px] p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-[#52525b]">POS Stand &amp; Charging Dock</p>
+          <p className="mt-1 text-xl font-semibold text-[#111111] tabular-nums tracking-[-0.02em]">
             {kpis.standCount.toLocaleString()}
           </p>
-          <p className="mt-1.5 text-xs text-zinc-500 tabular-nums">
+          <p className="mt-1 text-[11px] text-zinc-500 tabular-nums">
             With POS Stand · {kpis.dockCount.toLocaleString()} with Charging Dock
           </p>
         </div>
 
-        <div className="bg-white border border-zinc-200 rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b]">SIM Card Provisioned</p>
-          <p className="mt-2 text-2xl font-semibold text-[#2d5c86] tabular-nums tracking-[-0.02em]">
+        <div className="bg-white border border-zinc-200 rounded-[18px] p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-[#52525b]">SIM Card Provisioned</p>
+          <p className="mt-1 text-xl font-semibold text-[#2d5c86] tabular-nums tracking-[-0.02em]">
             {kpis.simCount.toLocaleString()}
           </p>
-          <p className="mt-1.5 text-xs text-zinc-500 tabular-nums">
+          <p className="mt-1 text-[11px] text-zinc-500 tabular-nums">
             Terminals fitted with cellular SIM card
           </p>
         </div>
@@ -1119,7 +1077,7 @@ export function MonthlyInstallerView({
 
       {/* Quick Installer Selector Chips */}
       {installerSummaryChips.length > 0 && (
-        <div className="bg-white border border-zinc-200 rounded-[20px] px-4 py-3 flex items-center gap-2 overflow-x-auto">
+        <div className="bg-white border border-zinc-200 rounded-[18px] px-3.5 py-2 flex items-center gap-1.5 overflow-x-auto">
           <span className="text-xs font-semibold text-zinc-600 shrink-0 mr-1 flex items-center gap-1.5">
             <UserCheck className="h-3.5 w-3.5 text-[#2d5c86]" />
             Install by:
@@ -1130,7 +1088,7 @@ export function MonthlyInstallerView({
               setInstallerFilter('');
               setPage(1);
             }}
-            className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
+            className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors ${
               installerFilter === ''
                 ? 'bg-[#10243a] text-white'
                 : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
@@ -1148,7 +1106,7 @@ export function MonthlyInstallerView({
                   setInstallerFilter(isSelected ? '' : chip.name);
                   setPage(1);
                 }}
-                className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors tabular-nums ${
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors tabular-nums ${
                   isSelected
                     ? 'bg-[#2d5c86] text-white'
                     : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
@@ -1161,16 +1119,16 @@ export function MonthlyInstallerView({
         </div>
       )}
 
-      {/* 18-Column Structured Table */}
-      <div className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
-        <div className="px-5 py-4 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2">
+      {/* Structured Deployment Table */}
+      <div className="bg-white border border-zinc-200 rounded-[18px] overflow-hidden">
+        <div className="px-4 py-3 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-[#111111]">
               Installer Name — Terminal &amp; Accessory Deployment Table
             </h2>
-            <p className="text-xs text-[#52525b]">
-              Filter directly on any table column or click a column header to sort. Duplicate TIDs
-              and Serial Numbers are automatically checked.
+            <p className="text-[11px] text-[#52525b]">
+              Filter directly on any column or click a header to sort. Duplicate TIDs and Serial
+              Numbers are checked automatically.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1226,17 +1184,17 @@ export function MonthlyInstallerView({
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               {/* Tier 1: Easy-to-understand Column Group Bar */}
-              <tr className="border-b border-zinc-200 text-[11px] font-semibold tracking-wide uppercase">
+              <tr className="border-b border-zinc-200 text-[10px] font-semibold tracking-wide uppercase">
                 <th
                   colSpan={8}
-                  className="py-2 px-3 bg-zinc-100/80 text-zinc-700 border-r border-zinc-200"
+                  className="py-1.5 px-2.5 bg-zinc-100/80 text-zinc-700 border-r border-zinc-200"
                 >
                   1. Terminal &amp; Merchant Identity
                 </th>
                 {!hideGroup2 && (
                   <th
                     colSpan={4}
-                    className="py-2 px-3 bg-sky-50/80 text-[#2d5c86] border-r border-zinc-200"
+                    className="py-1.5 px-2.5 bg-sky-50/80 text-[#2d5c86] border-r border-zinc-200"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span>2. Accessories &amp; SIM</span>
@@ -1254,7 +1212,7 @@ export function MonthlyInstallerView({
                 )}
                 <th
                   colSpan={5}
-                  className="py-2 px-3 bg-emerald-50/70 text-emerald-800 border-r border-zinc-200"
+                  className="py-1.5 px-2.5 bg-emerald-50/70 text-emerald-800 border-r border-zinc-200"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span>3. Install, Branch &amp; Merchant Status</span>
@@ -1271,10 +1229,12 @@ export function MonthlyInstallerView({
                     )}
                   </div>
                 </th>
-                <th className="py-2 px-3 bg-zinc-50 text-zinc-600 text-right">Actions</th>
+                <th className="sticky right-0 z-10 py-1.5 px-2.5 bg-zinc-50 text-zinc-600 text-right border-l border-zinc-200">
+                  Actions
+                </th>
               </tr>
 
-              {/* Tier 2: Exact 18 Requested Column Names (Sortable) */}
+              {/* Tier 2: Column Names (Sortable) */}
               <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-700 font-semibold">
                 {(
                   [
@@ -1303,7 +1263,7 @@ export function MonthlyInstallerView({
                   return (
                     <th
                       key={col.key}
-                      className={`py-2.5 px-3 whitespace-nowrap ${
+                      className={`py-2 px-2.5 whitespace-nowrap ${
                         col.border ? 'border-r border-zinc-200' : ''
                       }`}
                     >
@@ -1332,32 +1292,34 @@ export function MonthlyInstallerView({
                     </th>
                   );
                 })}
-                <th className="py-2.5 px-3 whitespace-nowrap text-right">Edit</th>
+                <th className="sticky right-0 z-10 py-2 px-2.5 bg-zinc-50 whitespace-nowrap text-right border-l border-zinc-200">
+                  Edit
+                </th>
               </tr>
 
               {/* Tier 3: In-Table Column Filter Row */}
               {showTableFilters && (
                 <tr className="bg-zinc-50/70 border-b border-zinc-200">
-                  <th className="py-1.5 px-2 font-normal">
+                  <th className="py-1 px-1.5 font-normal">
                     <input
                       type="text"
                       value={columnFilters.no}
                       onChange={(e) => updateColumnFilter('no', e.target.value)}
                       placeholder="#"
                       aria-label="Filter No."
-                      className={`w-12 h-7 px-2 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                      className={`w-10 h-6.5 px-1.5 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                         columnFilters.no
                           ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
                           : 'border-zinc-300 bg-white text-zinc-700'
                       }`}
                     />
                   </th>
-                  <th className="py-1.5 px-2 font-normal">
+                  <th className="py-1 px-1.5 font-normal">
                     <select
                       value={columnFilters.types}
                       onChange={(e) => updateColumnFilter('types', e.target.value)}
                       aria-label="Filter TYPES column"
-                      className={`w-full min-w-[115px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                         columnFilters.types
                           ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
                           : 'border-zinc-300 bg-white text-zinc-700'
@@ -1371,68 +1333,68 @@ export function MonthlyInstallerView({
                       ))}
                     </select>
                   </th>
-                  <th className="py-1.5 px-2 font-normal">
+                  <th className="py-1 px-1.5 font-normal">
                     <input
                       type="text"
                       value={columnFilters.serialNumber}
                       onChange={(e) => updateColumnFilter('serialNumber', e.target.value)}
-                      placeholder="Filter S/N..."
+                      placeholder="S/N..."
                       aria-label="Filter Serial Number column"
-                      className={`w-full min-w-[100px] h-7 px-2 rounded-lg border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                      className={`w-full min-w-[85px] h-6.5 px-1.5 rounded-md border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                         columnFilters.serialNumber
                           ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
                           : 'border-zinc-300 bg-white text-zinc-700'
                       }`}
                     />
                   </th>
-                  <th className="py-1.5 px-2 font-normal">
+                  <th className="py-1 px-1.5 font-normal">
                     <input
                       type="text"
                       value={columnFilters.tid}
                       onChange={(e) => updateColumnFilter('tid', e.target.value)}
-                      placeholder="Filter TID..."
+                      placeholder="TID..."
                       aria-label="Filter TID column"
-                      className={`w-full min-w-[85px] h-7 px-2 rounded-lg border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                      className={`w-full min-w-[72px] h-6.5 px-1.5 rounded-md border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                         columnFilters.tid
                           ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
                           : 'border-zinc-300 bg-white text-zinc-700'
                       }`}
                     />
                   </th>
-                  <th className="py-1.5 px-2 font-normal">
+                  <th className="py-1 px-1.5 font-normal">
                     <input
                       type="text"
                       value={columnFilters.mid}
                       onChange={(e) => updateColumnFilter('mid', e.target.value)}
-                      placeholder="Filter MID..."
+                      placeholder="MID..."
                       aria-label="Filter MID column"
-                      className={`w-full min-w-[95px] h-7 px-2 rounded-lg border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                      className={`w-full min-w-[80px] h-6.5 px-1.5 rounded-md border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                         columnFilters.mid
                           ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
                           : 'border-zinc-300 bg-white text-zinc-700'
                       }`}
                     />
                   </th>
-                  <th className="py-1.5 px-2 font-normal">
+                  <th className="py-1 px-1.5 font-normal">
                     <input
                       type="text"
                       value={columnFilters.merchantName}
                       onChange={(e) => updateColumnFilter('merchantName', e.target.value)}
-                      placeholder="Filter Merchant..."
+                      placeholder="Merchant..."
                       aria-label="Filter Merchant Name column"
-                      className={`w-full min-w-[130px] h-7 px-2 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                      className={`w-full min-w-[105px] h-6.5 px-1.5 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                         columnFilters.merchantName
                           ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
                           : 'border-zinc-300 bg-white text-zinc-700'
                       }`}
                     />
                   </th>
-                  <th className="py-1.5 px-2 font-normal">
+                  <th className="py-1 px-1.5 font-normal">
                     <select
                       value={columnFilters.location}
                       onChange={(e) => updateColumnFilter('location', e.target.value)}
                       aria-label="Filter Location column"
-                      className={`w-full min-w-[100px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                      className={`w-full min-w-[85px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                         columnFilters.location
                           ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
                           : 'border-zinc-300 bg-white text-zinc-700'
@@ -1446,14 +1408,14 @@ export function MonthlyInstallerView({
                       ))}
                     </select>
                   </th>
-                  <th className="py-1.5 px-2 font-normal border-r border-zinc-200">
+                  <th className="py-1 px-1.5 font-normal border-r border-zinc-200">
                     <input
                       type="text"
                       value={columnFilters.address}
                       onChange={(e) => updateColumnFilter('address', e.target.value)}
-                      placeholder="Filter Address..."
+                      placeholder="Address..."
                       aria-label="Filter Address column"
-                      className={`w-full min-w-[125px] h-7 px-2 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                      className={`w-full min-w-[100px] h-6.5 px-1.5 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                         columnFilters.address
                           ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
                           : 'border-zinc-300 bg-white text-zinc-700'
@@ -1462,12 +1424,12 @@ export function MonthlyInstallerView({
                   </th>
                   {!hideGroup2 && (
                     <>
-                      <th className="py-1.5 px-2 font-normal">
+                      <th className="py-1 px-1.5 font-normal">
                         <select
                           value={columnFilters.posStand}
                           onChange={(e) => updateColumnFilter('posStand', e.target.value)}
                           aria-label="Filter POS STAND column"
-                          className={`w-full min-w-[78px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                          className={`w-full min-w-[66px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                             columnFilters.posStand
                               ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
                               : 'border-zinc-300 bg-white text-zinc-700'
@@ -1481,26 +1443,26 @@ export function MonthlyInstallerView({
                           ))}
                         </select>
                       </th>
-                      <th className="py-1.5 px-2 font-normal">
+                      <th className="py-1 px-1.5 font-normal">
                         <input
                           type="text"
                           value={columnFilters.posStandInstallDate}
                           onChange={(e) => updateColumnFilter('posStandInstallDate', e.target.value)}
-                          placeholder="YYYY-MM..."
+                          placeholder="YYYY-MM"
                           aria-label="Filter INSTALL DATE (POS STAND) column"
-                          className={`w-full min-w-[95px] h-7 px-2 rounded-lg border text-[11px] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                          className={`w-full min-w-[82px] h-6.5 px-1.5 rounded-md border text-[11px] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                             columnFilters.posStandInstallDate
                               ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
                               : 'border-zinc-300 bg-white text-zinc-700'
                           }`}
                         />
                       </th>
-                      <th className="py-1.5 px-2 font-normal">
+                      <th className="py-1 px-1.5 font-normal">
                         <select
                           value={columnFilters.chargingDock}
                           onChange={(e) => updateColumnFilter('chargingDock', e.target.value)}
                           aria-label="Filter Charging Dock column"
-                          className={`w-full min-w-[78px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                          className={`w-full min-w-[66px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                             columnFilters.chargingDock
                               ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
                               : 'border-zinc-300 bg-white text-zinc-700'
@@ -1514,12 +1476,12 @@ export function MonthlyInstallerView({
                           ))}
                         </select>
                       </th>
-                      <th className="py-1.5 px-2 font-normal border-r border-zinc-200">
+                      <th className="py-1 px-1.5 font-normal border-r border-zinc-200">
                         <select
                           value={columnFilters.simCard}
                           onChange={(e) => updateColumnFilter('simCard', e.target.value)}
                           aria-label="Filter Sim CARD column"
-                          className={`w-full min-w-[85px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                          className={`w-full min-w-[74px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                             columnFilters.simCard
                               ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
                               : 'border-zinc-300 bg-white text-zinc-700'
@@ -1535,7 +1497,7 @@ export function MonthlyInstallerView({
                       </th>
                     </>
                   )}
-                  <th className="py-1.5 px-2 font-normal">
+                  <th className="py-1 px-1.5 font-normal">
                     <select
                       value={merchantStatusFilter}
                       onChange={(e) => {
@@ -1543,7 +1505,7 @@ export function MonthlyInstallerView({
                         setPage(1);
                       }}
                       aria-label="Filter MERCHANT STATUS column"
-                      className={`w-full min-w-[95px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                      className={`w-full min-w-[80px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                         merchantStatusFilter
                           ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
                           : 'border-zinc-300 bg-white text-zinc-700'
@@ -1557,21 +1519,21 @@ export function MonthlyInstallerView({
                       ))}
                     </select>
                   </th>
-                  <th className="py-1.5 px-2 font-normal">
+                  <th className="py-1 px-1.5 font-normal">
                     <input
                       type="text"
                       value={columnFilters.installDate}
                       onChange={(e) => updateColumnFilter('installDate', e.target.value)}
-                      placeholder="YYYY-MM..."
+                      placeholder="YYYY-MM"
                       aria-label="Filter Install date column"
-                      className={`w-full min-w-[92px] h-7 px-2 rounded-lg border text-[11px] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                      className={`w-full min-w-[80px] h-6.5 px-1.5 rounded-md border text-[11px] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                         columnFilters.installDate
                           ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
                           : 'border-zinc-300 bg-white text-zinc-700'
                       }`}
                     />
                   </th>
-                  <th className="py-1.5 px-2 font-normal">
+                  <th className="py-1 px-1.5 font-normal">
                     <select
                       value={installerFilter}
                       onChange={(e) => {
@@ -1579,7 +1541,7 @@ export function MonthlyInstallerView({
                         setPage(1);
                       }}
                       aria-label="Filter Install by column"
-                      className={`w-full min-w-[115px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                         installerFilter
                           ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
                           : 'border-zinc-300 bg-white text-zinc-700'
@@ -1593,26 +1555,26 @@ export function MonthlyInstallerView({
                       ))}
                     </select>
                   </th>
-                  <th className="py-1.5 px-2 font-normal">
+                  <th className="py-1 px-1.5 font-normal">
                     <input
                       type="text"
                       value={columnFilters.branchCode}
                       onChange={(e) => updateColumnFilter('branchCode', e.target.value)}
                       placeholder="Code..."
                       aria-label="Filter Branch Code column"
-                      className={`w-full min-w-[75px] h-7 px-2 rounded-lg border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                      className={`w-full min-w-[62px] h-6.5 px-1.5 rounded-md border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                         columnFilters.branchCode
                           ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
                           : 'border-zinc-300 bg-white text-zinc-700'
                       }`}
                     />
                   </th>
-                  <th className="py-1.5 px-2 font-normal border-r border-zinc-200">
+                  <th className="py-1 px-1.5 font-normal border-r border-zinc-200">
                     <select
                       value={columnFilters.branchName}
                       onChange={(e) => updateColumnFilter('branchName', e.target.value)}
                       aria-label="Filter Branch Name column"
-                      className={`w-full min-w-[120px] h-7 px-1.5 rounded-lg border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                      className={`w-full min-w-[100px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
                         columnFilters.branchName
                           ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
                           : 'border-zinc-300 bg-white text-zinc-700'
@@ -1626,13 +1588,13 @@ export function MonthlyInstallerView({
                       ))}
                     </select>
                   </th>
-                  <th className="py-1.5 px-2 font-normal text-right">
+                  <th className="sticky right-0 z-10 py-1 px-1.5 bg-zinc-50 font-normal text-right border-l border-zinc-200">
                     {activeTableFilterCount > 0 && (
                       <button
                         type="button"
                         onClick={clearTableFilters}
                         title="Clear all table column filters"
-                        className="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-[#2d5c86] hover:bg-sky-50 whitespace-nowrap"
+                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-medium text-[#2d5c86] hover:bg-sky-50 whitespace-nowrap"
                       >
                         <X className="h-3 w-3" />
                         Clear
@@ -1653,17 +1615,17 @@ export function MonthlyInstallerView({
                 return (
                   <tr
                     key={row.id}
-                    className={`transition-colors ${
+                    className={`group transition-colors ${
                       isDuplicate ? 'bg-amber-50/50 hover:bg-amber-50/80' : 'hover:bg-zinc-50/90'
                     }`}
                   >
-                    <td className="py-2.5 px-3 text-zinc-500 tabular-nums whitespace-nowrap">
+                    <td className="py-2 px-2.5 text-zinc-500 tabular-nums whitespace-nowrap">
                       {row.no || rowNumber}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-800 font-medium whitespace-nowrap">
+                    <td className="py-2 px-2.5 text-zinc-800 font-medium whitespace-nowrap">
                       {row.types || '—'}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">
+                    <td className="py-2 px-2.5 font-mono text-zinc-700 whitespace-nowrap">
                       <span>{row.serialNumber || '—'}</span>
                       {dupReasons.includes('Duplicate Serial Number') && (
                         <span className="ml-1.5 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-sans font-semibold">
@@ -1671,7 +1633,7 @@ export function MonthlyInstallerView({
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-zinc-800 whitespace-nowrap">
+                    <td className="py-2 px-2.5 font-mono text-zinc-800 whitespace-nowrap">
                       <span>{row.tid || '—'}</span>
                       {dupReasons.includes('Duplicate TID') && (
                         <span className="ml-1.5 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-sans font-semibold">
@@ -1679,36 +1641,36 @@ export function MonthlyInstallerView({
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-zinc-600 whitespace-nowrap">
+                    <td className="py-2 px-2.5 font-mono text-zinc-600 whitespace-nowrap">
                       {row.mid || '—'}
                     </td>
                     <td
-                      className="py-2.5 px-3 font-semibold text-[#111111] whitespace-nowrap max-w-[200px] truncate"
+                      className="py-2 px-2.5 font-semibold text-[#111111] whitespace-nowrap max-w-[160px] truncate"
                       title={row.merchantName}
                     >
                       {row.merchantName || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">
+                    <td className="py-2 px-2.5 text-zinc-700 whitespace-nowrap">
                       {row.location || '—'}
                     </td>
                     <td
-                      className="py-2.5 px-3 text-zinc-600 whitespace-nowrap max-w-[210px] truncate border-r border-zinc-100"
+                      className="py-2 px-2.5 text-zinc-600 whitespace-nowrap max-w-[165px] truncate border-r border-zinc-100"
                       title={row.address}
                     >
                       {row.address || '—'}
                     </td>
                     {!hideGroup2 && (
                       <>
-                        <td className="py-2.5 px-3 whitespace-nowrap">
+                        <td className="py-2 px-2.5 whitespace-nowrap">
                           <HardwarePill value={row.posStand} />
                         </td>
-                        <td className="py-2.5 px-3 text-zinc-600 tabular-nums whitespace-nowrap">
+                        <td className="py-2 px-2.5 text-zinc-600 tabular-nums whitespace-nowrap">
                           {row.posStandInstallDate || '—'}
                         </td>
-                        <td className="py-2.5 px-3 whitespace-nowrap">
+                        <td className="py-2 px-2.5 whitespace-nowrap">
                           <HardwarePill value={row.chargingDock} />
                         </td>
-                        <td className="py-2.5 px-3 whitespace-nowrap border-r border-zinc-100">
+                        <td className="py-2 px-2.5 whitespace-nowrap border-r border-zinc-100">
                           {row.simCard ? (
                             <span
                               className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border whitespace-nowrap ${
@@ -1725,13 +1687,13 @@ export function MonthlyInstallerView({
                         </td>
                       </>
                     )}
-                    <td className="py-2.5 px-3 whitespace-nowrap">
+                    <td className="py-2 px-2.5 whitespace-nowrap">
                       <StatusPill value={row.merchantStatus} />
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-700 tabular-nums whitespace-nowrap">
+                    <td className="py-2 px-2.5 text-zinc-700 tabular-nums whitespace-nowrap">
                       {row.installDate || '—'}
                     </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
+                    <td className="py-2 px-2.5 whitespace-nowrap">
                       <div className="font-medium text-[#111111]">{row.installBy || '—'}</div>
                       {staffMeta?.staffId && (
                         <div className="text-[10px] font-mono text-zinc-400">
@@ -1739,16 +1701,22 @@ export function MonthlyInstallerView({
                         </div>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">
+                    <td className="py-2 px-2.5 font-mono text-zinc-700 whitespace-nowrap">
                       {row.branchCode || '—'}
                     </td>
                     <td
-                      className="py-2.5 px-3 text-zinc-700 whitespace-nowrap max-w-[180px] truncate border-r border-zinc-100"
+                      className="py-2 px-2.5 text-zinc-700 whitespace-nowrap max-w-[140px] truncate border-r border-zinc-100"
                       title={row.branchName}
                     >
                       {row.branchName || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                    <td
+                      className={`sticky right-0 z-10 py-2 px-2.5 text-right whitespace-nowrap border-l border-zinc-200 transition-colors ${
+                        isDuplicate
+                          ? 'bg-amber-50 group-hover:bg-amber-100/80'
+                          : 'bg-white group-hover:bg-zinc-50'
+                      }`}
+                    >
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
