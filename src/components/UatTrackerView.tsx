@@ -7,9 +7,11 @@ import {
   Check,
   Download,
   Filter,
+  LayoutGrid,
   Pencil,
   Plus,
   Search,
+  Table2,
   X,
 } from 'lucide-react';
 import { AgingStatus, MasterLists, UatTerminal } from '../types/pos';
@@ -187,6 +189,7 @@ export function UatTrackerView({
     direction: 'asc' | 'desc';
   }>({ key: null, direction: 'asc' });
   const [page, setPage] = useState(1);
+  const [mobileView, setMobileView] = useState<'cards' | 'table'>('cards');
 
   const staffLookup = useMemo(() => {
     const map = new Map<string, ParsedInstallByEntry>();
@@ -504,16 +507,16 @@ export function UatTrackerView({
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="bg-white border border-zinc-200 rounded-[20px] p-4 sm:p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="relative flex-1 min-w-[240px] max-w-md">
+      <div className="bg-white border border-zinc-200 rounded-[20px] p-3.5 sm:p-5 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
+          <div className="relative w-full sm:flex-1 sm:min-w-[240px] sm:max-w-md">
             <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search Serial, Terminal Name, Install By, MID, Branch..."
-              className="w-full rounded-full border border-zinc-300 pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              className="w-full min-h-[40px] rounded-full border border-zinc-300 pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
             />
           </div>
 
@@ -529,10 +532,11 @@ export function UatTrackerView({
               title={
                 canExport ? 'Export UAT to CSV' : 'Admin only — operators cannot export data'
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
-              Export CSV
+              <span className="sm:hidden">CSV</span>
+              <span className="hidden sm:inline">Export CSV</span>
             </button>
             <button
               type="button"
@@ -545,10 +549,11 @@ export function UatTrackerView({
               title={
                 canExport ? 'Export UAT to XLSX' : 'Admin only — operators cannot export data'
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
-              Export XLSX
+              <span className="sm:hidden">XLSX</span>
+              <span className="hidden sm:inline">Export XLSX</span>
             </button>
             <button
               type="button"
@@ -562,7 +567,7 @@ export function UatTrackerView({
                   ? 'Issue new UAT terminal'
                   : 'View-only account — cannot edit records'
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
+              className="min-h-[38px] ml-auto sm:ml-0 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
               UAT Terminal
@@ -570,9 +575,9 @@ export function UatTrackerView({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 p-1">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 max-w-full">
+            <div className="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 p-1 max-w-full overflow-x-auto cards-scroller">
               {filterTabs.map((tab) => {
                 const active = quickFilter === tab.id;
                 return (
@@ -580,7 +585,7 @@ export function UatTrackerView({
                     key={tab.id}
                     type="button"
                     onClick={() => onQuickFilterChange(tab.id)}
-                    className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
+                    className={`min-h-[34px] px-3 sm:px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-[#111111] text-white shadow-sm'
                         : 'text-zinc-600 hover:text-[#111111]'
@@ -659,6 +664,36 @@ export function UatTrackerView({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="md:hidden inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 p-0.5"
+              role="group"
+              aria-label="Mobile layout switcher"
+            >
+              <button
+                type="button"
+                onClick={() => setMobileView('cards')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                  mobileView === 'cards'
+                    ? 'bg-[#111111] text-white shadow-sm'
+                    : 'text-zinc-600'
+                }`}
+              >
+                <LayoutGrid className="h-3 w-3" />
+                Cards
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileView('table')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                  mobileView === 'table'
+                    ? 'bg-[#111111] text-white shadow-sm'
+                    : 'text-zinc-600'
+                }`}
+              >
+                <Table2 className="h-3 w-3" />
+                Table
+              </button>
+            </div>
             {activeTableFilterCount > 0 && (
               <button
                 type="button"
@@ -672,7 +707,7 @@ export function UatTrackerView({
             <button
               type="button"
               onClick={() => setShowTableFilters((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+              className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                 showTableFilters
                   ? 'bg-[#10243a] text-white border-[#10243a]'
                   : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
@@ -688,7 +723,141 @@ export function UatTrackerView({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Cards View (< md) */}
+        {mobileView === 'cards' && (
+          <div className="md:hidden divide-y divide-zinc-100">
+            {pageRows.map((row) => {
+              const daysPending = calculateDaysPending(row.installDate, row.returnDate);
+              const agingStatus = getAgingStatus(row);
+              const incomplete = isUatIncomplete(row);
+              const isReturned = agingStatus === 'Returned';
+              const staffEntry = staffLookup.get(row.installBy.trim().toLowerCase());
+              return (
+                <div
+                  key={`card-${row.id}`}
+                  className={`p-4 space-y-2.5 ${incomplete ? 'bg-amber-50/70' : 'bg-white'}`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 text-[11px] font-mono text-zinc-500 tabular-nums">
+                        <span>#{row.no}</span>
+                        <span>&middot;</span>
+                        <span className="text-zinc-800 font-medium">{row.serialNumber}</span>
+                      </div>
+                      <h3 className="text-sm font-semibold text-[#111111] mt-0.5 leading-snug">
+                        {row.terminalName}
+                      </h3>
+                    </div>
+                    <AgingBadge status={agingStatus} />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">System</span>
+                      <span className="font-medium text-zinc-800 truncate block">
+                        {row.systemName || 'Unassigned'}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">POS / Type</span>
+                      <span className="text-zinc-700 truncate block">
+                        {row.posType || row.terminalType || '—'}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">Install Date</span>
+                      <span
+                        className={`tabular-nums block ${
+                          row.installDate ? 'text-zinc-800' : 'text-red-700 font-medium'
+                        }`}
+                      >
+                        {row.installDate || 'Missing'}
+                        {daysPending !== null ? ` (${daysPending}d)` : ''}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">Install By</span>
+                      <span
+                        className={`truncate block ${
+                          row.installBy ? 'text-zinc-800' : 'text-amber-700 font-medium'
+                        }`}
+                      >
+                        {row.installBy || 'Missing'}
+                      </span>
+                    </div>
+                    {(row.branchName || staffEntry?.branchName || row.mid) && (
+                      <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-zinc-500">
+                        {(row.branchName || staffEntry?.branchName) && (
+                          <span>
+                            Branch: {row.branchCode || staffEntry?.branchCode || ''}{' '}
+                            {row.branchName || staffEntry?.branchName}
+                          </span>
+                        )}
+                        {row.mid && <span className="font-mono">MID: {row.mid}</span>}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-2 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] text-zinc-500 truncate max-w-[48%]">
+                      {row.posTestStatus || row.integrationMethod || 'UAT'}
+                    </span>
+                    <div className="flex items-center gap-1.5 ml-auto">
+                      <button
+                        type="button"
+                        disabled={!canEdit}
+                        onClick={() => {
+                          if (!canEdit) return;
+                          onOpenEditModal(row);
+                        }}
+                        className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Edit
+                      </button>
+                      {!isReturned && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={!canEdit}
+                            onClick={() => {
+                              if (!canEdit) return;
+                              onMarkReturned(row);
+                            }}
+                            className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            <Check className="h-3.5 w-3.5" />
+                            Return
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!canEdit}
+                            onClick={() => {
+                              if (!canEdit) return;
+                              onPromoteToLive(row);
+                            }}
+                            className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 border border-[#2d5c86]/25 disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            Promote
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {pageRows.length === 0 && (
+              <div className="py-12 px-4 text-center text-sm text-[#52525b]">
+                No UAT terminals match the current search or filter criteria.
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className={`${mobileView === 'table' ? 'block' : 'hidden md:block'} overflow-x-auto`}>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-700 font-semibold">

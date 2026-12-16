@@ -15,6 +15,7 @@ import { LiveTerminalModal } from './components/LiveTerminalModal';
 import { LiveTerminalsView } from './components/LiveTerminalsView';
 import { MasterListsView } from './components/MasterListsView';
 import { MerchantPinChangeView } from './components/MerchantPinChangeView';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { MonthlyInstallerView } from './components/MonthlyInstallerView';
 import { MonthlyReportView } from './components/MonthlyReportView';
 import { Sidebar } from './components/Sidebar';
@@ -986,14 +987,14 @@ export default function App() {
 
       <div className="flex-1 min-w-0 flex flex-col shell-navy-mesh">
         {/* Top Slate-Navy Announcement Bar */}
-        <div className="text-white px-4 py-1.5 flex items-center justify-center gap-2.5 text-xs font-medium">
-          <span className="bronze-gradient-text text-base sm:text-lg font-extrabold tracking-[-0.04em] shrink-0">
+        <div className="text-white px-3 sm:px-4 py-1.5 flex items-center justify-center gap-2 sm:gap-2.5 text-[11px] sm:text-xs font-medium">
+          <span className="bronze-gradient-text text-sm sm:text-lg font-extrabold tracking-[-0.04em] shrink-0">
             POS Ops
           </span>
-          <span className="text-white/90 truncate">
+          <span className="text-white/90 truncate min-w-0">
             {uatOverdueCount > 0
-              ? `${uatOverdueCount} UAT units pending > 1 year · ${counts.liveTotal.toLocaleString()} live terminals synced`
-              : `${counts.liveTotal.toLocaleString()} live terminals · ${counts.vendorsTotal} integrated partners`}
+              ? `${uatOverdueCount} UAT > 1Y · ${counts.liveTotal.toLocaleString()} live synced`
+              : `${counts.liveTotal.toLocaleString()} live · ${counts.vendorsTotal} partners`}
           </span>
           <button
             type="button"
@@ -1004,21 +1005,21 @@ export default function App() {
             }
             aria-label={uatOverdueCount > 0 ? 'Inspect overdue UAT units' : 'Inspect live terminals'}
             title={uatOverdueCount > 0 ? 'Inspect overdue UAT units' : 'Inspect live terminals'}
-            className="w-6 h-6 rounded-full bg-white/15 text-white hover:bg-white/25 inline-flex items-center justify-center transition-colors shrink-0"
+            className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white/15 text-white hover:bg-white/25 inline-flex items-center justify-center transition-colors shrink-0"
           >
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
         {/* Rounded Workspace Frame */}
-        <div className="flex-1 flex flex-col bg-[#f4f5f7] rounded-t-[24px] overflow-x-clip">
+        <div className="flex-1 flex flex-col bg-[#f4f5f7] rounded-t-[20px] sm:rounded-t-[24px] overflow-x-clip">
           {/* Top Workspace Header */}
-          <header className="sticky top-0 z-20 h-14 bg-white/95 backdrop-blur-md border-b border-zinc-200/80 rounded-t-[24px] px-4 sm:px-5 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
+          <header className="sticky top-0 z-20 h-[52px] sm:h-14 bg-white/95 backdrop-blur-md border-b border-zinc-200/80 rounded-t-[20px] sm:rounded-t-[24px] px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden p-2 rounded-full text-zinc-600 hover:bg-zinc-100"
+                className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100 shrink-0"
                 aria-label="Open navigation menu"
               >
                 <Menu className="h-5 w-5" />
@@ -1036,7 +1037,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {canImportExport && (
                 <input
                   ref={fileInputRef}
@@ -1140,15 +1141,16 @@ export default function App() {
                     'Downloaded full POS_Integration_UAT_Report.xlsx'
                   );
                 }}
+                aria-label="Export Workbook"
                 title={
                   canImportExport
                     ? 'Export full Excel workbook'
                     : 'Admin only — operators cannot export workbook'
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-2.5 md:px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
               >
-                <FileSpreadsheet className="h-3.5 w-3.5" />
-                Export Workbook
+                <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden md:inline">Export Workbook</span>
               </button>
 
               <div className="uiverse-icon-item inline-flex items-center justify-center">
@@ -1170,7 +1172,7 @@ export default function App() {
           </header>
 
           {/* Main Content Viewport */}
-          <main className="flex-1 p-3 sm:p-4 lg:p-5 w-full mx-auto">
+          <main className="flex-1 p-3 pb-20 sm:p-4 sm:pb-20 lg:p-5 lg:pb-5 w-full mx-auto">
             {effectiveSection === 'dashboard' && (
               <DashboardView
                 uatTerminals={workspace.uatTerminals}
@@ -1370,6 +1372,26 @@ export default function App() {
           );
         }}
         onNotify={addToast}
+      />
+
+      <MobileBottomNav
+        activeSection={effectiveSection}
+        uatPendingCount={counts.uatPending}
+        onSelectSection={(sec) => {
+          if (sec === 'users' && !isAdmin) return;
+          setActiveSection(sec);
+          if (sec === 'uat') setUatVendorFilter('');
+          if (sec === 'live') {
+            setLiveVendorFilter('');
+            setLiveMissingCompanyOnly(false);
+            setLiveLocationFilter('');
+            setLivePosTypeFilter('');
+            setLiveYearFilter('');
+            setLiveMonthFilter('');
+            setLiveInstallerFilter('');
+          }
+        }}
+        onOpenMoreMenu={() => setMobileMenuOpen(true)}
       />
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />

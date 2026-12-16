@@ -194,19 +194,19 @@ export function UsersAccessView({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3 pt-1">
+          <div className="relative w-full sm:flex-1 sm:min-w-[220px] sm:max-w-sm">
             <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name or @username..."
-              className="w-full rounded-full border border-zinc-300 pl-10 pr-4 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              className="w-full min-h-[40px] rounded-full border border-zinc-300 pl-10 pr-4 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
             />
           </div>
 
-          <div className="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 p-1">
+          <div className="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 p-1 max-w-full overflow-x-auto cards-scroller">
             {(
               [
                 { id: 'all', label: `All (${counts.total})` },
@@ -221,7 +221,7 @@ export function UsersAccessView({
                   key={tab.id}
                   type="button"
                   onClick={() => setRoleFilter(tab.id)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-[#111111] text-white shadow-sm'
                       : 'text-zinc-600 hover:text-[#111111]'
@@ -235,9 +235,70 @@ export function UsersAccessView({
         </div>
       </div>
 
-      {/* Users Table */}
+      {/* Users Cards (Mobile) & Table (Desktop) */}
       <div className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Cards (< md) */}
+        <div className="md:hidden divide-y divide-zinc-100">
+          {filteredUsers.map((user) => {
+            const isSelf = user.username === currentUser.username;
+            const isUpdating = updatingUsername === user.username;
+            const createdLabel = user.createdAt
+              ? new Date(user.createdAt).toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'short',
+                  day: 'numeric',
+                })
+              : '—';
+            return (
+              <div key={`card-${user.id}`} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-[#111111] truncate">
+                        {user.name}
+                      </span>
+                      {isSelf && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-[#2d5c86] border border-sky-200">
+                          You
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs font-mono text-zinc-500 mt-0.5">@{user.username}</div>
+                  </div>
+                  <RoleBadge role={user.role} />
+                </div>
+                <div className="flex items-center justify-between gap-3 pt-1">
+                  <span className="text-[11px] text-zinc-400 tabular-nums">
+                    Joined {createdLabel}
+                  </span>
+                  <select
+                    value={user.role}
+                    disabled={isSelf || isUpdating}
+                    onChange={(e) => void handleRoleChange(user, e.target.value as AuthRole)}
+                    aria-label={`Role for ${user.username}`}
+                    className="min-h-[36px] rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#2d5c86] disabled:opacity-45 disabled:cursor-not-allowed"
+                  >
+                    <option value="viewer">viewer (Read-Only)</option>
+                    <option value="operator">operator (Edit Only)</option>
+                    <option value="admin">admin (Full Access)</option>
+                  </select>
+                </div>
+              </div>
+            );
+          })}
+          {!loading && filteredUsers.length === 0 && (
+            <div className="py-12 px-4 text-center text-sm text-[#52525b]">
+              No user accounts match the current filter.
+            </div>
+          )}
+          {loading && filteredUsers.length === 0 && (
+            <div className="py-12 px-4 text-center text-sm text-[#52525b]">
+              Loading workspace accounts...
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-700 font-semibold">

@@ -12,6 +12,8 @@
     font-family: var(--font-sans);
     background-color: #10243a;
     color: #0f0f0f;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1,
@@ -180,3 +182,22 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #a1a1aa;
 }
+
+/* Suppress floating hover tooltips on touch screens so taps don't leave stuck pills */
+@media (hover: none) {
+  .uiverse-icon-tooltip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

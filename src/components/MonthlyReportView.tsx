@@ -496,9 +496,9 @@ export function MonthlyReportView({
         </div>
       )}
 
-      {/* Monthly Summary Table */}
+      {/* Monthly Summary Cards (Mobile) & Table (Desktop) */}
       <div className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
-        <div className="px-5 py-4 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2">
+        <div className="px-4 sm:px-5 py-4 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-[#111111]">Monthly POS Summary Table</h2>
             <p className="text-xs text-[#52525b]">
@@ -510,7 +510,88 @@ export function MonthlyReportView({
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Cards (< md) */}
+        <div className="md:hidden divide-y divide-zinc-100">
+          {monthlyRows.map((row) => {
+            const isSelected = activeSelectedMonth === row.monthKey;
+            return (
+              <div
+                key={`card-${row.monthKey}`}
+                onClick={() =>
+                  setSelectedMonthKey((prev) => (prev === row.monthKey ? '' : row.monthKey))
+                }
+                className={`p-4 space-y-2.5 transition-colors ${
+                  isSelected ? 'bg-[#2d5c86]/5' : 'bg-white'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#111111]">{row.monthLabel}</h3>
+                    <p className="text-[11px] text-zinc-500">
+                      {row.topSystemCompany !== '—' ? row.topSystemCompany : row.topPosType} ·{' '}
+                      {row.topLocation}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-lg font-semibold text-[#111111] tabular-nums">
+                      {row.liveTotal.toLocaleString()}
+                    </span>
+                    <span className="block text-[10px] text-zinc-400 uppercase">Live Added</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2 text-center bg-zinc-50 rounded-xl p-2 text-xs tabular-nums">
+                  <div>
+                    <span className="block font-semibold text-emerald-700">
+                      {row.liveActive}
+                    </span>
+                    <span className="text-[10px] text-zinc-500">LIVE</span>
+                  </div>
+                  <div>
+                    <span className="block font-semibold text-amber-700">
+                      {row.livePending}
+                    </span>
+                    <span className="text-[10px] text-zinc-500">PENDING</span>
+                  </div>
+                  <div>
+                    <span className="block font-semibold text-zinc-700">
+                      {row.uatIssued}
+                    </span>
+                    <span className="text-[10px] text-zinc-500">UAT Out</span>
+                  </div>
+                  <div>
+                    <span className="block font-semibold text-zinc-700">
+                      {row.uatReturned}
+                    </span>
+                    <span className="text-[10px] text-zinc-500">UAT Ret</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[11px] text-zinc-500 truncate">Top: {row.topPosType}</span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onViewLiveMonth(row.monthKey);
+                    }}
+                    className="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10"
+                  >
+                    View Live
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+          {monthlyRows.length === 0 && (
+            <div className="py-12 px-4 text-center text-sm text-[#52525b]">
+              No monthly terminal activity found for the selected filter.
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-600 font-semibold">

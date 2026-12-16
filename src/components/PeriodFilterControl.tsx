@@ -49,13 +49,13 @@ export function PeriodFilterControl({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 max-w-full">
       {dateFieldOptions && dateFieldOptions.length > 0 && onDateFieldChange && (
         <select
           value={dateFieldValue}
           onChange={(e) => onDateFieldChange(e.target.value)}
           aria-label="Date field to filter by"
-          className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs bg-white text-zinc-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+          className="min-h-[38px] rounded-full border border-zinc-300 px-3 py-1.5 text-xs bg-white text-zinc-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
         >
           {dateFieldOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -66,7 +66,7 @@ export function PeriodFilterControl({
       )}
 
       <div
-        className="inline-flex items-center p-0.5 bg-zinc-100 rounded-full border border-zinc-200/80"
+        className="inline-flex items-center p-0.5 bg-zinc-100 rounded-full border border-zinc-200/80 max-w-full overflow-x-auto cards-scroller"
         role="group"
         aria-label="Period granularity"
       >
@@ -78,7 +78,7 @@ export function PeriodFilterControl({
               key={m.id}
               type="button"
               onClick={() => handleModeChange(m.id)}
-              className={`px-3 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
+              className={`min-h-[34px] px-3 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                 active
                   ? 'bg-[#111111] text-white shadow-sm'
                   : 'text-zinc-600 hover:text-[#111111]'

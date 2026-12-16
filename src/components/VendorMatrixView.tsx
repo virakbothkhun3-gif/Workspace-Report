@@ -162,16 +162,16 @@ export function VendorMatrixView({
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="bg-white border border-zinc-200 rounded-[20px] p-4 sm:p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="relative flex-1 min-w-[240px] max-w-md">
+      <div className="bg-white border border-zinc-200 rounded-[20px] p-3.5 sm:p-5 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
+          <div className="relative w-full sm:flex-1 sm:min-w-[240px] sm:max-w-md">
             <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search vendor name, contact person, or integration method..."
-              className="w-full rounded-full border border-zinc-300 pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              className="w-full min-h-[40px] rounded-full border border-zinc-300 pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
             />
           </div>
 
@@ -187,15 +187,15 @@ export function VendorMatrixView({
                 ? 'Add new POS vendor'
                 : 'View-only account — cannot edit records'
             }
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
+            className="min-h-[38px] self-end sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Vendor
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-zinc-100 rounded-full">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-1 p-1 bg-zinc-100 rounded-full max-w-full overflow-x-auto cards-scroller">
             {(
               [
                 { id: 'All', count: counts.all },
@@ -210,7 +210,7 @@ export function VendorMatrixView({
                   key={tab.id}
                   type="button"
                   onClick={() => setFilter(tab.id)}
-                  className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
+                  className={`min-h-[34px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-[#111111] text-white shadow-sm'
                       : 'text-zinc-600 hover:text-[#111111]'
@@ -230,7 +230,7 @@ export function VendorMatrixView({
           </div>
 
           <span className="text-xs text-[#52525b]">
-            Click Edit on any row to update missing vendor contacts inline
+            Tap Edit on any vendor to update contact details
           </span>
         </div>
 
@@ -287,9 +287,191 @@ export function VendorMatrixView({
         )}
       </div>
 
-      {/* Vendor Matrix Table */}
+      {/* Vendor Matrix Cards (Mobile) & Table (Desktop) */}
       <div className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Cards (< md) */}
+        <div className="md:hidden divide-y divide-zinc-100">
+          {filtered.map((vendor, index) => {
+            const isEditing = editingId === vendor.id && draft !== null;
+            const missingContact =
+              !vendor.contactPerson?.trim() || !vendor.contactNumber?.trim();
+            const liveCount =
+              terminalCountsByVendor.liveMap.get(vendor.vendorName.toLowerCase()) || 0;
+            const uatCount =
+              terminalCountsByVendor.uatMap.get(vendor.vendorName.toLowerCase()) || 0;
+
+            return (
+              <div
+                key={`card-${vendor.id}`}
+                className={`p-4 space-y-2.5 ${
+                  missingContact && !isEditing ? 'bg-amber-50/60' : 'bg-white'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-mono text-zinc-400">#{index + 1}</span>
+                    <h3 className="text-sm font-semibold text-[#111111]">{vendor.vendorName}</h3>
+                  </div>
+                  <ReadinessTag value={vendor.readinessStatus} />
+                </div>
+
+                {isEditing && draft ? (
+                  <div className="space-y-2 pt-1">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] text-zinc-500 mb-1">QD6 Support</label>
+                        <select
+                          value={draft.qd6Support}
+                          onChange={(e) => setDraft({ ...draft, qd6Support: e.target.value })}
+                          className="w-full rounded-lg border border-zinc-300 px-2.5 py-2 text-xs bg-white"
+                        >
+                          <option value="Working">Working</option>
+                          <option value="Not working">Not working</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-zinc-500 mb-1">Q2Pro Support</label>
+                        <select
+                          value={draft.q2ProSupport}
+                          onChange={(e) => setDraft({ ...draft, q2ProSupport: e.target.value })}
+                          className="w-full rounded-lg border border-zinc-300 px-2.5 py-2 text-xs bg-white"
+                        >
+                          <option value="Working">Working</option>
+                          <option value="Not working">Not working</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-zinc-500 mb-1">Readiness</label>
+                        <select
+                          value={draft.readinessStatus}
+                          onChange={(e) => setDraft({ ...draft, readinessStatus: e.target.value })}
+                          className="w-full rounded-lg border border-zinc-300 px-2.5 py-2 text-xs bg-white"
+                        >
+                          <option value="Ready">Ready</option>
+                          <option value="In Progress">In Progress</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-zinc-500 mb-1">Method</label>
+                        <select
+                          value={draft.integrationMethod}
+                          onChange={(e) => setDraft({ ...draft, integrationMethod: e.target.value })}
+                          className="w-full rounded-lg border border-zinc-300 px-2.5 py-2 text-xs bg-white"
+                        >
+                          {masterLists.integrationMethod.map((m) => (
+                            <option key={m} value={m}>
+                              {m}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    <input
+                      type="text"
+                      value={draft.contactPerson}
+                      onChange={(e) => setDraft({ ...draft, contactPerson: e.target.value })}
+                      placeholder="Contact Person"
+                      className="w-full rounded-lg border border-[#2d5c86] px-3 py-2 text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={draft.contactNumber}
+                      onChange={(e) => setDraft({ ...draft, contactNumber: e.target.value })}
+                      placeholder="Contact Number (+855 ...)"
+                      className="w-full rounded-lg border border-[#2d5c86] px-3 py-2 text-xs font-mono"
+                    />
+                    <input
+                      type="text"
+                      value={draft.terminalSupport}
+                      onChange={(e) => setDraft({ ...draft, terminalSupport: e.target.value })}
+                      placeholder="Terminal Support"
+                      className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-xs"
+                    />
+                    <div className="flex justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingId(null);
+                          setDraft(null);
+                        }}
+                        className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-zinc-100 text-zinc-700 text-xs font-medium"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={saveEdit}
+                        className="min-h-[36px] px-4 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-medium"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="text-[11px] text-zinc-500">QD6:</span>
+                      <SupportTag value={vendor.qd6Support} />
+                      <span className="text-[11px] text-zinc-500">Q2Pro:</span>
+                      <SupportTag value={vendor.q2ProSupport} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                      <div className="min-w-0">
+                        <span className="text-[11px] text-zinc-400 block">Contact Person</span>
+                        <span className="text-zinc-800 truncate block">
+                          {vendor.contactPerson || 'Missing contact'}
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-[11px] text-zinc-400 block">Phone</span>
+                        <span className="font-mono text-zinc-700 truncate block">
+                          {vendor.contactNumber || 'Missing number'}
+                        </span>
+                      </div>
+                      <div className="col-span-2 text-[11px] text-zinc-500 truncate">
+                        {vendor.terminalSupport} · {vendor.integrationMethod}
+                      </div>
+                    </div>
+                    <div className="pt-2 border-t border-zinc-100 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onViewTerminals(vendor.vendorName, 'live')}
+                          className="min-h-[34px] px-3 py-1 rounded-full text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 border border-[#2d5c86]/25 tabular-nums"
+                        >
+                          Live ({liveCount})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onViewTerminals(vendor.vendorName, 'uat')}
+                          className="min-h-[34px] px-3 py-1 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 border border-zinc-200 tabular-nums"
+                        >
+                          UAT ({uatCount})
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={!canEdit}
+                        onClick={() => startEdit(vendor)}
+                        className="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Edit
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            );
+          })}
+          {filtered.length === 0 && (
+            <div className="py-12 px-4 text-center text-sm text-[#52525b]">
+              No vendors match the current search or filter.
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-600 font-semibold">

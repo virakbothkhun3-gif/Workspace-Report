@@ -10,10 +10,12 @@ import {
   Eye,
   EyeOff,
   Filter,
+  LayoutGrid,
   Pencil,
   Plus,
   Search,
   Sparkles,
+  Table2,
   Trash2,
   Upload,
   UserCheck,
@@ -223,6 +225,7 @@ export function MonthlyInstallerView({
   }>({ key: null, direction: 'asc' });
   const [page, setPage] = useState(1);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [mobileView, setMobileView] = useState<'cards' | 'table'>('cards');
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -726,8 +729,8 @@ export function MonthlyInstallerView({
     <div className="space-y-3.5">
       {/* Filter & Actions Bar */}
       <div className="bg-white border border-zinc-200 rounded-[18px] p-3.5 sm:p-4 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="relative flex-1 min-w-[240px] max-w-md">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5">
+          <div className="relative w-full sm:flex-1 sm:min-w-[240px] sm:max-w-md">
             <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -737,11 +740,11 @@ export function MonthlyInstallerView({
                 setPage(1);
               }}
               placeholder="Search Merchant, Serial No., TID, MID, Install by, Branch..."
-              className="w-full rounded-full border border-zinc-300 pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              className="w-full min-h-[40px] rounded-full border border-zinc-300 pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {canImportExport && (
               <input
                 ref={fileInputRef}
@@ -763,10 +766,11 @@ export function MonthlyInstallerView({
                   ? 'Import Installer Sheet (.xlsx, .xls, .csv)'
                   : 'Admin only — operators cannot import or export data'
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
             >
               <Upload className="h-3.5 w-3.5" />
-              Import Sheet
+              <span className="sm:hidden">Import</span>
+              <span className="hidden sm:inline">Import Sheet</span>
             </button>
             <button
               type="button"
@@ -783,10 +787,11 @@ export function MonthlyInstallerView({
                   ? 'Export Installer Name to CSV'
                   : 'Admin only — operators cannot import or export data'
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
             >
               <Download className="h-3.5 w-3.5" />
-              Export CSV
+              <span className="sm:hidden">CSV</span>
+              <span className="hidden sm:inline">Export CSV</span>
             </button>
             <button
               type="button"
@@ -803,10 +808,11 @@ export function MonthlyInstallerView({
                   ? 'Export Installer Name to XLSX'
                   : 'Admin only — operators cannot import or export data'
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
             >
               <Download className="h-3.5 w-3.5" />
-              Export XLSX
+              <span className="sm:hidden">XLSX</span>
+              <span className="hidden sm:inline">Export XLSX</span>
             </button>
             <button
               type="button"
@@ -817,7 +823,7 @@ export function MonthlyInstallerView({
                   ? 'Add Installation record'
                   : 'View-only account — cannot edit records'
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
+              className="min-h-[38px] ml-auto sm:ml-0 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Installation
@@ -825,16 +831,16 @@ export function MonthlyInstallerView({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-w-full">
           {/* Primary MERCHANT STATUS filter (NEW / REPLACE / HOLD) */}
-          <div className="inline-flex items-center rounded-full border border-zinc-300 bg-zinc-50 p-0.5">
+          <div className="inline-flex items-center rounded-full border border-zinc-300 bg-zinc-50 p-0.5 max-w-full overflow-x-auto cards-scroller">
             <button
               type="button"
               onClick={() => {
                 setMerchantStatusFilter('');
                 setPage(1);
               }}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
+              className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 merchantStatusFilter === ''
                   ? 'bg-[#10243a] text-white'
                   : 'text-zinc-700 hover:text-[#111111]'
@@ -848,7 +854,7 @@ export function MonthlyInstallerView({
                 setMerchantStatusFilter((prev) => (prev === 'NEW' ? '' : 'NEW'));
                 setPage(1);
               }}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+              className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
                 merchantStatusFilter === 'NEW'
                   ? 'bg-emerald-600 text-white'
                   : 'text-emerald-800 hover:bg-emerald-100/70'
@@ -862,7 +868,7 @@ export function MonthlyInstallerView({
                 setMerchantStatusFilter((prev) => (prev === 'REPLACE' ? '' : 'REPLACE'));
                 setPage(1);
               }}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+              className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
                 merchantStatusFilter === 'REPLACE'
                   ? 'bg-indigo-600 text-white'
                   : 'text-indigo-800 hover:bg-indigo-100/70'
@@ -876,7 +882,7 @@ export function MonthlyInstallerView({
                 setMerchantStatusFilter((prev) => (prev === 'HOLD' ? '' : 'HOLD'));
                 setPage(1);
               }}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+              className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
                 merchantStatusFilter === 'HOLD'
                   ? 'bg-amber-600 text-white'
                   : 'text-amber-800 hover:bg-amber-100/70'
@@ -1177,6 +1183,36 @@ export function MonthlyInstallerView({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="md:hidden inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 p-0.5"
+              role="group"
+              aria-label="Mobile layout switcher"
+            >
+              <button
+                type="button"
+                onClick={() => setMobileView('cards')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                  mobileView === 'cards'
+                    ? 'bg-[#111111] text-white shadow-sm'
+                    : 'text-zinc-600'
+                }`}
+              >
+                <LayoutGrid className="h-3 w-3" />
+                Cards
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileView('table')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                  mobileView === 'table'
+                    ? 'bg-[#111111] text-white shadow-sm'
+                    : 'text-zinc-600'
+                }`}
+              >
+                <Table2 className="h-3 w-3" />
+                Table
+              </button>
+            </div>
             {activeTableFilterCount > 0 && (
               <button
                 type="button"
@@ -1190,7 +1226,7 @@ export function MonthlyInstallerView({
             <button
               type="button"
               onClick={() => setHideGroup2((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+              className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                 hideGroup2
                   ? 'bg-sky-50 text-[#2d5c86] border-sky-300 hover:bg-sky-100'
                   : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
@@ -1209,7 +1245,7 @@ export function MonthlyInstallerView({
             <button
               type="button"
               onClick={() => setShowTableFilters((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+              className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                 showTableFilters
                   ? 'bg-[#10243a] text-white border-[#10243a]'
                   : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
@@ -1225,7 +1261,129 @@ export function MonthlyInstallerView({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Cards View (< md) */}
+        {mobileView === 'cards' && (
+          <div className="md:hidden divide-y divide-zinc-100">
+            {pageRows.map((row) => {
+              const isDuplicate = duplicateAnalysis.duplicateRowIds.has(row.id);
+              const isDeleting = confirmDeleteId === row.id;
+              const staffMeta = staffLookup.get(row.installBy.trim().toLowerCase());
+              return (
+                <div
+                  key={`card-${row.id}`}
+                  className={`p-4 space-y-2.5 ${isDuplicate ? 'bg-amber-50/70' : 'bg-white'}`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-zinc-500 tabular-nums">
+                        <span>#{row.no}</span>
+                        {row.tid && (
+                          <>
+                            <span>&middot;</span>
+                            <span className="font-semibold text-[#111111]">TID {row.tid}</span>
+                          </>
+                        )}
+                        {row.serialNumber && (
+                          <>
+                            <span>&middot;</span>
+                            <span>{row.serialNumber}</span>
+                          </>
+                        )}
+                      </div>
+                      <h3 className="text-sm font-semibold text-[#111111] mt-0.5 leading-snug">
+                        {row.merchantName}
+                      </h3>
+                    </div>
+                    <StatusPill value={row.merchantStatus} />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">Install By</span>
+                      <span className="font-medium text-zinc-800 truncate block">
+                        {row.installBy || '—'}
+                        {staffMeta?.staffId ? ` (${staffMeta.staffId})` : ''}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">Install Date</span>
+                      <span className="tabular-nums text-zinc-700 block">
+                        {row.installDate || '—'}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">POS / Location</span>
+                      <span className="text-zinc-700 truncate block">
+                        {[row.types, row.location].filter(Boolean).join(' · ') || '—'}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">Branch</span>
+                      <span className="text-zinc-700 truncate block">
+                        {row.branchCode || row.branchName
+                          ? `${row.branchCode ? `${row.branchCode} ` : ''}${row.branchName}`
+                          : '—'}
+                      </span>
+                    </div>
+                    <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-zinc-500">
+                      <span>Stand: {row.posStand || '—'}</span>
+                      <span>Dock: {row.chargingDock || '—'}</span>
+                      <span>SIM: {row.simCard || '—'}</span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-zinc-100 flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-zinc-500">Status: {row.status || 'LIVE'}</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={!canEdit}
+                        onClick={() => openEditModal(row)}
+                        className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Edit
+                      </button>
+                      {isDeleting && canEdit ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onDeleteRecord(row.id);
+                            setConfirmDeleteId(null);
+                          }}
+                          className="min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold bg-red-600 text-white"
+                        >
+                          Confirm
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={!canEdit}
+                          onClick={() => {
+                            if (!canEdit) return;
+                            setConfirmDeleteId(row.id);
+                          }}
+                          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                          aria-label={`Delete ${row.merchantName}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {pageRows.length === 0 && (
+              <div className="py-12 px-4 text-center text-sm text-[#52525b]">
+                No Installer Name records match your current filters.
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className={`${mobileView === 'table' ? 'block' : 'hidden md:block'} overflow-x-auto`}>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               {/* Tier 1: Easy-to-understand Column Group Bar */}
@@ -1854,11 +2012,14 @@ export function MonthlyInstallerView({
         )}
       </div>
 
-      {/* Add / Edit Modal */}
+      {/* Add / Edit Modal (Bottom Sheet on Mobile, Dialog on Desktop) */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-[24px] shadow-2xl border border-zinc-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden my-auto">
-            <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between gap-3">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-xs">
+          <div className="bg-white rounded-t-[24px] sm:rounded-[24px] shadow-2xl border border-zinc-200 w-full max-w-3xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+              <span className="w-10 h-1 rounded-full bg-zinc-300" aria-hidden="true" />
+            </div>
+            <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-zinc-200 flex items-center justify-between gap-3 shrink-0">
               <div>
                 <h2 className="text-base font-semibold text-[#111111]">
                   {editingRecord ? 'Edit Installation Record' : 'Add Installation Record'}
@@ -1871,14 +2032,17 @@ export function MonthlyInstallerView({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-2 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100"
+                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100 shrink-0"
                 aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5 text-xs">
+            <form
+              onSubmit={handleSubmit}
+              className="p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] overflow-y-auto space-y-5 text-xs"
+            >
               {(modalDuplicateConflicts.tidMatch || modalDuplicateConflicts.snMatch) && (
                 <div className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
                   <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />

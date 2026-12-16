@@ -5,9 +5,11 @@ import {
   ArrowUpDown,
   Download,
   Filter,
+  LayoutGrid,
   Pencil,
   Plus,
   Search,
+  Table2,
   X,
 } from 'lucide-react';
 import { findStaffDirectoryEntry } from '../data/staffDirectory';
@@ -176,6 +178,7 @@ export function LiveTerminalsView({
     direction: 'asc' | 'desc';
   }>({ key: null, direction: 'asc' });
   const [page, setPage] = useState(1);
+  const [mobileView, setMobileView] = useState<'cards' | 'table'>('cards');
 
   useEffect(() => {
     setLocationFilter(initialLocationFilter);
@@ -531,15 +534,15 @@ export function LiveTerminalsView({
     <div className="space-y-3">
       {/* Filter & Actions Bar */}
       <div className="bg-white border border-zinc-200 rounded-[18px] p-3.5 sm:p-4 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="relative flex-1 min-w-[240px] max-w-md">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5">
+          <div className="relative w-full sm:flex-1 sm:min-w-[240px] sm:max-w-md">
             <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Fast search by TID, MID, Outlet, System Co., Group..."
-              className="w-full rounded-full border border-zinc-300 pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              className="w-full min-h-[40px] rounded-full border border-zinc-300 pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
             />
           </div>
 
@@ -555,10 +558,11 @@ export function LiveTerminalsView({
               title={
                 canExport ? 'Export Live rows to CSV' : 'Admin only — operators cannot export data'
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
-              Export CSV
+              <span className="sm:hidden">CSV</span>
+              <span className="hidden sm:inline">Export CSV</span>
             </button>
             <button
               type="button"
@@ -573,10 +577,11 @@ export function LiveTerminalsView({
               title={
                 canExport ? 'Export Live rows to XLSX' : 'Admin only — operators cannot export data'
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
-              Export XLSX
+              <span className="sm:hidden">XLSX</span>
+              <span className="hidden sm:inline">Export XLSX</span>
             </button>
             <button
               type="button"
@@ -590,7 +595,7 @@ export function LiveTerminalsView({
                   ? 'Add Live Terminal'
                   : 'View-only account — cannot edit records'
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
+              className="min-h-[38px] ml-auto sm:ml-0 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Live Terminal
@@ -600,12 +605,12 @@ export function LiveTerminalsView({
 
         {/* Status Quick Pills, Secondary Filters & Period Controls */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center rounded-full border border-zinc-300 bg-zinc-50 p-0.5">
+          <div className="flex flex-wrap items-center gap-2 max-w-full">
+            <div className="inline-flex items-center rounded-full border border-zinc-300 bg-zinc-50 p-0.5 max-w-full overflow-x-auto cards-scroller">
               <button
                 type="button"
                 onClick={() => setStatusFilter('')}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   statusFilter === ''
                     ? 'bg-[#10243a] text-white'
                     : 'text-zinc-700 hover:text-[#111111]'
@@ -618,7 +623,7 @@ export function LiveTerminalsView({
                 onClick={() =>
                   setStatusFilter((prev) => (prev.toUpperCase() === 'LIVE' ? '' : 'LIVE'))
                 }
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+                className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
                   statusFilter.toUpperCase() === 'LIVE'
                     ? 'bg-emerald-600 text-white'
                     : 'text-emerald-800 hover:bg-emerald-100/70'
@@ -631,7 +636,7 @@ export function LiveTerminalsView({
                 onClick={() =>
                   setStatusFilter((prev) => (prev.toUpperCase() === 'PENDING' ? '' : 'PENDING'))
                 }
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+                className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
                   statusFilter.toUpperCase() === 'PENDING'
                     ? 'bg-amber-600 text-white'
                     : 'text-amber-800 hover:bg-amber-100/70'
@@ -644,7 +649,7 @@ export function LiveTerminalsView({
                 onClick={() =>
                   setStatusFilter((prev) => (prev.toUpperCase() === 'INACTIVE' ? '' : 'INACTIVE'))
                 }
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+                className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
                   statusFilter.toUpperCase() === 'INACTIVE'
                     ? 'bg-red-600 text-white'
                     : 'text-red-800 hover:bg-red-100/70'
@@ -738,6 +743,36 @@ export function LiveTerminalsView({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="md:hidden inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 p-0.5"
+              role="group"
+              aria-label="Mobile layout switcher"
+            >
+              <button
+                type="button"
+                onClick={() => setMobileView('cards')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                  mobileView === 'cards'
+                    ? 'bg-[#111111] text-white shadow-sm'
+                    : 'text-zinc-600'
+                }`}
+              >
+                <LayoutGrid className="h-3 w-3" />
+                Cards
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileView('table')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                  mobileView === 'table'
+                    ? 'bg-[#111111] text-white shadow-sm'
+                    : 'text-zinc-600'
+                }`}
+              >
+                <Table2 className="h-3 w-3" />
+                Table
+              </button>
+            </div>
             {activeTableFilterCount > 0 && (
               <button
                 type="button"
@@ -751,7 +786,7 @@ export function LiveTerminalsView({
             <button
               type="button"
               onClick={() => setShowTableFilters((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+              className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                 showTableFilters
                   ? 'bg-[#10243a] text-white border-[#10243a]'
                   : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
@@ -767,7 +802,100 @@ export function LiveTerminalsView({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View (< md) */}
+        {mobileView === 'cards' && (
+          <div className="md:hidden divide-y divide-zinc-100">
+            {pageRows.map((row) => {
+              const missingSystem = !row.systemCompany?.trim();
+              const displayMonth = normalizeLiveMonthLabel(row.month, row.integratedDate);
+              return (
+                <div
+                  key={`card-${row.id}`}
+                  className={`p-4 space-y-2.5 ${missingSystem ? 'bg-amber-50/60' : 'bg-white'}`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-zinc-500 tabular-nums">
+                        <span>#{row.no}</span>
+                        <span>&middot;</span>
+                        <span className="font-semibold text-[#111111]">TID {row.tid}</span>
+                        {displayMonth && (
+                          <>
+                            <span>&middot;</span>
+                            <span className="font-sans">{displayMonth}</span>
+                          </>
+                        )}
+                      </div>
+                      <h3 className="text-sm font-semibold text-[#111111] mt-0.5 leading-snug">
+                        {row.outletName}
+                      </h3>
+                    </div>
+                    <LiveStatusBadge status={row.status} />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">System Company</span>
+                      <span
+                        className={`truncate block ${
+                          row.systemCompany ? 'font-medium text-zinc-800' : 'text-amber-800 font-medium'
+                        }`}
+                      >
+                        {row.systemCompany || 'Missing System Co.'}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">POS Type</span>
+                      <span className="text-zinc-700 truncate block">{row.posType || '—'}</span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">Location</span>
+                      <span className="text-zinc-700 truncate block">{row.location || '—'}</span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">Integrated Date</span>
+                      <span className="tabular-nums text-zinc-700 block">
+                        {row.integratedDate || '—'}
+                      </span>
+                    </div>
+                    {(row.mid || row.groupTelegram) && (
+                      <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-zinc-500">
+                        {row.mid && <span className="font-mono">MID: {row.mid}</span>}
+                        {row.groupTelegram && <span className="truncate">TG: {row.groupTelegram}</span>}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-2 border-t border-zinc-100 flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-zinc-500 truncate">
+                      {[row.serviceType, row.merchantType].filter(Boolean).join(' · ') || 'Live POS'}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={!canEdit}
+                      onClick={() => {
+                        if (!canEdit) return;
+                        onOpenEditModal(row);
+                      }}
+                      className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      Edit
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+
+            {pageRows.length === 0 && (
+              <div className="py-10 px-4 text-center text-sm text-[#52525b]">
+                No Live terminals match your search or filter criteria.
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className={`${mobileView === 'table' ? 'block' : 'hidden md:block'} overflow-x-auto`}>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-700 font-semibold">

@@ -4,9 +4,11 @@ import {
   Clock,
   Download,
   KeyRound,
+  LayoutGrid,
   Pencil,
   Plus,
   Search,
+  Table2,
   Trash2,
   X,
 } from 'lucide-react';
@@ -134,6 +136,7 @@ export function MerchantPinChangeView({
   const [statusFilter, setStatusFilter] = useState('');
   const [actionFilter, setActionFilter] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [mobileView, setMobileView] = useState<'cards' | 'table'>('cards');
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -328,16 +331,16 @@ export function MerchantPinChangeView({
   return (
     <div className="space-y-5">
       {/* Filter, Export & Add Bar */}
-      <div className="bg-white border border-zinc-200 rounded-[20px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-          <div className="relative flex-1 min-w-[200px] max-w-xs">
+      <div className="bg-white border border-zinc-200 rounded-[20px] p-3.5 sm:p-5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2 w-full lg:flex-1 lg:min-w-[260px]">
+          <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-xs">
             <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search outlet, MID, TID, installer..."
-              className="w-full rounded-full border border-zinc-300 pl-9 pr-3.5 py-1.5 text-xs bg-white text-[#111111] placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              className="w-full min-h-[40px] rounded-full border border-zinc-300 pl-9 pr-3.5 py-1.5 text-xs bg-white text-[#111111] placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
             />
           </div>
 
@@ -511,11 +514,11 @@ export function MerchantPinChangeView({
         </div>
       </div>
 
-      {/* Merchant PIN Change Table */}
+      {/* Merchant PIN Change Cards (Mobile) & Table (Desktop) */}
       <div className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
-        <div className="px-5 py-4 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2">
+        <div className="px-4 sm:px-5 py-4 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-[#2d5c86]" />
+            <KeyRound className="h-4 w-4 text-[#2d5c86] shrink-0" />
             <div>
               <h2 className="text-sm font-semibold text-[#111111]">
                 Monthly Merchant Change PIN Log
@@ -525,12 +528,160 @@ export function MerchantPinChangeView({
               </p>
             </div>
           </div>
-          <span className="text-xs text-zinc-500 tabular-nums">
-            {filteredRecords.length} record{filteredRecords.length === 1 ? '' : 's'}
-          </span>
+          <div className="flex items-center gap-2">
+            <div
+              className="md:hidden inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 p-0.5"
+              role="group"
+              aria-label="Mobile layout switcher"
+            >
+              <button
+                type="button"
+                onClick={() => setMobileView('cards')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                  mobileView === 'cards'
+                    ? 'bg-[#111111] text-white shadow-sm'
+                    : 'text-zinc-600'
+                }`}
+              >
+                <LayoutGrid className="h-3 w-3" />
+                Cards
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileView('table')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                  mobileView === 'table'
+                    ? 'bg-[#111111] text-white shadow-sm'
+                    : 'text-zinc-600'
+                }`}
+              >
+                <Table2 className="h-3 w-3" />
+                Table
+              </button>
+            </div>
+            <span className="text-xs text-zinc-500 tabular-nums">
+              {filteredRecords.length} record{filteredRecords.length === 1 ? '' : 's'}
+            </span>
+          </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Cards (< md) */}
+        {mobileView === 'cards' && (
+          <div className="md:hidden divide-y divide-zinc-100">
+            {filteredRecords.map((r) => {
+              const branchLabel =
+                r.branchCode && r.branchName
+                  ? `${r.branchCode} — ${r.branchName}`
+                  : r.branchCode || r.branchName || '—';
+              const isDeleting = confirmDeleteId === r.id;
+              return (
+                <div key={`card-${r.id}`} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-mono text-zinc-500 tabular-nums">
+                        {normalizeLiveMonthLabel(r.month, r.changeDate) || '—'} &middot; {r.changeDate}
+                      </div>
+                      <h3 className="text-sm font-semibold text-[#111111] mt-0.5 leading-snug">
+                        {r.outletName}
+                      </h3>
+                    </div>
+                    <PinStatusBadge status={r.status} />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">PIN Action</span>
+                      <span className="font-medium text-zinc-800 truncate block">{r.pinAction}</span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">Handled By</span>
+                      <span className="text-zinc-700 truncate block">{r.handledBy || '—'}</span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">TID / MID</span>
+                      <span className="font-mono text-zinc-700 truncate block">
+                        {r.tid || '—'}
+                        {r.mid ? ` · ${r.mid}` : ''}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">Branch</span>
+                      <span className="text-zinc-700 truncate block">{branchLabel}</span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-zinc-100 flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-zinc-500 truncate">
+                      {r.remark || r.posType || 'PIN audit log'}
+                    </span>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        disabled={!canEdit}
+                        onClick={() => {
+                          if (!canEdit) return;
+                          onToggleStatus(r);
+                        }}
+                        className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-600 bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-40"
+                        aria-label={`Cycle status for ${r.outletName}`}
+                      >
+                        {r.status.toLowerCase() === 'pending' ? (
+                          <Clock className="h-4 w-4" />
+                        ) : (
+                          <CheckCircle2 className="h-4 w-4" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!canEdit}
+                        onClick={() => openEditModal(r)}
+                        className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 disabled:opacity-40"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Edit
+                      </button>
+                      {isDeleting && canEdit ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onDeleteRecord(r.id);
+                            setConfirmDeleteId(null);
+                          }}
+                          className="min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold bg-red-600 text-white"
+                        >
+                          Confirm
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={!canEdit}
+                          onClick={() => {
+                            if (!canEdit) return;
+                            setConfirmDeleteId(r.id);
+                          }}
+                          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-40"
+                          aria-label={`Delete ${r.outletName}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {filteredRecords.length === 0 && (
+              <div className="py-12 px-4 text-center text-sm text-[#52525b]">
+                {records.length === 0
+                  ? 'No Merchant PIN change requests logged yet. Tap "Log PIN Change" to record the first request.'
+                  : 'No PIN change records match the current filters.'}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className={`${mobileView === 'table' ? 'block' : 'hidden md:block'} overflow-x-auto`}>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-600 font-semibold">
@@ -672,11 +823,14 @@ export function MerchantPinChangeView({
         </div>
       </div>
 
-      {/* Add / Edit Modal */}
+      {/* Add / Edit Modal (Bottom Sheet on Mobile, Dialog on Desktop) */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-[24px] shadow-2xl border border-zinc-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-            <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between gap-3">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white rounded-t-[24px] sm:rounded-[24px] shadow-2xl border border-zinc-200 w-full max-w-2xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+              <span className="w-10 h-1 rounded-full bg-zinc-300" aria-hidden="true" />
+            </div>
+            <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-zinc-200 flex items-center justify-between gap-3 shrink-0">
               <div>
                 <h2 className="text-base font-semibold text-[#111111]">
                   {editingRecord ? 'Edit Merchant PIN Change' : 'Log Merchant PIN Change'}
@@ -688,14 +842,17 @@ export function MerchantPinChangeView({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-2 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100"
+                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100 shrink-0"
                 aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 text-xs">
+            <form
+              onSubmit={handleSubmit}
+              className="p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] overflow-y-auto space-y-4 text-xs"
+            >
               {!editingRecord && liveTerminals.length > 0 && (
                 <div className="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200">
                   <label className="block font-semibold text-zinc-700 mb-1.5">

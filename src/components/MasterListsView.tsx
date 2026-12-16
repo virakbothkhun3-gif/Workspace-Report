@@ -261,51 +261,53 @@ export function MasterListsView({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      {/* Left List Categories */}
-      <div className="lg:col-span-4 bg-white border border-zinc-200 rounded-[20px] p-4 h-fit space-y-1">
-        <div className="px-3 py-2 text-xs font-semibold text-zinc-500">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
+      {/* Left List Categories (horizontal pill strip on < lg, vertical list on desktop) */}
+      <div className="lg:col-span-4 bg-white border border-zinc-200 rounded-[20px] p-3 lg:p-4 h-fit">
+        <div className="px-2 pb-2 text-xs font-semibold text-zinc-500">
           Dropdown Categories
         </div>
-        {LIST_DEFINITIONS.map((def) => {
-          const active = def.key === activeKey;
-          return (
-            <button
-              key={def.key}
-              type="button"
-              onClick={() => {
-                setActiveKey(def.key);
-                setEditingIndex(null);
-                setListSearch('');
-                setNewItem('');
-                setNewStaffId('');
-                setNewStaffName('');
-                setNewBranchCode('');
-                setNewBranchName('');
-                if (def.key !== 'installBy') setImportOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-sm font-medium transition-colors text-left ${
-                active
-                  ? 'bg-[#111111] text-white'
-                  : 'text-zinc-700 hover:bg-zinc-100'
-              }`}
-            >
-              <span>{def.label}</span>
-              <span
-                className={`text-xs tabular-nums ${
-                  active ? 'text-zinc-300' : 'text-zinc-500'
+        <div className="flex lg:flex-col gap-1.5 overflow-x-auto cards-scroller lg:overflow-visible pb-0.5 lg:pb-0">
+          {LIST_DEFINITIONS.map((def) => {
+            const active = def.key === activeKey;
+            return (
+              <button
+                key={def.key}
+                type="button"
+                onClick={() => {
+                  setActiveKey(def.key);
+                  setEditingIndex(null);
+                  setListSearch('');
+                  setNewItem('');
+                  setNewStaffId('');
+                  setNewStaffName('');
+                  setNewBranchCode('');
+                  setNewBranchName('');
+                  if (def.key !== 'installBy') setImportOpen(false);
+                }}
+                className={`shrink-0 lg:w-full flex items-center justify-between gap-2 px-3.5 lg:px-4 py-2 lg:py-2.5 min-h-[38px] rounded-full text-xs lg:text-sm font-medium transition-colors text-left whitespace-nowrap ${
+                  active
+                    ? 'bg-[#111111] text-white'
+                    : 'bg-zinc-100/80 lg:bg-transparent text-zinc-700 hover:bg-zinc-100'
                 }`}
               >
-                {(masterLists[def.key] ?? []).length}
-              </span>
-            </button>
-          );
-        })}
+                <span>{def.label}</span>
+                <span
+                  className={`text-xs tabular-nums ${
+                    active ? 'text-zinc-300' : 'text-zinc-500'
+                  }`}
+                >
+                  {(masterLists[def.key] ?? []).length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Right Selected List Editor */}
       <div className="lg:col-span-8 bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
-        <div className="px-6 py-4 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-4 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-[#111111]">{activeDef.label}</h2>
             <p className="text-xs text-[#52525b] mt-0.5">{activeDef.description}</p>
@@ -528,15 +530,15 @@ export function MasterListsView({
 
         {/* Search bar for long lists */}
         {currentItems.length > 15 && (
-          <div className="px-6 py-2.5 border-b border-zinc-100 bg-white flex items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-sm">
+          <div className="px-4 sm:px-6 py-2.5 border-b border-zinc-100 bg-white flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <div className="relative flex-1 min-w-[200px] sm:max-w-sm">
               <Search className="h-3.5 w-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={listSearch}
                 onChange={(e) => setListSearch(e.target.value)}
                 placeholder="Filter by Staff ID, Name, BRANCH CODE, BRANCHES NAME..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-full border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full pl-8 pr-3 py-2 text-xs rounded-full border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
               />
             </div>
             <span className="text-xs text-[#52525b] tabular-nums">
@@ -546,7 +548,122 @@ export function MasterListsView({
         )}
 
         {isInstallByTab ? (
-          <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
+          <>
+            {/* Mobile Card List for Install By staff */}
+            <div className="md:hidden divide-y divide-zinc-100 max-h-[540px] overflow-y-auto">
+              {filteredItemsWithIndex.map(({ item, idx }) => {
+                const isEditing = editingIndex === idx;
+                const parsedStaff = parseInstallByEntry(item);
+                return (
+                  <div key={`${activeKey}-mob-${idx}-${item}`} className="p-3.5 space-y-2">
+                    {isEditing ? (
+                      <div className="space-y-2">
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={editStaffId}
+                            onChange={(e) => setEditStaffId(e.target.value)}
+                            placeholder="Staff ID"
+                            className="rounded-lg border border-[#2d5c86] px-2.5 py-2 text-xs font-mono"
+                          />
+                          <input
+                            type="text"
+                            value={editBranchCode}
+                            onChange={(e) => setEditBranchCode(e.target.value)}
+                            placeholder="BRANCH CODE"
+                            className="rounded-lg border border-[#2d5c86] px-2.5 py-2 text-xs font-mono"
+                          />
+                        </div>
+                        <input
+                          type="text"
+                          value={editStaffName}
+                          onChange={(e) => setEditStaffName(e.target.value)}
+                          placeholder="Name"
+                          className="w-full rounded-lg border border-[#2d5c86] px-2.5 py-2 text-xs"
+                          autoFocus
+                        />
+                        <input
+                          type="text"
+                          value={editBranchName}
+                          onChange={(e) => setEditBranchName(e.target.value)}
+                          placeholder="BRANCHES NAME"
+                          className="w-full rounded-lg border border-[#2d5c86] px-2.5 py-2 text-xs"
+                        />
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleSaveEdit(idx)}
+                            className="min-h-[36px] px-3 rounded-full bg-emerald-600 text-white text-xs font-medium inline-flex items-center gap-1"
+                          >
+                            <Check className="h-3.5 w-3.5" /> Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingIndex(null)}
+                            className="min-h-[36px] px-3 rounded-full bg-zinc-100 text-zinc-700 text-xs font-medium inline-flex items-center gap-1"
+                          >
+                            <X className="h-3.5 w-3.5" /> Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium text-[#111111]">
+                            <span className="text-xs text-zinc-400 tabular-nums mr-1.5">
+                              {idx + 1}.
+                            </span>
+                            {parsedStaff.name}
+                          </div>
+                          <div className="mt-0.5 text-xs text-zinc-500 flex flex-wrap gap-x-2 gap-y-0.5">
+                            {parsedStaff.staffId && (
+                              <span className="font-mono text-zinc-700">
+                                ID: {parsedStaff.staffId}
+                              </span>
+                            )}
+                            {(parsedStaff.branchCode || parsedStaff.branchName) && (
+                              <span>
+                                Branch: {parsedStaff.branchCode ? `${parsedStaff.branchCode} · ` : ''}
+                                {parsedStaff.branchName}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            disabled={!canEdit}
+                            onClick={() => {
+                              if (!canEdit) return;
+                              setEditingIndex(idx);
+                              setEditStaffId(parsedStaff.staffId);
+                              setEditStaffName(parsedStaff.name);
+                              setEditBranchCode(parsedStaff.branchCode);
+                              setEditBranchName(parsedStaff.branchName);
+                            }}
+                            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 disabled:opacity-40"
+                            aria-label={`Edit ${parsedStaff.name}`}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!canEdit}
+                            onClick={() => handleRemove(idx)}
+                            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 hover:text-red-700 hover:bg-red-50 disabled:opacity-40"
+                            aria-label={`Remove ${parsedStaff.name}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto max-h-[600px] overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="sticky top-0 bg-zinc-50 border-b border-zinc-200 text-zinc-600 font-semibold z-10">
                 <tr>
@@ -689,6 +806,7 @@ export function MasterListsView({
               </tbody>
             </table>
           </div>
+          </>
         ) : (
           <div className="divide-y divide-zinc-100 max-h-[600px] overflow-y-auto">
             {filteredItemsWithIndex.map(({ item, idx }) => {
@@ -696,7 +814,7 @@ export function MasterListsView({
               return (
                 <div
                   key={`${activeKey}-${idx}-${item}`}
-                  className="px-6 py-2.5 flex items-center justify-between gap-3 hover:bg-zinc-50 transition-colors"
+                  className="px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 hover:bg-zinc-50 transition-colors"
                 >
                   {isEditing ? (
                     <div className="flex-1 flex flex-wrap items-center gap-2">
@@ -710,7 +828,7 @@ export function MasterListsView({
                       <button
                         type="button"
                         onClick={() => handleSaveEdit(idx)}
-                        className="p-1.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
+                        className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
                         aria-label="Save item"
                       >
                         <Check className="h-3.5 w-3.5" />
@@ -718,7 +836,7 @@ export function MasterListsView({
                       <button
                         type="button"
                         onClick={() => setEditingIndex(null)}
-                        className="p-1.5 rounded-full bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                        className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
                         aria-label="Cancel edit"
                       >
                         <X className="h-3.5 w-3.5" />
@@ -743,7 +861,7 @@ export function MasterListsView({
                             setEditingIndex(idx);
                             setEditingValue(item);
                           }}
-                          className="p-1.5 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                           title={
                             canEdit
                               ? 'Edit item'
@@ -757,7 +875,7 @@ export function MasterListsView({
                           type="button"
                           disabled={!canEdit}
                           onClick={() => handleRemove(idx)}
-                          className="p-1.5 rounded-full text-zinc-500 hover:text-red-700 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 hover:text-red-700 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                           title={
                             canEdit
                               ? 'Remove item'

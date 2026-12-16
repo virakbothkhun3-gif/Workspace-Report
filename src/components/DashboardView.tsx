@@ -230,29 +230,29 @@ export function DashboardView({
       {/* Atmospheric Mesh Hero Section + Metric Cards */}
       <section
         aria-label="Operations overview and key metrics"
-        className="hero-mesh rounded-[24px] p-5 sm:p-7 text-white shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+        className="hero-mesh rounded-[20px] sm:rounded-[24px] p-4 sm:p-7 text-white shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
       >
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-7">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-5 sm:mb-7">
           <div className="max-w-xl">
-            <h1 className="text-3xl sm:text-[38px] font-normal leading-[1.15] tracking-[-0.03em] text-white">
+            <h1 className="text-2xl sm:text-[38px] font-normal leading-[1.15] tracking-[-0.03em] text-white text-balance">
               POS Integration &amp; UAT Command
             </h1>
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-white/90 max-w-md">
+            <p className="mt-2.5 sm:mt-3 text-sm sm:text-base leading-relaxed text-white/90 max-w-md">
               Track hardware deployments, aging test units, branch assignments, and partner
               integrations across every merchant outlet.
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => onNavigate('uat', { uatFilter: 'All' })}
-                className="px-5 py-2.5 rounded-full bg-white text-[#111111] text-xs sm:text-sm font-medium hover:bg-zinc-100 transition-colors"
+                className="min-h-[40px] px-5 py-2.5 rounded-full bg-white text-[#111111] text-xs sm:text-sm font-medium hover:bg-zinc-100 transition-colors"
               >
                 Open UAT
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('live')}
-                className="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-medium transition-colors"
+                className="min-h-[40px] px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-medium transition-colors"
               >
                 Inspect Live Terminals
               </button>
@@ -260,7 +260,7 @@ export function DashboardView({
           </div>
 
           {/* Period Scope Control floating pill card */}
-          <div className="bg-white/95 backdrop-blur-sm text-zinc-900 rounded-[20px] px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,0.08)] flex flex-col gap-2 lg:items-end">
+          <div className="bg-white/95 backdrop-blur-sm text-zinc-900 rounded-[18px] sm:rounded-[20px] px-3.5 sm:px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,0.08)] flex flex-col gap-2 lg:items-end max-w-full overflow-hidden">
             <div className="text-xs text-zinc-600 flex flex-wrap items-center gap-1.5">
               <span className="font-semibold text-[#111111]">Period Scope:</span>
               <span className="font-medium text-[#2d5c86]">{activePeriodLabel}</span>
@@ -297,12 +297,12 @@ export function DashboardView({
                 key={card.label}
                 type="button"
                 onClick={card.onClick}
-                className="flex-[0_0_76%] sm:flex-[0_0_46%] md:flex-initial min-h-[154px] text-left bg-white text-[#0f0f0f] rounded-[20px] p-5 flex flex-col justify-between shadow-[0_8px_24px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="flex-[0_0_68%] sm:flex-[0_0_44%] md:flex-initial min-h-[136px] sm:min-h-[154px] text-left bg-white text-[#0f0f0f] rounded-[18px] sm:rounded-[20px] p-4 sm:p-5 flex flex-col justify-between shadow-[0_8px_24px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
-                <div className={`text-[34px] leading-none font-normal tracking-[-0.03em] tabular-nums ${valueColor}`}>
+                <div className={`text-[30px] sm:text-[34px] leading-none font-normal tracking-[-0.03em] tabular-nums ${valueColor}`}>
                   {card.value.toLocaleString()}
                 </div>
-                <div className="pt-4">
+                <div className="pt-3 sm:pt-4">
                   <div className="text-sm font-medium text-[#111111] truncate">{card.label}</div>
                   <div className="mt-0.5 text-xs text-[#52525b] truncate">{card.sub}</div>
                 </div>
@@ -315,8 +315,8 @@ export function DashboardView({
       {/* Middle Interactive Charts Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {/* Yearly Integrations Trend (2017–2026) */}
-        <section className="xl:col-span-7 bg-white border border-zinc-200 rounded-[20px] p-5 sm:p-6 flex flex-col justify-between">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+        <section className="xl:col-span-7 bg-white border border-zinc-200 rounded-[20px] p-4 sm:p-6 flex flex-col justify-between">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4 sm:mb-5">
             <div>
               <h2 className="text-base font-semibold text-[#111111]">
                 Yearly Live Integrations (2017–2026)
@@ -326,7 +326,7 @@ export function DashboardView({
                 <span className="font-medium text-[#111111] tabular-nums">
                   {metrics.allLiveTotal.toLocaleString()}
                 </span>{' '}
-                records &middot; Click any year to filter Live Terminals
+                records &middot; Tap any year to filter
               </p>
             </div>
             <div className="text-xs text-[#52525b] tabular-nums">
@@ -337,7 +337,7 @@ export function DashboardView({
             </div>
           </div>
 
-          <div className="h-56 flex items-end gap-2 sm:gap-3 pt-6 pb-1 border-b border-zinc-100">
+          <div className="h-48 sm:h-56 flex items-end gap-1.5 sm:gap-3 pt-5 sm:pt-6 pb-1 border-b border-zinc-100">
             {metrics.yearCounts.map((item) => {
               const heightPct = Math.max(6, Math.round((item.count / maxYearCount) * 100));
               const isHighlighted = item.year === activeYearHighlight;
@@ -347,13 +347,13 @@ export function DashboardView({
                   key={item.year}
                   type="button"
                   onClick={() => onNavigate('live', { liveYear: String(item.year) })}
-                  className="flex-1 flex flex-col items-center justify-end h-full group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86] rounded"
+                  className="flex-1 min-w-0 flex flex-col items-center justify-end h-full group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86] rounded"
                   onMouseEnter={() => setHoveredYear(item.year)}
                   onMouseLeave={() => setHoveredYear(null)}
                   title={`View ${item.year} Live Terminals (${item.count.toLocaleString()})`}
                 >
                   <div
-                    className={`text-[11px] font-medium tabular-nums mb-1.5 transition-colors ${
+                    className={`text-[10px] sm:text-[11px] font-medium tabular-nums mb-1 sm:mb-1.5 transition-colors ${
                       isHighlighted || isHovered
                         ? 'text-[#2d5c86] font-semibold'
                         : 'text-zinc-500'
@@ -375,17 +375,18 @@ export function DashboardView({
               );
             })}
           </div>
-          <div className="flex items-center gap-2 sm:gap-3 pt-2">
+          <div className="flex items-center gap-1.5 sm:gap-3 pt-2">
             {metrics.yearCounts.map((item) => (
               <div
                 key={item.year}
-                className={`flex-1 text-center text-xs tabular-nums ${
+                className={`flex-1 min-w-0 text-center text-[11px] sm:text-xs tabular-nums ${
                   item.year === activeYearHighlight
                     ? 'font-semibold text-[#2d5c86]'
                     : 'text-zinc-500'
                 }`}
               >
-                {item.year}
+                <span className="sm:hidden">&apos;{String(item.year).slice(2)}</span>
+                <span className="hidden sm:inline">{item.year}</span>
               </div>
             ))}
           </div>
@@ -489,7 +490,7 @@ export function DashboardView({
 
       {/* Needs Action Today Panel */}
       <section className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-4 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-[#111111]">Needs Action Today</h2>
             <p className="text-xs text-[#52525b] mt-0.5">
@@ -497,11 +498,11 @@ export function DashboardView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-zinc-100 rounded-full">
+          <div className="flex items-center gap-1 p-1 bg-zinc-100 rounded-full max-w-full overflow-x-auto cards-scroller flex-nowrap">
             <button
               type="button"
               onClick={() => setActionTab('gt1y')}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
+              className={`min-h-[34px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                 actionTab === 'gt1y'
                   ? 'bg-[#111111] text-white shadow-sm'
                   : 'text-zinc-600 hover:text-[#111111]'
@@ -512,7 +513,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => setActionTab('missingDate')}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
+              className={`min-h-[34px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                 actionTab === 'missingDate'
                   ? 'bg-[#111111] text-white shadow-sm'
                   : 'text-zinc-600 hover:text-[#111111]'
@@ -523,7 +524,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => setActionTab('missingCompany')}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
+              className={`min-h-[34px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                 actionTab === 'missingCompany'
                   ? 'bg-[#111111] text-white shadow-sm'
                   : 'text-zinc-600 hover:text-[#111111]'
@@ -542,7 +543,7 @@ export function DashboardView({
                 return (
                   <div
                     key={item.id}
-                    className="px-5 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-zinc-50 transition-colors"
+                    className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-zinc-50 transition-colors"
                   >
                     <div className="flex items-start gap-3 min-w-0">
                       <Clock className="h-4 w-4 text-red-600 mt-0.5 shrink-0" />
@@ -567,7 +568,7 @@ export function DashboardView({
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex items-center justify-between sm:justify-end gap-3 pl-7 sm:pl-0 shrink-0">
                       <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-50 text-red-700 border border-red-200 tabular-nums">
                         {days} days pending
                       </span>
@@ -579,7 +580,7 @@ export function DashboardView({
                             editUatId: item.id,
                           })
                         }
-                        className="text-xs font-medium text-[#2d5c86] hover:text-[#111111] inline-flex items-center gap-1 whitespace-nowrap"
+                        className="min-h-[36px] text-xs font-medium text-[#2d5c86] hover:text-[#111111] inline-flex items-center gap-1 whitespace-nowrap"
                       >
                         Resolve <ArrowRight className="h-3.5 w-3.5" />
                       </button>
@@ -593,7 +594,7 @@ export function DashboardView({
                 </div>
               )}
               {metrics.pendingGt1Y.length > 0 && (
-                <div className="px-5 sm:px-6 py-3 bg-zinc-50 flex justify-between items-center text-xs">
+                <div className="px-4 sm:px-6 py-3 bg-zinc-50 flex flex-wrap justify-between items-center gap-2 text-xs">
                   <span className="text-[#52525b]">
                     Showing 6 of {metrics.pendingGt1Y.length} overdue UAT terminals
                   </span>
@@ -614,7 +615,7 @@ export function DashboardView({
               {metrics.missingInstallDate.slice(0, 6).map((item) => (
                 <div
                   key={item.id}
-                  className="px-5 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-zinc-50 transition-colors"
+                  className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-zinc-50 transition-colors"
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     <CalendarX className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
@@ -635,7 +636,7 @@ export function DashboardView({
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex items-center justify-between sm:justify-end gap-3 pl-7 sm:pl-0 shrink-0">
                     <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
                       No Install Date
                     </span>
@@ -647,7 +648,7 @@ export function DashboardView({
                           editUatId: item.id,
                         })
                       }
-                      className="text-xs font-medium text-[#2d5c86] hover:text-[#111111] inline-flex items-center gap-1 whitespace-nowrap"
+                      className="min-h-[36px] text-xs font-medium text-[#2d5c86] hover:text-[#111111] inline-flex items-center gap-1 whitespace-nowrap"
                     >
                       Add Date <ArrowRight className="h-3.5 w-3.5" />
                     </button>
@@ -660,7 +661,7 @@ export function DashboardView({
                 </div>
               )}
               {metrics.missingInstallDate.length > 0 && (
-                <div className="px-5 sm:px-6 py-3 bg-zinc-50 flex justify-between items-center text-xs">
+                <div className="px-4 sm:px-6 py-3 bg-zinc-50 flex flex-wrap justify-between items-center gap-2 text-xs">
                   <span className="text-[#52525b]">
                     Showing 6 of {metrics.missingInstallDate.length} UAT rows missing install date
                   </span>
@@ -681,7 +682,7 @@ export function DashboardView({
               {metrics.missingSystemCompany.slice(0, 6).map((item) => (
                 <div
                   key={item.id}
-                  className="px-5 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-zinc-50 transition-colors"
+                  className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-zinc-50 transition-colors"
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
@@ -702,7 +703,7 @@ export function DashboardView({
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex items-center justify-between sm:justify-end gap-3 pl-7 sm:pl-0 shrink-0">
                     <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
                       Missing System Co.
                     </span>
@@ -714,7 +715,7 @@ export function DashboardView({
                           editLiveId: item.id,
                         })
                       }
-                      className="text-xs font-medium text-[#2d5c86] hover:text-[#111111] inline-flex items-center gap-1 whitespace-nowrap"
+                      className="min-h-[36px] text-xs font-medium text-[#2d5c86] hover:text-[#111111] inline-flex items-center gap-1 whitespace-nowrap"
                     >
                       Assign System <ArrowRight className="h-3.5 w-3.5" />
                     </button>
@@ -727,7 +728,7 @@ export function DashboardView({
                 </div>
               )}
               {metrics.missingSystemCompany.length > 0 && (
-                <div className="px-5 sm:px-6 py-3 bg-zinc-50 flex justify-between items-center text-xs">
+                <div className="px-4 sm:px-6 py-3 bg-zinc-50 flex flex-wrap justify-between items-center gap-2 text-xs">
                   <span className="text-[#52525b]">
                     Showing 6 of {metrics.missingSystemCompany.length.toLocaleString()} live records missing System Company
                   </span>

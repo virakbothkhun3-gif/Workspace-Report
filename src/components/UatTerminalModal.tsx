@@ -137,9 +137,12 @@ export function UatTerminalModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white border border-zinc-200 rounded-[20px] shadow-[0_8px_24px_rgba(0,0,0,0.16)] w-full max-w-2xl overflow-hidden my-auto">
-        <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-xs">
+      <div className="bg-white border border-zinc-200 rounded-t-[24px] sm:rounded-[20px] shadow-[0_8px_24px_rgba(0,0,0,0.16)] w-full max-w-2xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+          <span className="w-10 h-1 rounded-full bg-zinc-300" aria-hidden="true" />
+        </div>
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-zinc-200 flex items-center justify-between gap-3 shrink-0">
           <div>
             <h2 className="text-base font-semibold text-[#111111]">
               {editingTerminal ? 'Edit UAT Terminal' : 'Issue UAT Terminal'}
@@ -151,14 +154,17 @@ export function UatTerminalModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-zinc-400 hover:text-[#111111] hover:bg-zinc-100"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-400 hover:text-[#111111] hover:bg-zinc-100 shrink-0"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+        <form
+          onSubmit={handleSubmit}
+          className="p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-4 overflow-y-auto flex-1"
+        >
           {Object.keys(errors).length > 0 && (
             <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
               <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
@@ -446,13 +452,13 @@ export function UatTerminalModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 transition-colors"
+              className="min-h-[40px] px-4 py-2 text-sm font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 transition-colors"
+              className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 transition-colors"
             >
               {editingTerminal ? 'Save Changes' : 'Issue UAT Terminal'}
             </button>
