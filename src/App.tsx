@@ -878,6 +878,7 @@ export default function App() {
   };
 
   const handleResetSeed = async () => {
+    if (authUser?.role === 'operator') return;
     hasMutatedRef.current = true;
     const seeded = createSeedWorkspaceState();
     setWorkspace(seeded);
@@ -1036,15 +1037,26 @@ export default function App() {
                 <button
                   type="button"
                   data-action="reset"
-                  onClick={handleResetSeed}
-                  aria-label="Reset Data"
-                  className="uiverse-icon-btn"
+                  disabled={!canImportExport}
+                  onClick={() => {
+                    if (!canImportExport) return;
+                    void handleResetSeed();
+                  }}
+                  aria-label={canImportExport ? 'Reset Data' : 'Reset Data (Admin only)'}
+                  title={
+                    canImportExport
+                      ? 'Reset Data'
+                      : 'Admin only — operators cannot reset workspace data'
+                  }
+                  className={`uiverse-icon-btn ${
+                    !canImportExport ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''
+                  }`}
                 >
                   <span className="uiverse-filled" aria-hidden="true" />
                   <RotateCcw className="h-4 w-4" />
                 </button>
                 <span className="uiverse-icon-tooltip" role="tooltip">
-                  Reset Data
+                  {canImportExport ? 'Reset Data' : 'Reset Data (Admin only)'}
                 </span>
               </div>
 
