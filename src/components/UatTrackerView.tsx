@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   ArrowUpRight,
   Check,
   Download,
+  Filter,
   Pencil,
   Plus,
   Search,
@@ -47,6 +51,94 @@ interface UatTrackerViewProps {
 
 const PAGE_SIZE = 25;
 
+const AGING_STATUS_OPTIONS: AgingStatus[] = [
+  '<= 90 Days',
+  '91-180 Days',
+  '181-365 Days',
+  '> 1 Year',
+  'No Install Date',
+  'Returned',
+];
+
+interface UatColumnFiltersState {
+  no: string;
+  serialNumber: string;
+  mid: string;
+  terminalType: string;
+  terminalName: string;
+  systemName: string;
+  posTestStatus: string;
+  posType: string;
+  testingReason: string;
+  integrationMethod: string;
+  installDate: string;
+  returnDate: string;
+  staffId: string;
+  installBy: string;
+  branchCode: string;
+  branchName: string;
+  telegramGroup: string;
+  remarks: string;
+  daysPending: string;
+  agingStatus: string;
+}
+
+const EMPTY_COLUMN_FILTERS: UatColumnFiltersState = {
+  no: '',
+  serialNumber: '',
+  mid: '',
+  terminalType: '',
+  terminalName: '',
+  systemName: '',
+  posTestStatus: '',
+  posType: '',
+  testingReason: '',
+  integrationMethod: '',
+  installDate: '',
+  returnDate: '',
+  staffId: '',
+  installBy: '',
+  branchCode: '',
+  branchName: '',
+  telegramGroup: '',
+  remarks: '',
+  daysPending: '',
+  agingStatus: '',
+};
+
+type SortKey = keyof UatColumnFiltersState;
+
+function matchesDaysPendingFilter(days: number | null, rawQuery: string): boolean {
+  const q = rawQuery.trim();
+  if (!q) return true;
+
+  const comp = q.match(/^(>=|<=|>|<|=)\s*(\d+)$/);
+  if (comp) {
+    if (days === null) return false;
+    const target = Number(comp[2]);
+    switch (comp[1]) {
+      case '>':
+        return days > target;
+      case '>=':
+        return days >= target;
+      case '<':
+        return days < target;
+      case '<=':
+        return days <= target;
+      case '=':
+        return days === target;
+      default:
+        return true;
+    }
+  }
+
+  const label = days !== null ? `${days}d` : '—';
+  return (
+    label.toLowerCase().includes(q.toLowerCase()) ||
+    (days !== null && String(days).includes(q))
+  );
+}
+
 function AgingBadge({ status }: { status: AgingStatus }) {
   const styleMap: Record<AgingStatus, string> = {
     '<= 90 Days': 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -85,6 +177,13 @@ export function UatTrackerView({
     createDefaultPeriodFilter()
   );
   const [dateField, setDateField] = useState<'installDate' | 'returnDate'>('installDate');
+  const [showTableFilters, setShowTableFilters] = useState(true);
+  const [columnFilters, setColumnFilters] =
+    useState<UatColumnFiltersState>(EMPTY_COLUMN_FILTERS);
+  const [sortConfig, setSortConfig] = useState<{
+    key: SortKey | null;
+    direction: 'asc' | 'desc';
+  }>({ key: null, direction: 'asc' });
   const [page, setPage] = useState(1);
 
   const staffLookup = useMemo(() => {
@@ -100,12 +199,55 @@ export function UatTrackerView({
 
   useEffect(() => {
     setPage(1);
-  }, [quickFilter, vendorFilter, search, periodFilter, dateField]);
+  }, [quickFilter, vendorFilter, search, periodFilter, dateField, columnFilters, sortConfig]);
 
   const availableYears = useMemo(
     () => extractAvailableYears(terminals.flatMap((t) => [t.installDate, t.returnDate])),
     [terminals]
   );
+
+  const columnOptions = useMemo(() => {
+    const collect = (values: string[]) => {
+      const map = new Map<string, string>();
+      for (const raw of values) {
+        const clean = raw.trim();
+        if (clean && !map.has(clean.toLowerCase())) {
+          map.set(clean.toLowerCase(), clean);
+        }
+      }
+      return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
+    };
+
+    return {
+      terminalTypes: collect(terminals.map((t) => t.terminalType || '')),
+      systemNames: collect([
+        ...(masterLists.systemTeam ?? []),
+        ...terminals.map((t) => t.systemName || ''),
+      ]),
+      posTestStatuses: collect([
+        ...(masterLists.posTestStatus ?? []),
+        ...terminals.map((t) => t.posTestStatus || ''),
+      ]),
+      posTypes: collect([
+        ...(masterLists.posType ?? []),
+        ...terminals.map((t) => t.posType || ''),
+      ]),
+      integrationMethods: collect([
+        ...(masterLists.integrationMethod ?? []),
+        ...terminals.map((t) => t.integrationMethod || ''),
+      ]),
+      installers: collect([
+        ...(masterLists.installBy ?? []).map((entry) => parseInstallByEntry(entry).name),
+        ...terminals.map((t) => t.installBy || ''),
+      ]),
+      branchNames: collect(
+        terminals.map((t) => {
+          const staffEntry = staffLookup.get(t.installBy.trim().toLowerCase());
+          return t.branchName || staffEntry?.branchName || '';
+        })
+      ),
+    };
+  }, [terminals, masterLists, staffLookup]);
 
   const periodFiltered = useMemo(() => {
     if (periodFilter.mode === 'all') return terminals;
@@ -135,39 +277,220 @@ export function UatTrackerView({
     };
   }, [periodFiltered]);
 
+  const updateColumnFilter = <K extends keyof UatColumnFiltersState>(
+    key: K,
+    value: UatColumnFiltersState[K]
+  ) => {
+    setColumnFilters((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const toggleSort = (key: SortKey) => {
+    setSortConfig((prev) => {
+      if (prev.key !== key) return { key, direction: 'asc' };
+      if (prev.direction === 'asc') return { key, direction: 'desc' };
+      return { key: null, direction: 'asc' };
+    });
+  };
+
+  const clearTableFilters = () => {
+    setColumnFilters(EMPTY_COLUMN_FILTERS);
+    if (vendorFilter) onClearVendorFilter();
+  };
+
+  const activeSystemFilter = columnFilters.systemName || vendorFilter;
+
+  const activeTableFilterCount = useMemo(() => {
+    const colCount = Object.entries(columnFilters).filter(([k, v]) => {
+      if (k === 'systemName') return false;
+      return v.trim() !== '';
+    }).length;
+    return colCount + (activeSystemFilter ? 1 : 0);
+  }, [columnFilters, activeSystemFilter]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return periodFiltered.filter((t) => {
+    const cfNo = columnFilters.no.trim().toLowerCase();
+    const cfSerial = columnFilters.serialNumber.trim().toLowerCase();
+    const cfMid = columnFilters.mid.trim().toLowerCase();
+    const cfTerminalType = columnFilters.terminalType.trim().toLowerCase();
+    const cfTerminalName = columnFilters.terminalName.trim().toLowerCase();
+    const cfSystem = activeSystemFilter.trim().toLowerCase();
+    const cfPosTestStatus = columnFilters.posTestStatus.trim().toLowerCase();
+    const cfPosType = columnFilters.posType.trim().toLowerCase();
+    const cfTestingReason = columnFilters.testingReason.trim().toLowerCase();
+    const cfIntegrationMethod = columnFilters.integrationMethod.trim().toLowerCase();
+    const cfInstallDate = columnFilters.installDate.trim().toLowerCase();
+    const cfReturnDate = columnFilters.returnDate.trim().toLowerCase();
+    const cfStaffId = columnFilters.staffId.trim().toLowerCase();
+    const cfInstallBy = columnFilters.installBy.trim().toLowerCase();
+    const cfBranchCode = columnFilters.branchCode.trim().toLowerCase();
+    const cfBranchName = columnFilters.branchName.trim().toLowerCase();
+    const cfTelegram = columnFilters.telegramGroup.trim().toLowerCase();
+    const cfRemarks = columnFilters.remarks.trim().toLowerCase();
+    const cfDaysPending = columnFilters.daysPending.trim();
+    const cfAgingStatus = columnFilters.agingStatus.trim().toLowerCase();
+
+    const matched = periodFiltered.filter((t) => {
       const status = getAgingStatus(t);
       if (quickFilter === 'Pending > 1 Year' && status !== '> 1 Year') return false;
       if (quickFilter === 'No Install Date' && status !== 'No Install Date') return false;
       if (quickFilter === 'Returned' && status !== 'Returned') return false;
 
+      const staffEntry = staffLookup.get(t.installBy.trim().toLowerCase());
+      const resolvedStaffId = staffEntry?.staffId ?? '';
+      const resolvedBranchCode = t.branchCode || staffEntry?.branchCode || '';
+      const resolvedBranchName = t.branchName || staffEntry?.branchName || '';
+      const daysPending = calculateDaysPending(t.installDate, t.returnDate);
+
+      // Per-column filters
+      if (cfNo && !String(t.no).toLowerCase().includes(cfNo)) return false;
+      if (cfSerial && !t.serialNumber.toLowerCase().includes(cfSerial)) return false;
+      if (cfMid && !t.mid.toLowerCase().includes(cfMid)) return false;
+      if (cfTerminalType && t.terminalType.trim().toLowerCase() !== cfTerminalType) {
+        return false;
+      }
+      if (cfTerminalName && !t.terminalName.toLowerCase().includes(cfTerminalName)) {
+        return false;
+      }
+      if (cfSystem === '__unassigned__' && t.systemName.trim() !== '') return false;
       if (
-        vendorFilter &&
-        t.systemName.toLowerCase() !== vendorFilter.toLowerCase()
+        cfSystem &&
+        cfSystem !== '__unassigned__' &&
+        t.systemName.trim().toLowerCase() !== cfSystem
       ) {
         return false;
       }
+      if (cfPosTestStatus && t.posTestStatus.trim().toLowerCase() !== cfPosTestStatus) {
+        return false;
+      }
+      if (cfPosType && t.posType.trim().toLowerCase() !== cfPosType) return false;
+      if (cfTestingReason && !(t.testingReason || '').toLowerCase().includes(cfTestingReason)) {
+        return false;
+      }
+      if (
+        cfIntegrationMethod &&
+        (t.integrationMethod || '').trim().toLowerCase() !== cfIntegrationMethod
+      ) {
+        return false;
+      }
+      if (cfInstallDate) {
+        if (cfInstallDate === 'missing') {
+          if (t.installDate.trim() !== '') return false;
+        } else if (!t.installDate.toLowerCase().includes(cfInstallDate)) {
+          return false;
+        }
+      }
+      if (cfReturnDate && !(t.returnDate || '').toLowerCase().includes(cfReturnDate)) {
+        return false;
+      }
+      if (cfStaffId && !resolvedStaffId.toLowerCase().includes(cfStaffId)) return false;
+      if (cfInstallBy === '__missing__' && t.installBy.trim() !== '') return false;
+      if (
+        cfInstallBy &&
+        cfInstallBy !== '__missing__' &&
+        t.installBy.trim().toLowerCase() !== cfInstallBy
+      ) {
+        return false;
+      }
+      if (cfBranchCode && !resolvedBranchCode.toLowerCase().includes(cfBranchCode)) {
+        return false;
+      }
+      if (cfBranchName && resolvedBranchName.trim().toLowerCase() !== cfBranchName) {
+        return false;
+      }
+      if (cfTelegram && !(t.telegramGroup || '').toLowerCase().includes(cfTelegram)) {
+        return false;
+      }
+      if (cfRemarks && !(t.remarks || '').toLowerCase().includes(cfRemarks)) return false;
+      if (cfDaysPending && !matchesDaysPendingFilter(daysPending, cfDaysPending)) return false;
+      if (cfAgingStatus && status.toLowerCase() !== cfAgingStatus) return false;
 
       if (!q) return true;
-      const staffEntry = staffLookup.get(t.installBy.trim().toLowerCase());
       return (
         t.serialNumber.toLowerCase().includes(q) ||
         t.terminalName.toLowerCase().includes(q) ||
         t.installBy.toLowerCase().includes(q) ||
-        (staffEntry?.staffId ?? '').toLowerCase().includes(q) ||
+        resolvedStaffId.toLowerCase().includes(q) ||
         t.mid.toLowerCase().includes(q) ||
         t.systemName.toLowerCase().includes(q) ||
-        (t.branchCode ?? '').toLowerCase().includes(q) ||
-        (t.branchName ?? '').toLowerCase().includes(q)
+        resolvedBranchCode.toLowerCase().includes(q) ||
+        resolvedBranchName.toLowerCase().includes(q) ||
+        (t.telegramGroup ?? '').toLowerCase().includes(q) ||
+        (t.remarks ?? '').toLowerCase().includes(q)
       );
     });
-  }, [periodFiltered, quickFilter, vendorFilter, search, staffLookup]);
+
+    if (!sortConfig.key) return matched;
+    const key = sortConfig.key;
+    const dir = sortConfig.direction === 'asc' ? 1 : -1;
+
+    const getSortValue = (row: UatTerminal): string => {
+      const staffEntry = staffLookup.get(row.installBy.trim().toLowerCase());
+      switch (key) {
+        case 'staffId':
+          return staffEntry?.staffId ?? '';
+        case 'branchCode':
+          return row.branchCode || staffEntry?.branchCode || '';
+        case 'branchName':
+          return row.branchName || staffEntry?.branchName || '';
+        case 'agingStatus':
+          return getAgingStatus(row);
+        default:
+          return String((row as unknown as Record<string, unknown>)[key] ?? '');
+      }
+    };
+
+    return [...matched].sort((a, b) => {
+      if (key === 'no') {
+        return ((a.no || 0) - (b.no || 0)) * dir;
+      }
+      if (key === 'daysPending') {
+        const da = calculateDaysPending(a.installDate, a.returnDate);
+        const db = calculateDaysPending(b.installDate, b.returnDate);
+        if (da === null && db === null) return 0;
+        if (da === null) return 1;
+        if (db === null) return -1;
+        return (da - db) * dir;
+      }
+      const va = getSortValue(a).trim();
+      const vb = getSortValue(b).trim();
+      if (!va && !vb) return 0;
+      if (!va) return 1;
+      if (!vb) return -1;
+      return va.localeCompare(vb, undefined, { numeric: true, sensitivity: 'base' }) * dir;
+    });
+  }, [
+    periodFiltered,
+    quickFilter,
+    activeSystemFilter,
+    search,
+    staffLookup,
+    columnFilters,
+    sortConfig,
+  ]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const hasAnyActiveFilter = Boolean(
+    search ||
+      quickFilter !== 'All' ||
+      periodFilter.mode !== 'all' ||
+      activeTableFilterCount > 0 ||
+      sortConfig.key !== null
+  );
+
+  const renderSortIcon = (key: SortKey) => {
+    if (sortConfig.key !== key) {
+      return <ArrowUpDown className="h-3 w-3 text-zinc-300 group-hover:text-zinc-500 shrink-0" />;
+    }
+    return sortConfig.direction === 'asc' ? (
+      <ArrowUp className="h-3 w-3 text-[#2d5c86] shrink-0" />
+    ) : (
+      <ArrowDown className="h-3 w-3 text-[#2d5c86] shrink-0" />
+    );
+  };
 
   const filterTabs: Array<{ id: UatQuickFilter; label: string; count: number }> = [
     { id: 'All', label: 'All', count: counts.all },
@@ -237,31 +560,50 @@ export function UatTrackerView({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-zinc-100 rounded-full">
-            {filterTabs.map((tab) => {
-              const active = quickFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => onQuickFilterChange(tab.id)}
-                  className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
-                    active
-                      ? 'bg-[#111111] text-white shadow-sm'
-                      : 'text-zinc-600 hover:text-[#111111]'
-                  }`}
-                >
-                  {tab.label}{' '}
-                  <span
-                    className={`tabular-nums ml-1 ${
-                      active ? 'text-zinc-300' : 'text-zinc-500'
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 p-1">
+              {filterTabs.map((tab) => {
+                const active = quickFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => onQuickFilterChange(tab.id)}
+                    className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
+                      active
+                        ? 'bg-[#111111] text-white shadow-sm'
+                        : 'text-zinc-600 hover:text-[#111111]'
                     }`}
                   >
-                    ({tab.count})
-                  </span>
-                </button>
-              );
-            })}
+                    {tab.label}{' '}
+                    <span
+                      className={`tabular-nums ml-1 ${
+                        active ? 'text-zinc-300' : 'text-zinc-500'
+                      }`}
+                    >
+                      ({tab.count})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {hasAnyActiveFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  onQuickFilterChange('All');
+                  setPeriodFilter((prev) => ({ ...prev, mode: 'all' }));
+                  setSortConfig({ key: null, direction: 'asc' });
+                  clearTableFilters();
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-[#111111] rounded-full hover:bg-zinc-100"
+              >
+                <X className="h-3.5 w-3.5" />
+                Reset
+              </button>
+            )}
           </div>
 
           <PeriodFilterControl
@@ -294,36 +636,429 @@ export function UatTrackerView({
         </div>
       </div>
 
-      {/* Dense Data Table */}
+      {/* Dense Data Table with In-Table Column Filters & Sorting */}
       <div className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
+        <div className="px-4 py-2.5 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-[#111111]">
+              UAT Terminal Tracking Table
+            </h2>
+            <p className="text-[11px] text-[#52525b]">
+              Filter directly inside any column below, or click any column header to sort.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {activeTableFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={clearTableFilters}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-sky-50 text-[#2d5c86] border border-sky-200 hover:bg-sky-100 transition-colors"
+              >
+                <X className="h-3 w-3" />
+                Clear Column Filters ({activeTableFilterCount})
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowTableFilters((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                showTableFilters
+                  ? 'bg-[#10243a] text-white border-[#10243a]'
+                  : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'
+              }`}
+            >
+              <Filter className="h-3 w-3" />
+              {showTableFilters ? 'Column Filters On' : 'Column Filters Off'}
+            </button>
+            <span className="text-xs text-zinc-500 tabular-nums ml-1">
+              Showing {pageRows.length} of {filtered.length.toLocaleString()} record
+              {filtered.length === 1 ? '' : 's'}
+            </span>
+          </div>
+        </div>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-600 font-semibold">
-                <th className="py-3 px-3 whitespace-nowrap">No.</th>
-                <th className="py-3 px-3 whitespace-nowrap">Serial Number</th>
-                <th className="py-3 px-3 whitespace-nowrap">MID</th>
-                <th className="py-3 px-3 whitespace-nowrap">Terminal Type</th>
-                <th className="py-3 px-3 whitespace-nowrap min-w-[180px]">Terminal Name</th>
-                <th className="py-3 px-3 whitespace-nowrap">System Name</th>
-                <th className="py-3 px-3 whitespace-nowrap">POS Test Status</th>
-                <th className="py-3 px-3 whitespace-nowrap">POS Type</th>
-                <th className="py-3 px-3 whitespace-nowrap min-w-[160px]">Testing Reason</th>
-                <th className="py-3 px-3 whitespace-nowrap">Integration Method</th>
-                <th className="py-3 px-3 whitespace-nowrap">Install Date</th>
-                <th className="py-3 px-3 whitespace-nowrap">Return Date</th>
-                <th className="py-3 px-3 whitespace-nowrap">Staff ID</th>
-                <th className="py-3 px-3 whitespace-nowrap">Install by</th>
-                <th className="py-3 px-3 whitespace-nowrap">BRANCH CODE</th>
-                <th className="py-3 px-3 whitespace-nowrap min-w-[140px]">BRANCHES NAME</th>
-                <th className="py-3 px-3 whitespace-nowrap">Telegram Group / Channel</th>
-                <th className="py-3 px-3 whitespace-nowrap min-w-[180px]">Remarks</th>
-                <th className="py-3 px-3 whitespace-nowrap text-right">Days Pending</th>
-                <th className="py-3 px-3 whitespace-nowrap">Aging Status</th>
-                <th className="py-3 px-3 whitespace-nowrap sticky right-0 bg-zinc-50 border-l border-zinc-200 text-right">
+              <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-700 font-semibold">
+                {(
+                  [
+                    { key: 'no', label: 'No.', extraClass: '' },
+                    { key: 'serialNumber', label: 'Serial Number', extraClass: '' },
+                    { key: 'mid', label: 'MID', extraClass: '' },
+                    { key: 'terminalType', label: 'Terminal Type', extraClass: '' },
+                    { key: 'terminalName', label: 'Terminal Name', extraClass: 'min-w-[180px]' },
+                    { key: 'systemName', label: 'System Name', extraClass: '' },
+                    { key: 'posTestStatus', label: 'POS Test Status', extraClass: '' },
+                    { key: 'posType', label: 'POS Type', extraClass: '' },
+                    { key: 'testingReason', label: 'Testing Reason', extraClass: 'min-w-[160px]' },
+                    { key: 'integrationMethod', label: 'Integration Method', extraClass: '' },
+                    { key: 'installDate', label: 'Install Date', extraClass: '' },
+                    { key: 'returnDate', label: 'Return Date', extraClass: '' },
+                    { key: 'staffId', label: 'Staff ID', extraClass: '' },
+                    { key: 'installBy', label: 'Install by', extraClass: '' },
+                    { key: 'branchCode', label: 'BRANCH CODE', extraClass: '' },
+                    { key: 'branchName', label: 'BRANCHES NAME', extraClass: 'min-w-[140px]' },
+                    { key: 'telegramGroup', label: 'Telegram Group / Channel', extraClass: '' },
+                    { key: 'remarks', label: 'Remarks', extraClass: 'min-w-[180px]' },
+                    { key: 'daysPending', label: 'Days Pending', extraClass: 'text-right' },
+                    { key: 'agingStatus', label: 'Aging Status', extraClass: '' },
+                  ] as Array<{ key: SortKey; label: string; extraClass: string }>
+                ).map((col) => (
+                  <th
+                    key={col.key}
+                    className={`py-2.5 px-3 whitespace-nowrap ${col.extraClass}`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleSort(col.key)}
+                      className={`group inline-flex items-center gap-1 hover:text-[#10243a] transition-colors font-semibold ${
+                        col.key === 'daysPending' ? 'ml-auto justify-end' : 'text-left'
+                      }`}
+                      title={`Sort by ${col.label}`}
+                    >
+                      <span>{col.label}</span>
+                      {renderSortIcon(col.key)}
+                    </button>
+                  </th>
+                ))}
+                <th className="py-2.5 px-3 whitespace-nowrap sticky right-0 z-10 bg-zinc-50 border-l border-zinc-200 text-right">
                   Actions
                 </th>
               </tr>
+
+              {/* In-Table Column Filter Row */}
+              {showTableFilters && (
+                <tr className="bg-zinc-50/70 border-b border-zinc-200">
+                  <th className="py-1.5 px-2 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.no}
+                      onChange={(e) => updateColumnFilter('no', e.target.value)}
+                      placeholder="#"
+                      aria-label="Filter No."
+                      className={`w-10 h-6.5 px-1.5 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.no
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.serialNumber}
+                      onChange={(e) => updateColumnFilter('serialNumber', e.target.value)}
+                      placeholder="Serial..."
+                      aria-label="Filter Serial Number column"
+                      className={`w-full min-w-[100px] h-6.5 px-1.5 rounded-md border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.serialNumber
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.mid}
+                      onChange={(e) => updateColumnFilter('mid', e.target.value)}
+                      placeholder="MID..."
+                      aria-label="Filter MID column"
+                      className={`w-full min-w-[85px] h-6.5 px-1.5 rounded-md border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.mid
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <select
+                      value={columnFilters.terminalType}
+                      onChange={(e) => updateColumnFilter('terminalType', e.target.value)}
+                      aria-label="Filter Terminal Type column"
+                      className={`w-full min-w-[90px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.terminalType
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Types</option>
+                      {columnOptions.terminalTypes.map((tt) => (
+                        <option key={tt} value={tt}>
+                          {tt}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.terminalName}
+                      onChange={(e) => updateColumnFilter('terminalName', e.target.value)}
+                      placeholder="Terminal..."
+                      aria-label="Filter Terminal Name column"
+                      className={`w-full min-w-[120px] h-6.5 px-1.5 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.terminalName
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <select
+                      value={activeSystemFilter}
+                      onChange={(e) => {
+                        if (vendorFilter) onClearVendorFilter();
+                        updateColumnFilter('systemName', e.target.value);
+                      }}
+                      aria-label="Filter System Name column"
+                      className={`w-full min-w-[105px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        activeSystemFilter
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Systems</option>
+                      <option value="__unassigned__">Unassigned</option>
+                      {columnOptions.systemNames.map((sys) => (
+                        <option key={sys} value={sys}>
+                          {sys}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <select
+                      value={columnFilters.posTestStatus}
+                      onChange={(e) => updateColumnFilter('posTestStatus', e.target.value)}
+                      aria-label="Filter POS Test Status column"
+                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.posTestStatus
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Status</option>
+                      {columnOptions.posTestStatuses.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <select
+                      value={columnFilters.posType}
+                      onChange={(e) => updateColumnFilter('posType', e.target.value)}
+                      aria-label="Filter POS Type column"
+                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.posType
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All POS Types</option>
+                      {columnOptions.posTypes.map((model) => (
+                        <option key={model} value={model}>
+                          {model}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.testingReason}
+                      onChange={(e) => updateColumnFilter('testingReason', e.target.value)}
+                      placeholder="Reason..."
+                      aria-label="Filter Testing Reason column"
+                      className={`w-full min-w-[110px] h-6.5 px-1.5 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.testingReason
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <select
+                      value={columnFilters.integrationMethod}
+                      onChange={(e) => updateColumnFilter('integrationMethod', e.target.value)}
+                      aria-label="Filter Integration Method column"
+                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.integrationMethod
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Methods</option>
+                      {columnOptions.integrationMethods.map((method) => (
+                        <option key={method} value={method}>
+                          {method}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.installDate}
+                      onChange={(e) => updateColumnFilter('installDate', e.target.value)}
+                      placeholder="YYYY-MM-DD"
+                      aria-label="Filter Install Date column"
+                      className={`w-full min-w-[92px] h-6.5 px-1.5 rounded-md border text-[11px] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.installDate
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.returnDate}
+                      onChange={(e) => updateColumnFilter('returnDate', e.target.value)}
+                      placeholder="YYYY-MM-DD"
+                      aria-label="Filter Return Date column"
+                      className={`w-full min-w-[92px] h-6.5 px-1.5 rounded-md border text-[11px] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.returnDate
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.staffId}
+                      onChange={(e) => updateColumnFilter('staffId', e.target.value)}
+                      placeholder="ID..."
+                      aria-label="Filter Staff ID column"
+                      className={`w-full min-w-[70px] h-6.5 px-1.5 rounded-md border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.staffId
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <select
+                      value={columnFilters.installBy}
+                      onChange={(e) => updateColumnFilter('installBy', e.target.value)}
+                      aria-label="Filter Install by column"
+                      className={`w-full min-w-[100px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.installBy
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Installers</option>
+                      <option value="__missing__">Missing</option>
+                      {columnOptions.installers.map((staff) => (
+                        <option key={staff} value={staff}>
+                          {staff}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.branchCode}
+                      onChange={(e) => updateColumnFilter('branchCode', e.target.value)}
+                      placeholder="Code..."
+                      aria-label="Filter BRANCH CODE column"
+                      className={`w-full min-w-[70px] h-6.5 px-1.5 rounded-md border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.branchCode
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <select
+                      value={columnFilters.branchName}
+                      onChange={(e) => updateColumnFilter('branchName', e.target.value)}
+                      aria-label="Filter BRANCHES NAME column"
+                      className={`w-full min-w-[110px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.branchName
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Branches</option>
+                      {columnOptions.branchNames.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.telegramGroup}
+                      onChange={(e) => updateColumnFilter('telegramGroup', e.target.value)}
+                      placeholder="Group..."
+                      aria-label="Filter Telegram Group column"
+                      className={`w-full min-w-[100px] h-6.5 px-1.5 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.telegramGroup
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.remarks}
+                      onChange={(e) => updateColumnFilter('remarks', e.target.value)}
+                      placeholder="Remarks..."
+                      aria-label="Filter Remarks column"
+                      className={`w-full min-w-[110px] h-6.5 px-1.5 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.remarks
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.daysPending}
+                      onChange={(e) => updateColumnFilter('daysPending', e.target.value)}
+                      placeholder=">90"
+                      title="Enter a number or comparison like >90, <=180"
+                      aria-label="Filter Days Pending column"
+                      className={`w-16 h-6.5 px-1.5 rounded-md border text-[11px] text-right tabular-nums focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.daysPending
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111]'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    />
+                  </th>
+                  <th className="py-1.5 px-2 font-normal">
+                    <select
+                      value={columnFilters.agingStatus}
+                      onChange={(e) => updateColumnFilter('agingStatus', e.target.value)}
+                      aria-label="Filter Aging Status column"
+                      className={`w-full min-w-[100px] h-6.5 px-1 rounded-md border text-[11px] focus:outline-none focus:ring-1 focus:ring-[#2d5c86] ${
+                        columnFilters.agingStatus
+                          ? 'border-[#2d5c86] bg-sky-50/60 text-[#111111] font-medium'
+                          : 'border-zinc-300 bg-white text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Aging</option>
+                      {AGING_STATUS_OPTIONS.map((aging) => (
+                        <option key={aging} value={aging}>
+                          {aging}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="sticky right-0 z-10 py-1.5 px-2 bg-zinc-50 border-l border-zinc-200" />
+                </tr>
+              )}
             </thead>
             <tbody className="divide-y divide-zinc-100">
               {pageRows.map((row) => {
@@ -407,7 +1142,7 @@ export function UatTrackerView({
                       <AgingBadge status={agingStatus} />
                     </td>
                     <td
-                      className={`py-2 px-3 sticky right-0 border-l border-zinc-200 whitespace-nowrap text-right ${
+                      className={`py-2 px-3 sticky right-0 z-10 border-l border-zinc-200 whitespace-nowrap text-right ${
                         incomplete ? 'bg-amber-50/95' : 'bg-white'
                       }`}
                     >
