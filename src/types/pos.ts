@@ -6,7 +6,8 @@ export type NavSection =
   | 'monthlyInstaller'
   | 'monthlyPin'
   | 'vendors'
-  | 'lists';
+  | 'lists'
+  | 'users';
 
 export type AgingStatus =
   | '<= 90 Days'

@@ -211,6 +211,7 @@ export function AuthScreen({
             {mode === 'register' && (
               <p className="mt-1 text-[11px] text-zinc-500">
                 3–32 characters using letters, numbers, dots (.), underscores (_), or hyphens (-).
+                New accounts start as read-only viewers until an admin assigns a higher role.
               </p>
             )}
           </div>

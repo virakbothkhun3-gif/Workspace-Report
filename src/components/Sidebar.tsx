@@ -12,6 +12,7 @@ import {
   ListChecks,
   LogOut,
   Radio,
+  Shield,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -58,7 +59,7 @@ function getGroupForSection(section: NavSection): AccordionGroupId {
   if (section === 'monthly' || section === 'monthlyInstaller' || section === 'monthlyPin') {
     return 'monthlyReport';
   }
-  if (section === 'vendors' || section === 'lists') {
+  if (section === 'vendors' || section === 'lists' || section === 'users') {
     return 'fleetSetup';
   }
   return 'operations';
@@ -178,6 +179,16 @@ export function Sidebar({
           sheetHint: 'List',
           icon: ListChecks,
         },
+        ...(currentUser.role === 'admin'
+          ? [
+              {
+                id: 'users' as NavSection,
+                label: 'User Access',
+                sheetHint: 'Roles & Permissions',
+                icon: Shield,
+              },
+            ]
+          : []),
       ],
     },
   ];

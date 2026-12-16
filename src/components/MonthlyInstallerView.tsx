@@ -51,6 +51,7 @@ interface MonthlyInstallerViewProps {
   onNotifyExport: (message: string) => void;
   onValidationError: (message: string) => void;
   canImportExport?: boolean;
+  canEdit?: boolean;
 }
 
 const PAGE_SIZE = 50;
@@ -202,6 +203,7 @@ export function MonthlyInstallerView({
   onNotifyExport,
   onValidationError,
   canImportExport = true,
+  canEdit = true,
 }: MonthlyInstallerViewProps) {
   const [search, setSearch] = useState('');
   const [installerFilter, setInstallerFilter] = useState('');
@@ -561,6 +563,7 @@ export function MonthlyInstallerView({
   }, [modalOpen, form.tid, form.serialNumber, records, editingRecord]);
 
   const openCreateModal = () => {
+    if (!canEdit) return;
     const today = getTodayIsoDate();
     setEditingRecord(null);
     setSelectedLiveId('');
@@ -592,6 +595,7 @@ export function MonthlyInstallerView({
   };
 
   const openEditModal = (row: InstallerReportRecord) => {
+    if (!canEdit) return;
     setEditingRecord(row);
     setSelectedLiveId('');
     setForm({
@@ -639,6 +643,7 @@ export function MonthlyInstallerView({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (!canEdit) return;
     if (!form.merchantName.trim()) {
       onValidationError('Merchant Name is required.');
       return;
@@ -805,8 +810,14 @@ export function MonthlyInstallerView({
             </button>
             <button
               type="button"
+              disabled={!canEdit}
               onClick={openCreateModal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 whitespace-nowrap transition-colors"
+              title={
+                canEdit
+                  ? 'Add Installation record'
+                  : 'View-only account — cannot edit records'
+              }
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Installation
@@ -1006,12 +1017,19 @@ export function MonthlyInstallerView({
             </button>
             <button
               type="button"
+              disabled={!canEdit}
               onClick={() => {
+                if (!canEdit) return;
                 onDeduplicateRecords();
                 setDuplicatesOnly(false);
                 setPage(1);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium bg-[#111111] text-white hover:bg-zinc-800 transition-colors"
+              title={
+                canEdit
+                  ? 'Merge and remove duplicate records'
+                  : 'View-only account — cannot edit records'
+              }
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium bg-[#111111] text-white hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] transition-colors"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Fix All Duplicates
@@ -1747,14 +1765,19 @@ export function MonthlyInstallerView({
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
+                          disabled={!canEdit}
                           onClick={() => openEditModal(row)}
-                          title="Edit installation record"
+                          title={
+                            canEdit
+                              ? 'Edit installation record'
+                              : 'View-only account — cannot edit records'
+                          }
                           aria-label={`Edit ${row.merchantName}`}
-                          className="p-1.5 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100 transition-colors"
+                          className="p-1.5 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
-                        {isDeleting ? (
+                        {isDeleting && canEdit ? (
                           <button
                             type="button"
                             onClick={() => {
@@ -1768,10 +1791,18 @@ export function MonthlyInstallerView({
                         ) : (
                           <button
                             type="button"
-                            onClick={() => setConfirmDeleteId(row.id)}
-                            title="Delete record"
+                            disabled={!canEdit}
+                            onClick={() => {
+                              if (!canEdit) return;
+                              setConfirmDeleteId(row.id);
+                            }}
+                            title={
+                              canEdit
+                                ? 'Delete record'
+                                : 'View-only account — cannot edit records'
+                            }
                             aria-label={`Delete ${row.merchantName}`}
-                            className="p-1.5 rounded-full text-zinc-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                            className="p-1.5 rounded-full text-zinc-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>

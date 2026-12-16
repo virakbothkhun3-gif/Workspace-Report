@@ -1,4 +1,8 @@
-export type AuthRole = 'admin' | 'operator';
+export type AuthRole = 'admin' | 'operator' | 'viewer';
+
+export function isValidAuthRole(value: unknown): value is AuthRole {
+  return value === 'admin' || value === 'operator' || value === 'viewer';
+}
 
 export interface AuthUser {
   id: string;
@@ -198,7 +202,7 @@ export async function verifySessionToken(
       typeof parsed.sub !== 'string' ||
       typeof parsed.username !== 'string' ||
       typeof parsed.name !== 'string' ||
-      (parsed.role !== 'admin' && parsed.role !== 'operator') ||
+      !isValidAuthRole(parsed.role) ||
       typeof parsed.exp !== 'number' ||
       parsed.exp <= Date.now()
     ) {

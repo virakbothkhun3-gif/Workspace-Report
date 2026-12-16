@@ -7,6 +7,7 @@ import {
   generateRandomSecretHex,
   generateUserId,
   hashPassword,
+  isValidAuthRole,
   isValidUsername,
   normalizeUsername,
   toPublicAuthUser,
@@ -21,6 +22,14 @@ interface AssetsFetcher {
 interface KVNamespaceLike {
   get(key: string): Promise<string | null>;
   put(key: string, value: string): Promise<void>;
+  list?: (options?: {
+    prefix?: string;
+    cursor?: string;
+  }) => Promise<{
+    keys: Array<{ name: string }>;
+    list_complete?: boolean;
+    cursor?: string;
+  }>;
 }
 
 export interface Env {
@@ -36,6 +45,7 @@ const CHAT_ID_PATTERN = /^(?:-\d{5,20}|\d{5,20}|@[a-zA-Z0-9_]{5,64})$/;
 const WORKSPACE_KV_KEY = 'pos_workspace_v1';
 const AUTH_SIGNING_KEY_KV = 'auth_signing_key_v1';
 const AUTH_META_KV = 'auth_meta_v1';
+const AUTH_DIRECTORY_KV = 'auth_usernames_v1';
 const AUTH_USER_PREFIX = 'auth_user:';
 
 const rateBuckets = new Map<string, number[]>();
@@ -114,6 +124,53 @@ async function getAuthenticatedUser(request: Request, env: Env): Promise<AuthUse
     role: payload.role,
     createdAt: new Date(payload.iat).toISOString(),
   };
+}
+
+async function listAllAuthUsers(kv: KVNamespaceLike): Promise<AuthUser[]> {
+  const keyNames = new Set<string>();
+  if (typeof kv.list === 'function') {
+    let cursor: string | undefined;
+    for (let page = 0; page < 20; page += 1) {
+      const res = await kv.list({ prefix: AUTH_USER_PREFIX, cursor });
+      for (const entry of res.keys ?? []) {
+        if (entry.name.startsWith(AUTH_USER_PREFIX)) {
+          keyNames.add(entry.name);
+        }
+      }
+      if (res.list_complete !== false || !res.cursor) break;
+      cursor = res.cursor;
+    }
+  }
+
+  try {
+    const dirRaw = await kv.get(AUTH_DIRECTORY_KV);
+    if (dirRaw) {
+      const parsed = JSON.parse(dirRaw) as unknown;
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          const uname = normalizeUsername(item);
+          if (uname) keyNames.add(`${AUTH_USER_PREFIX}${uname}`);
+        }
+      }
+    }
+  } catch {
+    // Ignore directory parse errors
+  }
+
+  const users: AuthUser[] = [];
+  for (const key of keyNames) {
+    try {
+      const raw = await kv.get(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw) as StoredAuthUser;
+      if (parsed && typeof parsed.username === 'string') {
+        users.push(toPublicAuthUser(parsed));
+      }
+    } catch {
+      // Skip malformed user entry
+    }
+  }
+  return users.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
 function verifySameOrigin(request: Request): Response | null {
@@ -448,7 +505,7 @@ export default {
         id: generateUserId(),
         name,
         username,
-        role: currentUserCount === 0 ? 'admin' : 'operator',
+        role: currentUserCount === 0 ? 'admin' : 'viewer',
         passwordHash: await hashPassword(password),
         createdAt: new Date().toISOString(),
       };
@@ -458,6 +515,19 @@ export default {
         AUTH_META_KV,
         JSON.stringify({ userCount: currentUserCount + 1 })
       );
+      try {
+        const dirRaw = await env.WORKSPACE_KV.get(AUTH_DIRECTORY_KV);
+        const existingDir = dirRaw ? (JSON.parse(dirRaw) as unknown) : [];
+        const dirSet = new Set<string>(
+          Array.isArray(existingDir)
+            ? existingDir.map((u) => normalizeUsername(u)).filter(Boolean)
+            : []
+        );
+        dirSet.add(username);
+        await env.WORKSPACE_KV.put(AUTH_DIRECTORY_KV, JSON.stringify(Array.from(dirSet)));
+      } catch {
+        // Non-fatal if directory index fails
+      }
 
       const publicUser = toPublicAuthUser(storedUser);
       const secret = await resolveSessionSecret(env);
@@ -535,6 +605,84 @@ export default {
       });
     }
 
+    if (url.pathname === '/api/auth/users' && request.method === 'GET') {
+      const authUser = await getAuthenticatedUser(request, env);
+      if (!authUser) {
+        return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
+      }
+      if (authUser.role !== 'admin') {
+        return jsonResponse({ error: 'Administrator access is required.' }, 403);
+      }
+      if (!env.WORKSPACE_KV) {
+        return jsonResponse({ error: 'Cloudflare WORKSPACE_KV binding is not configured.' }, 503);
+      }
+      const users = await listAllAuthUsers(env.WORKSPACE_KV);
+      return jsonResponse({ users });
+    }
+
+    const roleUpdateMatch = url.pathname.match(/^\/api\/auth\/users\/([^/]+)\/role$/);
+    if (roleUpdateMatch && request.method === 'PATCH') {
+      const originErr = verifySameOrigin(request);
+      if (originErr) return originErr;
+      const headerErr = requireAjaxHeader(request);
+      if (headerErr) return headerErr;
+      const authUser = await getAuthenticatedUser(request, env);
+      if (!authUser) {
+        return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
+      }
+      if (authUser.role !== 'admin') {
+        return jsonResponse({ error: 'Administrator access is required.' }, 403);
+      }
+      if (!env.WORKSPACE_KV) {
+        return jsonResponse({ error: 'Cloudflare WORKSPACE_KV binding is not configured.' }, 503);
+      }
+
+      let decodedTarget = '';
+      try {
+        decodedTarget = decodeURIComponent(roleUpdateMatch[1]);
+      } catch {
+        return jsonResponse({ error: 'Invalid target username.' }, 400);
+      }
+      const targetUsername = normalizeUsername(decodedTarget);
+      if (!isValidUsername(targetUsername)) {
+        return jsonResponse({ error: 'Invalid target username.' }, 400);
+      }
+
+      const body = (await request.json().catch(() => ({}))) as { role?: unknown };
+      if (!isValidAuthRole(body.role)) {
+        return jsonResponse(
+          { error: 'Invalid role. Expected admin, operator, or viewer.' },
+          400
+        );
+      }
+
+      if (targetUsername === authUser.username && body.role !== 'admin') {
+        return jsonResponse(
+          { error: 'You cannot remove your own administrator access.' },
+          400
+        );
+      }
+
+      const rawTarget = await env.WORKSPACE_KV.get(`${AUTH_USER_PREFIX}${targetUsername}`);
+      if (!rawTarget) {
+        return jsonResponse({ error: 'User account not found.' }, 404);
+      }
+
+      let parsedTarget: StoredAuthUser;
+      try {
+        parsedTarget = JSON.parse(rawTarget) as StoredAuthUser;
+      } catch {
+        return jsonResponse({ error: 'Stored user record is invalid.' }, 500);
+      }
+
+      const updatedTarget: StoredAuthUser = { ...parsedTarget, role: body.role };
+      await env.WORKSPACE_KV.put(
+        `${AUTH_USER_PREFIX}${targetUsername}`,
+        JSON.stringify(updatedTarget)
+      );
+      return jsonResponse({ user: toPublicAuthUser(updatedTarget) });
+    }
+
     if (url.pathname === '/api/workspace') {
       const authUser = await getAuthenticatedUser(request, env);
       if (!authUser) {
@@ -559,6 +707,12 @@ export default {
         if (originErr) return originErr;
         const headerErr = requireAjaxHeader(request);
         if (headerErr) return headerErr;
+        if (authUser.role === 'viewer') {
+          return jsonResponse(
+            { error: 'Read-only viewer accounts cannot modify workspace data.' },
+            403
+          );
+        }
         if (!env.WORKSPACE_KV) {
           return jsonResponse({ error: 'Cloudflare WORKSPACE_KV binding is not configured.' }, 503);
         }
@@ -627,6 +781,12 @@ export default {
       if (!authUser) {
         return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
       }
+      if (authUser.role === 'viewer') {
+        return jsonResponse(
+          { error: 'Read-only viewer accounts cannot send Telegram alerts.' },
+          403
+        );
+      }
       if (!checkRateLimit(clientIp)) {
         return jsonResponse({ error: 'Too many alert requests. Please wait a minute.' }, 429);
       }
@@ -693,6 +853,12 @@ export default {
       const authUser = await getAuthenticatedUser(request, env);
       if (!authUser) {
         return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
+      }
+      if (authUser.role === 'viewer') {
+        return jsonResponse(
+          { error: 'Read-only viewer accounts cannot send Telegram alerts.' },
+          403
+        );
       }
       if (!checkRateLimit(clientIp)) {
         return jsonResponse({ error: 'Too many alert requests. Please wait a minute.' }, 429);

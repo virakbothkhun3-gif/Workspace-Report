@@ -32,6 +32,7 @@ interface LiveTerminalsViewProps {
   terminals: LiveTerminal[];
   masterLists: MasterLists;
   canExport?: boolean;
+  canEdit?: boolean;
   initialLocationFilter: string;
   initialPosTypeFilter: string;
   initialVendorFilter: string;
@@ -134,6 +135,7 @@ export function LiveTerminalsView({
   terminals,
   masterLists,
   canExport = true,
+  canEdit = true,
   initialLocationFilter,
   initialPosTypeFilter,
   initialVendorFilter,
@@ -578,8 +580,17 @@ export function LiveTerminalsView({
             </button>
             <button
               type="button"
-              onClick={onOpenAddModal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 whitespace-nowrap transition-colors"
+              disabled={!canEdit}
+              onClick={() => {
+                if (!canEdit) return;
+                onOpenAddModal();
+              }}
+              title={
+                canEdit
+                  ? 'Add Live Terminal'
+                  : 'View-only account — cannot edit records'
+              }
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Live Terminal
@@ -1121,9 +1132,17 @@ export function LiveTerminalsView({
                     >
                       <button
                         type="button"
-                        onClick={() => onOpenEditModal(row)}
-                        className="p-1.5 rounded-full text-zinc-600 hover:text-[#111111] hover:bg-zinc-100"
-                        title="Edit Live terminal"
+                        disabled={!canEdit}
+                        onClick={() => {
+                          if (!canEdit) return;
+                          onOpenEditModal(row);
+                        }}
+                        className="p-1.5 rounded-full text-zinc-600 hover:text-[#111111] hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                        title={
+                          canEdit
+                            ? 'Edit Live terminal'
+                            : 'View-only account — cannot edit records'
+                        }
                         aria-label={`Edit ${row.outletName}`}
                       >
                         <Pencil className="h-3.5 w-3.5" />

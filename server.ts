@@ -14,6 +14,7 @@ import {
   generateRandomSecretHex,
   generateUserId,
   hashPassword,
+  isValidAuthRole,
   isValidUsername,
   normalizeUsername,
   toPublicAuthUser,
@@ -89,6 +90,24 @@ async function requireAuthenticatedUser(
     return;
   }
   res.locals.authUser = user;
+  next();
+}
+
+function requireAdminUser(_req: Request, res: Response, next: NextFunction): void {
+  const user = res.locals.authUser as AuthUser | undefined;
+  if (!user || user.role !== 'admin') {
+    res.status(403).json({ error: 'Administrator access is required.' });
+    return;
+  }
+  next();
+}
+
+function requireNonViewerUser(_req: Request, res: Response, next: NextFunction): void {
+  const user = res.locals.authUser as AuthUser | undefined;
+  if (!user || user.role === 'viewer') {
+    res.status(403).json({ error: 'Read-only viewer accounts cannot perform this action.' });
+    return;
+  }
   next();
 }
 
@@ -443,7 +462,7 @@ async function startServer() {
         id: generateUserId(),
         name,
         username,
-        role: isFirstUser ? 'admin' : 'operator',
+        role: isFirstUser ? 'admin' : 'viewer',
         passwordHash: await hashPassword(password),
         createdAt: new Date().toISOString(),
       };
@@ -512,6 +531,59 @@ async function startServer() {
     }
   );
 
+  app.get(
+    '/api/auth/users',
+    requireAuthenticatedUser,
+    requireAdminUser,
+    (_req: Request, res: Response) => {
+      res.setHeader('Cache-Control', 'no-store');
+      const users = Object.values(readAuthUsers())
+        .map(toPublicAuthUser)
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      res.json({ users });
+    }
+  );
+
+  app.patch(
+    '/api/auth/users/:username/role',
+    verifySameOrigin,
+    requireAjaxHeader,
+    requireAuthenticatedUser,
+    requireAdminUser,
+    (req: Request, res: Response) => {
+      res.setHeader('Cache-Control', 'no-store');
+      const actingUser = res.locals.authUser as AuthUser;
+      const targetUsername = normalizeUsername(req.params.username);
+      if (!isValidUsername(targetUsername)) {
+        res.status(400).json({ error: 'Invalid target username.' });
+        return;
+      }
+
+      const nextRole = (req.body as { role?: unknown } | undefined)?.role;
+      if (!isValidAuthRole(nextRole)) {
+        res.status(400).json({ error: 'Invalid role. Expected admin, operator, or viewer.' });
+        return;
+      }
+
+      if (targetUsername === actingUser.username && nextRole !== 'admin') {
+        res.status(400).json({ error: 'You cannot remove your own administrator access.' });
+        return;
+      }
+
+      const users = readAuthUsers();
+      const target = users[targetUsername];
+      if (!target) {
+        res.status(404).json({ error: 'User account not found.' });
+        return;
+      }
+
+      const updated: StoredAuthUser = { ...target, role: nextRole };
+      users[targetUsername] = updated;
+      writeAuthUsers(users);
+      res.json({ user: toPublicAuthUser(updated) });
+    }
+  );
+
   app.get('/api/workspace', requireAuthenticatedUser, (_req: Request, res: Response) => {
     res.json({ enabled: false });
   });
@@ -537,6 +609,7 @@ async function startServer() {
     verifySameOrigin,
     requireAjaxHeader,
     requireAuthenticatedUser,
+    requireNonViewerUser,
     async (req: Request, res: Response) => {
       if (!checkClientRateLimit(getClientKey(req))) {
         res.status(429).json({ error: 'Too many alert requests. Please wait a minute.' });
@@ -595,6 +668,7 @@ async function startServer() {
     verifySameOrigin,
     requireAjaxHeader,
     requireAuthenticatedUser,
+    requireNonViewerUser,
     async (req: Request, res: Response) => {
       if (!checkClientRateLimit(getClientKey(req))) {
         res.status(429).json({ error: 'Too many alert requests. Please wait a minute.' });

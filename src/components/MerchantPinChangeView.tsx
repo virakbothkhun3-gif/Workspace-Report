@@ -33,6 +33,7 @@ interface MerchantPinChangeViewProps {
   onNotifyExport: (message: string) => void;
   onValidationError: (message: string) => void;
   canExport?: boolean;
+  canEdit?: boolean;
 }
 
 const PIN_ACTIONS = [
@@ -125,6 +126,7 @@ export function MerchantPinChangeView({
   onNotifyExport,
   onValidationError,
   canExport = true,
+  canEdit = true,
 }: MerchantPinChangeViewProps) {
   const [search, setSearch] = useState('');
   const [yearFilter, setYearFilter] = useState('');
@@ -228,6 +230,7 @@ export function MerchantPinChangeView({
   }, [filteredRecords, records]);
 
   const openCreateModal = () => {
+    if (!canEdit) return;
     const today = getTodayIsoDate();
     setEditingRecord(null);
     setSelectedLiveId('');
@@ -249,6 +252,7 @@ export function MerchantPinChangeView({
   };
 
   const openEditModal = (record: MerchantPinChangeRecord) => {
+    if (!canEdit) return;
     setEditingRecord(record);
     setSelectedLiveId('');
     setForm({
@@ -286,6 +290,7 @@ export function MerchantPinChangeView({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (!canEdit) return;
     if (!form.outletName.trim()) {
       onValidationError('Outlet Name is required.');
       return;
@@ -454,8 +459,14 @@ export function MerchantPinChangeView({
           </button>
           <button
             type="button"
+            disabled={!canEdit}
             onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 whitespace-nowrap transition-colors"
+            title={
+              canEdit
+                ? 'Log PIN Change'
+                : 'View-only account — cannot edit records'
+            }
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             Log PIN Change
@@ -578,10 +589,18 @@ export function MerchantPinChangeView({
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
-                          onClick={() => onToggleStatus(r)}
-                          title="Cycle status (Pending → Completed → Verified)"
+                          disabled={!canEdit}
+                          onClick={() => {
+                            if (!canEdit) return;
+                            onToggleStatus(r);
+                          }}
+                          title={
+                            canEdit
+                              ? 'Cycle status (Pending → Completed → Verified)'
+                              : 'View-only account — cannot edit records'
+                          }
                           aria-label={`Cycle status for ${r.outletName}`}
-                          className="p-1.5 rounded-full text-zinc-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
+                          className="p-1.5 rounded-full text-zinc-500 hover:text-emerald-700 hover:bg-emerald-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
                         >
                           {r.status.toLowerCase() === 'pending' ? (
                             <Clock className="h-3.5 w-3.5" />
@@ -591,14 +610,19 @@ export function MerchantPinChangeView({
                         </button>
                         <button
                           type="button"
+                          disabled={!canEdit}
                           onClick={() => openEditModal(r)}
-                          title="Edit PIN change record"
+                          title={
+                            canEdit
+                              ? 'Edit PIN change record'
+                              : 'View-only account — cannot edit records'
+                          }
                           aria-label={`Edit ${r.outletName}`}
-                          className="p-1.5 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100 transition-colors"
+                          className="p-1.5 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
-                        {isDeleting ? (
+                        {isDeleting && canEdit ? (
                           <button
                             type="button"
                             onClick={() => {
@@ -612,10 +636,18 @@ export function MerchantPinChangeView({
                         ) : (
                           <button
                             type="button"
-                            onClick={() => setConfirmDeleteId(r.id)}
-                            title="Delete record"
+                            disabled={!canEdit}
+                            onClick={() => {
+                              if (!canEdit) return;
+                              setConfirmDeleteId(r.id);
+                            }}
+                            title={
+                              canEdit
+                                ? 'Delete record'
+                                : 'View-only account — cannot edit records'
+                            }
                             aria-label={`Delete ${r.outletName}`}
-                            className="p-1.5 rounded-full text-zinc-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                            className="p-1.5 rounded-full text-zinc-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>

@@ -10,6 +10,7 @@ interface VendorMatrixViewProps {
   onUpdateVendor: (vendor: VendorInfo) => void;
   onAddVendor: (vendor: Omit<VendorInfo, 'id'>) => void;
   onViewTerminals: (vendorName: string, target: 'live' | 'uat') => void;
+  canEdit?: boolean;
 }
 
 type VendorFilter = 'All' | 'Ready' | 'In Progress' | 'Missing Contact';
@@ -52,6 +53,7 @@ export function VendorMatrixView({
   onUpdateVendor,
   onAddVendor,
   onViewTerminals,
+  canEdit = true,
 }: VendorMatrixViewProps) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<VendorFilter>('All');
@@ -118,12 +120,13 @@ export function VendorMatrixView({
   }, [vendors, filter, search]);
 
   const startEdit = (v: VendorInfo) => {
+    if (!canEdit) return;
     setEditingId(v.id);
     setDraft({ ...v });
   };
 
   const saveEdit = () => {
-    if (!draft || !draft.vendorName.trim()) return;
+    if (!canEdit || !draft || !draft.vendorName.trim()) return;
     onUpdateVendor({
       ...draft,
       vendorName: draft.vendorName.trim(),
@@ -136,7 +139,7 @@ export function VendorMatrixView({
   };
 
   const handleCreateVendor = () => {
-    if (!newVendor.vendorName.trim()) return;
+    if (!canEdit || !newVendor.vendorName.trim()) return;
     onAddVendor({
       ...newVendor,
       vendorName: newVendor.vendorName.trim(),
@@ -174,8 +177,17 @@ export function VendorMatrixView({
 
           <button
             type="button"
-            onClick={() => setAddingNew((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 whitespace-nowrap transition-colors"
+            disabled={!canEdit}
+            onClick={() => {
+              if (!canEdit) return;
+              setAddingNew((prev) => !prev);
+            }}
+            title={
+              canEdit
+                ? 'Add new POS vendor'
+                : 'View-only account — cannot edit records'
+            }
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Vendor
@@ -222,7 +234,7 @@ export function VendorMatrixView({
           </span>
         </div>
 
-        {addingNew && (
+        {canEdit && addingNew && (
           <div className="pt-3 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <input
               type="text"
@@ -387,8 +399,14 @@ export function VendorMatrixView({
                       ) : (
                         <button
                           type="button"
+                          disabled={!canEdit}
                           onClick={() => startEdit(vendor)}
-                          className="text-amber-700 font-medium hover:underline"
+                          title={
+                            canEdit
+                              ? 'Add contact person'
+                              : 'View-only account — cannot edit records'
+                          }
+                          className="text-amber-700 font-medium hover:underline disabled:text-zinc-400 disabled:no-underline disabled:cursor-not-allowed"
                         >
                           + Add contact
                         </button>
@@ -413,8 +431,14 @@ export function VendorMatrixView({
                       ) : (
                         <button
                           type="button"
+                          disabled={!canEdit}
                           onClick={() => startEdit(vendor)}
-                          className="text-amber-700 font-medium hover:underline"
+                          title={
+                            canEdit
+                              ? 'Add contact number'
+                              : 'View-only account — cannot edit records'
+                          }
+                          className="text-amber-700 font-medium hover:underline disabled:text-zinc-400 disabled:no-underline disabled:cursor-not-allowed"
                         >
                           + Add number
                         </button>
@@ -503,9 +527,14 @@ export function VendorMatrixView({
                       ) : (
                         <button
                           type="button"
+                          disabled={!canEdit}
                           onClick={() => startEdit(vendor)}
-                          className="p-1.5 rounded-full text-zinc-600 hover:text-[#111111] hover:bg-zinc-100"
-                          title="Inline edit vendor"
+                          className="p-1.5 rounded-full text-zinc-600 hover:text-[#111111] hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                          title={
+                            canEdit
+                              ? 'Inline edit vendor'
+                              : 'View-only account — cannot edit records'
+                          }
                           aria-label={`Edit ${vendor.vendorName}`}
                         >
                           <Pencil className="h-3.5 w-3.5" />

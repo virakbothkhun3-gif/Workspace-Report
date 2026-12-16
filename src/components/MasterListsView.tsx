@@ -13,6 +13,7 @@ interface MasterListsViewProps {
   onUpdateList: (key: MasterListKey, nextValues: string[]) => void;
   onNotifyError: (message: string) => void;
   canImportExport?: boolean;
+  canEdit?: boolean;
 }
 
 const LIST_DEFINITIONS: Array<{
@@ -63,6 +64,7 @@ export function MasterListsView({
   onUpdateList,
   onNotifyError,
   canImportExport = true,
+  canEdit = true,
 }: MasterListsViewProps) {
   const [activeKey, setActiveKey] = useState<MasterListKey>('installBy');
   const [listSearch, setListSearch] = useState('');
@@ -152,6 +154,7 @@ export function MasterListsView({
 
   const handleAdd = (e: FormEvent) => {
     e.preventDefault();
+    if (!canEdit) return;
     if (isInstallByTab) {
       const staffName = newStaffName.trim();
       if (!staffName) {
@@ -196,6 +199,7 @@ export function MasterListsView({
   };
 
   const handleSaveEdit = (index: number) => {
+    if (!canEdit) return;
     if (isInstallByTab) {
       const staffName = editStaffName.trim();
       if (!staffName) {
@@ -247,6 +251,7 @@ export function MasterListsView({
   };
 
   const handleRemove = (index: number) => {
+    if (!canEdit) return;
     if (currentItems.length <= 1) {
       onNotifyError(`${activeDef.label} must contain at least one value.`);
       return;
@@ -449,10 +454,11 @@ export function MasterListsView({
                 </label>
                 <input
                   type="text"
+                  disabled={!canEdit}
                   value={newStaffId}
                   onChange={(e) => setNewStaffId(e.target.value)}
                   placeholder="e.g. 27082"
-                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86] disabled:bg-zinc-100 disabled:text-zinc-400 disabled:cursor-not-allowed"
                 />
               </div>
               <div className="flex-1 min-w-[160px]">
@@ -461,10 +467,11 @@ export function MasterListsView({
                 </label>
                 <input
                   type="text"
+                  disabled={!canEdit}
                   value={newStaffName}
                   onChange={(e) => setNewStaffName(e.target.value)}
                   placeholder="Staff Name"
-                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86] disabled:bg-zinc-100 disabled:text-zinc-400 disabled:cursor-not-allowed"
                 />
               </div>
               <div className="w-28">
@@ -473,10 +480,11 @@ export function MasterListsView({
                 </label>
                 <input
                   type="text"
+                  disabled={!canEdit}
                   value={newBranchCode}
                   onChange={(e) => setNewBranchCode(e.target.value)}
                   placeholder="e.g. 123"
-                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86] disabled:bg-zinc-100 disabled:text-zinc-400 disabled:cursor-not-allowed"
                 />
               </div>
               <div className="flex-1 min-w-[160px]">
@@ -485,25 +493,33 @@ export function MasterListsView({
                 </label>
                 <input
                   type="text"
+                  disabled={!canEdit}
                   value={newBranchName}
                   onChange={(e) => setNewBranchName(e.target.value)}
                   placeholder="Branch Name"
-                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86] disabled:bg-zinc-100 disabled:text-zinc-400 disabled:cursor-not-allowed"
                 />
               </div>
             </>
           ) : (
             <input
               type="text"
+              disabled={!canEdit}
               value={newItem}
               onChange={(e) => setNewItem(e.target.value)}
               placeholder={`Add new ${activeDef.label} option...`}
-              className="flex-1 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              className="flex-1 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86] disabled:bg-zinc-100 disabled:text-zinc-400 disabled:cursor-not-allowed"
             />
           )}
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 whitespace-nowrap transition-colors"
+            disabled={!canEdit}
+            title={
+              canEdit
+                ? `Add ${isInstallByTab ? 'Entry' : 'Item'}`
+                : 'View-only account — cannot edit records'
+            }
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             Add {isInstallByTab ? 'Entry' : 'Item'}
@@ -630,24 +646,35 @@ export function MasterListsView({
                             <div className="inline-flex items-center gap-1">
                               <button
                                 type="button"
+                                disabled={!canEdit}
                                 onClick={() => {
+                                  if (!canEdit) return;
                                   setEditingIndex(idx);
                                   setEditStaffId(parsedStaff.staffId);
                                   setEditStaffName(parsedStaff.name);
                                   setEditBranchCode(parsedStaff.branchCode);
                                   setEditBranchName(parsedStaff.branchName);
                                 }}
-                                className="p-1.5 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100"
-                                title="Edit item"
+                                className="p-1.5 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                                title={
+                                  canEdit
+                                    ? 'Edit item'
+                                    : 'View-only account — cannot edit records'
+                                }
                                 aria-label={`Edit ${parsedStaff.name}`}
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
                               <button
                                 type="button"
+                                disabled={!canEdit}
                                 onClick={() => handleRemove(idx)}
-                                className="p-1.5 rounded-full text-zinc-500 hover:text-red-700 hover:bg-red-50"
-                                title="Remove item"
+                                className="p-1.5 rounded-full text-zinc-500 hover:text-red-700 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                                title={
+                                  canEdit
+                                    ? 'Remove item'
+                                    : 'View-only account — cannot edit records'
+                                }
                                 aria-label={`Remove ${parsedStaff.name}`}
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -710,21 +737,32 @@ export function MasterListsView({
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
+                          disabled={!canEdit}
                           onClick={() => {
+                            if (!canEdit) return;
                             setEditingIndex(idx);
                             setEditingValue(item);
                           }}
-                          className="p-1.5 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100"
-                          title="Edit item"
+                          className="p-1.5 rounded-full text-zinc-500 hover:text-[#111111] hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                          title={
+                            canEdit
+                              ? 'Edit item'
+                              : 'View-only account — cannot edit records'
+                          }
                           aria-label={`Edit ${item}`}
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
+                          disabled={!canEdit}
                           onClick={() => handleRemove(idx)}
-                          className="p-1.5 rounded-full text-zinc-500 hover:text-red-700 hover:bg-red-50"
-                          title="Remove item"
+                          className="p-1.5 rounded-full text-zinc-500 hover:text-red-700 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                          title={
+                            canEdit
+                              ? 'Remove item'
+                              : 'View-only account — cannot edit records'
+                          }
                           aria-label={`Remove ${item}`}
                         >
                           <Trash2 className="h-3.5 w-3.5" />

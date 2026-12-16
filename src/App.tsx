@@ -22,6 +22,7 @@ import { TelegramAlertsModal } from './components/TelegramAlertsModal';
 import { ToastContainer } from './components/ToastContainer';
 import { UatTerminalModal } from './components/UatTerminalModal';
 import { UatQuickFilter, UatTrackerView } from './components/UatTrackerView';
+import { UsersAccessView } from './components/UsersAccessView';
 import { VendorMatrixView } from './components/VendorMatrixView';
 import {
   createSeedWorkspaceState,
@@ -80,6 +81,7 @@ const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }>
   monthlyPin: { title: 'Merchant change PIN', sourceSheet: 'Monthly PIN Requests' },
   vendors: { title: 'Vendor Matrix', sourceSheet: 'Vendor Information' },
   lists: { title: 'Master Lists', sourceSheet: 'List' },
+  users: { title: 'User Access', sourceSheet: 'Roles & Permissions' },
 };
 
 function loadInitialState(): PosWorkspaceState {
@@ -246,7 +248,14 @@ export default function App() {
 
   // Debounced sync to Cloudflare KV when authenticated, enabled, and modified
   useEffect(() => {
-    if (!authUser || !cloudflareSyncEnabled || !hasMutatedRef.current) return;
+    if (
+      !authUser ||
+      authUser.role === 'viewer' ||
+      !cloudflareSyncEnabled ||
+      !hasMutatedRef.current
+    ) {
+      return;
+    }
     const timer = setTimeout(() => {
       void saveCloudflareWorkspace(workspace).catch((error) => {
         addToast(
@@ -336,11 +345,15 @@ export default function App() {
       editLiveId?: string;
     }
   ) => {
+    if (section === 'users' && authUser?.role !== 'admin') {
+      return;
+    }
+    const canEditNow = authUser?.role !== 'viewer';
     setActiveSection(section);
     if (section === 'uat') {
       setUatQuickFilter(options?.uatFilter ?? 'All');
       setUatVendorFilter('');
-      if (options?.editUatId) {
+      if (canEditNow && options?.editUatId) {
         const found = workspace.uatTerminals.find((u) => u.id === options.editUatId);
         if (found) {
           setEditingUat(found);
@@ -356,7 +369,7 @@ export default function App() {
       setLiveMonthFilter(options?.liveMonth ?? '');
       setLiveInstallerFilter(options?.liveInstaller ?? '');
       setLiveVendorFilter(options?.liveVendor ?? '');
-      if (options?.editLiveId) {
+      if (canEditNow && options?.editLiveId) {
         const found = workspace.liveTerminals.find((l) => l.id === options.editLiveId);
         if (found) {
           setEditingLive(found);
@@ -372,6 +385,7 @@ export default function App() {
     data: Omit<UatTerminal, 'id' | 'no'>,
     editingId?: string
   ) => {
+    if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
     const existing = editingId
       ? workspace.uatTerminals.find((u) => u.id === editingId)
@@ -455,6 +469,7 @@ export default function App() {
   };
 
   const handleMarkReturned = async (terminal: UatTerminal) => {
+    if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
     const today = getTodayIsoDate();
     const nextUatList = workspace.uatTerminals.map((u) =>
@@ -521,6 +536,7 @@ export default function App() {
     data: Omit<LiveTerminal, 'id' | 'no'>,
     options: { editingId?: string; promoteUatId?: string }
   ) => {
+    if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
     const today = getTodayIsoDate();
     let targetLive: LiveTerminal;
@@ -623,6 +639,7 @@ export default function App() {
 
   // Vendor Actions
   const handleUpdateVendor = async (updated: VendorInfo) => {
+    if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
     setWorkspace((prev) => ({
       ...prev,
@@ -633,6 +650,7 @@ export default function App() {
   };
 
   const handleAddVendor = async (vendor: Omit<VendorInfo, 'id'>) => {
+    if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
     const newItem: VendorInfo = {
       ...vendor,
@@ -678,6 +696,7 @@ export default function App() {
     data: Omit<MerchantPinChangeRecord, 'id'>,
     editingId?: string
   ) => {
+    if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
     if (editingId) {
       setWorkspace((prev) => ({
@@ -703,6 +722,7 @@ export default function App() {
   };
 
   const handleTogglePinLogStatus = (record: MerchantPinChangeRecord) => {
+    if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
     const order = ['Pending', 'Completed', 'Verified'];
     const idx = order.findIndex((s) => s.toLowerCase() === record.status.toLowerCase());
@@ -718,6 +738,7 @@ export default function App() {
   };
 
   const handleDeleteMerchantPinLog = (id: string) => {
+    if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
     setWorkspace((prev) => ({
       ...prev,
@@ -732,6 +753,7 @@ export default function App() {
     data: Omit<InstallerReportRecord, 'id' | 'no'>,
     editingId?: string
   ) => {
+    if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
     if (editingId) {
       setWorkspace((prev) => ({
@@ -762,6 +784,7 @@ export default function App() {
   };
 
   const handleDeleteInstallerReport = (id: string) => {
+    if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
     setWorkspace((prev) => ({
       ...prev,
@@ -772,8 +795,8 @@ export default function App() {
   };
 
   const handleImportInstallerReports = (imported: InstallerReportRecord[]) => {
-    if (authUser?.role === 'operator') {
-      addToast('error', 'Permission denied', 'Operators cannot import data.');
+    if (authUser?.role !== 'admin') {
+      addToast('error', 'Permission denied', 'Only admins can import data.');
       return;
     }
     hasMutatedRef.current = true;
@@ -791,6 +814,7 @@ export default function App() {
   };
 
   const handleDeduplicateInstallerReports = () => {
+    if (authUser?.role === 'viewer') return;
     const current = workspace.installerReports ?? [];
     const { cleaned, removedCount } = deduplicateInstallerRecords(current);
     if (removedCount === 0) {
@@ -812,6 +836,7 @@ export default function App() {
 
   // Master Lists Actions
   const handleUpdateMasterList = async (key: MasterListKey, nextValues: string[]) => {
+    if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
     const derivedBranches =
       key === 'installBy'
@@ -841,8 +866,8 @@ export default function App() {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (authUser?.role === 'operator') {
-      addToast('error', 'Permission denied', 'Operators cannot import workbooks or data.');
+    if (authUser?.role !== 'admin') {
+      addToast('error', 'Permission denied', 'Only admins can import workbooks or data.');
       return;
     }
 
@@ -878,7 +903,7 @@ export default function App() {
   };
 
   const handleResetSeed = async () => {
-    if (authUser?.role === 'operator') return;
+    if (authUser?.role !== 'admin') return;
     hasMutatedRef.current = true;
     const seeded = createSeedWorkspaceState();
     setWorkspace(seeded);
@@ -889,7 +914,10 @@ export default function App() {
     );
   };
 
-  const sectionMeta = SECTION_TITLES[activeSection];
+  const isAdmin = authUser?.role === 'admin';
+  const effectiveSection: NavSection =
+    activeSection === 'users' && !isAdmin ? 'dashboard' : activeSection;
+  const sectionMeta = SECTION_TITLES[effectiveSection];
   const uatOverdueCount = useMemo(
     () =>
       workspace.uatTerminals.filter((u) => {
@@ -926,13 +954,15 @@ export default function App() {
     );
   }
 
-  const canImportExport = authUser.role !== 'operator';
+  const canImportExport = authUser.role === 'admin';
+  const canEdit = authUser.role !== 'viewer';
 
   return (
     <div className="min-h-screen flex bg-[#10243a] text-zinc-900">
       <Sidebar
-        activeSection={activeSection}
+        activeSection={effectiveSection}
         onSelectSection={(sec) => {
+          if (sec === 'users' && !isAdmin) return;
           setActiveSection(sec);
           if (sec === 'uat') setUatVendorFilter('');
           if (sec === 'live') {
@@ -1021,15 +1051,26 @@ export default function App() {
                 <button
                   type="button"
                   data-action="telegram"
-                  onClick={() => setTelegramModalOpen(true)}
-                  aria-label="Telegram Alerts"
-                  className="uiverse-icon-btn"
+                  disabled={!canEdit}
+                  onClick={() => {
+                    if (!canEdit) return;
+                    setTelegramModalOpen(true);
+                  }}
+                  aria-label={
+                    canEdit ? 'Telegram Alerts' : 'Telegram Alerts (Operator/Admin only)'
+                  }
+                  title={
+                    canEdit ? 'Telegram Alerts' : 'Telegram Alerts (Operator/Admin only)'
+                  }
+                  className={`uiverse-icon-btn ${
+                    !canEdit ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''
+                  }`}
                 >
                   <span className="uiverse-filled" aria-hidden="true" />
                   <Send className="h-4 w-4" />
                 </button>
                 <span className="uiverse-icon-tooltip" role="tooltip">
-                  Telegram Alerts
+                  {canEdit ? 'Telegram Alerts' : 'Telegram Alerts (Operator/Admin)'}
                 </span>
               </div>
 
@@ -1130,7 +1171,7 @@ export default function App() {
 
           {/* Main Content Viewport */}
           <main className="flex-1 p-3 sm:p-4 lg:p-5 w-full mx-auto">
-            {activeSection === 'dashboard' && (
+            {effectiveSection === 'dashboard' && (
               <DashboardView
                 uatTerminals={workspace.uatTerminals}
                 liveTerminals={workspace.liveTerminals}
@@ -1139,25 +1180,29 @@ export default function App() {
               />
             )}
 
-          {activeSection === 'uat' && (
+          {effectiveSection === 'uat' && (
             <UatTrackerView
               terminals={workspace.uatTerminals}
               masterLists={workspace.masterLists}
               canExport={canImportExport}
+              canEdit={canEdit}
               quickFilter={uatQuickFilter}
               onQuickFilterChange={setUatQuickFilter}
               vendorFilter={uatVendorFilter}
               onClearVendorFilter={() => setUatVendorFilter('')}
               onOpenIssueModal={() => {
+                if (!canEdit) return;
                 setEditingUat(null);
                 setUatModalOpen(true);
               }}
               onOpenEditModal={(row) => {
+                if (!canEdit) return;
                 setEditingUat(row);
                 setUatModalOpen(true);
               }}
               onMarkReturned={handleMarkReturned}
               onPromoteToLive={(row) => {
+                if (!canEdit) return;
                 setEditingLive(null);
                 setPromoteUatTarget(row);
                 setLiveModalOpen(true);
@@ -1166,11 +1211,12 @@ export default function App() {
             />
           )}
 
-          {activeSection === 'live' && (
+          {effectiveSection === 'live' && (
             <LiveTerminalsView
               terminals={workspace.liveTerminals}
               masterLists={workspace.masterLists}
               canExport={canImportExport}
+              canEdit={canEdit}
               initialLocationFilter={liveLocationFilter}
               initialPosTypeFilter={livePosTypeFilter}
               initialVendorFilter={liveVendorFilter}
@@ -1188,11 +1234,13 @@ export default function App() {
                 setLiveMissingCompanyOnly(false);
               }}
               onOpenAddModal={() => {
+                if (!canEdit) return;
                 setEditingLive(null);
                 setPromoteUatTarget(null);
                 setLiveModalOpen(true);
               }}
               onOpenEditModal={(row) => {
+                if (!canEdit) return;
                 setEditingLive(row);
                 setPromoteUatTarget(null);
                 setLiveModalOpen(true);
@@ -1201,7 +1249,7 @@ export default function App() {
             />
           )}
 
-          {activeSection === 'monthly' && (
+          {effectiveSection === 'monthly' && (
             <MonthlyReportView
               liveTerminals={workspace.liveTerminals}
               uatTerminals={workspace.uatTerminals}
@@ -1211,12 +1259,13 @@ export default function App() {
             />
           )}
 
-          {activeSection === 'monthlyInstaller' && (
+          {effectiveSection === 'monthlyInstaller' && (
             <MonthlyInstallerView
               records={workspace.installerReports ?? []}
               liveTerminals={workspace.liveTerminals}
               masterLists={workspace.masterLists}
               canImportExport={canImportExport}
+              canEdit={canEdit}
               onSaveRecord={handleSaveInstallerReport}
               onDeleteRecord={handleDeleteInstallerReport}
               onImportRecords={handleImportInstallerReports}
@@ -1226,12 +1275,13 @@ export default function App() {
             />
           )}
 
-          {activeSection === 'monthlyPin' && (
+          {effectiveSection === 'monthlyPin' && (
             <MerchantPinChangeView
               records={workspace.merchantPinLogs ?? []}
               liveTerminals={workspace.liveTerminals}
               masterLists={workspace.masterLists}
               canExport={canImportExport}
+              canEdit={canEdit}
               onSaveRecord={handleSaveMerchantPinLog}
               onToggleStatus={handleTogglePinLogStatus}
               onDeleteRecord={handleDeleteMerchantPinLog}
@@ -1240,24 +1290,34 @@ export default function App() {
             />
           )}
 
-          {activeSection === 'vendors' && (
+          {effectiveSection === 'vendors' && (
             <VendorMatrixView
               vendors={workspace.vendors}
               liveTerminals={workspace.liveTerminals}
               uatTerminals={workspace.uatTerminals}
               masterLists={workspace.masterLists}
+              canEdit={canEdit}
               onUpdateVendor={handleUpdateVendor}
               onAddVendor={handleAddVendor}
               onViewTerminals={handleViewVendorTerminals}
             />
           )}
 
-          {activeSection === 'lists' && (
+          {effectiveSection === 'lists' && (
             <MasterListsView
               masterLists={workspace.masterLists}
               canImportExport={canImportExport}
+              canEdit={canEdit}
               onUpdateList={handleUpdateMasterList}
               onNotifyError={(msg) => addToast('error', 'Validation error', msg)}
+            />
+          )}
+
+          {effectiveSection === 'users' && isAdmin && (
+            <UsersAccessView
+              currentUser={authUser}
+              onNotifySuccess={(title, description) => addToast('success', title, description)}
+              onNotifyError={(title, description) => addToast('error', title, description)}
             />
           )}
           </main>
@@ -1293,11 +1353,12 @@ export default function App() {
       />
 
       <TelegramAlertsModal
-        open={telegramModalOpen}
+        open={telegramModalOpen && canEdit}
         settings={telegramSettings}
         knownGroupNames={knownTelegramGroups}
         onClose={() => setTelegramModalOpen(false)}
         onSaveSettings={(next) => {
+          if (!canEdit) return;
           setTelegramSettings(next);
           saveTelegramAlertSettings(next);
           addToast(

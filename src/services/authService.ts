@@ -1,4 +1,4 @@
-import type { AuthUser } from '../../shared/authCrypto';
+import type { AuthRole, AuthUser } from '../../shared/authCrypto';
 
 export type AuthProviderKind = 'cloudflare_kv' | 'local_server' | 'unconfigured';
 
@@ -105,4 +105,43 @@ export async function signOutAccount(): Promise<void> {
   } finally {
     setMemoryAuthToken(null);
   }
+}
+
+export async function fetchManagedUsers(): Promise<AuthUser[]> {
+  const res = await fetch('/api/auth/users', {
+    method: 'GET',
+    credentials: 'same-origin',
+    headers: getAuthHeaders(false),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    users?: AuthUser[];
+    error?: string;
+  };
+  if (!res.ok || !Array.isArray(data.users)) {
+    throw new Error(data.error || 'Unable to load workspace users.');
+  }
+  return data.users;
+}
+
+export async function updateUserRole(
+  username: string,
+  role: AuthRole
+): Promise<AuthUser> {
+  const res = await fetch(
+    `/api/auth/users/${encodeURIComponent(username)}/role`,
+    {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      headers: getAuthHeaders(true),
+      body: JSON.stringify({ role }),
+    }
+  );
+  const data = (await res.json().catch(() => ({}))) as {
+    user?: AuthUser;
+    error?: string;
+  };
+  if (!res.ok || !data.user) {
+    throw new Error(data.error || 'Unable to update user role.');
+  }
+  return data.user;
 }

@@ -38,6 +38,7 @@ interface UatTrackerViewProps {
   terminals: UatTerminal[];
   masterLists: MasterLists;
   canExport?: boolean;
+  canEdit?: boolean;
   quickFilter: UatQuickFilter;
   onQuickFilterChange: (filter: UatQuickFilter) => void;
   vendorFilter: string;
@@ -162,6 +163,7 @@ export function UatTrackerView({
   terminals,
   masterLists,
   canExport = true,
+  canEdit = true,
   quickFilter,
   onQuickFilterChange,
   vendorFilter,
@@ -550,8 +552,17 @@ export function UatTrackerView({
             </button>
             <button
               type="button"
-              onClick={onOpenIssueModal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 whitespace-nowrap transition-colors"
+              disabled={!canEdit}
+              onClick={() => {
+                if (!canEdit) return;
+                onOpenIssueModal();
+              }}
+              title={
+                canEdit
+                  ? 'Issue new UAT terminal'
+                  : 'View-only account — cannot edit records'
+              }
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
               UAT Terminal
@@ -1149,9 +1160,17 @@ export function UatTrackerView({
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => onOpenEditModal(row)}
-                          className="p-1.5 rounded-full text-zinc-600 hover:text-[#111111] hover:bg-zinc-100"
-                          title="Edit UAT row"
+                          disabled={!canEdit}
+                          onClick={() => {
+                            if (!canEdit) return;
+                            onOpenEditModal(row);
+                          }}
+                          className="p-1.5 rounded-full text-zinc-600 hover:text-[#111111] hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                          title={
+                            canEdit
+                              ? 'Edit UAT row'
+                              : 'View-only account — cannot edit records'
+                          }
                           aria-label={`Edit ${row.terminalName}`}
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -1160,18 +1179,34 @@ export function UatTrackerView({
                           <>
                             <button
                               type="button"
-                              onClick={() => onMarkReturned(row)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100"
-                              title="Set Return Date to today"
+                              disabled={!canEdit}
+                              onClick={() => {
+                                if (!canEdit) return;
+                                onMarkReturned(row);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-50"
+                              title={
+                                canEdit
+                                  ? 'Set Return Date to today'
+                                  : 'View-only account — cannot edit records'
+                              }
                             >
                               <Check className="h-3 w-3" />
                               Return
                             </button>
                             <button
                               type="button"
-                              onClick={() => onPromoteToLive(row)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 border border-[#2d5c86]/25 hover:bg-[#2d5c86]/15"
-                              title="Promote to Live Terminals and mark Returned"
+                              disabled={!canEdit}
+                              onClick={() => {
+                                if (!canEdit) return;
+                                onPromoteToLive(row);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 border border-[#2d5c86]/25 hover:bg-[#2d5c86]/15 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#2d5c86]/10"
+                              title={
+                                canEdit
+                                  ? 'Promote to Live Terminals and mark Returned'
+                                  : 'View-only account — cannot edit records'
+                              }
                             >
                               Promote
                               <ArrowUpRight className="h-3 w-3" />
