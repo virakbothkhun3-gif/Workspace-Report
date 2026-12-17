@@ -15,14 +15,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
       className="fixed bottom-16 lg:bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-50 flex flex-col gap-2.5 sm:max-w-sm sm:w-full pointer-events-none"
     >
       {toasts.map((t) => {
-        const styles =
-          t.type === 'success'
-            ? 'border-emerald-200 bg-white text-slate-900'
-            : t.type === 'error'
-              ? 'border-red-200 bg-white text-slate-900'
-              : t.type === 'warning'
-                ? 'border-amber-200 bg-white text-slate-900'
-                : 'border-slate-200 bg-white text-slate-900';
+        const styles = 'glass-surface-strong text-slate-900';
 
         const Icon =
           t.type === 'success'
@@ -45,7 +38,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
         return (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-start gap-3 rounded-2xl border px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-all ${styles}`}
+            className={`pointer-events-auto flex items-start gap-3 rounded-2xl px-4 py-3 shadow-[0_12px_32px_rgba(15,23,42,0.18)] transition-all ${styles}`}
           >
             <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${iconColor}`} />
             <div className="flex-1 min-w-0">

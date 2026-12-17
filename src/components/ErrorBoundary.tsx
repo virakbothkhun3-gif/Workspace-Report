@@ -1,5 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { MoodyBlueFlowBackdrop } from './MoodyBlueFlowBackdrop';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -46,8 +47,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       }
 
       return (
-        <div className="min-h-screen bg-[#000000] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-white border border-zinc-200 rounded-[20px] p-6 space-y-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+        <div className="relative min-h-screen overflow-hidden shell-navy-mesh flex items-center justify-center p-6">
+          <MoodyBlueFlowBackdrop variant="auth" />
+          <div className="relative z-10 max-w-lg w-full glass-surface-strong rounded-[20px] p-6 space-y-4">
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
               <div className="min-w-0">
@@ -61,7 +63,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm transition-colors"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reload Workspace

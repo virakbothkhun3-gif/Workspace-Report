@@ -73,7 +73,7 @@ export function BranchSelectFields({
               onChange(nextCode, autoMatch ? autoMatch.name : branchName);
             }}
             placeholder="e.g. 100"
-            className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+            className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm font-mono focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
           />
         ) : (
           <select
@@ -92,7 +92,7 @@ export function BranchSelectFields({
               const found = parsedBranches.find((b) => b.raw === val);
               onChange(found ? found.code : val, found ? found.name : '');
             }}
-            className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+            className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
           >
             <option value="">-- Select Branch Code --</option>
             {parsedBranches.map((b) => (
@@ -118,8 +118,10 @@ export function BranchSelectFields({
           readOnly={!manualMode && Boolean(matched)}
           onChange={(e) => onChange(branchCode, e.target.value)}
           placeholder={manualMode ? 'Enter branch name' : 'Auto-filled from Branch Code'}
-          className={`w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
-            !manualMode && matched ? 'bg-zinc-50 text-zinc-700' : 'bg-white'
+          className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors ${
+            !manualMode && matched
+              ? 'bg-slate-900/[0.03] text-zinc-700'
+              : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white'
           }`}
         />
       </div>

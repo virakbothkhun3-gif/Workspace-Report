@@ -133,7 +133,7 @@ export function Sidebar({
     },
     {
       id: 'monthlyReport',
-      label: 'Monthly Report',
+      label: 'POS installation',
       icon: BarChart3,
       items: [
         {
@@ -156,7 +156,7 @@ export function Sidebar({
     },
     {
       id: 'fleetSetup',
-      label: 'Fleet & Setup',
+      label: 'In-Store',
       icon: Building2,
       items: [
         {
@@ -192,10 +192,10 @@ export function Sidebar({
     const isCollapsedDesktop = collapsed && !isMobile;
 
     return (
-      <div className="flex h-full flex-col shell-navy-mesh text-white border-r border-white/15 select-none">
+      <div className="flex h-full flex-col shell-navy-mesh backdrop-blur-2xl text-white select-none">
         {/* Brand header */}
         <div
-          className={`flex items-center h-14 px-3.5 border-b border-white/15 ${
+          className={`flex items-center h-14 px-3.5 bg-white/[0.03] ${
             isCollapsedDesktop ? 'justify-center' : 'justify-between'
           }`}
         >
@@ -211,7 +211,7 @@ export function Sidebar({
                   alt="Operation Workspace logo"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoFailed(true)}
-                  className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
+                  className="h-8 w-8 rounded-lg object-cover shrink-0 bg-[#0b0d10]"
                 />
               )}
               <span className="text-sm font-semibold text-white tracking-[-0.02em] whitespace-nowrap">
@@ -231,7 +231,7 @@ export function Sidebar({
                 alt="Operation Workspace logo"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoFailed(true)}
-                className="h-8 w-8 rounded-lg object-cover border border-white/15 shrink-0 bg-[#0b0d10]"
+                className="h-8 w-8 rounded-lg object-cover shrink-0 bg-[#0b0d10]"
               />
             ))}
 
@@ -272,9 +272,9 @@ export function Sidebar({
                     type="button"
                     onClick={() => onSelectSection(item.id)}
                     title={`${item.label} (${item.sheetHint})`}
-                    className={`w-full flex items-center justify-center px-2 py-2.5 rounded-full text-sm font-medium transition-colors ${
+                    className={`w-full flex items-center justify-center px-2 py-2.5 rounded-full text-sm font-medium transition-all ${
                       isActive
-                        ? 'bg-white text-[#10243a] shadow-sm'
+                        ? 'bg-white/95 text-[#10243a] shadow-[0_6px_18px_rgba(0,0,0,0.22)]'
                         : 'text-white/85 hover:bg-white/15 hover:text-white'
                     }`}
                   >
@@ -297,7 +297,7 @@ export function Sidebar({
                 return (
                   <div
                     key={group.id}
-                    className="rounded-2xl bg-white/[0.06] border border-white/10 overflow-hidden"
+                    className="rounded-2xl bg-white/[0.08] backdrop-blur-md overflow-hidden"
                   >
                     <button
                       type="button"
@@ -336,7 +336,7 @@ export function Sidebar({
                       }`}
                     >
                       <div className="overflow-hidden">
-                        <div className="px-2 pb-2 pt-1 space-y-1 border-t border-white/10">
+                        <div className="px-2 pb-2 pt-1 space-y-1">
                           {group.items.map((item) => {
                             const Icon = item.icon;
                             const isActive = activeSection === item.id;
@@ -348,9 +348,9 @@ export function Sidebar({
                                   onSelectSection(item.id);
                                   if (isMobile) onCloseMobile();
                                 }}
-                                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
+                                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
                                   isActive
-                                    ? 'bg-white text-[#10243a] shadow-sm'
+                                    ? 'bg-white/95 text-[#10243a] shadow-[0_6px_18px_rgba(0,0,0,0.2)]'
                                     : 'text-white/85 hover:bg-white/15 hover:text-white'
                                 }`}
                               >
@@ -386,7 +386,7 @@ export function Sidebar({
 
         {/* Expand button when collapsed on desktop */}
         {isCollapsedDesktop && (
-          <div className="p-3 border-t border-white/15 flex flex-col items-center gap-2">
+          <div className="p-3 bg-white/[0.02] flex flex-col items-center gap-2">
             <button
               type="button"
               onClick={onSignOut}
@@ -409,10 +409,10 @@ export function Sidebar({
         )}
 
         {!isCollapsedDesktop && (
-          <div className="border-t border-white/15">
+          <div className="bg-white/[0.03]">
             <div className="px-3.5 py-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-8 w-8 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                <div className="h-8 w-8 rounded-full bg-white/15 text-white text-xs font-semibold flex items-center justify-center shrink-0">
                   {initials}
                 </div>
                 <div className="min-w-0">
@@ -434,7 +434,7 @@ export function Sidebar({
                 <LogOut className="h-4 w-4" />
               </button>
             </div>
-            <div className="px-4 py-2.5 border-t border-white/10 text-xs text-white/75 flex items-center justify-between">
+            <div className="px-4 py-2.5 bg-white/[0.02] text-xs text-white/75 flex items-center justify-between">
               <span>POS Operations</span>
               <span className="bronze-gradient-text font-bold tracking-tight">Ops</span>
             </div>
@@ -448,7 +448,7 @@ export function Sidebar({
     <>
       {/* Desktop collapsible sidebar */}
       <aside
-        className={`hidden lg:block shrink-0 transition-[width] duration-200 ease-out bg-[#10243a] ${
+        className={`hidden lg:block shrink-0 transition-[width] duration-200 ease-out bg-[#030812] ${
           collapsed ? 'w-[68px]' : 'w-[252px]'
         }`}
       >
@@ -459,7 +459,7 @@ export function Sidebar({
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

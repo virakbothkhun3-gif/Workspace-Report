@@ -25,6 +25,7 @@ import {
   normalizeLiveMonthLabel,
 } from '../utils/uatHelpers';
 import { PeriodFilterControl } from './PeriodFilterControl';
+import { MoodyBlueFlowBackdrop } from './MoodyBlueFlowBackdrop';
 
 export interface MonthlySummaryRow {
   monthKey: string; // YYYY-MM
@@ -533,11 +534,13 @@ export function DashboardView({
 
   return (
     <div className="space-y-6">
-      {/* 1. Atmospheric Mesh Hero Command + Overview KPIs */}
+      {/* 1. Atmospheric Moody Blue Flow Hero Command + Overview KPIs */}
       <section
         aria-label="Operations overview and key metrics"
-        className="hero-mesh rounded-[20px] sm:rounded-[24px] p-4 sm:p-7 text-white shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+        className="hero-mesh relative overflow-hidden rounded-[20px] sm:rounded-[24px] p-4 sm:p-7 text-white shadow-[0_14px_38px_rgba(2,8,23,0.42)]"
       >
+        <MoodyBlueFlowBackdrop variant="hero" />
+        <div className="relative z-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-5 sm:mb-7">
           <div className="max-w-xl">
             <h1 className="text-2xl sm:text-[36px] font-normal leading-[1.15] tracking-[-0.03em] text-white text-balance">
@@ -551,21 +554,21 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate('uat', { uatFilter: 'All' })}
-                className="min-h-[40px] px-5 py-2 rounded-full bg-white text-[#111111] text-xs sm:text-sm font-medium hover:bg-zinc-100 transition-colors whitespace-nowrap"
+                className="min-h-[40px] px-5 py-2 rounded-full bg-white/95 text-[#10243a] text-xs sm:text-sm font-medium shadow-[0_6px_18px_rgba(0,0,0,0.16)] hover:bg-white transition-all whitespace-nowrap"
               >
                 Open UAT
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('live')}
-                className="min-h-[40px] px-5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+                className="min-h-[40px] px-5 py-2 rounded-full bg-white/15 backdrop-blur-md hover:bg-white/25 text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
               >
                 Inspect Live Terminals
               </button>
             </div>
           </div>
 
-          <div className="bg-white/95 backdrop-blur-sm text-zinc-900 rounded-[18px] sm:rounded-[20px] px-3.5 sm:px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,0.08)] flex flex-col gap-2 lg:items-end max-w-full overflow-hidden">
+          <div className="glass-surface-strong text-zinc-900 rounded-[18px] sm:rounded-[20px] px-3.5 sm:px-4 py-3 flex flex-col gap-2 lg:items-end max-w-full overflow-hidden">
             <div className="text-xs text-zinc-600 flex flex-wrap items-center gap-1.5">
               <span className="font-semibold text-[#111111]">Overview Scope:</span>
               <span className="font-medium text-[#2d5c86]">{activePeriodLabel}</span>
@@ -602,7 +605,7 @@ export function DashboardView({
                 key={card.label}
                 type="button"
                 onClick={card.onClick}
-                className="flex-[0_0_68%] sm:flex-[0_0_44%] md:flex-initial min-h-[132px] sm:min-h-[148px] text-left bg-white text-[#0f0f0f] rounded-[18px] sm:rounded-[20px] p-4 sm:p-5 flex flex-col justify-between shadow-[0_8px_24px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="flex-[0_0_68%] sm:flex-[0_0_44%] md:flex-initial min-h-[132px] sm:min-h-[148px] text-left glass-surface-strong text-[#0f0f0f] rounded-[18px] sm:rounded-[20px] p-4 sm:p-5 flex flex-col justify-between hover:-translate-y-0.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <div
                   className={`text-[30px] sm:text-[34px] leading-none font-normal tracking-[-0.03em] tabular-nums ${valueColor}`}
@@ -617,15 +620,16 @@ export function DashboardView({
             );
           })}
         </div>
+        </div>
       </section>
 
       {/* 2. Combined Monthly POS Summary & Interactive Preview Workspace */}
       <section
         aria-label="Monthly POS summary and preview"
-        className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden"
+        className="glass-surface rounded-[20px] overflow-hidden"
       >
         {/* Header & Controls */}
-        <div className="px-4 sm:px-6 py-4 border-b border-zinc-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-base font-semibold text-[#111111]">Monthly POS Summary</h2>
             <p className="text-xs text-[#52525b] mt-0.5 flex flex-wrap items-center gap-1.5">
@@ -647,7 +651,7 @@ export function DashboardView({
                 setSelectedMonthKey('');
               }}
               aria-label="Filter monthly summary by year"
-              className="min-h-[36px] rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-[#111111] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              className="min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 hover:bg-white backdrop-blur-sm shadow-xs text-[#111111] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
             >
               <option value="">All Years</option>
               {monthlyAvailableYears.map((y) => (
@@ -661,7 +665,7 @@ export function DashboardView({
               value={monthlyLocationFilter}
               onChange={(e) => setMonthlyLocationFilter(e.target.value)}
               aria-label="Filter monthly summary by location"
-              className="min-h-[36px] rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              className="min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 hover:bg-white backdrop-blur-sm shadow-xs text-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
             >
               <option value="">All Locations</option>
               {monthlyLocationOptions.map((loc) => (
@@ -679,7 +683,7 @@ export function DashboardView({
                   setMonthlyLocationFilter('');
                   setMonthlyYearFilter('');
                 }}
-                className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-[#111111] rounded-full hover:bg-zinc-100 whitespace-nowrap"
+                className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-[#111111] rounded-full hover:bg-white/60 whitespace-nowrap"
               >
                 <X className="h-3.5 w-3.5" />
                 All History
@@ -698,7 +702,7 @@ export function DashboardView({
                 title={
                   canExport ? 'Export summary to CSV' : 'Admin only — operators cannot export data'
                 }
-                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
+                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 bg-white/85 backdrop-blur-sm shadow-xs rounded-full hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 whitespace-nowrap transition-colors"
               >
                 <Download className="h-3.5 w-3.5" />
                 CSV
@@ -718,7 +722,7 @@ export function DashboardView({
                     ? 'Export summary to XLSX'
                     : 'Admin only — operators cannot export data'
                 }
-                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
+                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 bg-white/85 backdrop-blur-sm shadow-xs rounded-full hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 whitespace-nowrap transition-colors"
               >
                 <Download className="h-3.5 w-3.5" />
                 XLSX
@@ -727,8 +731,8 @@ export function DashboardView({
           </div>
         </div>
 
-        {/* Unified 4-Metric Strip (Single-Elevation Hairline Grid) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-zinc-100 border-b border-zinc-200 bg-zinc-50/60">
+        {/* Unified 4-Metric Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 bg-white/40">
           <div className="p-4 sm:px-6 sm:py-4">
             <p className="text-xs font-medium text-[#52525b]">
               Live Deployed ({monthlyYearFilter || 'All'})
@@ -743,7 +747,7 @@ export function DashboardView({
             </p>
           </div>
 
-          <div className="p-4 sm:px-6 sm:py-4 border-l border-zinc-100 lg:border-l-0">
+          <div className="p-4 sm:px-6 sm:py-4">
             <p className="text-xs font-medium text-[#52525b]">Monthly Run Rate</p>
             <p className="mt-1.5 text-2xl font-semibold text-[#2d5c86] tabular-nums tracking-[-0.02em]">
               {monthlyStats.avgPerMonth.toLocaleString()}
@@ -767,7 +771,7 @@ export function DashboardView({
             </p>
           </div>
 
-          <div className="p-4 sm:px-6 sm:py-4 border-l border-zinc-100 lg:border-l-0">
+          <div className="p-4 sm:px-6 sm:py-4">
             <p className="text-xs font-medium text-[#52525b]">
               UAT Movement ({monthlyYearFilter || 'All'})
             </p>
@@ -781,7 +785,7 @@ export function DashboardView({
         </div>
 
         {/* Interactive Chart + Focused Breakdown Split */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-zinc-200 border-b border-zinc-200">
+        <div className="grid grid-cols-1 xl:grid-cols-12">
           {/* Monthly Live Deployment Bar Chart */}
           <div className="xl:col-span-7 p-4 sm:p-6 flex flex-col justify-between">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -817,7 +821,7 @@ export function DashboardView({
                         setSelectedMonthKey((prev) => (prev === row.monthKey ? '' : row.monthKey))
                       }
                       className={`group flex flex-col items-center gap-1.5 py-2 px-1 rounded-xl transition-colors ${
-                        isSelected ? 'bg-[#2d5c86]/10' : 'hover:bg-zinc-50'
+                        isSelected ? 'bg-[#2d5c86]/14' : 'hover:bg-white/60'
                       }`}
                       title={`${row.monthLabel}: ${row.liveTotal} Live terminals`}
                     >
@@ -870,7 +874,7 @@ export function DashboardView({
                 </p>
               </div>
 
-              <div className="flex items-center gap-1 p-1 bg-zinc-100 rounded-full shrink-0">
+              <div className="flex items-center gap-1 p-1 bg-slate-900/[0.06] backdrop-blur-sm rounded-full shrink-0">
                 <button
                   type="button"
                   onClick={() => setBreakdownTab('systems')}
@@ -919,7 +923,7 @@ export function DashboardView({
                           ({sharePct}%)
                         </span>
                       </div>
-                      <div className="h-1.5 w-full bg-zinc-100 rounded-full overflow-hidden">
+                      <div className="h-1.5 w-full bg-slate-900/[0.07] rounded-full overflow-hidden">
                         <div
                           style={{ width: `${barPct}%` }}
                           className="h-full bg-[#2d5c86] rounded-full"
@@ -936,7 +940,7 @@ export function DashboardView({
         {/* Monthly POS Summary Table (Desktop) & Cards (Mobile) */}
         <div>
           {/* Mobile Cards (< md) */}
-          <div className="md:hidden divide-y divide-zinc-100">
+          <div className="md:hidden divide-y divide-slate-200/60">
             {visibleMonthlyRows.map((row) => {
               const isSelected = activeSelectedMonth === row.monthKey;
               return (
@@ -946,7 +950,7 @@ export function DashboardView({
                     setSelectedMonthKey((prev) => (prev === row.monthKey ? '' : row.monthKey))
                   }
                   className={`p-4 space-y-2.5 transition-colors ${
-                    isSelected ? 'bg-[#2d5c86]/5' : 'bg-white'
+                    isSelected ? 'bg-[#2d5c86]/10' : 'bg-white/35'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -965,7 +969,7 @@ export function DashboardView({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-2 text-center bg-zinc-50 rounded-xl p-2 text-xs tabular-nums">
+                  <div className="grid grid-cols-4 gap-2 text-center bg-white/70 rounded-xl p-2 text-xs tabular-nums">
                     <div>
                       <span className="block font-semibold text-emerald-700">
                         {row.liveActive}
@@ -1016,7 +1020,7 @@ export function DashboardView({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-600 font-semibold">
+                <tr className="bg-white/65 backdrop-blur-sm border-b border-slate-900/[0.06] text-zinc-600 font-semibold">
                   <th className="py-2.5 px-4 whitespace-nowrap">Month</th>
                   <th className="py-2.5 px-4 whitespace-nowrap text-right">Live Added</th>
                   <th className="py-2.5 px-4 whitespace-nowrap text-right">LIVE</th>
@@ -1030,7 +1034,7 @@ export function DashboardView({
                   <th className="py-2.5 px-4 whitespace-nowrap text-right">Open</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-y divide-slate-900/[0.05]">
                 {visibleMonthlyRows.map((row) => {
                   const isSelected = activeSelectedMonth === row.monthKey;
                   return (
@@ -1040,7 +1044,7 @@ export function DashboardView({
                         setSelectedMonthKey((prev) => (prev === row.monthKey ? '' : row.monthKey))
                       }
                       className={`cursor-pointer transition-colors ${
-                        isSelected ? 'bg-[#2d5c86]/5' : 'hover:bg-zinc-50'
+                        isSelected ? 'bg-[#2d5c86]/10' : 'hover:bg-white/60'
                       }`}
                     >
                       <td className="py-2.5 px-4 font-semibold text-[#111111] whitespace-nowrap">
@@ -1102,7 +1106,7 @@ export function DashboardView({
           </div>
 
           {monthlyRows.length > 6 && (
-            <div className="px-4 sm:px-6 py-3 bg-zinc-50 border-t border-zinc-200 flex items-center justify-between gap-2 text-xs">
+            <div className="px-4 sm:px-6 py-3 bg-white/45 flex items-center justify-between gap-2 text-xs">
               <span className="text-[#52525b] tabular-nums">
                 Showing {visibleMonthlyRows.length} of {monthlyRows.length} months
               </span>
@@ -1129,7 +1133,7 @@ export function DashboardView({
       {/* 3. Multi-Year Trend & Fleet Breakdown Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {/* Yearly Integrations Trend (2017–2026) */}
-        <section className="xl:col-span-6 bg-white border border-zinc-200 rounded-[20px] p-4 sm:p-6 flex flex-col justify-between">
+        <section className="xl:col-span-6 glass-surface rounded-[20px] p-4 sm:p-6 flex flex-col justify-between">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4 sm:mb-5">
             <div>
               <h2 className="text-base font-semibold text-[#111111]">
@@ -1151,7 +1155,7 @@ export function DashboardView({
             </div>
           </div>
 
-          <div className="h-44 sm:h-52 flex items-end gap-1.5 sm:gap-2.5 pt-4 pb-1 border-b border-zinc-100">
+          <div className="h-44 sm:h-52 flex items-end gap-1.5 sm:gap-2.5 pt-4 pb-1">
             {metrics.yearCounts.map((item) => {
               const heightPct = Math.max(6, Math.round((item.count / maxYearCount) * 100));
               const isHighlighted = item.year === activeYearHighlight;
@@ -1207,7 +1211,7 @@ export function DashboardView({
         </section>
 
         {/* POS Model Breakdown */}
-        <section className="xl:col-span-3 bg-white border border-zinc-200 rounded-[20px] p-5 sm:p-6">
+        <section className="xl:col-span-3 glass-surface rounded-[20px] p-5 sm:p-6">
           <div className="flex items-baseline justify-between mb-4">
             <h2 className="text-base font-semibold text-[#111111]">POS Models</h2>
             <span className="text-xs text-[#52525b]">{activePeriodLabel}</span>
@@ -1245,7 +1249,7 @@ export function DashboardView({
                       ({pct}%)
                     </span>
                   </div>
-                  <div className="h-2 w-full bg-zinc-100 rounded-full overflow-hidden">
+                  <div className="h-2 w-full bg-slate-900/[0.07] rounded-full overflow-hidden">
                     <div
                       style={{ width: `${pct}%` }}
                       className={`h-full rounded-full ${barColors[i % barColors.length]}`}
@@ -1258,7 +1262,7 @@ export function DashboardView({
         </section>
 
         {/* Top Locations */}
-        <section className="xl:col-span-3 bg-white border border-zinc-200 rounded-[20px] p-5 sm:p-6">
+        <section className="xl:col-span-3 glass-surface rounded-[20px] p-5 sm:p-6">
           <div className="flex items-baseline justify-between mb-4">
             <h2 className="text-base font-semibold text-[#111111]">Top Locations</h2>
             <span className="text-xs text-[#52525b]">Live fleet</span>
@@ -1271,12 +1275,12 @@ export function DashboardView({
                   key={loc.location}
                   type="button"
                   onClick={() => onNavigate('live', { liveLocation: loc.location })}
-                  className="w-full flex items-center gap-2.5 text-xs group hover:bg-zinc-50 py-1 px-1.5 -mx-1.5 rounded transition-colors"
+                  className="w-full flex items-center gap-2.5 text-xs group hover:bg-white/60 py-1 px-1.5 -mx-1.5 rounded transition-colors"
                 >
                   <span className="w-24 shrink-0 text-left font-medium text-zinc-700 group-hover:text-[#2d5c86] truncate">
                     {loc.location}
                   </span>
-                  <div className="flex-1 h-2 bg-zinc-100 rounded-full overflow-hidden">
+                  <div className="flex-1 h-2 bg-slate-900/[0.07] rounded-full overflow-hidden">
                     <div
                       style={{ width: `${widthPct}%` }}
                       className="h-full bg-[#2d5c86] rounded-full"
@@ -1293,8 +1297,8 @@ export function DashboardView({
       </div>
 
       {/* 4. Needs Action Today Panel */}
-      <section className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
-        <div className="px-4 sm:px-6 py-4 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section className="glass-surface rounded-[20px] overflow-hidden">
+        <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-[#111111]">Needs Action Today</h2>
             <p className="text-xs text-[#52525b] mt-0.5">
@@ -1302,7 +1306,7 @@ export function DashboardView({
             </p>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-zinc-100 rounded-full max-w-full overflow-x-auto cards-scroller flex-nowrap">
+          <div className="flex items-center gap-1 p-1 bg-slate-900/[0.06] backdrop-blur-sm rounded-full max-w-full overflow-x-auto cards-scroller flex-nowrap">
             <button
               type="button"
               onClick={() => setActionTab('gt1y')}
@@ -1339,7 +1343,7 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="divide-y divide-zinc-100">
+        <div className="divide-y divide-slate-900/[0.05]">
           {actionTab === 'gt1y' && (
             <>
               {metrics.pendingGt1Y.slice(0, 6).map((item) => {
@@ -1347,7 +1351,7 @@ export function DashboardView({
                 return (
                   <div
                     key={item.id}
-                    className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-zinc-50 transition-colors"
+                    className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-white/60 transition-colors"
                   >
                     <div className="flex items-start gap-3 min-w-0">
                       <Clock className="h-4 w-4 text-red-600 mt-0.5 shrink-0" />
@@ -1398,7 +1402,7 @@ export function DashboardView({
                 </div>
               )}
               {metrics.pendingGt1Y.length > 0 && (
-                <div className="px-4 sm:px-6 py-3 bg-zinc-50 flex flex-wrap justify-between items-center gap-2 text-xs">
+                <div className="px-4 sm:px-6 py-3 bg-white/45 flex flex-wrap justify-between items-center gap-2 text-xs">
                   <span className="text-[#52525b]">
                     Showing 6 of {metrics.pendingGt1Y.length} overdue UAT terminals
                   </span>
@@ -1419,7 +1423,7 @@ export function DashboardView({
               {metrics.missingInstallDate.slice(0, 6).map((item) => (
                 <div
                   key={item.id}
-                  className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-zinc-50 transition-colors"
+                  className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-white/60 transition-colors"
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     <CalendarX className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
@@ -1461,7 +1465,7 @@ export function DashboardView({
                 </div>
               )}
               {metrics.missingInstallDate.length > 0 && (
-                <div className="px-4 sm:px-6 py-3 bg-zinc-50 flex flex-wrap justify-between items-center gap-2 text-xs">
+                <div className="px-4 sm:px-6 py-3 bg-white/45 flex flex-wrap justify-between items-center gap-2 text-xs">
                   <span className="text-[#52525b]">
                     Showing 6 of {metrics.missingInstallDate.length} UAT rows missing install date
                   </span>
@@ -1482,7 +1486,7 @@ export function DashboardView({
               {metrics.missingSystemCompany.slice(0, 6).map((item) => (
                 <div
                   key={item.id}
-                  className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-zinc-50 transition-colors"
+                  className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-white/60 transition-colors"
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
@@ -1526,7 +1530,7 @@ export function DashboardView({
                 </div>
               )}
               {metrics.missingSystemCompany.length > 0 && (
-                <div className="px-4 sm:px-6 py-3 bg-zinc-50 flex flex-wrap justify-between items-center gap-2 text-xs">
+                <div className="px-4 sm:px-6 py-3 bg-white/45 flex flex-wrap justify-between items-center gap-2 text-xs">
                   <span className="text-[#52525b]">
                     Showing 6 of {metrics.missingSystemCompany.length.toLocaleString()} live records
                     missing System Company
@@ -1549,7 +1553,7 @@ export function DashboardView({
       {featuredPartners.length > 0 && (
         <section
           aria-label="Top integrated POS partners"
-          className="bg-white border border-zinc-200 rounded-[20px] px-6 py-6 flex flex-wrap items-center justify-around gap-x-8 gap-y-4"
+          className="glass-surface rounded-[20px] px-6 py-6 flex flex-wrap items-center justify-around gap-x-8 gap-y-4"
         >
           {featuredPartners.map((partner) => (
             <button
@@ -1557,7 +1561,7 @@ export function DashboardView({
               type="button"
               onClick={() => onNavigate('live', { liveVendor: partner })}
               title={`Filter Live Terminals by ${partner}`}
-              className="text-[#9ca3af] hover:text-[#111111] text-base sm:text-lg font-semibold tracking-[0.02em] transition-colors"
+              className="text-slate-500 hover:text-[#10243a] text-base sm:text-lg font-semibold tracking-[0.02em] transition-colors"
             >
               {partner}
             </button>

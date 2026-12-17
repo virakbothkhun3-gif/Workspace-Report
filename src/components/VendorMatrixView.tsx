@@ -19,10 +19,8 @@ function SupportTag({ value }: { value: string }) {
   const isWorking = value.toLowerCase() === 'working';
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border whitespace-nowrap ${
-        isWorking
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          : 'bg-red-50 text-red-700 border-red-200'
+      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${
+        isWorking ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
       }`}
     >
       {value || 'Not working'}
@@ -34,10 +32,8 @@ function ReadinessTag({ value }: { value: string }) {
   const isReady = value.toLowerCase() === 'ready';
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border whitespace-nowrap ${
-        isReady
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          : 'bg-amber-50 text-amber-800 border-amber-200'
+      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${
+        isReady ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
       }`}
     >
       {value || 'In Progress'}
@@ -162,7 +158,7 @@ export function VendorMatrixView({
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="bg-white border border-zinc-200 rounded-[20px] p-3.5 sm:p-5 space-y-3">
+      <div className="glass-surface rounded-[20px] p-3.5 sm:p-5 space-y-3">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
           <div className="relative w-full sm:flex-1 sm:min-w-[240px] sm:max-w-md">
             <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -171,7 +167,7 @@ export function VendorMatrixView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search vendor name, contact person, or integration method..."
-              className="w-full min-h-[40px] rounded-full border border-zinc-300 pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              className="w-full min-h-[40px] rounded-full bg-white/85 hover:bg-white focus:bg-white backdrop-blur-sm shadow-xs pl-10 pr-4 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
             />
           </div>
 
@@ -187,7 +183,7 @@ export function VendorMatrixView({
                 ? 'Add new POS vendor'
                 : 'View-only account — cannot edit records'
             }
-            className="min-h-[38px] self-end sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#111111] whitespace-nowrap transition-colors"
+            className="min-h-[38px] self-end sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#10243a] whitespace-nowrap transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Vendor
@@ -195,7 +191,7 @@ export function VendorMatrixView({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-          <div className="flex items-center gap-1 p-1 bg-zinc-100 rounded-full max-w-full overflow-x-auto cards-scroller">
+          <div className="flex items-center gap-1 p-1 bg-slate-900/[0.06] backdrop-blur-sm rounded-full max-w-full overflow-x-auto cards-scroller">
             {(
               [
                 { id: 'All', count: counts.all },
@@ -212,14 +208,14 @@ export function VendorMatrixView({
                   onClick={() => setFilter(tab.id)}
                   className={`min-h-[34px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-[#111111] text-white shadow-sm'
+                      ? 'bg-[#10243a] text-white shadow-sm'
                       : 'text-zinc-600 hover:text-[#111111]'
                   }`}
                 >
                   {tab.id}{' '}
                   <span
                     className={`tabular-nums ml-1 ${
-                      active ? 'text-zinc-300' : 'text-zinc-500'
+                      active ? 'text-slate-300' : 'text-zinc-500'
                     }`}
                   >
                     ({tab.count})
@@ -235,27 +231,27 @@ export function VendorMatrixView({
         </div>
 
         {canEdit && addingNew && (
-          <div className="pt-3 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="pt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <input
               type="text"
               placeholder="Vendor / System Name *"
               value={newVendor.vendorName}
               onChange={(e) => setNewVendor({ ...newVendor, vendorName: e.target.value })}
-              className="rounded-xl border border-zinc-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              className="rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-3 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
             />
             <input
               type="text"
               placeholder="Contact Person"
               value={newVendor.contactPerson}
               onChange={(e) => setNewVendor({ ...newVendor, contactPerson: e.target.value })}
-              className="rounded-xl border border-zinc-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              className="rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-3 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
             />
             <input
               type="text"
               placeholder="Contact Number"
               value={newVendor.contactNumber}
               onChange={(e) => setNewVendor({ ...newVendor, contactNumber: e.target.value })}
-              className="rounded-xl border border-zinc-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+              className="rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-3 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
             />
             <div className="flex items-center gap-2">
               <select
@@ -263,7 +259,7 @@ export function VendorMatrixView({
                 onChange={(e) =>
                   setNewVendor({ ...newVendor, readinessStatus: e.target.value })
                 }
-                className="flex-1 rounded-xl border border-zinc-300 px-2.5 py-2 text-xs bg-white"
+                className="flex-1 rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-2.5 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               >
                 <option value="Ready">Ready</option>
                 <option value="In Progress">In Progress</option>
@@ -271,14 +267,14 @@ export function VendorMatrixView({
               <button
                 type="button"
                 onClick={handleCreateVendor}
-                className="px-3.5 py-2 text-xs font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800"
+                className="px-3.5 py-2 text-xs font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86]"
               >
                 Save
               </button>
               <button
                 type="button"
                 onClick={() => setAddingNew(false)}
-                className="px-3 py-2 text-xs font-medium text-zinc-700 bg-zinc-100 rounded-full hover:bg-zinc-200"
+                className="px-3 py-2 text-xs font-medium text-zinc-700 bg-slate-900/[0.05] hover:bg-slate-900/[0.09] rounded-full transition-colors"
               >
                 Cancel
               </button>
@@ -288,9 +284,9 @@ export function VendorMatrixView({
       </div>
 
       {/* Vendor Matrix Cards (Mobile) & Table (Desktop) */}
-      <div className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
+      <div className="glass-surface rounded-[20px] overflow-hidden">
         {/* Mobile Cards (< md) */}
-        <div className="md:hidden divide-y divide-zinc-100">
+        <div className="md:hidden divide-y divide-slate-900/[0.05]">
           {filtered.map((vendor, index) => {
             const isEditing = editingId === vendor.id && draft !== null;
             const missingContact =
@@ -304,7 +300,7 @@ export function VendorMatrixView({
               <div
                 key={`card-${vendor.id}`}
                 className={`p-4 space-y-2.5 ${
-                  missingContact && !isEditing ? 'bg-amber-50/60' : 'bg-white'
+                  missingContact && !isEditing ? 'bg-amber-50/70' : 'bg-white/35'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -323,7 +319,7 @@ export function VendorMatrixView({
                         <select
                           value={draft.qd6Support}
                           onChange={(e) => setDraft({ ...draft, qd6Support: e.target.value })}
-                          className="w-full rounded-lg border border-zinc-300 px-2.5 py-2 text-xs bg-white"
+                          className="w-full rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-2.5 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                         >
                           <option value="Working">Working</option>
                           <option value="Not working">Not working</option>
@@ -334,7 +330,7 @@ export function VendorMatrixView({
                         <select
                           value={draft.q2ProSupport}
                           onChange={(e) => setDraft({ ...draft, q2ProSupport: e.target.value })}
-                          className="w-full rounded-lg border border-zinc-300 px-2.5 py-2 text-xs bg-white"
+                          className="w-full rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-2.5 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                         >
                           <option value="Working">Working</option>
                           <option value="Not working">Not working</option>
@@ -345,7 +341,7 @@ export function VendorMatrixView({
                         <select
                           value={draft.readinessStatus}
                           onChange={(e) => setDraft({ ...draft, readinessStatus: e.target.value })}
-                          className="w-full rounded-lg border border-zinc-300 px-2.5 py-2 text-xs bg-white"
+                          className="w-full rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-2.5 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                         >
                           <option value="Ready">Ready</option>
                           <option value="In Progress">In Progress</option>
@@ -356,7 +352,7 @@ export function VendorMatrixView({
                         <select
                           value={draft.integrationMethod}
                           onChange={(e) => setDraft({ ...draft, integrationMethod: e.target.value })}
-                          className="w-full rounded-lg border border-zinc-300 px-2.5 py-2 text-xs bg-white"
+                          className="w-full rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-2.5 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                         >
                           {masterLists.integrationMethod.map((m) => (
                             <option key={m} value={m}>
@@ -371,21 +367,21 @@ export function VendorMatrixView({
                       value={draft.contactPerson}
                       onChange={(e) => setDraft({ ...draft, contactPerson: e.target.value })}
                       placeholder="Contact Person"
-                      className="w-full rounded-lg border border-[#2d5c86] px-3 py-2 text-xs"
+                      className="w-full rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-3 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                     />
                     <input
                       type="text"
                       value={draft.contactNumber}
                       onChange={(e) => setDraft({ ...draft, contactNumber: e.target.value })}
                       placeholder="Contact Number (+855 ...)"
-                      className="w-full rounded-lg border border-[#2d5c86] px-3 py-2 text-xs font-mono"
+                      className="w-full rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-3 py-2 text-xs font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                     />
                     <input
                       type="text"
                       value={draft.terminalSupport}
                       onChange={(e) => setDraft({ ...draft, terminalSupport: e.target.value })}
                       placeholder="Terminal Support"
-                      className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-xs"
+                      className="w-full rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-3 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                     />
                     <div className="flex justify-end gap-2 pt-1">
                       <button
@@ -432,19 +428,19 @@ export function VendorMatrixView({
                         {vendor.terminalSupport} · {vendor.integrationMethod}
                       </div>
                     </div>
-                    <div className="pt-2 border-t border-zinc-100 flex items-center justify-between gap-2">
+                    <div className="pt-2 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => onViewTerminals(vendor.vendorName, 'live')}
-                          className="min-h-[34px] px-3 py-1 rounded-full text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 border border-[#2d5c86]/25 tabular-nums"
+                          className="min-h-[34px] px-3 py-1 rounded-full text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 tabular-nums"
                         >
                           Live ({liveCount})
                         </button>
                         <button
                           type="button"
                           onClick={() => onViewTerminals(vendor.vendorName, 'uat')}
-                          className="min-h-[34px] px-3 py-1 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 border border-zinc-200 tabular-nums"
+                          className="min-h-[34px] px-3 py-1 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 tabular-nums"
                         >
                           UAT ({uatCount})
                         </button>
@@ -474,7 +470,7 @@ export function VendorMatrixView({
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-600 font-semibold">
+              <tr className="bg-white/75 backdrop-blur-md border-b border-slate-900/[0.06] text-zinc-700 font-semibold">
                 <th className="py-3 px-3 whitespace-nowrap">#</th>
                 <th className="py-3 px-3 whitespace-nowrap min-w-[170px]">
                   Vendor / System Name
@@ -490,7 +486,7 @@ export function VendorMatrixView({
                 <th className="py-3 px-3 whitespace-nowrap text-right">Edit</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-slate-900/[0.05]">
               {filtered.map((vendor, index) => {
                 const isEditing = editingId === vendor.id && draft !== null;
                 const missingContact =
@@ -505,8 +501,8 @@ export function VendorMatrixView({
                     key={vendor.id}
                     className={`transition-colors ${
                       missingContact && !isEditing
-                        ? 'bg-amber-50/60 hover:bg-amber-50'
-                        : 'hover:bg-zinc-50'
+                        ? 'bg-amber-50/70 hover:bg-amber-50/90'
+                        : 'hover:bg-white/60'
                     }`}
                   >
                     <td className="py-2.5 px-3 tabular-nums text-zinc-500">{index + 1}</td>
@@ -521,7 +517,7 @@ export function VendorMatrixView({
                           onChange={(e) =>
                             setDraft({ ...draft, qd6Support: e.target.value })
                           }
-                          className="rounded-lg border border-zinc-300 px-2 py-1 text-xs bg-white"
+                          className="rounded-lg bg-slate-900/[0.05] hover:bg-slate-900/[0.08] focus:bg-white px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                         >
                           <option value="Working">Working</option>
                           <option value="Not working">Not working</option>
@@ -538,7 +534,7 @@ export function VendorMatrixView({
                           onChange={(e) =>
                             setDraft({ ...draft, q2ProSupport: e.target.value })
                           }
-                          className="rounded-lg border border-zinc-300 px-2 py-1 text-xs bg-white"
+                          className="rounded-lg bg-slate-900/[0.05] hover:bg-slate-900/[0.08] focus:bg-white px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                         >
                           <option value="Working">Working</option>
                           <option value="Not working">Not working</option>
@@ -555,7 +551,7 @@ export function VendorMatrixView({
                           onChange={(e) =>
                             setDraft({ ...draft, readinessStatus: e.target.value })
                           }
-                          className="rounded-lg border border-zinc-300 px-2 py-1 text-xs bg-white"
+                          className="rounded-lg bg-slate-900/[0.05] hover:bg-slate-900/[0.08] focus:bg-white px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                         >
                           <option value="Ready">Ready</option>
                           <option value="In Progress">In Progress</option>
@@ -574,7 +570,7 @@ export function VendorMatrixView({
                             setDraft({ ...draft, contactPerson: e.target.value })
                           }
                           placeholder="Contact Person"
-                          className="w-full rounded-lg border border-[#2d5c86] px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                          className="w-full rounded-lg bg-slate-900/[0.05] hover:bg-slate-900/[0.08] focus:bg-white px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                         />
                       ) : vendor.contactPerson ? (
                         <span className="text-zinc-800">{vendor.contactPerson}</span>
@@ -604,7 +600,7 @@ export function VendorMatrixView({
                             setDraft({ ...draft, contactNumber: e.target.value })
                           }
                           placeholder="+855 ..."
-                          className="w-full rounded-lg border border-[#2d5c86] px-2 py-1 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                          className="w-full rounded-lg bg-slate-900/[0.05] hover:bg-slate-900/[0.08] focus:bg-white px-2 py-1 text-xs font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                         />
                       ) : vendor.contactNumber ? (
                         <span className="font-mono tabular-nums text-zinc-700">
@@ -635,7 +631,7 @@ export function VendorMatrixView({
                           onChange={(e) =>
                             setDraft({ ...draft, terminalSupport: e.target.value })
                           }
-                          className="w-full rounded-lg border border-zinc-300 px-2 py-1 text-xs"
+                          className="w-full rounded-lg bg-slate-900/[0.05] hover:bg-slate-900/[0.08] focus:bg-white px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                         />
                       ) : (
                         <span className="text-zinc-700">{vendor.terminalSupport}</span>
@@ -649,7 +645,7 @@ export function VendorMatrixView({
                           onChange={(e) =>
                             setDraft({ ...draft, integrationMethod: e.target.value })
                           }
-                          className="rounded-lg border border-zinc-300 px-2 py-1 text-xs bg-white"
+                          className="rounded-lg bg-slate-900/[0.05] hover:bg-slate-900/[0.08] focus:bg-white px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                         >
                           {masterLists.integrationMethod.map((m) => (
                             <option key={m} value={m}>
@@ -667,14 +663,14 @@ export function VendorMatrixView({
                         <button
                           type="button"
                           onClick={() => onViewTerminals(vendor.vendorName, 'live')}
-                          className="px-2.5 py-1 rounded-full text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 border border-[#2d5c86]/25 hover:bg-[#2d5c86]/15 tabular-nums"
+                          className="px-2.5 py-1 rounded-full text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 hover:bg-[#2d5c86]/15 tabular-nums transition-colors"
                         >
                           Live ({liveCount})
                         </button>
                         <button
                           type="button"
                           onClick={() => onViewTerminals(vendor.vendorName, 'uat')}
-                          className="px-2.5 py-1 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 border border-zinc-200 hover:bg-zinc-200 tabular-nums"
+                          className="px-2.5 py-1 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 tabular-nums transition-colors"
                         >
                           UAT ({uatCount})
                         </button>

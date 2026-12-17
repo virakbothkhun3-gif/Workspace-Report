@@ -137,12 +137,12 @@ export function UatTerminalModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-xs">
-      <div className="bg-white border border-zinc-200 rounded-t-[24px] sm:rounded-[20px] shadow-[0_8px_24px_rgba(0,0,0,0.16)] w-full max-w-2xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/45 backdrop-blur-md">
+      <div className="glass-surface-strong rounded-t-[24px] sm:rounded-[24px] w-full max-w-2xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden">
         <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
-          <span className="w-10 h-1 rounded-full bg-zinc-300" aria-hidden="true" />
+          <span className="w-10 h-1 rounded-full bg-zinc-400/60" aria-hidden="true" />
         </div>
-        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-zinc-200 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 bg-white/50 flex items-center justify-between gap-3 shrink-0">
           <div>
             <h2 className="text-base font-semibold text-[#111111]">
               {editingTerminal ? 'Edit UAT Terminal' : 'Issue UAT Terminal'}
@@ -154,7 +154,7 @@ export function UatTerminalModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-400 hover:text-[#111111] hover:bg-zinc-100 shrink-0"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 hover:text-[#111111] hover:bg-white/70 shrink-0"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -166,7 +166,7 @@ export function UatTerminalModal({
           className="p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-4 overflow-y-auto flex-1"
         >
           {Object.keys(errors).length > 0 && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
+            <div className="flex items-start gap-2.5 rounded-xl bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
               <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
               <span>Please fill in the highlighted required fields.</span>
             </div>
@@ -182,8 +182,10 @@ export function UatTerminalModal({
                 value={serialNumber}
                 onChange={(e) => setSerialNumber(e.target.value)}
                 placeholder="e.g. WPQ2-00105999"
-                className={`w-full rounded-xl border px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
-                  errors.serialNumber ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
+                className={`w-full rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors ${
+                  errors.serialNumber
+                    ? 'bg-red-50/85 text-red-900 focus:bg-white'
+                    : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white'
                 }`}
               />
               {errors.serialNumber && (
@@ -198,7 +200,7 @@ export function UatTerminalModal({
                 value={mid}
                 onChange={(e) => setMid(e.target.value)}
                 placeholder="e.g. 855620001999"
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm font-mono focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               />
             </div>
 
@@ -211,8 +213,10 @@ export function UatTerminalModal({
                 value={terminalType}
                 onChange={(e) => setTerminalType(e.target.value)}
                 placeholder="e.g. WizarPOS Q2"
-                className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
-                  errors.terminalType ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
+                className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors ${
+                  errors.terminalType
+                    ? 'bg-red-50/85 text-red-900 focus:bg-white'
+                    : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white'
                 }`}
               />
             </div>
@@ -226,8 +230,10 @@ export function UatTerminalModal({
                 value={terminalName}
                 onChange={(e) => setTerminalName(e.target.value)}
                 placeholder="Merchant / Outlet name"
-                className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
-                  errors.terminalName ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
+                className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors ${
+                  errors.terminalName
+                    ? 'bg-red-50/85 text-red-900 focus:bg-white'
+                    : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white'
                 }`}
               />
             </div>
@@ -239,7 +245,7 @@ export function UatTerminalModal({
               <select
                 value={systemName}
                 onChange={(e) => setSystemName(e.target.value)}
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               >
                 <option value="">-- Select System --</option>
                 {masterLists.systemTeam.map((item) => (
@@ -257,7 +263,7 @@ export function UatTerminalModal({
               <select
                 value={posType}
                 onChange={(e) => setPosType(e.target.value)}
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               >
                 <option value="">-- Select POS Type --</option>
                 {masterLists.posType.map((item) => (
@@ -275,7 +281,7 @@ export function UatTerminalModal({
               <select
                 value={posTestStatus}
                 onChange={(e) => setPosTestStatus(e.target.value)}
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               >
                 {masterLists.posTestStatus.map((item) => (
                   <option key={item} value={item}>
@@ -292,7 +298,7 @@ export function UatTerminalModal({
               <select
                 value={integrationMethod}
                 onChange={(e) => setIntegrationMethod(e.target.value)}
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               >
                 <option value="">-- Select Method --</option>
                 {masterLists.integrationMethod.map((item) => (
@@ -311,8 +317,10 @@ export function UatTerminalModal({
                 type="date"
                 value={installDate}
                 onChange={(e) => setInstallDate(e.target.value)}
-                className={`w-full rounded-xl border px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
-                  errors.installDate ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
+                className={`w-full rounded-xl px-3 py-2 text-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors ${
+                  errors.installDate
+                    ? 'bg-red-50/85 text-red-900 focus:bg-white'
+                    : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white'
                 }`}
               />
               {errors.installDate && (
@@ -347,8 +355,10 @@ export function UatTerminalModal({
                     }
                   }
                 }}
-                className={`w-full rounded-xl border px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
-                  errors.installBy ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
+                className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors ${
+                  errors.installBy
+                    ? 'bg-red-50/85 text-red-900 focus:bg-white'
+                    : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white'
                 }`}
               >
                 <option value="">-- Select Install by --</option>
@@ -403,7 +413,7 @@ export function UatTerminalModal({
                   type="date"
                   value={returnDate}
                   onChange={(e) => setReturnDate(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                  className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm tabular-nums focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                 />
               </div>
             )}
@@ -417,7 +427,7 @@ export function UatTerminalModal({
                 value={telegramGroup}
                 onChange={(e) => setTelegramGroup(e.target.value)}
                 placeholder="e.g. POS-UAT-Odoo"
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               />
             </div>
 
@@ -430,7 +440,7 @@ export function UatTerminalModal({
                 value={testingReason}
                 onChange={(e) => setTestingReason(e.target.value)}
                 placeholder="e.g. Dynamic QR Payload Check"
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               />
             </div>
 
@@ -443,22 +453,22 @@ export function UatTerminalModal({
                 value={remarks}
                 onChange={(e) => setRemarks(e.target.value)}
                 placeholder="Notes or handover instructions..."
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               />
             </div>
           </div>
 
-          <div className="pt-3 border-t border-zinc-200 flex items-center justify-end gap-3">
+          <div className="pt-3 flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-4 py-2 text-sm font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 transition-colors"
+              className="min-h-[40px] px-4 py-2 text-sm font-medium text-zinc-700 bg-slate-900/[0.05] rounded-full hover:bg-slate-900/[0.09] transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 transition-colors"
+              className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm transition-colors"
             >
               {editingTerminal ? 'Save Changes' : 'Issue UAT Terminal'}
             </button>

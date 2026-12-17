@@ -189,12 +189,12 @@ export function LiveTerminalModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-xs">
-      <div className="bg-white border border-zinc-200 rounded-t-[24px] sm:rounded-[20px] shadow-[0_8px_24px_rgba(0,0,0,0.16)] w-full max-w-2xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/45 backdrop-blur-md">
+      <div className="glass-surface-strong rounded-t-[24px] sm:rounded-[24px] w-full max-w-2xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden">
         <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
-          <span className="w-10 h-1 rounded-full bg-zinc-300" aria-hidden="true" />
+          <span className="w-10 h-1 rounded-full bg-zinc-400/60" aria-hidden="true" />
         </div>
-        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-zinc-200 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 bg-white/50 flex items-center justify-between gap-3 shrink-0">
           <div>
             <h2 className="text-base font-semibold text-[#111111]">
               {promoteFromUat
@@ -210,7 +210,7 @@ export function LiveTerminalModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-400 hover:text-[#111111] hover:bg-zinc-100 shrink-0"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 hover:text-[#111111] hover:bg-white/70 shrink-0"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -222,7 +222,7 @@ export function LiveTerminalModal({
           className="p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-4 overflow-y-auto flex-1"
         >
           {promoteFromUat && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-[#2d5c86]/25 bg-[#2d5c86]/10 px-3.5 py-2.5 text-xs text-zinc-900">
+            <div className="flex items-start gap-2.5 rounded-xl bg-[#2d5c86]/10 px-3.5 py-2.5 text-xs text-zinc-900">
               <ArrowRightLeft className="h-4 w-4 text-[#2d5c86] shrink-0 mt-0.5" />
               <span>
                 Promoting{' '}
@@ -234,7 +234,7 @@ export function LiveTerminalModal({
           )}
 
           {duplicateConflict && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
+            <div className="flex items-start gap-2.5 rounded-xl bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
               <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
               <span>
                 <strong>Duplicate TID detected:</strong> TID{' '}
@@ -254,10 +254,10 @@ export function LiveTerminalModal({
                 value={tid}
                 onChange={(e) => setTid(e.target.value)}
                 placeholder="e.g. 88002501"
-                className={`w-full rounded-xl border px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 ${
+                className={`w-full rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 transition-colors ${
                   duplicateConflict || errors.tid
-                    ? 'border-red-400 bg-red-50/40 focus:ring-red-500'
-                    : 'border-zinc-300 focus:ring-[#2d5c86]'
+                    ? 'bg-red-50/85 text-red-900 focus:bg-white focus-visible:ring-red-500/40'
+                    : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white focus-visible:ring-[#2d5c86]/35'
                 }`}
               />
               {errors.tid && <p className="mt-1 text-xs text-red-600">{errors.tid}</p>}
@@ -270,7 +270,7 @@ export function LiveTerminalModal({
                 value={mid}
                 onChange={(e) => setMid(e.target.value)}
                 placeholder="e.g. 85500105000"
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm font-mono focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               />
             </div>
 
@@ -283,8 +283,10 @@ export function LiveTerminalModal({
                 value={outletName}
                 onChange={(e) => setOutletName(e.target.value)}
                 placeholder="Merchant outlet name"
-                className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
-                  errors.outletName ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
+                className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors ${
+                  errors.outletName
+                    ? 'bg-red-50/85 text-red-900 focus:bg-white'
+                    : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white'
                 }`}
               />
               {errors.outletName && (
@@ -299,8 +301,10 @@ export function LiveTerminalModal({
               <select
                 value={systemCompany}
                 onChange={(e) => setSystemCompany(e.target.value)}
-                className={`w-full rounded-xl border px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
-                  errors.systemCompany ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
+                className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors ${
+                  errors.systemCompany
+                    ? 'bg-red-50/85 text-red-900 focus:bg-white'
+                    : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white'
                 }`}
               >
                 <option value="">-- Select System Company --</option>
@@ -322,8 +326,10 @@ export function LiveTerminalModal({
               <select
                 value={posType}
                 onChange={(e) => setPosType(e.target.value)}
-                className={`w-full rounded-xl border px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
-                  errors.posType ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
+                className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors ${
+                  errors.posType
+                    ? 'bg-red-50/85 text-red-900 focus:bg-white'
+                    : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white'
                 }`}
               >
                 <option value="">-- Select POS Type --</option>
@@ -340,7 +346,7 @@ export function LiveTerminalModal({
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               >
                 {masterLists.liveStatus.map((s) => (
                   <option key={s} value={s}>
@@ -355,7 +361,7 @@ export function LiveTerminalModal({
               <select
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               >
                 {LOCATIONS.map((loc) => (
                   <option key={loc} value={loc}>
@@ -373,8 +379,10 @@ export function LiveTerminalModal({
                 type="date"
                 value={integratedDate}
                 onChange={(e) => setIntegratedDate(e.target.value)}
-                className={`w-full rounded-xl border px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2d5c86] ${
-                  errors.integratedDate ? 'border-red-400 bg-red-50/40' : 'border-zinc-300'
+                className={`w-full rounded-xl px-3 py-2 text-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors ${
+                  errors.integratedDate
+                    ? 'bg-red-50/85 text-red-900 focus:bg-white'
+                    : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white'
                 }`}
               />
               <p className="mt-1 text-[11px] text-zinc-500">
@@ -392,7 +400,7 @@ export function LiveTerminalModal({
               <select
                 value={merchantType}
                 onChange={(e) => setMerchantType(e.target.value)}
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               >
                 <option value="">-- Select Merchant Type --</option>
                 {masterLists.merchantType.map((mt) => (
@@ -412,7 +420,7 @@ export function LiveTerminalModal({
                 value={serviceType}
                 onChange={(e) => setServiceType(e.target.value)}
                 placeholder="e.g. ECR Cloud / IP"
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               />
             </div>
 
@@ -443,7 +451,7 @@ export function LiveTerminalModal({
                     }
                   }
                 }}
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               >
                 <option value="">-- Select Install by --</option>
                 {installerName &&
@@ -484,7 +492,7 @@ export function LiveTerminalModal({
                 value={groupTelegram}
                 onChange={(e) => setGroupTelegram(e.target.value)}
                 placeholder="e.g. Live-Odoo"
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               />
             </div>
 
@@ -505,7 +513,7 @@ export function LiveTerminalModal({
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Street, Sangkat, Khan"
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               />
             </div>
 
@@ -516,23 +524,23 @@ export function LiveTerminalModal({
                 value={remark}
                 onChange={(e) => setRemark(e.target.value)}
                 placeholder="Deployment note"
-                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               />
             </div>
           </div>
 
-          <div className="pt-3 border-t border-zinc-200 flex items-center justify-end gap-3">
+          <div className="pt-3 flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-4 py-2 text-sm font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 transition-colors"
+              className="min-h-[40px] px-4 py-2 text-sm font-medium text-zinc-700 bg-slate-900/[0.05] rounded-full hover:bg-slate-900/[0.09] transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={Boolean(duplicateConflict)}
-              className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-[#111111] rounded-full hover:bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {promoteFromUat
                 ? 'Promote & Mark UAT Returned'
