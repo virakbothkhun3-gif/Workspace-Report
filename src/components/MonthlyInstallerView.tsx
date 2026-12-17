@@ -882,13 +882,29 @@ export function MonthlyInstallerView({
                 setMerchantStatusFilter((prev) => (prev === 'HOLD' ? '' : 'HOLD'));
                 setPage(1);
               }}
-              className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
+              title={
+                merchantStatusCounts.holdCount > 0
+                  ? `${merchantStatusCounts.holdCount.toLocaleString()} installation${merchantStatusCounts.holdCount === 1 ? '' : 's'} on HOLD`
+                  : 'No installations on HOLD'
+              }
+              className={`relative min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
                 merchantStatusFilter === 'HOLD'
-                  ? 'bg-amber-600 text-white'
+                  ? 'bg-amber-600 text-white shadow-xs'
                   : 'text-amber-800 hover:bg-amber-100/70'
               }`}
             >
-              HOLD ({merchantStatusCounts.holdCount})
+              <span>HOLD</span>
+              <span
+                className={`inline-flex items-center justify-center min-w-[20px] h-[18px] px-1.5 rounded-full text-[11px] font-bold leading-none tabular-nums ${
+                  merchantStatusFilter === 'HOLD'
+                    ? 'bg-white text-amber-700'
+                    : merchantStatusCounts.holdCount > 0
+                      ? 'bg-amber-500 text-white shadow-[0_2px_6px_rgba(245,158,11,0.45)]'
+                      : 'bg-amber-900/10 text-amber-800/75'
+                }`}
+              >
+                {merchantStatusCounts.holdCount.toLocaleString()}
+              </span>
             </button>
           </div>
 

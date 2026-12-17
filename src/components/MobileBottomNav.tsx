@@ -10,6 +10,7 @@ import { NavSection } from '../types/pos';
 interface MobileBottomNavProps {
   activeSection: NavSection;
   uatPendingCount: number;
+  installerHoldCount?: number;
   onSelectSection: (section: NavSection) => void;
   onOpenMoreMenu: () => void;
 }
@@ -24,6 +25,7 @@ const MORE_SECTIONS: NavSection[] = [
 export function MobileBottomNav({
   activeSection,
   uatPendingCount,
+  installerHoldCount = 0,
   onSelectSection,
   onOpenMoreMenu,
 }: MobileBottomNavProps) {
@@ -34,6 +36,7 @@ export function MobileBottomNav({
     label: string;
     icon: typeof LayoutDashboard;
     badge?: number;
+    badgeTone?: 'blue' | 'amber';
   }> = [
     { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
     {
@@ -41,9 +44,16 @@ export function MobileBottomNav({
       label: 'UAT',
       icon: ClipboardCheck,
       badge: uatPendingCount > 0 ? uatPendingCount : undefined,
+      badgeTone: 'blue',
     },
     { id: 'live', label: 'Live', icon: Radio },
-    { id: 'monthlyInstaller', label: 'Installers', icon: UserCheck },
+    {
+      id: 'monthlyInstaller',
+      label: 'Installers',
+      icon: UserCheck,
+      badge: installerHoldCount > 0 ? installerHoldCount : undefined,
+      badgeTone: 'amber',
+    },
   ];
 
   return (
@@ -68,7 +78,13 @@ export function MobileBottomNav({
               <span className="relative inline-flex items-center justify-center">
                 <Icon className={`h-5 w-5 ${active ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
                 {tab.badge !== undefined && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-blue-600 text-white text-[9px] font-semibold tabular-nums flex items-center justify-center shadow-[0_2px_6px_rgba(37,99,235,0.45)]">
+                  <span
+                    className={`absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full text-white text-[9px] font-semibold tabular-nums flex items-center justify-center ${
+                      tab.badgeTone === 'amber'
+                        ? 'bg-amber-500 shadow-[0_2px_6px_rgba(245,158,11,0.45)]'
+                        : 'bg-blue-600 shadow-[0_2px_6px_rgba(37,99,235,0.45)]'
+                    }`}
+                  >
                     {tab.badge > 99 ? '99+' : tab.badge}
                   </span>
                 )}

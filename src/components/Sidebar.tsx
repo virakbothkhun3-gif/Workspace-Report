@@ -28,6 +28,7 @@ interface NavSubItem {
   sheetHint: string;
   icon: typeof LayoutDashboard;
   count?: number;
+  isNotification?: boolean;
 }
 
 interface NavGroup {
@@ -49,6 +50,7 @@ interface SidebarProps {
     liveTotal: number;
     vendorsTotal: number;
     pinLogsTotal?: number;
+    installerHold?: number;
   };
   currentUser: AuthUser;
   onSignOut: () => void;
@@ -141,6 +143,11 @@ export function Sidebar({
           label: 'Installer Name',
           sheetHint: 'Monthly by Installer',
           icon: UserCheck,
+          count:
+            counts.installerHold && counts.installerHold > 0
+              ? counts.installerHold
+              : undefined,
+          isNotification: true,
         },
         {
           id: 'monthlyPin',
@@ -271,8 +278,12 @@ export function Sidebar({
                     key={item.id}
                     type="button"
                     onClick={() => onSelectSection(item.id)}
-                    title={`${item.label} (${item.sheetHint})`}
-                    className={`w-full flex items-center justify-center px-2 py-2.5 rounded-full text-sm font-medium transition-all ${
+                    title={
+                      item.isNotification && item.count !== undefined
+                        ? `${item.label} — ${item.count.toLocaleString()} HOLD`
+                        : `${item.label} (${item.sheetHint})`
+                    }
+                    className={`relative w-full flex items-center justify-center px-2 py-2.5 rounded-full text-sm font-medium transition-all ${
                       isActive
                         ? 'bg-white/95 text-[#10243a] shadow-[0_6px_18px_rgba(0,0,0,0.22)]'
                         : 'text-white/85 hover:bg-white/15 hover:text-white'
@@ -283,6 +294,11 @@ export function Sidebar({
                         isActive ? 'text-[#10243a]' : 'text-white/75'
                       }`}
                     />
+                    {item.isNotification && item.count !== undefined && (
+                      <span className="absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold tabular-nums flex items-center justify-center shadow-[0_2px_6px_rgba(245,158,11,0.5)]">
+                        {item.count > 99 ? '99+' : item.count}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -362,15 +378,27 @@ export function Sidebar({
                                   />
                                   <span className="whitespace-nowrap">{item.label}</span>
                                 </span>
-                                {item.count !== undefined && (
-                                  <span
-                                    className={`text-xs tabular-nums font-medium ${
-                                      isActive ? 'text-[#2d5c86]' : 'text-white/65'
-                                    }`}
-                                  >
-                                    {item.count.toLocaleString()}
-                                  </span>
-                                )}
+                                {item.count !== undefined &&
+                                  (item.isNotification ? (
+                                    <span
+                                      title={`${item.count.toLocaleString()} HOLD`}
+                                      className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums ${
+                                        isActive
+                                          ? 'bg-amber-500 text-white shadow-[0_2px_6px_rgba(245,158,11,0.4)]'
+                                          : 'bg-amber-500 text-white shadow-[0_2px_8px_rgba(245,158,11,0.45)]'
+                                      }`}
+                                    >
+                                      {item.count.toLocaleString()}
+                                    </span>
+                                  ) : (
+                                    <span
+                                      className={`text-xs tabular-nums font-medium ${
+                                        isActive ? 'text-[#2d5c86]' : 'text-white/65'
+                                      }`}
+                                    >
+                                      {item.count.toLocaleString()}
+                                    </span>
+                                  ))}
                               </button>
                             );
                           })}

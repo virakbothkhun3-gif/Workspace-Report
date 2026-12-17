@@ -283,12 +283,16 @@ export default function App() {
       liveTotal: workspace.liveTerminals.length,
       vendorsTotal: workspace.vendors.length,
       pinLogsTotal: (workspace.merchantPinLogs ?? []).length,
+      installerHold: (workspace.installerReports ?? []).filter(
+        (r) => normalizeMerchantStatus(r.merchantStatus) === 'HOLD'
+      ).length,
     }),
     [
       workspace.uatTerminals,
       workspace.liveTerminals,
       workspace.vendors,
       workspace.merchantPinLogs,
+      workspace.installerReports,
     ]
   );
 
@@ -1377,6 +1381,7 @@ export default function App() {
       <MobileBottomNav
         activeSection={effectiveSection}
         uatPendingCount={counts.uatPending}
+        installerHoldCount={counts.installerHold}
         onSelectSection={(sec) => {
           if (sec === 'users' && !isAdmin) return;
           setActiveSection(sec);
