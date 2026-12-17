@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   BarChart3,
   Building2,
-  CalendarRange,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -56,7 +55,7 @@ interface SidebarProps {
 }
 
 function getGroupForSection(section: NavSection): AccordionGroupId {
-  if (section === 'monthly' || section === 'monthlyInstaller' || section === 'monthlyPin') {
+  if (section === 'monthlyInstaller' || section === 'monthlyPin') {
     return 'monthlyReport';
   }
   if (section === 'vendors' || section === 'lists' || section === 'users') {
@@ -112,8 +111,8 @@ export function Sidebar({
       items: [
         {
           id: 'dashboard',
-          label: 'Dashboard',
-          sheetHint: 'DB & Overview_Calc',
+          label: 'Dashboard & Monthly',
+          sheetHint: 'DB & Monthly POS Summary',
           icon: LayoutDashboard,
         },
         {
@@ -137,12 +136,6 @@ export function Sidebar({
       label: 'Monthly Report',
       icon: BarChart3,
       items: [
-        {
-          id: 'monthly',
-          label: 'Monthly Summary',
-          sheetHint: 'Monthly POS Summary',
-          icon: CalendarRange,
-        },
         {
           id: 'monthlyInstaller',
           label: 'Installer Name',

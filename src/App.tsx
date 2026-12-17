@@ -17,7 +17,6 @@ import { MasterListsView } from './components/MasterListsView';
 import { MerchantPinChangeView } from './components/MerchantPinChangeView';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MonthlyInstallerView } from './components/MonthlyInstallerView';
-import { MonthlyReportView } from './components/MonthlyReportView';
 import { Sidebar } from './components/Sidebar';
 import { TelegramAlertsModal } from './components/TelegramAlertsModal';
 import { ToastContainer } from './components/ToastContainer';
@@ -74,10 +73,9 @@ import { getTodayIsoDate, normalizeLiveMonthLabel } from './utils/uatHelpers';
 const STORAGE_KEY = 'operation_workspace_pos_v1';
 
 const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }> = {
-  dashboard: { title: 'Dashboard', sourceSheet: 'DB & Overview_Calc' },
+  dashboard: { title: 'Dashboard & Monthly Summary', sourceSheet: 'DB & Monthly POS Summary' },
   uat: { title: 'UAT', sourceSheet: 'POS UAT' },
   live: { title: 'Integrations Live', sourceSheet: 'Integration' },
-  monthly: { title: 'Monthly Summary', sourceSheet: 'Monthly POS Summary' },
   monthlyInstaller: { title: 'Installer Name', sourceSheet: 'Monthly by Installer' },
   monthlyPin: { title: 'Merchant change PIN', sourceSheet: 'Monthly PIN Requests' },
   vendors: { title: 'Vendor Matrix', sourceSheet: 'Vendor Information' },
@@ -1178,6 +1176,8 @@ export default function App() {
                 uatTerminals={workspace.uatTerminals}
                 liveTerminals={workspace.liveTerminals}
                 vendors={workspace.vendors}
+                canExport={canImportExport}
+                onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
                 onNavigate={handleNavigate}
               />
             )}
@@ -1247,16 +1247,6 @@ export default function App() {
                 setPromoteUatTarget(null);
                 setLiveModalOpen(true);
               }}
-              onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
-            />
-          )}
-
-          {effectiveSection === 'monthly' && (
-            <MonthlyReportView
-              liveTerminals={workspace.liveTerminals}
-              uatTerminals={workspace.uatTerminals}
-              canExport={canImportExport}
-              onViewLiveMonth={(monthKey) => handleNavigate('live', { liveMonth: monthKey })}
               onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
             />
           )}

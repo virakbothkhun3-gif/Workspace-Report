@@ -1,5 +1,14 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, CalendarX, Clock, AlertTriangle } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  CalendarX,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Download,
+  X,
+} from 'lucide-react';
 import { LiveTerminal, NavSection, UatTerminal, VendorInfo } from '../types/pos';
 import {
   PeriodFilterValue,
@@ -8,13 +17,35 @@ import {
   formatPeriodLabel,
   matchesPeriodFilter,
 } from '../utils/dateFilter';
-import { calculateDaysPending, getAgingStatus } from '../utils/uatHelpers';
+import { exportMonthlyReportToFile } from '../utils/excelSync';
+import {
+  calculateDaysPending,
+  getAgingStatus,
+  getTodayIsoDate,
+  normalizeLiveMonthLabel,
+} from '../utils/uatHelpers';
 import { PeriodFilterControl } from './PeriodFilterControl';
+
+export interface MonthlySummaryRow {
+  monthKey: string; // YYYY-MM
+  monthLabel: string; // e.g. Dec 2026
+  liveTotal: number;
+  liveActive: number;
+  livePending: number;
+  liveInactive: number;
+  uatIssued: number;
+  uatReturned: number;
+  topPosType: string;
+  topSystemCompany: string;
+  topLocation: string;
+}
 
 interface DashboardViewProps {
   uatTerminals: UatTerminal[];
   liveTerminals: LiveTerminal[];
   vendors: VendorInfo[];
+  canExport?: boolean;
+  onNotifyExport?: (message: string) => void;
   onNavigate: (
     section: NavSection,
     options?: {
@@ -24,6 +55,7 @@ interface DashboardViewProps {
       livePosType?: string;
       liveVendor?: string;
       liveYear?: string;
+      liveMonth?: string;
       editUatId?: string;
       editLiveId?: string;
     }
@@ -31,11 +63,67 @@ interface DashboardViewProps {
 }
 
 type ActionQueueTab = 'gt1y' | 'missingDate' | 'missingCompany';
+type BreakdownTab = 'systems' | 'branches';
+
+const MONTH_ABBR_TO_NUM: Record<string, string> = {
+  jan: '01',
+  feb: '02',
+  mar: '03',
+  apr: '04',
+  may: '05',
+  jun: '06',
+  jul: '07',
+  aug: '08',
+  sep: '09',
+  oct: '10',
+  nov: '11',
+  dec: '12',
+};
+
+function resolveMonthKey(isoDate: string | undefined, monthLabel?: string): string {
+  const cleanIso = (isoDate ?? '').trim().replace(/\//g, '-');
+  const ymd = cleanIso.match(/^(\d{4})-(\d{1,2})/);
+  if (ymd) {
+    const m = Number(ymd[2]);
+    if (m >= 1 && m <= 12) {
+      return `${ymd[1]}-${String(m).padStart(2, '0')}`;
+    }
+  }
+  const normalized = normalizeLiveMonthLabel(monthLabel, isoDate);
+  const labelMatch = normalized.match(/^([A-Za-z]{3})\s+(\d{4})$/);
+  if (labelMatch) {
+    const m = MONTH_ABBR_TO_NUM[labelMatch[1].toLowerCase()];
+    if (m) return `${labelMatch[2]}-${m}`;
+  }
+  return '';
+}
+
+function formatMonthKeyLabel(monthKey: string): string {
+  const [y, m] = monthKey.split('-');
+  if (!y || !m) return monthKey;
+  const date = new Date(Number(y), Number(m) - 1, 1);
+  if (Number.isNaN(date.getTime())) return monthKey;
+  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+function getTopItem(counts: Map<string, number>, fallback = '—'): string {
+  let bestKey = '';
+  let bestVal = 0;
+  for (const [k, v] of counts.entries()) {
+    if (v > bestVal) {
+      bestVal = v;
+      bestKey = k;
+    }
+  }
+  return bestKey || fallback;
+}
 
 export function DashboardView({
   uatTerminals,
   liveTerminals,
   vendors,
+  canExport = true,
+  onNotifyExport,
   onNavigate,
 }: DashboardViewProps) {
   const [actionTab, setActionTab] = useState<ActionQueueTab>('gt1y');
@@ -43,6 +131,35 @@ export function DashboardView({
   const [periodFilter, setPeriodFilter] = useState<PeriodFilterValue>(() =>
     createDefaultPeriodFilter()
   );
+
+  // Monthly Summary interactive preview state
+  const monthlyAvailableYears = useMemo(
+    () =>
+      extractAvailableYears([
+        ...liveTerminals.map((t) => t.integratedDate),
+        ...liveTerminals.map((t) => normalizeLiveMonthLabel(t.month, t.integratedDate)),
+        ...uatTerminals.map((u) => u.installDate),
+      ]),
+    [liveTerminals, uatTerminals]
+  );
+
+  const defaultMonthlyYear = useMemo(() => {
+    const currentYear = getTodayIsoDate().slice(0, 4);
+    if (
+      liveTerminals.some((t) =>
+        resolveMonthKey(t.integratedDate, t.month).startsWith(currentYear)
+      )
+    ) {
+      return currentYear;
+    }
+    return monthlyAvailableYears[0] || '';
+  }, [liveTerminals, monthlyAvailableYears]);
+
+  const [monthlyYearFilter, setMonthlyYearFilter] = useState<string>(defaultMonthlyYear);
+  const [monthlyLocationFilter, setMonthlyLocationFilter] = useState<string>('');
+  const [selectedMonthKey, setSelectedMonthKey] = useState<string>('');
+  const [breakdownTab, setBreakdownTab] = useState<BreakdownTab>('systems');
+  const [showAllMonths, setShowAllMonths] = useState(false);
 
   const availableYears = useMemo(
     () =>
@@ -80,14 +197,12 @@ export function DashboardView({
     const ytd2026 = liveTerminals.filter((l) => l.integratedDate?.startsWith('2026-')).length;
     const missingSystemCompany = filteredLive.filter((l) => !l.systemCompany?.trim());
 
-    // Yearly Integrations (2017 - 2026) always preserves multi-year trend context
     const years = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
     const yearCounts = years.map((year) => ({
       year,
       count: liveTerminals.filter((l) => l.integratedDate?.startsWith(`${year}-`)).length,
     }));
 
-    // POS Model breakdown
     const modelNames = [
       'Wizar POS Q2_USB',
       'Wizar POS Q2 Pro',
@@ -103,7 +218,6 @@ export function DashboardView({
       modelCounts.push({ name: 'Other Models', count: otherModelCount });
     }
 
-    // Top Locations
     const locationNames = [
       'Phnom Penh',
       'Sihanoukville',
@@ -145,6 +259,190 @@ export function DashboardView({
     };
   }, [filteredUat, filteredLive, liveTerminals]);
 
+  // Monthly Summary calculations
+  const monthlyLocationOptions = useMemo(
+    () => Array.from(new Set(liveTerminals.map((t) => t.location).filter(Boolean))).sort(),
+    [liveTerminals]
+  );
+
+  const monthlyFilteredLive = useMemo(() => {
+    return liveTerminals.filter((t) => {
+      const mk = resolveMonthKey(t.integratedDate, t.month);
+      if (monthlyYearFilter && !mk.startsWith(`${monthlyYearFilter}-`)) return false;
+      if (monthlyLocationFilter && t.location !== monthlyLocationFilter) return false;
+      return Boolean(mk);
+    });
+  }, [liveTerminals, monthlyYearFilter, monthlyLocationFilter]);
+
+  const monthlyFilteredUat = useMemo(() => {
+    if (monthlyLocationFilter) return [];
+    return uatTerminals;
+  }, [uatTerminals, monthlyLocationFilter]);
+
+  const monthlyRows = useMemo<MonthlySummaryRow[]>(() => {
+    const map = new Map<
+      string,
+      {
+        liveTotal: number;
+        liveActive: number;
+        livePending: number;
+        liveInactive: number;
+        uatIssued: number;
+        uatReturned: number;
+        posCounts: Map<string, number>;
+        systemCounts: Map<string, number>;
+        locationCounts: Map<string, number>;
+      }
+    >();
+
+    const ensureBucket = (mk: string) => {
+      let bucket = map.get(mk);
+      if (!bucket) {
+        bucket = {
+          liveTotal: 0,
+          liveActive: 0,
+          livePending: 0,
+          liveInactive: 0,
+          uatIssued: 0,
+          uatReturned: 0,
+          posCounts: new Map(),
+          systemCounts: new Map(),
+          locationCounts: new Map(),
+        };
+        map.set(mk, bucket);
+      }
+      return bucket;
+    };
+
+    for (const t of monthlyFilteredLive) {
+      const mk = resolveMonthKey(t.integratedDate, t.month);
+      if (!mk) continue;
+      const b = ensureBucket(mk);
+      b.liveTotal += 1;
+      const status = (t.status || 'LIVE').toUpperCase();
+      if (status === 'LIVE') b.liveActive += 1;
+      else if (status === 'PENDING') b.livePending += 1;
+      else b.liveInactive += 1;
+
+      if (t.posType?.trim()) {
+        b.posCounts.set(t.posType.trim(), (b.posCounts.get(t.posType.trim()) ?? 0) + 1);
+      }
+      if (t.systemCompany?.trim()) {
+        b.systemCounts.set(
+          t.systemCompany.trim(),
+          (b.systemCounts.get(t.systemCompany.trim()) ?? 0) + 1
+        );
+      }
+      if (t.location?.trim()) {
+        b.locationCounts.set(t.location.trim(), (b.locationCounts.get(t.location.trim()) ?? 0) + 1);
+      }
+    }
+
+    for (const u of monthlyFilteredUat) {
+      const installMk = resolveMonthKey(u.installDate);
+      if (installMk && (!monthlyYearFilter || installMk.startsWith(`${monthlyYearFilter}-`))) {
+        ensureBucket(installMk).uatIssued += 1;
+      }
+      const returnMk = resolveMonthKey(u.returnDate);
+      if (returnMk && (!monthlyYearFilter || returnMk.startsWith(`${monthlyYearFilter}-`))) {
+        ensureBucket(returnMk).uatReturned += 1;
+      }
+    }
+
+    return Array.from(map.entries())
+      .sort(([a], [b]) => b.localeCompare(a))
+      .map(([mk, b]) => ({
+        monthKey: mk,
+        monthLabel: formatMonthKeyLabel(mk),
+        liveTotal: b.liveTotal,
+        liveActive: b.liveActive,
+        livePending: b.livePending,
+        liveInactive: b.liveInactive,
+        uatIssued: b.uatIssued,
+        uatReturned: b.uatReturned,
+        topPosType: getTopItem(b.posCounts),
+        topSystemCompany: getTopItem(b.systemCounts),
+        topLocation: getTopItem(b.locationCounts),
+      }));
+  }, [monthlyFilteredLive, monthlyFilteredUat, monthlyYearFilter]);
+
+  const activeSelectedMonth = useMemo(() => {
+    if (!selectedMonthKey) return '';
+    return monthlyRows.some((r) => r.monthKey === selectedMonthKey) ? selectedMonthKey : '';
+  }, [selectedMonthKey, monthlyRows]);
+
+  const chartRows = useMemo(() => {
+    const chronological = [...monthlyRows].sort((a, b) => a.monthKey.localeCompare(b.monthKey));
+    return chronological.slice(-12);
+  }, [monthlyRows]);
+
+  const maxChartLive = useMemo(
+    () => Math.max(1, ...chartRows.map((r) => r.liveTotal)),
+    [chartRows]
+  );
+
+  const monthlyStats = useMemo(() => {
+    const totalLive = monthlyRows.reduce((sum, r) => sum + r.liveTotal, 0);
+    const totalActive = monthlyRows.reduce((sum, r) => sum + r.liveActive, 0);
+    const totalPending = monthlyRows.reduce((sum, r) => sum + r.livePending, 0);
+    const totalInactive = monthlyRows.reduce((sum, r) => sum + r.liveInactive, 0);
+    const totalUatIssued = monthlyRows.reduce((sum, r) => sum + r.uatIssued, 0);
+    const totalUatReturned = monthlyRows.reduce((sum, r) => sum + r.uatReturned, 0);
+    const activeMonthsCount = monthlyRows.filter((r) => r.liveTotal > 0).length;
+    const avgPerMonth = activeMonthsCount > 0 ? Math.round(totalLive / activeMonthsCount) : 0;
+    const peakMonth = monthlyRows.reduce<MonthlySummaryRow | null>(
+      (best, cur) => (!best || cur.liveTotal > best.liveTotal ? cur : best),
+      null
+    );
+    return {
+      totalLive,
+      totalActive,
+      totalPending,
+      totalInactive,
+      totalUatIssued,
+      totalUatReturned,
+      activeMonthsCount,
+      avgPerMonth,
+      peakMonth,
+    };
+  }, [monthlyRows]);
+
+  const detailLiveRows = useMemo(() => {
+    if (!activeSelectedMonth) return monthlyFilteredLive;
+    return monthlyFilteredLive.filter(
+      (t) => resolveMonthKey(t.integratedDate, t.month) === activeSelectedMonth
+    );
+  }, [monthlyFilteredLive, activeSelectedMonth]);
+
+  const systemBreakdown = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const t of detailLiveRows) {
+      const label = t.systemCompany?.trim() || 'Unassigned System Co.';
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+  }, [detailLiveRows]);
+
+  const branchBreakdown = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const t of detailLiveRows) {
+      const code = t.branchCode?.trim();
+      const name = t.branchName?.trim();
+      const label = code && name ? `${code} — ${name}` : code || name || 'Unassigned Branch';
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+  }, [detailLiveRows]);
+
+  const visibleMonthlyRows = useMemo(
+    () => (showAllMonths ? monthlyRows : monthlyRows.slice(0, 6)),
+    [monthlyRows, showAllMonths]
+  );
+
   const featuredPartners = useMemo(() => {
     const countMap = new Map<string, number>();
     for (const row of liveTerminals) {
@@ -168,6 +466,11 @@ export function DashboardView({
   const maxYearCount = Math.max(...metrics.yearCounts.map((y) => y.count), 1);
   const maxLocationCount = Math.max(...metrics.locationCounts.map((l) => l.count), 1);
   const activePeriodLabel = formatPeriodLabel(periodFilter);
+  const monthlyScopeLabel = activeSelectedMonth
+    ? formatMonthKeyLabel(activeSelectedMonth)
+    : monthlyYearFilter
+      ? `Year ${monthlyYearFilter}`
+      : 'All Years';
   const activeYearHighlight =
     periodFilter.mode === 'year'
       ? Number(periodFilter.year)
@@ -225,44 +528,46 @@ export function DashboardView({
     },
   ];
 
+  const activeBreakdownItems = breakdownTab === 'systems' ? systemBreakdown : branchBreakdown;
+  const maxBreakdownCount = Math.max(1, ...activeBreakdownItems.map(([, c]) => c));
+
   return (
     <div className="space-y-6">
-      {/* Atmospheric Mesh Hero Section + Metric Cards */}
+      {/* 1. Atmospheric Mesh Hero Command + Overview KPIs */}
       <section
         aria-label="Operations overview and key metrics"
         className="hero-mesh rounded-[20px] sm:rounded-[24px] p-4 sm:p-7 text-white shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
       >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-5 sm:mb-7">
           <div className="max-w-xl">
-            <h1 className="text-2xl sm:text-[38px] font-normal leading-[1.15] tracking-[-0.03em] text-white text-balance">
+            <h1 className="text-2xl sm:text-[36px] font-normal leading-[1.15] tracking-[-0.03em] text-white text-balance">
               POS Integration &amp; UAT Command
             </h1>
-            <p className="mt-2.5 sm:mt-3 text-sm sm:text-base leading-relaxed text-white/90 max-w-md">
-              Track hardware deployments, aging test units, branch assignments, and partner
-              integrations across every merchant outlet.
+            <p className="mt-2 sm:mt-2.5 text-sm sm:text-[15px] leading-relaxed text-white/90 max-w-md">
+              Executive fleet preview combining live deployments, monthly summary trends, and
+              pending UAT follow-ups in one view.
             </p>
             <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => onNavigate('uat', { uatFilter: 'All' })}
-                className="min-h-[40px] px-5 py-2.5 rounded-full bg-white text-[#111111] text-xs sm:text-sm font-medium hover:bg-zinc-100 transition-colors"
+                className="min-h-[40px] px-5 py-2 rounded-full bg-white text-[#111111] text-xs sm:text-sm font-medium hover:bg-zinc-100 transition-colors whitespace-nowrap"
               >
                 Open UAT
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('live')}
-                className="min-h-[40px] px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-medium transition-colors"
+                className="min-h-[40px] px-5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
               >
                 Inspect Live Terminals
               </button>
             </div>
           </div>
 
-          {/* Period Scope Control floating pill card */}
           <div className="bg-white/95 backdrop-blur-sm text-zinc-900 rounded-[18px] sm:rounded-[20px] px-3.5 sm:px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,0.08)] flex flex-col gap-2 lg:items-end max-w-full overflow-hidden">
             <div className="text-xs text-zinc-600 flex flex-wrap items-center gap-1.5">
-              <span className="font-semibold text-[#111111]">Period Scope:</span>
+              <span className="font-semibold text-[#111111]">Overview Scope:</span>
               <span className="font-medium text-[#2d5c86]">{activePeriodLabel}</span>
               {periodFilter.mode !== 'all' && (
                 <span className="text-zinc-500 hidden sm:inline">
@@ -278,7 +583,7 @@ export function DashboardView({
           </div>
         </div>
 
-        {/* Stat Cards: horizontal scroller on mobile, crisp responsive grid on desktop */}
+        {/* 6-Card Overview KPI Strip */}
         <div className="cards-scroller flex gap-3 overflow-x-auto pb-1 -mx-1 px-1 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 xl:grid-cols-6 md:gap-3.5 md:overflow-visible">
           {kpiCards.map((card) => {
             const valueColor =
@@ -297,9 +602,11 @@ export function DashboardView({
                 key={card.label}
                 type="button"
                 onClick={card.onClick}
-                className="flex-[0_0_68%] sm:flex-[0_0_44%] md:flex-initial min-h-[136px] sm:min-h-[154px] text-left bg-white text-[#0f0f0f] rounded-[18px] sm:rounded-[20px] p-4 sm:p-5 flex flex-col justify-between shadow-[0_8px_24px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="flex-[0_0_68%] sm:flex-[0_0_44%] md:flex-initial min-h-[132px] sm:min-h-[148px] text-left bg-white text-[#0f0f0f] rounded-[18px] sm:rounded-[20px] p-4 sm:p-5 flex flex-col justify-between shadow-[0_8px_24px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
-                <div className={`text-[30px] sm:text-[34px] leading-none font-normal tracking-[-0.03em] tabular-nums ${valueColor}`}>
+                <div
+                  className={`text-[30px] sm:text-[34px] leading-none font-normal tracking-[-0.03em] tabular-nums ${valueColor}`}
+                >
                   {card.value.toLocaleString()}
                 </div>
                 <div className="pt-3 sm:pt-4">
@@ -312,10 +619,517 @@ export function DashboardView({
         </div>
       </section>
 
-      {/* Middle Interactive Charts Grid */}
+      {/* 2. Combined Monthly POS Summary & Interactive Preview Workspace */}
+      <section
+        aria-label="Monthly POS summary and preview"
+        className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden"
+      >
+        {/* Header & Controls */}
+        <div className="px-4 sm:px-6 py-4 border-b border-zinc-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold text-[#111111]">Monthly POS Summary</h2>
+            <p className="text-xs text-[#52525b] mt-0.5 flex flex-wrap items-center gap-1.5">
+              <span>{monthlyScopeLabel}</span>
+              <span aria-hidden="true">&middot;</span>
+              <span>{monthlyLocationFilter || 'All Locations'}</span>
+              <span aria-hidden="true">&middot;</span>
+              <span className="tabular-nums">
+                {monthlyRows.length} month{monthlyRows.length === 1 ? '' : 's'}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={monthlyYearFilter}
+              onChange={(e) => {
+                setMonthlyYearFilter(e.target.value);
+                setSelectedMonthKey('');
+              }}
+              aria-label="Filter monthly summary by year"
+              className="min-h-[36px] rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-[#111111] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+            >
+              <option value="">All Years</option>
+              {monthlyAvailableYears.map((y) => (
+                <option key={y} value={y}>
+                  Year {y}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={monthlyLocationFilter}
+              onChange={(e) => setMonthlyLocationFilter(e.target.value)}
+              aria-label="Filter monthly summary by location"
+              className="min-h-[36px] rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#2d5c86]"
+            >
+              <option value="">All Locations</option>
+              {monthlyLocationOptions.map((loc) => (
+                <option key={loc} value={loc}>
+                  {loc}
+                </option>
+              ))}
+            </select>
+
+            {(activeSelectedMonth || monthlyLocationFilter || monthlyYearFilter !== '') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedMonthKey('');
+                  setMonthlyLocationFilter('');
+                  setMonthlyYearFilter('');
+                }}
+                className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-[#111111] rounded-full hover:bg-zinc-100 whitespace-nowrap"
+              >
+                <X className="h-3.5 w-3.5" />
+                All History
+              </button>
+            )}
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={!canExport}
+                onClick={() => {
+                  if (!canExport) return;
+                  exportMonthlyReportToFile(monthlyRows, 'csv');
+                  onNotifyExport?.(`Exported ${monthlyRows.length} monthly summary rows to CSV.`);
+                }}
+                title={
+                  canExport ? 'Export summary to CSV' : 'Admin only — operators cannot export data'
+                }
+                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
+              >
+                <Download className="h-3.5 w-3.5" />
+                CSV
+              </button>
+              <button
+                type="button"
+                disabled={!canExport}
+                onClick={() => {
+                  if (!canExport) return;
+                  exportMonthlyReportToFile(monthlyRows, 'xlsx');
+                  onNotifyExport?.(
+                    `Exported ${monthlyRows.length} monthly summary rows to Excel (.xlsx).`
+                  );
+                }}
+                title={
+                  canExport
+                    ? 'Export summary to XLSX'
+                    : 'Admin only — operators cannot export data'
+                }
+                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-full hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white whitespace-nowrap transition-colors"
+              >
+                <Download className="h-3.5 w-3.5" />
+                XLSX
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Unified 4-Metric Strip (Single-Elevation Hairline Grid) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-zinc-100 border-b border-zinc-200 bg-zinc-50/60">
+          <div className="p-4 sm:px-6 sm:py-4">
+            <p className="text-xs font-medium text-[#52525b]">
+              Live Deployed ({monthlyYearFilter || 'All'})
+            </p>
+            <p className="mt-1.5 text-2xl font-semibold text-[#111111] tabular-nums tracking-[-0.02em]">
+              {monthlyStats.totalLive.toLocaleString()}
+            </p>
+            <p className="mt-1 text-[11px] text-zinc-500 tabular-nums">
+              {monthlyStats.totalActive.toLocaleString()} Live &middot;{' '}
+              {monthlyStats.totalPending.toLocaleString()} Pending &middot;{' '}
+              {monthlyStats.totalInactive.toLocaleString()} Inactive
+            </p>
+          </div>
+
+          <div className="p-4 sm:px-6 sm:py-4 border-l border-zinc-100 lg:border-l-0">
+            <p className="text-xs font-medium text-[#52525b]">Monthly Run Rate</p>
+            <p className="mt-1.5 text-2xl font-semibold text-[#2d5c86] tabular-nums tracking-[-0.02em]">
+              {monthlyStats.avgPerMonth.toLocaleString()}
+            </p>
+            <p className="mt-1 text-[11px] text-zinc-500 tabular-nums">
+              Avg / month across {monthlyStats.activeMonthsCount} active months
+            </p>
+          </div>
+
+          <div className="p-4 sm:px-6 sm:py-4">
+            <p className="text-xs font-medium text-[#52525b]">Peak Deployment Month</p>
+            <p className="mt-1.5 text-2xl font-semibold text-[#111111] tabular-nums tracking-[-0.02em]">
+              {monthlyStats.peakMonth && monthlyStats.peakMonth.liveTotal > 0
+                ? monthlyStats.peakMonth.monthLabel
+                : '—'}
+            </p>
+            <p className="mt-1 text-[11px] text-zinc-500 tabular-nums">
+              {monthlyStats.peakMonth && monthlyStats.peakMonth.liveTotal > 0
+                ? `${monthlyStats.peakMonth.liveTotal.toLocaleString()} Live deployed`
+                : 'No deployments in range'}
+            </p>
+          </div>
+
+          <div className="p-4 sm:px-6 sm:py-4 border-l border-zinc-100 lg:border-l-0">
+            <p className="text-xs font-medium text-[#52525b]">
+              UAT Movement ({monthlyYearFilter || 'All'})
+            </p>
+            <p className="mt-1.5 text-2xl font-semibold text-[#111111] tabular-nums tracking-[-0.02em]">
+              {monthlyStats.totalUatIssued.toLocaleString()}
+            </p>
+            <p className="mt-1 text-[11px] text-zinc-500 tabular-nums">
+              Issued &middot; {monthlyStats.totalUatReturned.toLocaleString()} Returned to Stock
+            </p>
+          </div>
+        </div>
+
+        {/* Interactive Chart + Focused Breakdown Split */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-zinc-200 border-b border-zinc-200">
+          {/* Monthly Live Deployment Bar Chart */}
+          <div className="xl:col-span-7 p-4 sm:p-6 flex flex-col justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 className="text-sm font-semibold text-[#111111]">
+                  Monthly Live Deployment Trend
+                </h3>
+                <p className="text-xs text-[#52525b] mt-0.5">
+                  Tap any month bar to preview its System Companies &amp; Branches
+                </p>
+              </div>
+              {activeSelectedMonth && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedMonthKey('')}
+                  className="text-xs font-medium text-[#2d5c86] hover:underline whitespace-nowrap"
+                >
+                  Clear focus ({formatMonthKeyLabel(activeSelectedMonth)})
+                </button>
+              )}
+            </div>
+
+            {chartRows.length > 0 ? (
+              <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5 sm:gap-2 items-end pt-2">
+                {chartRows.map((row) => {
+                  const heightPct = Math.max(8, Math.round((row.liveTotal / maxChartLive) * 100));
+                  const isSelected = activeSelectedMonth === row.monthKey;
+                  return (
+                    <button
+                      key={row.monthKey}
+                      type="button"
+                      onClick={() =>
+                        setSelectedMonthKey((prev) => (prev === row.monthKey ? '' : row.monthKey))
+                      }
+                      className={`group flex flex-col items-center gap-1.5 py-2 px-1 rounded-xl transition-colors ${
+                        isSelected ? 'bg-[#2d5c86]/10' : 'hover:bg-zinc-50'
+                      }`}
+                      title={`${row.monthLabel}: ${row.liveTotal} Live terminals`}
+                    >
+                      <span
+                        className={`text-[11px] font-medium tabular-nums ${
+                          isSelected ? 'text-[#2d5c86] font-semibold' : 'text-zinc-600'
+                        }`}
+                      >
+                        {row.liveTotal}
+                      </span>
+                      <div className="w-full h-32 flex items-end justify-center">
+                        <div
+                          className={`w-5 sm:w-6 rounded-t-md transition-colors ${
+                            isSelected
+                              ? 'bg-[#2d5c86]'
+                              : 'bg-[#10243a] group-hover:bg-[#2d5c86]'
+                          }`}
+                          style={{ height: `${row.liveTotal === 0 ? 4 : heightPct}%` }}
+                        />
+                      </div>
+                      <span
+                        className={`text-[11px] whitespace-nowrap tabular-nums ${
+                          isSelected ? 'font-semibold text-[#2d5c86]' : 'text-zinc-500'
+                        }`}
+                      >
+                        {row.monthLabel.split(' ')[0]}
+                        {!monthlyYearFilter ? ` '${row.monthKey.slice(2, 4)}` : ''}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="py-12 text-center text-xs text-[#52525b]">
+                No monthly live deployment activity found for the selected filter.
+              </div>
+            )}
+          </div>
+
+          {/* Focused Period Breakdown (System Companies / Top Branches Toggle) */}
+          <div className="xl:col-span-5 p-4 sm:p-6 flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-[#111111] truncate">
+                  {breakdownTab === 'systems' ? 'System Companies' : 'Top Branches'} (
+                  {monthlyScopeLabel})
+                </h3>
+                <p className="text-xs text-[#52525b] tabular-nums mt-0.5">
+                  {detailLiveRows.length.toLocaleString()} live terminals in focus
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1 p-1 bg-zinc-100 rounded-full shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setBreakdownTab('systems')}
+                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
+                    breakdownTab === 'systems'
+                      ? 'bg-[#111111] text-white shadow-sm'
+                      : 'text-zinc-600 hover:text-[#111111]'
+                  }`}
+                >
+                  Systems
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBreakdownTab('branches')}
+                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
+                    breakdownTab === 'branches'
+                      ? 'bg-[#111111] text-white shadow-sm'
+                      : 'text-zinc-600 hover:text-[#111111]'
+                  }`}
+                >
+                  Branches
+                </button>
+              </div>
+            </div>
+
+            {activeBreakdownItems.length === 0 ? (
+              <div className="py-10 text-center text-xs text-[#52525b]">
+                No deployments in this period.
+              </div>
+            ) : (
+              <div className="space-y-2.5 flex-1">
+                {activeBreakdownItems.map(([label, count]) => {
+                  const sharePct =
+                    detailLiveRows.length > 0
+                      ? Math.round((count / detailLiveRows.length) * 100)
+                      : 0;
+                  const barPct = Math.max(5, Math.round((count / maxBreakdownCount) * 100));
+                  return (
+                    <div key={label} className="space-y-1">
+                      <div className="flex items-center justify-between gap-3 text-xs">
+                        <span className="font-medium text-zinc-800 truncate">{label}</span>
+                        <span className="text-zinc-600 tabular-nums shrink-0">
+                          <span className="font-semibold text-[#111111]">
+                            {count.toLocaleString()}
+                          </span>{' '}
+                          ({sharePct}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-zinc-100 rounded-full overflow-hidden">
+                        <div
+                          style={{ width: `${barPct}%` }}
+                          className="h-full bg-[#2d5c86] rounded-full"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Monthly POS Summary Table (Desktop) & Cards (Mobile) */}
+        <div>
+          {/* Mobile Cards (< md) */}
+          <div className="md:hidden divide-y divide-zinc-100">
+            {visibleMonthlyRows.map((row) => {
+              const isSelected = activeSelectedMonth === row.monthKey;
+              return (
+                <div
+                  key={`card-${row.monthKey}`}
+                  onClick={() =>
+                    setSelectedMonthKey((prev) => (prev === row.monthKey ? '' : row.monthKey))
+                  }
+                  className={`p-4 space-y-2.5 transition-colors ${
+                    isSelected ? 'bg-[#2d5c86]/5' : 'bg-white'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-semibold text-[#111111]">{row.monthLabel}</h4>
+                      <p className="text-[11px] text-zinc-500 truncate">
+                        {row.topSystemCompany !== '—' ? row.topSystemCompany : row.topPosType}{' '}
+                        &middot; {row.topLocation}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="text-lg font-semibold text-[#111111] tabular-nums">
+                        {row.liveTotal.toLocaleString()}
+                      </span>
+                      <span className="block text-[10px] text-zinc-500">Live added</span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-2 text-center bg-zinc-50 rounded-xl p-2 text-xs tabular-nums">
+                    <div>
+                      <span className="block font-semibold text-emerald-700">
+                        {row.liveActive}
+                      </span>
+                      <span className="text-[10px] text-zinc-500">Live</span>
+                    </div>
+                    <div>
+                      <span className="block font-semibold text-amber-700">{row.livePending}</span>
+                      <span className="text-[10px] text-zinc-500">Pending</span>
+                    </div>
+                    <div>
+                      <span className="block font-semibold text-zinc-700">{row.uatIssued}</span>
+                      <span className="text-[10px] text-zinc-500">UAT Out</span>
+                    </div>
+                    <div>
+                      <span className="block font-semibold text-zinc-700">{row.uatReturned}</span>
+                      <span className="text-[10px] text-zinc-500">UAT Ret</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-[11px] text-zinc-500 truncate">
+                      Top: {row.topPosType}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onNavigate('live', { liveMonth: row.monthKey });
+                      }}
+                      className="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10"
+                    >
+                      View Live
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+            {monthlyRows.length === 0 && (
+              <div className="py-10 px-4 text-center text-sm text-[#52525b]">
+                No monthly terminal activity found for the selected filter.
+              </div>
+            )}
+          </div>
+
+          {/* Desktop Table (md+) */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-600 font-semibold">
+                  <th className="py-2.5 px-4 whitespace-nowrap">Month</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap text-right">Live Added</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap text-right">LIVE</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap text-right">PENDING</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap text-right">INACTIVE</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap text-right">UAT Issued</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap text-right">UAT Returned</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">Top POS Type</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">Top System Co.</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">Top Location</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap text-right">Open</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100">
+                {visibleMonthlyRows.map((row) => {
+                  const isSelected = activeSelectedMonth === row.monthKey;
+                  return (
+                    <tr
+                      key={row.monthKey}
+                      onClick={() =>
+                        setSelectedMonthKey((prev) => (prev === row.monthKey ? '' : row.monthKey))
+                      }
+                      className={`cursor-pointer transition-colors ${
+                        isSelected ? 'bg-[#2d5c86]/5' : 'hover:bg-zinc-50'
+                      }`}
+                    >
+                      <td className="py-2.5 px-4 font-semibold text-[#111111] whitespace-nowrap">
+                        {row.monthLabel}
+                      </td>
+                      <td className="py-2.5 px-4 text-right font-semibold text-[#111111] tabular-nums">
+                        {row.liveTotal.toLocaleString()}
+                      </td>
+                      <td className="py-2.5 px-4 text-right text-emerald-700 font-medium tabular-nums">
+                        {row.liveActive.toLocaleString()}
+                      </td>
+                      <td className="py-2.5 px-4 text-right text-amber-700 font-medium tabular-nums">
+                        {row.livePending.toLocaleString()}
+                      </td>
+                      <td className="py-2.5 px-4 text-right text-red-700 font-medium tabular-nums">
+                        {row.liveInactive.toLocaleString()}
+                      </td>
+                      <td className="py-2.5 px-4 text-right text-zinc-700 tabular-nums">
+                        {row.uatIssued.toLocaleString()}
+                      </td>
+                      <td className="py-2.5 px-4 text-right text-zinc-700 tabular-nums">
+                        {row.uatReturned.toLocaleString()}
+                      </td>
+                      <td className="py-2.5 px-4 whitespace-nowrap text-zinc-700">
+                        {row.topPosType}
+                      </td>
+                      <td className="py-2.5 px-4 whitespace-nowrap text-zinc-700">
+                        {row.topSystemCompany}
+                      </td>
+                      <td className="py-2.5 px-4 whitespace-nowrap text-zinc-600">
+                        {row.topLocation}
+                      </td>
+                      <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onNavigate('live', { liveMonth: row.monthKey });
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-[#2d5c86] hover:bg-[#2d5c86]/10 transition-colors"
+                        >
+                          View Live
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+
+                {monthlyRows.length === 0 && (
+                  <tr>
+                    <td colSpan={11} className="py-10 text-center text-sm text-[#52525b]">
+                      No monthly terminal activity found for the selected filter.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {monthlyRows.length > 6 && (
+            <div className="px-4 sm:px-6 py-3 bg-zinc-50 border-t border-zinc-200 flex items-center justify-between gap-2 text-xs">
+              <span className="text-[#52525b] tabular-nums">
+                Showing {visibleMonthlyRows.length} of {monthlyRows.length} months
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowAllMonths((v) => !v)}
+                className="inline-flex items-center gap-1 font-medium text-[#2d5c86] hover:text-[#111111] whitespace-nowrap"
+              >
+                {showAllMonths ? (
+                  <>
+                    Show latest 6 <ChevronUp className="h-3.5 w-3.5" />
+                  </>
+                ) : (
+                  <>
+                    Show all {monthlyRows.length} months <ChevronDown className="h-3.5 w-3.5" />
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 3. Multi-Year Trend & Fleet Breakdown Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {/* Yearly Integrations Trend (2017–2026) */}
-        <section className="xl:col-span-7 bg-white border border-zinc-200 rounded-[20px] p-4 sm:p-6 flex flex-col justify-between">
+        <section className="xl:col-span-6 bg-white border border-zinc-200 rounded-[20px] p-4 sm:p-6 flex flex-col justify-between">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4 sm:mb-5">
             <div>
               <h2 className="text-base font-semibold text-[#111111]">
@@ -337,7 +1151,7 @@ export function DashboardView({
             </div>
           </div>
 
-          <div className="h-48 sm:h-56 flex items-end gap-1.5 sm:gap-3 pt-5 sm:pt-6 pb-1 border-b border-zinc-100">
+          <div className="h-44 sm:h-52 flex items-end gap-1.5 sm:gap-2.5 pt-4 pb-1 border-b border-zinc-100">
             {metrics.yearCounts.map((item) => {
               const heightPct = Math.max(6, Math.round((item.count / maxYearCount) * 100));
               const isHighlighted = item.year === activeYearHighlight;
@@ -353,7 +1167,7 @@ export function DashboardView({
                   title={`View ${item.year} Live Terminals (${item.count.toLocaleString()})`}
                 >
                   <div
-                    className={`text-[10px] sm:text-[11px] font-medium tabular-nums mb-1 sm:mb-1.5 transition-colors ${
+                    className={`text-[10px] sm:text-[11px] font-medium tabular-nums mb-1 transition-colors ${
                       isHighlighted || isHovered
                         ? 'text-[#2d5c86] font-semibold'
                         : 'text-zinc-500'
@@ -375,7 +1189,7 @@ export function DashboardView({
               );
             })}
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-3 pt-2">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 pt-2">
             {metrics.yearCounts.map((item) => (
               <div
                 key={item.year}
@@ -392,103 +1206,93 @@ export function DashboardView({
           </div>
         </section>
 
-        {/* POS Model Breakdown & Top Locations */}
-        <div className="xl:col-span-5 flex flex-col gap-6">
-          {/* POS Model Breakdown */}
-          <section className="bg-white border border-zinc-200 rounded-[20px] p-5 sm:p-6">
-            <div className="flex items-baseline justify-between mb-4">
-              <h2 className="text-base font-semibold text-[#111111]">POS Model Breakdown</h2>
-              <span className="text-xs text-[#52525b]">Click model to inspect</span>
-            </div>
-            <div className="space-y-3">
-              {metrics.modelCounts.map((model, i) => {
-                const pct =
-                  metrics.totalLive > 0
-                    ? Math.round((model.count / metrics.totalLive) * 100)
-                    : 0;
-                const barColors = [
-                  'bg-[#2d5c86]',
-                  'bg-[#111111]',
-                  'bg-[#5b6a7a]',
-                  'bg-[#84a0b4]',
-                  'bg-zinc-400',
-                ];
-                return (
-                  <button
-                    key={model.name}
-                    type="button"
-                    onClick={() =>
-                      onNavigate('live', {
-                        livePosType: model.name === 'Other Models' ? '' : model.name,
-                      })
-                    }
-                    className="w-full text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86] rounded"
-                  >
-                    <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="font-medium text-zinc-700 group-hover:text-[#2d5c86] transition-colors">
-                        {model.name}
-                      </span>
-                      <span className="tabular-nums text-[#52525b]">
-                        <span className="font-semibold text-[#111111]">
-                          {model.count.toLocaleString()}
-                        </span>{' '}
-                        ({pct}%)
-                      </span>
-                    </div>
-                    <div className="h-2 w-full bg-zinc-100 rounded-full overflow-hidden">
-                      <div
-                        style={{ width: `${pct}%` }}
-                        className={`h-full rounded-full ${barColors[i % barColors.length]}`}
-                      />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+        {/* POS Model Breakdown */}
+        <section className="xl:col-span-3 bg-white border border-zinc-200 rounded-[20px] p-5 sm:p-6">
+          <div className="flex items-baseline justify-between mb-4">
+            <h2 className="text-base font-semibold text-[#111111]">POS Models</h2>
+            <span className="text-xs text-[#52525b]">{activePeriodLabel}</span>
+          </div>
+          <div className="space-y-3">
+            {metrics.modelCounts.map((model, i) => {
+              const pct =
+                metrics.totalLive > 0 ? Math.round((model.count / metrics.totalLive) * 100) : 0;
+              const barColors = [
+                'bg-[#2d5c86]',
+                'bg-[#111111]',
+                'bg-[#5b6a7a]',
+                'bg-[#84a0b4]',
+                'bg-zinc-400',
+              ];
+              return (
+                <button
+                  key={model.name}
+                  type="button"
+                  onClick={() =>
+                    onNavigate('live', {
+                      livePosType: model.name === 'Other Models' ? '' : model.name,
+                    })
+                  }
+                  className="w-full text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86] rounded"
+                >
+                  <div className="flex items-center justify-between text-xs mb-1 gap-2">
+                    <span className="font-medium text-zinc-700 group-hover:text-[#2d5c86] transition-colors truncate">
+                      {model.name}
+                    </span>
+                    <span className="tabular-nums text-[#52525b] shrink-0">
+                      <span className="font-semibold text-[#111111]">
+                        {model.count.toLocaleString()}
+                      </span>{' '}
+                      ({pct}%)
+                    </span>
+                  </div>
+                  <div className="h-2 w-full bg-zinc-100 rounded-full overflow-hidden">
+                    <div
+                      style={{ width: `${pct}%` }}
+                      className={`h-full rounded-full ${barColors[i % barColors.length]}`}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-          {/* Top Locations */}
-          <section className="bg-white border border-zinc-200 rounded-[20px] p-5 sm:p-6">
-            <div className="flex items-baseline justify-between mb-4">
-              <h2 className="text-base font-semibold text-[#111111]">Top Locations</h2>
-              <span className="text-xs text-[#52525b]">Live deployments</span>
-            </div>
-            <div className="space-y-2.5">
-              {metrics.locationCounts.map((loc) => {
-                const widthPct = Math.max(
-                  4,
-                  Math.round((loc.count / maxLocationCount) * 100)
-                );
-                return (
-                  <button
-                    key={loc.location}
-                    type="button"
-                    onClick={() =>
-                      onNavigate('live', { liveLocation: loc.location })
-                    }
-                    className="w-full flex items-center gap-3 text-xs group hover:bg-zinc-50 py-1 px-1.5 -mx-1.5 rounded transition-colors"
-                  >
-                    <span className="w-28 shrink-0 text-left font-medium text-zinc-700 group-hover:text-[#2d5c86] truncate">
-                      {loc.location}
-                    </span>
-                    <div className="flex-1 h-2 bg-zinc-100 rounded-full overflow-hidden">
-                      <div
-                        style={{ width: `${widthPct}%` }}
-                        className="h-full bg-[#2d5c86] rounded-full"
-                      />
-                    </div>
-                    <span className="w-12 text-right tabular-nums font-semibold text-[#111111] shrink-0">
-                      {loc.count.toLocaleString()}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        </div>
+        {/* Top Locations */}
+        <section className="xl:col-span-3 bg-white border border-zinc-200 rounded-[20px] p-5 sm:p-6">
+          <div className="flex items-baseline justify-between mb-4">
+            <h2 className="text-base font-semibold text-[#111111]">Top Locations</h2>
+            <span className="text-xs text-[#52525b]">Live fleet</span>
+          </div>
+          <div className="space-y-2.5">
+            {metrics.locationCounts.map((loc) => {
+              const widthPct = Math.max(4, Math.round((loc.count / maxLocationCount) * 100));
+              return (
+                <button
+                  key={loc.location}
+                  type="button"
+                  onClick={() => onNavigate('live', { liveLocation: loc.location })}
+                  className="w-full flex items-center gap-2.5 text-xs group hover:bg-zinc-50 py-1 px-1.5 -mx-1.5 rounded transition-colors"
+                >
+                  <span className="w-24 shrink-0 text-left font-medium text-zinc-700 group-hover:text-[#2d5c86] truncate">
+                    {loc.location}
+                  </span>
+                  <div className="flex-1 h-2 bg-zinc-100 rounded-full overflow-hidden">
+                    <div
+                      style={{ width: `${widthPct}%` }}
+                      className="h-full bg-[#2d5c86] rounded-full"
+                    />
+                  </div>
+                  <span className="w-10 text-right tabular-nums font-semibold text-[#111111] shrink-0">
+                    {loc.count.toLocaleString()}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
       </div>
 
-      {/* Needs Action Today Panel */}
+      {/* 4. Needs Action Today Panel */}
       <section className="bg-white border border-zinc-200 rounded-[20px] overflow-hidden">
         <div className="px-4 sm:px-6 py-4 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -569,7 +1373,7 @@ export function DashboardView({
                       </div>
                     </div>
                     <div className="flex items-center justify-between sm:justify-end gap-3 pl-7 sm:pl-0 shrink-0">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-50 text-red-700 border border-red-200 tabular-nums">
+                      <span className="text-xs font-medium text-red-700 tabular-nums">
                         {days} days pending
                       </span>
                       <button
@@ -630,16 +1434,12 @@ export function DashboardView({
                         <span aria-hidden="true">&middot;</span>
                         <span>{item.systemName || 'No System'}</span>
                         <span aria-hidden="true">&middot;</span>
-                        <span>
-                          Installer: {item.installBy || 'Missing Install By'}
-                        </span>
+                        <span>Installer: {item.installBy || 'Missing Install By'}</span>
                       </div>
                     </div>
                   </div>
                   <div className="flex items-center justify-between sm:justify-end gap-3 pl-7 sm:pl-0 shrink-0">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
-                      No Install Date
-                    </span>
+                    <span className="text-xs font-medium text-amber-700">No Install Date</span>
                     <button
                       type="button"
                       onClick={() =>
@@ -704,9 +1504,7 @@ export function DashboardView({
                     </div>
                   </div>
                   <div className="flex items-center justify-between sm:justify-end gap-3 pl-7 sm:pl-0 shrink-0">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
-                      Missing System Co.
-                    </span>
+                    <span className="text-xs font-medium text-amber-700">Missing System Co.</span>
                     <button
                       type="button"
                       onClick={() =>
@@ -730,7 +1528,8 @@ export function DashboardView({
               {metrics.missingSystemCompany.length > 0 && (
                 <div className="px-4 sm:px-6 py-3 bg-zinc-50 flex flex-wrap justify-between items-center gap-2 text-xs">
                   <span className="text-[#52525b]">
-                    Showing 6 of {metrics.missingSystemCompany.length.toLocaleString()} live records missing System Company
+                    Showing 6 of {metrics.missingSystemCompany.length.toLocaleString()} live records
+                    missing System Company
                   </span>
                   <button
                     type="button"
@@ -750,7 +1549,7 @@ export function DashboardView({
       {featuredPartners.length > 0 && (
         <section
           aria-label="Top integrated POS partners"
-          className="bg-white border border-zinc-200 rounded-[20px] px-6 py-7 flex flex-wrap items-center justify-around gap-x-8 gap-y-4"
+          className="bg-white border border-zinc-200 rounded-[20px] px-6 py-6 flex flex-wrap items-center justify-around gap-x-8 gap-y-4"
         >
           {featuredPartners.map((partner) => (
             <button

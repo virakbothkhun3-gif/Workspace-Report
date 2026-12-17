@@ -1,9 +1,9 @@
 import {
-  CalendarRange,
   ClipboardCheck,
   LayoutDashboard,
   Menu,
   Radio,
+  UserCheck,
 } from 'lucide-react';
 import { NavSection } from '../types/pos';
 
@@ -15,7 +15,6 @@ interface MobileBottomNavProps {
 }
 
 const MORE_SECTIONS: NavSection[] = [
-  'monthlyInstaller',
   'monthlyPin',
   'vendors',
   'lists',
@@ -44,7 +43,7 @@ export function MobileBottomNav({
       badge: uatPendingCount > 0 ? uatPendingCount : undefined,
     },
     { id: 'live', label: 'Live', icon: Radio },
-    { id: 'monthly', label: 'Monthly', icon: CalendarRange },
+    { id: 'monthlyInstaller', label: 'Installers', icon: UserCheck },
   ];
 
   return (

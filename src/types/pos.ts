@@ -2,7 +2,6 @@ export type NavSection =
   | 'dashboard'
   | 'uat'
   | 'live'
-  | 'monthly'
   | 'monthlyInstaller'
   | 'monthlyPin'
   | 'vendors'
