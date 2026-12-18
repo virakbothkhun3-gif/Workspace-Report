@@ -734,8 +734,17 @@ export default {
           }
           await env.WORKSPACE_KV.put(WORKSPACE_KV_KEY, JSON.stringify(ws));
           return jsonResponse({ ok: true, updatedBy: authUser.username });
-        } catch {
-          return jsonResponse({ error: 'Failed to save workspace to Cloudflare KV.' }, 500);
+        } catch (err) {
+          const detail = err instanceof Error ? err.message : '';
+          const isQuotaError = /429|limit|quota|too many requests/i.test(detail);
+          return jsonResponse(
+            {
+              error: isQuotaError
+                ? 'Cloudflare KV daily write limit (1,000 writes/day) reached. Redeploy the updated app and wait until 00:00 UTC for the daily reset, or upgrade your Cloudflare plan.'
+                : 'Failed to save workspace to Cloudflare KV.',
+            },
+            isQuotaError ? 429 : 500
+          );
         }
       }
     }
