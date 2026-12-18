@@ -1,11 +1,20 @@
 import 'dotenv/config';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
+import { WebSocket, WebSocketServer } from 'ws';
 import type { AuthUser, StoredAuthUser } from './shared/authCrypto.ts';
+import type { ActiveWorkspaceUser, WorkspaceReactionEvent } from './shared/presence.ts';
+import {
+  getDefaultRoleEmoji,
+  sanitizePresenceEmoji,
+  sanitizePresenceSection,
+  sanitizeReactionEmoji,
+} from './shared/presence.ts';
 import {
   buildClearSessionCookie,
   buildSessionCookie,
@@ -737,7 +746,301 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const httpServer = http.createServer(app);
+  const wss = new WebSocketServer({ noServer: true });
+
+  interface PresenceSocketMeta {
+    user: AuthUser | null;
+    isAlive: boolean;
+    lastReactAt: number;
+  }
+
+  interface PresenceEntry {
+    user: AuthUser;
+    emoji: string;
+    section: string;
+    updatedAt: string;
+    sockets: Set<WebSocket>;
+  }
+
+  const presenceByUserId = new Map<string, PresenceEntry>();
+  const socketMeta = new WeakMap<WebSocket, PresenceSocketMeta>();
+
+  function getActivePresenceList(): ActiveWorkspaceUser[] {
+    return Array.from(presenceByUserId.values())
+      .filter((entry) => entry.sockets.size > 0)
+      .map((entry) => ({
+        id: entry.user.id,
+        name: entry.user.name,
+        username: entry.user.username,
+        role: entry.user.role,
+        emoji: entry.emoji,
+        section: entry.section,
+        updatedAt: entry.updatedAt,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function sendJson(ws: WebSocket, payload: unknown): void {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify(payload));
+    }
+  }
+
+  function broadcastPresenceState(): void {
+    const payload = JSON.stringify({
+      type: 'presence:state',
+      users: getActivePresenceList(),
+    });
+    for (const entry of presenceByUserId.values()) {
+      for (const client of entry.sockets) {
+        if (client.readyState === WebSocket.OPEN) {
+          client.send(payload);
+        }
+      }
+    }
+  }
+
+  function broadcastPresenceReaction(event: WorkspaceReactionEvent): void {
+    const payload = JSON.stringify({
+      type: 'presence:reaction',
+      reaction: event,
+    });
+    for (const entry of presenceByUserId.values()) {
+      for (const client of entry.sockets) {
+        if (client.readyState === WebSocket.OPEN) {
+          client.send(payload);
+        }
+      }
+    }
+  }
+
+  async function verifyBearerOrRawToken(rawToken: unknown): Promise<AuthUser | null> {
+    if (typeof rawToken !== 'string' || !rawToken.trim()) return null;
+    const payload = await verifySessionToken(rawToken.trim(), getSessionSecret());
+    if (!payload) return null;
+    const users = readAuthUsers();
+    const stored = users[payload.username];
+    if (!stored || stored.id !== payload.sub) return null;
+    return toPublicAuthUser(stored);
+  }
+
+  function attachUserToPresence(
+    ws: WebSocket,
+    user: AuthUser,
+    sectionInput?: unknown,
+    emojiInput?: unknown
+  ): void {
+    const meta = socketMeta.get(ws);
+    if (meta) {
+      meta.user = user;
+    }
+    const existing = presenceByUserId.get(user.id);
+    const nextSection = sanitizePresenceSection(sectionInput ?? existing?.section);
+    const nextEmoji =
+      emojiInput !== undefined
+        ? sanitizePresenceEmoji(emojiInput, user.role)
+        : existing?.emoji ?? getDefaultRoleEmoji(user.role);
+
+    if (existing) {
+      existing.user = user;
+      existing.section = nextSection;
+      existing.emoji = nextEmoji;
+      existing.updatedAt = new Date().toISOString();
+      existing.sockets.add(ws);
+    } else {
+      presenceByUserId.set(user.id, {
+        user,
+        emoji: nextEmoji,
+        section: nextSection,
+        updatedAt: new Date().toISOString(),
+        sockets: new Set([ws]),
+      });
+    }
+    broadcastPresenceState();
+  }
+
+  function detachSocketFromPresence(ws: WebSocket): void {
+    const meta = socketMeta.get(ws);
+    const userId = meta?.user?.id;
+    if (!userId) return;
+    const entry = presenceByUserId.get(userId);
+    if (!entry) return;
+    entry.sockets.delete(ws);
+    if (entry.sockets.size === 0) {
+      presenceByUserId.delete(userId);
+    }
+    broadcastPresenceState();
+  }
+
+  wss.on('connection', (ws: WebSocket, initialUser: AuthUser | null) => {
+    socketMeta.set(ws, {
+      user: initialUser,
+      isAlive: true,
+      lastReactAt: 0,
+    });
+
+    if (initialUser) {
+      attachUserToPresence(ws, initialUser);
+    }
+
+    const authTimeout = initialUser
+      ? null
+      : setTimeout(() => {
+          const meta = socketMeta.get(ws);
+          if (!meta?.user && ws.readyState === WebSocket.OPEN) {
+            ws.close(4001, 'Authentication required');
+          }
+        }, 6000);
+
+    ws.on('pong', () => {
+      const meta = socketMeta.get(ws);
+      if (meta) meta.isAlive = true;
+    });
+
+    ws.on('message', async (rawData) => {
+      const text = typeof rawData === 'string' ? rawData : rawData.toString('utf8');
+      if (text.length > 4096) return;
+
+      let msg: Record<string, unknown>;
+      try {
+        msg = JSON.parse(text) as Record<string, unknown>;
+      } catch {
+        return;
+      }
+
+      const meta = socketMeta.get(ws);
+      if (!meta) return;
+
+      if (msg.type === 'presence:join') {
+        const authedUser =
+          meta.user ?? (await verifyBearerOrRawToken(msg.token));
+        if (!authedUser) {
+          sendJson(ws, { type: 'presence:error', error: 'Unauthorized' });
+          ws.close(4001, 'Unauthorized');
+          return;
+        }
+        if (authTimeout) clearTimeout(authTimeout);
+        attachUserToPresence(ws, authedUser, msg.section, msg.emoji);
+        return;
+      }
+
+      if (!meta.user) return;
+
+      if (msg.type === 'presence:update') {
+        const entry = presenceByUserId.get(meta.user.id);
+        if (!entry) {
+          attachUserToPresence(ws, meta.user, msg.section, msg.emoji);
+          return;
+        }
+        let changed = false;
+        if (msg.section !== undefined) {
+          const nextSection = sanitizePresenceSection(msg.section);
+          if (entry.section !== nextSection) {
+            entry.section = nextSection;
+            changed = true;
+          }
+        }
+        if (msg.emoji !== undefined) {
+          const nextEmoji = sanitizePresenceEmoji(msg.emoji, meta.user.role);
+          if (entry.emoji !== nextEmoji) {
+            entry.emoji = nextEmoji;
+            changed = true;
+          }
+        }
+        if (changed) {
+          entry.updatedAt = new Date().toISOString();
+          broadcastPresenceState();
+        }
+        return;
+      }
+
+      if (msg.type === 'presence:react') {
+        const now = Date.now();
+        if (now - meta.lastReactAt < 350) return;
+        const reactionEmoji = sanitizeReactionEmoji(msg.emoji);
+        if (!reactionEmoji) return;
+        meta.lastReactAt = now;
+        const entry = presenceByUserId.get(meta.user.id);
+        broadcastPresenceReaction({
+          id: `${meta.user.id}-${now}-${Math.random().toString(36).slice(2, 7)}`,
+          fromUserId: meta.user.id,
+          fromName: meta.user.name,
+          fromUsername: meta.user.username,
+          fromRole: meta.user.role,
+          emoji: reactionEmoji,
+          section: entry?.section ?? 'dashboard',
+          timestamp: new Date(now).toISOString(),
+        });
+      }
+    });
+
+    ws.on('close', () => {
+      if (authTimeout) clearTimeout(authTimeout);
+      detachSocketFromPresence(ws);
+    });
+
+    ws.on('error', () => {
+      if (authTimeout) clearTimeout(authTimeout);
+      detachSocketFromPresence(ws);
+    });
+  });
+
+  const heartbeatInterval = setInterval(() => {
+    for (const entry of presenceByUserId.values()) {
+      for (const client of entry.sockets) {
+        const meta = socketMeta.get(client);
+        if (!meta || !meta.isAlive) {
+          client.terminate();
+          continue;
+        }
+        meta.isAlive = false;
+        client.ping();
+      }
+    }
+  }, 25_000);
+  heartbeatInterval.unref?.();
+
+  httpServer.on('upgrade', (req, socket, head) => {
+    const rawHost = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
+    const expectedHost = Array.isArray(rawHost) ? rawHost[0] : rawHost;
+    let pathname = '/';
+    try {
+      pathname = new URL(req.url || '/', `http://${expectedHost}`).pathname;
+    } catch {
+      socket.destroy();
+      return;
+    }
+
+    if (pathname !== '/ws/presence') {
+      socket.destroy();
+      return;
+    }
+
+    const origin = req.headers.origin;
+    if (origin) {
+      try {
+        const originHost = new URL(origin).host;
+        if (!expectedHost || originHost !== expectedHost) {
+          socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+          socket.destroy();
+          return;
+        }
+      } catch {
+        socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+        socket.destroy();
+        return;
+      }
+    }
+
+    void getAuthenticatedUser(req as Request).then((user) => {
+      wss.handleUpgrade(req, socket, head, (ws) => {
+        wss.emit('connection', ws, user);
+      });
+    });
+  });
+
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`Server listening on http://0.0.0.0:${PORT}`);
   });
 }

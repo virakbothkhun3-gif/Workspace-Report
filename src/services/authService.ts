@@ -23,6 +23,10 @@ export function setMemoryAuthToken(token: string | null): void {
   memorySessionToken = token && token.trim() ? token.trim() : null;
 }
 
+export function getMemoryAuthToken(): string | null {
+  return memorySessionToken;
+}
+
 export function getAuthHeaders(includeJsonContentType = false): Record<string, string> {
   const headers: Record<string, string> = {
     'X-Requested-With': 'XMLHttpRequest',

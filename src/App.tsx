@@ -25,6 +25,7 @@ import { UatTerminalModal } from './components/UatTerminalModal';
 import { UatQuickFilter, UatTrackerView } from './components/UatTrackerView';
 import { UsersAccessView } from './components/UsersAccessView';
 import { VendorMatrixView } from './components/VendorMatrixView';
+import { WorkspacePresenceBar } from './components/WorkspacePresenceBar';
 import {
   createSeedWorkspaceState,
   generateSeedInstallerReports,
@@ -45,6 +46,7 @@ import {
   fetchCloudflareWorkspace,
   saveCloudflareWorkspace,
 } from './services/cloudflareSync';
+import { useWorkspacePresence } from './services/presenceService';
 import {
   dispatchTelegramAlert,
   isUatCompletedStatus,
@@ -84,6 +86,10 @@ const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }>
   lists: { title: 'Master Lists', sourceSheet: 'List' },
   users: { title: 'User Access', sourceSheet: 'Roles & Permissions' },
 };
+
+const SECTION_LABELS: Record<string, string> = Object.fromEntries(
+  Object.entries(SECTION_TITLES).map(([key, meta]) => [key, meta.title])
+);
 
 function loadInitialState(): PosWorkspaceState {
   try {
@@ -934,6 +940,14 @@ export default function App() {
   const effectiveSection: NavSection =
     activeSection === 'users' && !isAdmin ? 'dashboard' : activeSection;
   const sectionMeta = SECTION_TITLES[effectiveSection];
+  const {
+    activeUsers,
+    myEmoji,
+    setMyEmoji,
+    sendReaction,
+    reactions,
+    connected: presenceConnected,
+  } = useWorkspacePresence(authUser, effectiveSection);
   const uatOverdueCount = useMemo(
     () =>
       workspace.uatTerminals.filter((u) => {
@@ -1062,6 +1076,17 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <WorkspacePresenceBar
+                currentUser={authUser}
+                currentSection={effectiveSection}
+                activeUsers={activeUsers}
+                myEmoji={myEmoji}
+                connected={presenceConnected}
+                reactions={reactions}
+                sectionLabels={SECTION_LABELS}
+                onSelectEmoji={setMyEmoji}
+                onSendReaction={sendReaction}
+              />
               {canImportExport && (
                 <input
                   ref={fileInputRef}

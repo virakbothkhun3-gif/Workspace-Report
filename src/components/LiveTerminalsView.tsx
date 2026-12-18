@@ -858,6 +858,12 @@ export function LiveTerminalsView({
                         {row.integratedDate || '—'}
                       </span>
                     </div>
+                    <div className="col-span-2 min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">Address</span>
+                      <span className="text-zinc-700 whitespace-normal break-words leading-snug block">
+                        {row.address || '—'}
+                      </span>
+                    </div>
                     {(row.mid || row.groupTelegram) && (
                       <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-zinc-500">
                         {row.mid && <span className="font-mono">MID: {row.mid}</span>}
@@ -905,7 +911,7 @@ export function LiveTerminalsView({
                     { key: 'month', label: 'Month', extraClass: '' },
                     { key: 'posType', label: 'POS Type', extraClass: '' },
                     { key: 'outletName', label: 'Outlet Name', extraClass: 'min-w-[160px]' },
-                    { key: 'address', label: 'Address', extraClass: 'min-w-[160px]' },
+                    { key: 'address', label: 'Address', extraClass: 'min-w-[260px]' },
                     { key: 'mid', label: 'MID', extraClass: '' },
                     { key: 'tid', label: 'TID', extraClass: '' },
                     { key: 'location', label: 'Location', extraClass: '' },
@@ -1018,7 +1024,7 @@ export function LiveTerminalsView({
                       onChange={(e) => updateColumnFilter('address', e.target.value)}
                       placeholder="Address..."
                       aria-label="Filter Address column"
-                      className={`w-full min-w-[110px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
+                      className={`w-full min-w-[240px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
                         columnFilters.address
                           ? 'bg-sky-100/90 text-[#10243a] font-medium'
                           : 'bg-slate-900/[0.05] text-zinc-700'
@@ -1212,8 +1218,7 @@ export function LiveTerminalsView({
                       {row.outletName}
                     </td>
                     <td
-                      className="py-2 px-2.5 text-zinc-600 max-w-[185px] truncate"
-                      title={row.address}
+                      className="py-2 px-2.5 text-zinc-600 min-w-[260px] max-w-[380px] whitespace-normal break-words leading-snug"
                     >
                       {row.address || '—'}
                     </td>

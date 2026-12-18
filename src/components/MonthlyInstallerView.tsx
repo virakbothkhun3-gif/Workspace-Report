@@ -1399,6 +1399,12 @@ export function MonthlyInstallerView({
                           : '—'}
                       </span>
                     </div>
+                    <div className="col-span-2 min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">Address</span>
+                      <span className="text-zinc-700 whitespace-normal break-words leading-snug block">
+                        {row.address || '—'}
+                      </span>
+                    </div>
                     <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-zinc-500">
                       <span>Stand: {row.posStand || '—'}</span>
                       <span>Dock: {row.chargingDock || '—'}</span>
@@ -1522,7 +1528,7 @@ export function MonthlyInstallerView({
                     { key: 'mid', label: 'MID', group: 1 },
                     { key: 'merchantName', label: 'Merchant Name', group: 1 },
                     { key: 'location', label: 'Location', group: 1 },
-                    { key: 'address', label: 'Address', group: 1 },
+                    { key: 'address', label: 'Address', group: 1, extraClass: 'min-w-[260px]' },
                     { key: 'posStand', label: 'POS STAND', group: 2 },
                     { key: 'posStandInstallDate', label: 'INSTALL DATE (POS STAND)', group: 2 },
                     { key: 'chargingDock', label: 'Charging Dock', group: 2 },
@@ -1533,7 +1539,7 @@ export function MonthlyInstallerView({
                     { key: 'zoneLead', label: 'Zone Lead', group: 3 },
                     { key: 'branchCode', label: 'Branch Code', group: 3 },
                     { key: 'branchName', label: 'Branch Name', group: 3 },
-                  ] as Array<{ key: SortKey; label: string; group: 1 | 2 | 3 }>
+                  ] as Array<{ key: SortKey; label: string; group: 1 | 2 | 3; extraClass?: string }>
                 )
                   .filter((col) => !(hideGroup2 && col.group === 2))
                   .map((col) => {
@@ -1541,7 +1547,7 @@ export function MonthlyInstallerView({
                   return (
                     <th
                       key={col.key}
-                      className="py-2 px-2.5 whitespace-nowrap"
+                      className={`py-2 px-2.5 whitespace-nowrap ${col.extraClass ?? ''}`}
                     >
                       <button
                         type="button"
@@ -1691,7 +1697,7 @@ export function MonthlyInstallerView({
                       onChange={(e) => updateColumnFilter('address', e.target.value)}
                       placeholder="Address..."
                       aria-label="Filter Address column"
-                      className={`w-full min-w-[100px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
+                      className={`w-full min-w-[240px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
                         columnFilters.address
                           ? 'bg-sky-100/90 text-[#10243a] font-medium'
                           : 'bg-slate-900/[0.05] text-zinc-700'
@@ -1952,8 +1958,7 @@ export function MonthlyInstallerView({
                       {row.location || '—'}
                     </td>
                     <td
-                      className="py-2 px-2.5 text-zinc-600 whitespace-nowrap max-w-[165px] truncate"
-                      title={row.address}
+                      className="py-2 px-2.5 text-zinc-600 min-w-[260px] max-w-[380px] whitespace-normal break-words leading-snug"
                     >
                       {row.address || '—'}
                     </td>
