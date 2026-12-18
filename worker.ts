@@ -14,13 +14,6 @@ import {
   verifyPassword,
   verifySessionToken,
 } from './shared/authCrypto.ts';
-import type { ActiveWorkspaceUser, WorkspaceReactionEvent } from './shared/presence.ts';
-import {
-  getDefaultRoleEmoji,
-  sanitizePresenceEmoji,
-  sanitizePresenceSection,
-  sanitizeReactionEmoji,
-} from './shared/presence.ts';
 
 interface AssetsFetcher {
   fetch(request: Request): Promise<Response>;
@@ -54,79 +47,9 @@ const AUTH_SIGNING_KEY_KV = 'auth_signing_key_v1';
 const AUTH_META_KV = 'auth_meta_v1';
 const AUTH_DIRECTORY_KV = 'auth_usernames_v1';
 const AUTH_USER_PREFIX = 'auth_user:';
-const PRESENCE_KV_KEY = 'presence_active_v1';
-
-interface StoredPresenceUser extends ActiveWorkspaceUser {
-  lastSeenAt: number;
-}
-
-interface StoredPresenceReaction extends WorkspaceReactionEvent {
-  createdAtMs: number;
-}
-
-interface StoredPresenceState {
-  users: Record<string, StoredPresenceUser>;
-  reactions: StoredPresenceReaction[];
-}
 
 const rateBuckets = new Map<string, number[]>();
 let fallbackWorkerSigningSecret: string | null = null;
-let fallbackWorkerPresence: StoredPresenceState = { users: {}, reactions: [] };
-
-async function readWorkerPresenceState(kv?: KVNamespaceLike): Promise<StoredPresenceState> {
-  const now = Date.now();
-  let state: StoredPresenceState = { users: {}, reactions: [] };
-  if (kv) {
-    try {
-      const raw = await kv.get(PRESENCE_KV_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<StoredPresenceState>;
-        state = {
-          users: parsed.users && typeof parsed.users === 'object' ? { ...parsed.users } : {},
-          reactions: Array.isArray(parsed.reactions) ? [...parsed.reactions] : [],
-        };
-      }
-    } catch {
-      state = { users: {}, reactions: [] };
-    }
-  } else {
-    state = {
-      users: { ...fallbackWorkerPresence.users },
-      reactions: [...fallbackWorkerPresence.reactions],
-    };
-  }
-
-  for (const [id, entry] of Object.entries(state.users)) {
-    if (!entry || typeof entry.lastSeenAt !== 'number' || now - entry.lastSeenAt > 45_000) {
-      delete state.users[id];
-    }
-  }
-  state.reactions = state.reactions.filter(
-    (r) => r && typeof r.createdAtMs === 'number' && now - r.createdAtMs <= 10_000
-  );
-  return state;
-}
-
-async function writeWorkerPresenceState(
-  state: StoredPresenceState,
-  kv?: KVNamespaceLike
-): Promise<void> {
-  if (kv) {
-    await kv.put(PRESENCE_KV_KEY, JSON.stringify(state));
-  } else {
-    fallbackWorkerPresence = state;
-  }
-}
-
-function toPublicWorkerUsers(state: StoredPresenceState): ActiveWorkspaceUser[] {
-  return Object.values(state.users)
-    .map(({ lastSeenAt: _lastSeenAt, ...publicUser }) => publicUser)
-    .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-function toPublicWorkerReactions(state: StoredPresenceState): WorkspaceReactionEvent[] {
-  return state.reactions.map(({ createdAtMs: _createdAtMs, ...event }) => event);
-}
 
 function jsonResponse(
   payload: unknown,
@@ -982,89 +905,6 @@ export default {
       } catch {
         return jsonResponse({ error: 'Failed to reach Telegram Bot API.' }, 502);
       }
-    }
-
-    if (url.pathname === '/api/presence' && request.method === 'GET') {
-      const authUser = await getAuthenticatedUser(request, env);
-      if (!authUser) {
-        return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
-      }
-      const state = await readWorkerPresenceState(env.WORKSPACE_KV);
-      return jsonResponse({
-        users: toPublicWorkerUsers(state),
-        reactions: toPublicWorkerReactions(state),
-      });
-    }
-
-    if (url.pathname === '/api/presence' && request.method === 'POST') {
-      const originErr = verifySameOrigin(request);
-      if (originErr) return originErr;
-      const authUser = await getAuthenticatedUser(request, env);
-      if (!authUser) {
-        return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
-      }
-      const body = (await request.json().catch(() => ({}))) as {
-        section?: unknown;
-        emoji?: unknown;
-        reactionEmoji?: unknown;
-      };
-      const now = Date.now();
-      const state = await readWorkerPresenceState(env.WORKSPACE_KV);
-      const existing = state.users[authUser.id];
-      const nextSection = sanitizePresenceSection(body.section ?? existing?.section);
-      const nextEmoji =
-        body.emoji !== undefined
-          ? sanitizePresenceEmoji(body.emoji, authUser.role)
-          : existing?.emoji ?? getDefaultRoleEmoji(authUser.role);
-
-      state.users[authUser.id] = {
-        id: authUser.id,
-        name: authUser.name,
-        username: authUser.username,
-        role: authUser.role,
-        emoji: nextEmoji,
-        section: nextSection,
-        updatedAt: new Date(now).toISOString(),
-        lastSeenAt: now,
-      };
-
-      const reaction = sanitizeReactionEmoji(body.reactionEmoji);
-      if (reaction) {
-        state.reactions.push({
-          id: `${authUser.id}-${now}-${Math.random().toString(36).slice(2, 7)}`,
-          fromUserId: authUser.id,
-          fromName: authUser.name,
-          fromUsername: authUser.username,
-          fromRole: authUser.role,
-          emoji: reaction,
-          section: nextSection,
-          timestamp: new Date(now).toISOString(),
-          createdAtMs: now,
-        });
-        state.reactions = state.reactions.slice(-12);
-      }
-
-      await writeWorkerPresenceState(state, env.WORKSPACE_KV);
-      return jsonResponse({
-        users: toPublicWorkerUsers(state),
-        reactions: toPublicWorkerReactions(state),
-      });
-    }
-
-    if (url.pathname === '/api/presence' && request.method === 'DELETE') {
-      const originErr = verifySameOrigin(request);
-      if (originErr) return originErr;
-      const authUser = await getAuthenticatedUser(request, env);
-      if (!authUser) {
-        return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
-      }
-      const state = await readWorkerPresenceState(env.WORKSPACE_KV);
-      delete state.users[authUser.id];
-      await writeWorkerPresenceState(state, env.WORKSPACE_KV);
-      return jsonResponse({
-        users: toPublicWorkerUsers(state),
-        reactions: toPublicWorkerReactions(state),
-      });
     }
 
     if (url.pathname.startsWith('/api/')) {
