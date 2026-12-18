@@ -120,14 +120,30 @@ function requireNonViewerUser(_req: Request, res: Response, next: NextFunction):
   next();
 }
 
+function extractCandidateHosts(req: http.IncomingMessage): string[] {
+  const out: string[] = [];
+  const pushHeader = (val: string | string[] | undefined) => {
+    if (!val) return;
+    const list = Array.isArray(val) ? val : [val];
+    for (const item of list) {
+      for (const part of item.split(',')) {
+        const clean = part.trim().toLowerCase();
+        if (clean) out.push(clean);
+      }
+    }
+  };
+  pushHeader(req.headers['x-forwarded-host']);
+  pushHeader(req.headers.host);
+  return out;
+}
+
 function verifySameOrigin(req: Request, res: Response, next: NextFunction): void {
   const origin = req.headers.origin;
   if (origin) {
-    const rawHost = req.headers['x-forwarded-host'] || req.headers.host;
-    const expectedHost = Array.isArray(rawHost) ? rawHost[0] : rawHost;
+    const allowedHosts = extractCandidateHosts(req);
     try {
-      const originHost = new URL(origin).host;
-      if (!expectedHost || originHost !== expectedHost) {
+      const originHost = new URL(origin).host.toLowerCase();
+      if (allowedHosts.length === 0 || !allowedHosts.includes(originHost)) {
         res.status(403).json({ error: 'Cross-origin request rejected.' });
         return;
       }
@@ -414,12 +430,103 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '64kb' }));
 
+  interface PresenceSocketMeta {
+    user: AuthUser | null;
+    isAlive: boolean;
+    lastReactAt: number;
+  }
+
+  interface PresenceEntry {
+    user: AuthUser;
+    emoji: string;
+    section: string;
+    updatedAt: string;
+    httpLastSeenAt: number;
+    sockets: Set<WebSocket>;
+  }
+
+  interface StoredReaction extends WorkspaceReactionEvent {
+    createdAtMs: number;
+  }
+
+  const presenceByUserId = new Map<string, PresenceEntry>();
+  const socketMeta = new WeakMap<WebSocket, PresenceSocketMeta>();
+  let recentReactions: StoredReaction[] = [];
+
+  function pruneExpiredPresence(): boolean {
+    const now = Date.now();
+    let removed = false;
+    for (const [id, entry] of presenceByUserId.entries()) {
+      if (entry.sockets.size === 0 && now - entry.httpLastSeenAt > 45_000) {
+        presenceByUserId.delete(id);
+        removed = true;
+      }
+    }
+    recentReactions = recentReactions.filter((r) => now - r.createdAtMs <= 10_000);
+    return removed;
+  }
+
+  function getActivePresenceList(): ActiveWorkspaceUser[] {
+    pruneExpiredPresence();
+    return Array.from(presenceByUserId.values())
+      .map((entry) => ({
+        id: entry.user.id,
+        name: entry.user.name,
+        username: entry.user.username,
+        role: entry.user.role,
+        emoji: entry.emoji,
+        section: entry.section,
+        updatedAt: entry.updatedAt,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function getRecentPublicReactions(): WorkspaceReactionEvent[] {
+    const now = Date.now();
+    recentReactions = recentReactions.filter((r) => now - r.createdAtMs <= 10_000);
+    return recentReactions.map(({ createdAtMs: _createdAtMs, ...event }) => event);
+  }
+
+  function broadcastPresenceState(): void {
+    const payload = JSON.stringify({
+      type: 'presence:state',
+      users: getActivePresenceList(),
+    });
+    for (const entry of presenceByUserId.values()) {
+      for (const client of entry.sockets) {
+        if (client.readyState === WebSocket.OPEN) {
+          client.send(payload);
+        }
+      }
+    }
+  }
+
+  function broadcastPresenceReaction(event: WorkspaceReactionEvent): void {
+    const now = Date.now();
+    recentReactions.push({ ...event, createdAtMs: now });
+    recentReactions = recentReactions.filter((r) => now - r.createdAtMs <= 10_000).slice(-12);
+
+    const payload = JSON.stringify({
+      type: 'presence:reaction',
+      reaction: event,
+    });
+    for (const entry of presenceByUserId.values()) {
+      for (const client of entry.sockets) {
+        if (client.readyState === WebSocket.OPEN) {
+          client.send(payload);
+        }
+      }
+    }
+  }
+
   app.get('/api/auth/session', async (req: Request, res: Response) => {
     res.setHeader('Cache-Control', 'no-store');
     const user = await getAuthenticatedUser(req);
+    const token = user ? await createSessionToken(user, getSessionSecret()) : undefined;
     res.json({
       authenticated: Boolean(user),
       user,
+      ...(token ? { token } : {}),
       provider: 'local_server',
       kvConfigured: false,
     });
@@ -597,6 +704,95 @@ async function startServer() {
     res.json({ enabled: false });
   });
 
+  app.get('/api/presence', requireAuthenticatedUser, (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      users: getActivePresenceList(),
+      reactions: getRecentPublicReactions(),
+    });
+  });
+
+  app.post(
+    '/api/presence',
+    verifySameOrigin,
+    requireAuthenticatedUser,
+    (req: Request, res: Response) => {
+      res.setHeader('Cache-Control', 'no-store');
+      const authUser = res.locals.authUser as AuthUser;
+      const body = (req.body || {}) as {
+        section?: unknown;
+        emoji?: unknown;
+        reactionEmoji?: unknown;
+      };
+      const now = Date.now();
+      const existing = presenceByUserId.get(authUser.id);
+      const nextSection = sanitizePresenceSection(body.section ?? existing?.section);
+      const nextEmoji =
+        body.emoji !== undefined
+          ? sanitizePresenceEmoji(body.emoji, authUser.role)
+          : existing?.emoji ?? getDefaultRoleEmoji(authUser.role);
+
+      if (existing) {
+        existing.user = authUser;
+        existing.section = nextSection;
+        existing.emoji = nextEmoji;
+        existing.updatedAt = new Date(now).toISOString();
+        existing.httpLastSeenAt = now;
+      } else {
+        presenceByUserId.set(authUser.id, {
+          user: authUser,
+          emoji: nextEmoji,
+          section: nextSection,
+          updatedAt: new Date(now).toISOString(),
+          httpLastSeenAt: now,
+          sockets: new Set(),
+        });
+      }
+
+      const reaction = sanitizeReactionEmoji(body.reactionEmoji);
+      if (reaction) {
+        broadcastPresenceReaction({
+          id: `${authUser.id}-${now}-${Math.random().toString(36).slice(2, 7)}`,
+          fromUserId: authUser.id,
+          fromName: authUser.name,
+          fromUsername: authUser.username,
+          fromRole: authUser.role,
+          emoji: reaction,
+          section: nextSection,
+          timestamp: new Date(now).toISOString(),
+        });
+      }
+
+      broadcastPresenceState();
+      res.json({
+        users: getActivePresenceList(),
+        reactions: getRecentPublicReactions(),
+      });
+    }
+  );
+
+  app.delete(
+    '/api/presence',
+    verifySameOrigin,
+    requireAuthenticatedUser,
+    (req: Request, res: Response) => {
+      res.setHeader('Cache-Control', 'no-store');
+      const authUser = res.locals.authUser as AuthUser;
+      const existing = presenceByUserId.get(authUser.id);
+      if (existing) {
+        existing.httpLastSeenAt = 0;
+        if (existing.sockets.size === 0) {
+          presenceByUserId.delete(authUser.id);
+        }
+        broadcastPresenceState();
+      }
+      res.json({
+        users: getActivePresenceList(),
+        reactions: getRecentPublicReactions(),
+      });
+    }
+  );
+
   app.get(
     '/api/telegram/status',
     requireAuthenticatedUser,
@@ -749,69 +945,9 @@ async function startServer() {
   const httpServer = http.createServer(app);
   const wss = new WebSocketServer({ noServer: true });
 
-  interface PresenceSocketMeta {
-    user: AuthUser | null;
-    isAlive: boolean;
-    lastReactAt: number;
-  }
-
-  interface PresenceEntry {
-    user: AuthUser;
-    emoji: string;
-    section: string;
-    updatedAt: string;
-    sockets: Set<WebSocket>;
-  }
-
-  const presenceByUserId = new Map<string, PresenceEntry>();
-  const socketMeta = new WeakMap<WebSocket, PresenceSocketMeta>();
-
-  function getActivePresenceList(): ActiveWorkspaceUser[] {
-    return Array.from(presenceByUserId.values())
-      .filter((entry) => entry.sockets.size > 0)
-      .map((entry) => ({
-        id: entry.user.id,
-        name: entry.user.name,
-        username: entry.user.username,
-        role: entry.user.role,
-        emoji: entry.emoji,
-        section: entry.section,
-        updatedAt: entry.updatedAt,
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }
-
   function sendJson(ws: WebSocket, payload: unknown): void {
     if (ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify(payload));
-    }
-  }
-
-  function broadcastPresenceState(): void {
-    const payload = JSON.stringify({
-      type: 'presence:state',
-      users: getActivePresenceList(),
-    });
-    for (const entry of presenceByUserId.values()) {
-      for (const client of entry.sockets) {
-        if (client.readyState === WebSocket.OPEN) {
-          client.send(payload);
-        }
-      }
-    }
-  }
-
-  function broadcastPresenceReaction(event: WorkspaceReactionEvent): void {
-    const payload = JSON.stringify({
-      type: 'presence:reaction',
-      reaction: event,
-    });
-    for (const entry of presenceByUserId.values()) {
-      for (const client of entry.sockets) {
-        if (client.readyState === WebSocket.OPEN) {
-          client.send(payload);
-        }
-      }
     }
   }
 
@@ -854,6 +990,7 @@ async function startServer() {
         emoji: nextEmoji,
         section: nextSection,
         updatedAt: new Date().toISOString(),
+        httpLastSeenAt: 0,
         sockets: new Set([ws]),
       });
     }
@@ -867,7 +1004,7 @@ async function startServer() {
     const entry = presenceByUserId.get(userId);
     if (!entry) return;
     entry.sockets.delete(ws);
-    if (entry.sockets.size === 0) {
+    if (entry.sockets.size === 0 && Date.now() - entry.httpLastSeenAt > 45_000) {
       presenceByUserId.delete(userId);
     }
     broadcastPresenceState();
@@ -998,21 +1135,24 @@ async function startServer() {
         client.ping();
       }
     }
+    if (pruneExpiredPresence()) {
+      broadcastPresenceState();
+    }
   }, 25_000);
   heartbeatInterval.unref?.();
 
   httpServer.on('upgrade', (req, socket, head) => {
-    const rawHost = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
-    const expectedHost = Array.isArray(rawHost) ? rawHost[0] : rawHost;
+    const candidateHosts = extractCandidateHosts(req);
+    const baseHost = candidateHosts[0] || 'localhost';
     let pathname = '/';
     try {
-      pathname = new URL(req.url || '/', `http://${expectedHost}`).pathname;
+      pathname = new URL(req.url || '/', `http://${baseHost}`).pathname;
     } catch {
       socket.destroy();
       return;
     }
 
-    if (pathname !== '/ws/presence') {
+    if (pathname !== '/api/presence/ws' && pathname !== '/ws/presence') {
       socket.destroy();
       return;
     }
@@ -1020,8 +1160,13 @@ async function startServer() {
     const origin = req.headers.origin;
     if (origin) {
       try {
-        const originHost = new URL(origin).host;
-        if (!expectedHost || originHost !== expectedHost) {
+        const originHost = new URL(origin).host.toLowerCase();
+        const hasInternalOnlyHost =
+          candidateHosts.length === 1 &&
+          (candidateHosts[0].startsWith('localhost:') ||
+            candidateHosts[0].startsWith('127.0.0.1:') ||
+            candidateHosts[0].startsWith('0.0.0.0:'));
+        if (!hasInternalOnlyHost && candidateHosts.length > 0 && !candidateHosts.includes(originHost)) {
           socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
           socket.destroy();
           return;

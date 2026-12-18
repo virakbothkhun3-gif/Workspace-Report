@@ -5,6 +5,7 @@ export type AuthProviderKind = 'cloudflare_kv' | 'local_server' | 'unconfigured'
 export interface AuthSessionResponse {
   authenticated: boolean;
   user: AuthUser | null;
+  token?: string;
   provider: AuthProviderKind;
   kvConfigured: boolean;
 }
@@ -54,7 +55,11 @@ export async function fetchAuthSession(): Promise<AuthSessionResponse> {
       kvConfigured: false,
     };
   }
-  return (await res.json()) as AuthSessionResponse;
+  const data = (await res.json()) as AuthSessionResponse;
+  if (data.authenticated && data.token) {
+    setMemoryAuthToken(data.token);
+  }
+  return data;
 }
 
 export async function signInAccount(

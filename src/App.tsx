@@ -947,7 +947,7 @@ export default function App() {
     sendReaction,
     reactions,
     connected: presenceConnected,
-  } = useWorkspacePresence(authUser, effectiveSection);
+  } = useWorkspacePresence(authUser, effectiveSection, authProvider);
   const uatOverdueCount = useMemo(
     () =>
       workspace.uatTerminals.filter((u) => {
