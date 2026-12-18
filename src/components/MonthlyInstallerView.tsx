@@ -190,6 +190,7 @@ interface InstallerFormState {
   merchantStatus: string;
   installDate: string;
   installBy: string;
+  zoneLead: string;
   branchCode: string;
   branchName: string;
 }
@@ -209,6 +210,7 @@ export function MonthlyInstallerView({
 }: MonthlyInstallerViewProps) {
   const [search, setSearch] = useState('');
   const [installerFilter, setInstallerFilter] = useState('');
+  const [zoneLeadFilter, setZoneLeadFilter] = useState('');
   const [yearFilter, setYearFilter] = useState('');
   const [monthFilter, setMonthFilter] = useState('');
   const [merchantStatusFilter, setMerchantStatusFilter] = useState('');
@@ -247,6 +249,7 @@ export function MonthlyInstallerView({
     merchantStatus: 'NEW',
     installDate: getTodayIsoDate(),
     installBy: '',
+    zoneLead: '',
     branchCode: '',
     branchName: '',
   });
@@ -277,6 +280,23 @@ export function MonthlyInstallerView({
         .sort((a, b) => a.name.localeCompare(b.name)),
     [masterLists.installBy]
   );
+
+  const zoneLeadOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const raw of masterLists.zoneLead ?? []) {
+      const clean = raw.trim();
+      if (clean && !map.has(clean.toLowerCase())) {
+        map.set(clean.toLowerCase(), clean);
+      }
+    }
+    for (const r of records) {
+      const clean = (r.zoneLead ?? '').trim();
+      if (clean && !map.has(clean.toLowerCase())) {
+        map.set(clean.toLowerCase(), clean);
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
+  }, [masterLists.zoneLead, records]);
 
   const branchOptions = useMemo(
     () => deriveBranchesFromInstallBy(masterLists.installBy ?? [], masterLists.branches ?? []),
@@ -387,6 +407,7 @@ export function MonthlyInstallerView({
     setColumnFilters(EMPTY_COLUMN_FILTERS);
     setMerchantStatusFilter('');
     setInstallerFilter('');
+    setZoneLeadFilter('');
     setPage(1);
   };
 
@@ -404,9 +425,10 @@ export function MonthlyInstallerView({
     return (
       colCount +
       (merchantStatusFilter ? 1 : 0) +
-      (installerFilter ? 1 : 0)
+      (installerFilter ? 1 : 0) +
+      (zoneLeadFilter ? 1 : 0)
     );
-  }, [columnFilters, merchantStatusFilter, installerFilter]);
+  }, [columnFilters, merchantStatusFilter, installerFilter, zoneLeadFilter]);
 
   const filteredRecords = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -435,6 +457,12 @@ export function MonthlyInstallerView({
       if (
         installerFilter &&
         (r.installBy?.trim() || 'Unassigned').toLowerCase() !== installerFilter.toLowerCase()
+      ) {
+        return false;
+      }
+      if (
+        zoneLeadFilter &&
+        (r.zoneLead?.trim() || 'Unassigned').toLowerCase() !== zoneLeadFilter.toLowerCase()
       ) {
         return false;
       }
@@ -479,6 +507,7 @@ export function MonthlyInstallerView({
         r.simCard.toLowerCase().includes(q) ||
         r.merchantStatus.toLowerCase().includes(q) ||
         r.installBy.toLowerCase().includes(q) ||
+        (r.zoneLead ?? '').toLowerCase().includes(q) ||
         staffId.toLowerCase().includes(q) ||
         r.branchCode.toLowerCase().includes(q) ||
         r.branchName.toLowerCase().includes(q)
@@ -505,6 +534,7 @@ export function MonthlyInstallerView({
     duplicateAnalysis.duplicateRowIds,
     search,
     installerFilter,
+    zoneLeadFilter,
     yearFilter,
     activeMonthFilter,
     merchantStatusFilter,
@@ -591,6 +621,7 @@ export function MonthlyInstallerView({
             : 'NEW',
       installDate: today,
       installBy: installerFilter && installerFilter !== 'Unassigned' ? installerFilter : '',
+      zoneLead: zoneLeadFilter && zoneLeadFilter !== 'Unassigned' ? zoneLeadFilter : '',
       branchCode: '',
       branchName: '',
     });
@@ -617,6 +648,7 @@ export function MonthlyInstallerView({
       merchantStatus: normalizeMerchantStatus(row.merchantStatus),
       installDate: row.installDate,
       installBy: row.installBy,
+      zoneLead: row.zoneLead ?? '',
       branchCode: row.branchCode,
       branchName: row.branchName,
     });
@@ -684,6 +716,7 @@ export function MonthlyInstallerView({
         merchantStatus: normalizeMerchantStatus(form.merchantStatus),
         installDate: form.installDate.trim(),
         installBy: form.installBy.trim(),
+        zoneLead: form.zoneLead.trim(),
         branchCode: form.branchCode.trim(),
         branchName: form.branchName.trim(),
       },
@@ -717,6 +750,7 @@ export function MonthlyInstallerView({
   const hasFilters = Boolean(
     search ||
       installerFilter ||
+      zoneLeadFilter ||
       yearFilter ||
       activeMonthFilter ||
       merchantStatusFilter ||
@@ -739,7 +773,7 @@ export function MonthlyInstallerView({
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search Merchant, Serial No., TID, MID, Install by, Branch..."
+              placeholder="Search Merchant, Serial No., TID, MID, Install by, Zone Lead, Branch..."
               className="w-full min-h-[40px] rounded-full bg-white/85 backdrop-blur-sm shadow-xs pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35"
             />
           </div>
@@ -926,6 +960,23 @@ export function MonthlyInstallerView({
           </select>
 
           <select
+            value={zoneLeadFilter}
+            onChange={(e) => {
+              setZoneLeadFilter(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by Zone Lead"
+            className="rounded-full px-3 py-1.5 text-xs font-medium bg-white/85 backdrop-blur-sm shadow-xs text-[#111111] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35"
+          >
+            <option value="">All Zone Leads</option>
+            {zoneLeadOptions.map((lead) => (
+              <option key={lead} value={lead}>
+                {lead}
+              </option>
+            ))}
+          </select>
+
+          <select
             value={yearFilter}
             onChange={(e) => {
               setYearFilter(e.target.value);
@@ -982,6 +1033,7 @@ export function MonthlyInstallerView({
               onClick={() => {
                 setSearch('');
                 setInstallerFilter('');
+                setZoneLeadFilter('');
                 setYearFilter('');
                 setMonthFilter('');
                 setMerchantStatusFilter('');
@@ -1322,6 +1374,12 @@ export function MonthlyInstallerView({
                       </span>
                     </div>
                     <div className="min-w-0">
+                      <span className="text-[11px] text-zinc-400 block">Zone Lead</span>
+                      <span className="font-medium text-[#2d5c86] truncate block">
+                        {row.zoneLead || '—'}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
                       <span className="text-[11px] text-zinc-400 block">Install Date</span>
                       <span className="tabular-nums text-zinc-700 block">
                         {row.installDate || '—'}
@@ -1430,7 +1488,7 @@ export function MonthlyInstallerView({
                   </th>
                 )}
                 <th
-                  colSpan={5}
+                  colSpan={6}
                   className="py-1.5 px-2.5 bg-emerald-50/70 text-emerald-800"
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -1472,6 +1530,7 @@ export function MonthlyInstallerView({
                     { key: 'merchantStatus', label: 'MERCHANT STATUS', group: 3 },
                     { key: 'installDate', label: 'Install date', group: 3 },
                     { key: 'installBy', label: 'Install by', group: 3 },
+                    { key: 'zoneLead', label: 'Zone Lead', group: 3 },
                     { key: 'branchCode', label: 'Branch Code', group: 3 },
                     { key: 'branchName', label: 'Branch Name', group: 3 },
                   ] as Array<{ key: SortKey; label: string; group: 1 | 2 | 3 }>
@@ -1773,6 +1832,28 @@ export function MonthlyInstallerView({
                     </select>
                   </th>
                   <th className="py-1 px-1.5 font-normal">
+                    <select
+                      value={zoneLeadFilter}
+                      onChange={(e) => {
+                        setZoneLeadFilter(e.target.value);
+                        setPage(1);
+                      }}
+                      aria-label="Filter Zone Lead column"
+                      className={`w-full min-w-[100px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
+                        zoneLeadFilter
+                          ? 'bg-sky-100/90 text-[#10243a] font-medium'
+                          : 'bg-slate-900/[0.05] text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All Leads</option>
+                      {zoneLeadOptions.map((lead) => (
+                        <option key={lead} value={lead}>
+                          {lead}
+                        </option>
+                      ))}
+                    </select>
+                  </th>
+                  <th className="py-1 px-1.5 font-normal">
                     <input
                       type="text"
                       value={columnFilters.branchCode}
@@ -1918,6 +1999,13 @@ export function MonthlyInstallerView({
                         </div>
                       )}
                     </td>
+                    <td className="py-2 px-2.5 whitespace-nowrap">
+                      {row.zoneLead ? (
+                        <span className="font-medium text-[#2d5c86]">{row.zoneLead}</span>
+                      ) : (
+                        <span className="text-zinc-400">—</span>
+                      )}
+                    </td>
                     <td className="py-2 px-2.5 font-mono text-zinc-700 whitespace-nowrap">
                       {row.branchCode || '—'}
                     </td>
@@ -1987,7 +2075,7 @@ export function MonthlyInstallerView({
 
               {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={hideGroup2 ? 14 : 18} className="py-12 text-center text-sm text-[#52525b]">
+                  <td colSpan={hideGroup2 ? 15 : 19} className="py-12 text-center text-sm text-[#52525b]">
                     No Installer Name records match your current filters.
                   </td>
                 </tr>
@@ -2364,6 +2452,22 @@ export function MonthlyInstallerView({
                         <option key={opt.raw || opt.name} value={opt.name} />
                       ))}
                     </datalist>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-zinc-700 mb-1">Zone Lead</label>
+                    <select
+                      value={form.zoneLead}
+                      onChange={(e) => setForm((p) => ({ ...p, zoneLead: e.target.value }))}
+                      className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] hover:bg-slate-900/[0.07] text-[#111111] focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35"
+                    >
+                      <option value="">-- Select Zone Lead --</option>
+                      {zoneLeadOptions.map((lead) => (
+                        <option key={lead} value={lead}>
+                          {lead}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <BranchSelectFields

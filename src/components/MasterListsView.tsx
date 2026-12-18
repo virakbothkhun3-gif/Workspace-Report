@@ -33,6 +33,11 @@ const LIST_DEFINITIONS: Array<{
       'Unified staff directory (Staff ID, Name, Branch Code & Branch Name) synced across all UAT & Live dropdowns',
   },
   {
+    key: 'zoneLead',
+    label: 'Zone Lead',
+    description: 'Zone Lead names overseeing regional branches and POS deployments',
+  },
+  {
     key: 'posTestStatus',
     label: 'POS Test Status',
     description: 'UAT engineering lifecycle stages',
@@ -94,6 +99,14 @@ export function MasterListsView({
   const activeDef = LIST_DEFINITIONS.find((d) => d.key === activeKey) ?? LIST_DEFINITIONS[0];
   const currentItems = masterLists[activeKey] ?? [];
   const isInstallByTab = activeKey === 'installBy';
+  const isZoneLeadTab = activeKey === 'zoneLead';
+  const staffNameSuggestions = Array.from(
+    new Set(
+      (masterLists.installBy ?? [])
+        .map((entry) => parseInstallByEntry(entry).name.trim())
+        .filter(Boolean)
+    )
+  ).sort((a, b) => a.localeCompare(b));
 
   const parsedStaffCandidates = parseStaffNamesFromText(bulkText);
 
@@ -504,27 +517,46 @@ export function MasterListsView({
               </div>
             </>
           ) : (
-            <input
-              type="text"
-              disabled={!canEdit}
-              value={newItem}
-              onChange={(e) => setNewItem(e.target.value)}
-              placeholder={`Add new ${activeDef.label} option...`}
-              className="flex-1 rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 disabled:bg-slate-900/[0.025] disabled:text-zinc-400 disabled:cursor-not-allowed transition-colors"
-            />
+            <div className="flex-1 min-w-[200px]">
+              {isZoneLeadTab && (
+                <label className="block text-[11px] font-medium text-zinc-600 mb-1">
+                  Zone Lead Name <span className="text-red-600">*</span>
+                </label>
+              )}
+              <input
+                type="text"
+                disabled={!canEdit}
+                list={isZoneLeadTab ? 'zone-lead-name-suggestions' : undefined}
+                value={newItem}
+                onChange={(e) => setNewItem(e.target.value)}
+                placeholder={
+                  isZoneLeadTab
+                    ? 'Enter Zone Lead name (or select staff name)...'
+                    : `Add new ${activeDef.label} option...`
+                }
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 disabled:bg-slate-900/[0.025] disabled:text-zinc-400 disabled:cursor-not-allowed transition-colors"
+              />
+              {isZoneLeadTab && (
+                <datalist id="zone-lead-name-suggestions">
+                  {staffNameSuggestions.map((name) => (
+                    <option key={name} value={name} />
+                  ))}
+                </datalist>
+              )}
+            </div>
           )}
           <button
             type="submit"
             disabled={!canEdit}
             title={
               canEdit
-                ? `Add ${isInstallByTab ? 'Entry' : 'Item'}`
+                ? `Add ${isInstallByTab ? 'Entry' : isZoneLeadTab ? 'Name' : 'Item'}`
                 : 'View-only account — cannot edit records'
             }
             className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#10243a] whitespace-nowrap transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
-            Add {isInstallByTab ? 'Entry' : 'Item'}
+            Add {isInstallByTab ? 'Entry' : isZoneLeadTab ? 'Name' : 'Item'}
           </button>
         </form>
 
@@ -537,7 +569,11 @@ export function MasterListsView({
                 type="text"
                 value={listSearch}
                 onChange={(e) => setListSearch(e.target.value)}
-                placeholder="Filter by Staff ID, Name, BRANCH CODE, BRANCHES NAME..."
+                placeholder={
+                  isInstallByTab
+                    ? 'Filter by Staff ID, Name, BRANCH CODE, BRANCHES NAME...'
+                    : `Filter ${activeDef.label}...`
+                }
                 className="w-full pl-8 pr-3 py-2 text-xs rounded-full bg-white/85 hover:bg-white focus:bg-white shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
               />
             </div>

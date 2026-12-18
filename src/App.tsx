@@ -29,6 +29,7 @@ import {
   createSeedWorkspaceState,
   generateSeedInstallerReports,
   INITIAL_MASTER_LISTS,
+  LEGACY_PLACEHOLDER_ZONE_LEADS,
 } from './data/seedData';
 import {
   isLegacyPlaceholderList,
@@ -118,6 +119,12 @@ function loadInitialState(): PosWorkspaceState {
               shouldUpgradeInstallByToUnified(parsed.masterLists.installBy)
                 ? INITIAL_MASTER_LISTS.installBy
                 : parsed.masterLists.installBy,
+            zoneLead:
+              !Array.isArray(parsed.masterLists.zoneLead) ||
+              parsed.masterLists.zoneLead.length === 0 ||
+              isLegacyPlaceholderList(parsed.masterLists.zoneLead, LEGACY_PLACEHOLDER_ZONE_LEADS)
+                ? INITIAL_MASTER_LISTS.zoneLead
+                : parsed.masterLists.zoneLead,
             branches:
               !Array.isArray(parsed.masterLists.branches) ||
               isLegacyPlaceholderList(parsed.masterLists.branches, LEGACY_PLACEHOLDER_BRANCHES)
@@ -135,6 +142,11 @@ function loadInitialState(): PosWorkspaceState {
               ...r,
               no: r.no || idx + 1,
               merchantStatus: normalizeMerchantStatus(r.merchantStatus),
+              zoneLead: r.zoneLead?.trim()
+                ? r.zoneLead.trim()
+                : /^inst-\d{4}$/.test(r.id)
+                  ? INITIAL_MASTER_LISTS.zoneLead[idx % INITIAL_MASTER_LISTS.zoneLead.length] ?? ''
+                  : '',
             }));
             const isLegacySeedOnly =
               normalizedRows.length > 0 &&

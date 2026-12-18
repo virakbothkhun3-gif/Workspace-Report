@@ -105,6 +105,7 @@ export interface InstallerReportRecord {
   merchantStatus: string;
   installDate: string; // YYYY-MM-DD or ''
   installBy: string;
+  zoneLead: string;
   branchCode: string;
   branchName: string;
 }
@@ -112,6 +113,7 @@ export interface InstallerReportRecord {
 export interface MasterLists {
   systemTeam: string[];
   installBy: string[];
+  zoneLead: string[];
   posTestStatus: string[];
   integrationMethod: string[];
   merchantType: string[];

@@ -25,6 +25,14 @@ function isoDaysAgo(days: number): string {
   return `${y}-${m}-${day}`;
 }
 
+export const LEGACY_PLACEHOLDER_ZONE_LEADS = [
+  'Zone 1 — Central Phnom Penh',
+  'Zone 2 — North & Toul Kork',
+  'Zone 3 — South & Chbar Ampov',
+  'Zone 4 — West & Chaom Chau',
+  'Zone 5 — Provincial Branches',
+];
+
 export const INITIAL_MASTER_LISTS: MasterLists = {
   systemTeam: [
     'Odoo POS',
@@ -51,6 +59,13 @@ export const INITIAL_MASTER_LISTS: MasterLists = {
     'PayLink Native',
   ],
   installBy: INITIAL_INSTALL_BY_ENTRIES,
+  zoneLead: [
+    'OEUNG Yongchhy',
+    'LENG Rothana',
+    'MANN Vanna',
+    'NGET Monioudom',
+    'KHUN Virakboth',
+  ],
   posTestStatus: [
     'Pending Integration',
     'API Testing',
@@ -675,6 +690,7 @@ export function generateSeedInstallerReports(
       merchantStatus,
       installDate: t.integratedDate,
       installBy: t.installerName,
+      zoneLead: INITIAL_MASTER_LISTS.zoneLead[index % INITIAL_MASTER_LISTS.zoneLead.length] ?? '',
       branchCode: t.branchCode,
       branchName: t.branchName,
     };

@@ -1,4 +1,9 @@
-import { generateSeedInstallerReports } from '../data/seedData';
+import {
+  generateSeedInstallerReports,
+  INITIAL_MASTER_LISTS,
+  LEGACY_PLACEHOLDER_ZONE_LEADS,
+} from '../data/seedData';
+import { isLegacyPlaceholderList } from '../data/staffDirectory';
 import { PosWorkspaceState } from '../types/pos';
 import {
   deduplicateInstallerRecords,
@@ -40,6 +45,11 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
         merchantStatus: normalizeMerchantStatus(r.merchantStatus),
         installDate: r.installDate ?? '',
         installBy: r.installBy ?? '',
+        zoneLead: r.zoneLead?.trim()
+          ? r.zoneLead.trim()
+          : /^inst-\d{4}$/.test(r.id)
+            ? INITIAL_MASTER_LISTS.zoneLead[idx % INITIAL_MASTER_LISTS.zoneLead.length] ?? ''
+            : '',
         branchCode: r.branchCode ?? '',
         branchName: r.branchName ?? '',
       }))
@@ -65,6 +75,16 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
       branchName: u.branchName ?? '',
     })),
     liveTerminals: normalizedLive,
+    masterLists: {
+      ...INITIAL_MASTER_LISTS,
+      ...state.masterLists,
+      zoneLead:
+        !Array.isArray(state.masterLists?.zoneLead) ||
+        state.masterLists.zoneLead.length === 0 ||
+        isLegacyPlaceholderList(state.masterLists.zoneLead, LEGACY_PLACEHOLDER_ZONE_LEADS)
+          ? INITIAL_MASTER_LISTS.zoneLead
+          : state.masterLists.zoneLead,
+    },
     merchantPinLogs: Array.isArray(state.merchantPinLogs)
       ? state.merchantPinLogs.map((p) => ({
           ...p,

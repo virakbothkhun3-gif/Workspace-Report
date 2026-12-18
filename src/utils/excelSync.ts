@@ -372,6 +372,7 @@ export function exportInstallerReportTableToFile(
     'MERCHANT STATUS': r.merchantStatus,
     'Install date': r.installDate,
     'Install by': r.installBy,
+    'Zone Lead': r.zoneLead ?? '',
     'Branch Code': r.branchCode,
     'Branch Name': r.branchName,
   }));
@@ -549,9 +550,11 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
   });
 
   const branches = state.masterLists.branches ?? [];
+  const zoneLeads = state.masterLists.zoneLead ?? [];
   const maxLen = Math.max(
     state.masterLists.systemTeam.length,
     state.masterLists.installBy.length,
+    zoneLeads.length,
     state.masterLists.posTestStatus.length,
     state.masterLists.integrationMethod.length,
     state.masterLists.merchantType.length,
@@ -562,6 +565,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
   const listRows = Array.from({ length: maxLen }, (_, i) => ({
     'System Team': state.masterLists.systemTeam[i] ?? '',
     'Install By': state.masterLists.installBy[i] ?? '',
+    'Zone Lead': zoneLeads[i] ?? '',
     'POS Test Status': state.masterLists.posTestStatus[i] ?? '',
     'Integration Method': state.masterLists.integrationMethod[i] ?? '',
     'Merchant Type': state.masterLists.merchantType[i] ?? '',
@@ -587,6 +591,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
     'MERCHANT STATUS': r.merchantStatus,
     'Install date': r.installDate,
     'Install by': r.installBy,
+    'Zone Lead': r.zoneLead ?? '',
     'Branch Code': r.branchCode,
     'Branch Name': r.branchName,
   }));
@@ -1030,6 +1035,7 @@ export async function parseWorkbookFile(
     const raw = sheetToSmartObjects(wb.Sheets[listSheetName], [
       'System Team',
       'Install By',
+      'Zone Lead',
       'Installer Name',
       'Staff Name',
       'POS Test Status',
@@ -1058,6 +1064,7 @@ export async function parseWorkbookFile(
       ],
       masterLists.installBy
     );
+    masterLists.zoneLead = collectCol(['Zone Lead', 'Zone Leads', 'Region Lead'], masterLists.zoneLead);
     masterLists.posTestStatus = collectCol(['POS Test Status'], masterLists.posTestStatus);
     masterLists.integrationMethod = collectCol(
       ['Integration Method'],
@@ -1400,6 +1407,10 @@ export async function parseWorkbookFile(
           }
         }
       }
+      masterLists.zoneLead = deduplicateCleanStrings([
+        ...masterLists.zoneLead,
+        ...installerReports.map((r) => r.zoneLead),
+      ]);
     }
     masterLists.installBy = Array.from(installerMap.values());
     masterLists.branches = Array.from(branchCodeMap.values());
@@ -1497,6 +1508,7 @@ function extractInstallerReportsFromSheet(
           getRawField(r, ['Install date', 'Install Date', 'Integrated Date', 'Installed Date'])
         ),
         installBy: getField(r, ['Install by', 'Install By', 'Installer Name', 'Installed By']),
+        zoneLead: getField(r, ['Zone Lead', 'Zone lead', 'Zone Leader']),
         branchCode,
         branchName,
       };

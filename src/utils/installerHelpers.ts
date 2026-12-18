@@ -130,6 +130,7 @@ function scoreRecordCompleteness(r: InstallerReportRecord): number {
     r.merchantStatus,
     r.installDate,
     r.installBy,
+    r.zoneLead,
     r.branchCode,
     r.branchName,
   ];
@@ -155,6 +156,7 @@ function mergeRecords(primary: InstallerReportRecord, secondary: InstallerReport
     merchantStatus: pick(primary.merchantStatus, secondary.merchantStatus),
     installDate: pick(primary.installDate, secondary.installDate),
     installBy: pick(primary.installBy, secondary.installBy),
+    zoneLead: pick(primary.zoneLead ?? '', secondary.zoneLead ?? ''),
     branchCode: pick(primary.branchCode, secondary.branchCode),
     branchName: pick(primary.branchName, secondary.branchName),
   };
