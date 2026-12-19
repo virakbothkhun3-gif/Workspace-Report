@@ -1099,59 +1099,47 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="uiverse-icon-item hidden xl:inline-flex items-center justify-center">
-                <button
-                  type="button"
-                  data-action="reset"
-                  disabled={!canImportExport}
-                  onClick={() => {
-                    if (!canImportExport) return;
-                    void handleResetSeed();
-                  }}
-                  aria-label={canImportExport ? 'Reset Data' : 'Reset Data (Admin only)'}
-                  title={
-                    canImportExport
-                      ? 'Reset Data'
-                      : 'Admin only — operators cannot reset workspace data'
-                  }
-                  className={`uiverse-icon-btn ${
-                    !canImportExport ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''
-                  }`}
-                >
-                  <span className="uiverse-filled" aria-hidden="true" />
-                  <RotateCcw className="h-4 w-4" />
-                </button>
-                <span className="uiverse-icon-tooltip" role="tooltip">
-                  {canImportExport ? 'Reset Data' : 'Reset Data (Admin only)'}
-                </span>
-              </div>
+              {canImportExport && (
+                <div className="uiverse-icon-item hidden xl:inline-flex items-center justify-center">
+                  <button
+                    type="button"
+                    data-action="reset"
+                    onClick={() => {
+                      void handleResetSeed();
+                    }}
+                    aria-label="Reset Data"
+                    title="Reset Data"
+                    className="uiverse-icon-btn"
+                  >
+                    <span className="uiverse-filled" aria-hidden="true" />
+                    <RotateCcw className="h-4 w-4" />
+                  </button>
+                  <span className="uiverse-icon-tooltip" role="tooltip">
+                    Reset Data
+                  </span>
+                </div>
+              )}
 
-              <div className="uiverse-icon-item inline-flex items-center justify-center">
-                <button
-                  type="button"
-                  data-action="import"
-                  disabled={!canImportExport}
-                  onClick={() => {
-                    if (!canImportExport) return;
-                    fileInputRef.current?.click();
-                  }}
-                  aria-label={canImportExport ? 'Import .xlsx' : 'Import .xlsx (Admin only)'}
-                  title={
-                    canImportExport
-                      ? 'Import .xlsx'
-                      : 'Admin only — operators cannot import data'
-                  }
-                  className={`uiverse-icon-btn ${
-                    !canImportExport ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''
-                  }`}
-                >
-                  <span className="uiverse-filled" aria-hidden="true" />
-                  <Upload className="h-4 w-4" />
-                </button>
-                <span className="uiverse-icon-tooltip" role="tooltip">
-                  {canImportExport ? 'Import .xlsx' : 'Import .xlsx (Admin only)'}
-                </span>
-              </div>
+              {canImportExport && (
+                <div className="uiverse-icon-item inline-flex items-center justify-center">
+                  <button
+                    type="button"
+                    data-action="import"
+                    onClick={() => {
+                      fileInputRef.current?.click();
+                    }}
+                    aria-label="Import .xlsx"
+                    title="Import .xlsx"
+                    className="uiverse-icon-btn"
+                  >
+                    <span className="uiverse-filled" aria-hidden="true" />
+                    <Upload className="h-4 w-4" />
+                  </button>
+                  <span className="uiverse-icon-tooltip" role="tooltip">
+                    Import .xlsx
+                  </span>
+                </div>
+              )}
 
               <button
                 type="button"
