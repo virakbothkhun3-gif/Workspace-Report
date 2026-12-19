@@ -758,7 +758,7 @@ export function MonthlyInstallerView({
       const parsed = await parseInstallerReportFile(file, masterLists);
       if (parsed.length === 0) {
         onValidationError(
-          'No matching Installer Name columns found. Expected TYPES, Serial Number, TID, MID, Merchant Name, POS STAND, Charging Dock, Sim CARD, MERCHANT STATUS, Install by.'
+          'No matching Installation Log columns found. Expected TYPES, Serial Number, TID, MID, Merchant Name, POS STAND, Charging Dock, Sim CARD, MERCHANT STATUS, Install by.'
         );
         return;
       }
@@ -837,12 +837,12 @@ export function MonthlyInstallerView({
                 if (!canImportExport) return;
                 exportInstallerReportTableToFile(filteredRecords, 'csv');
                 onNotifyExport(
-                  `Exported ${filteredRecords.length.toLocaleString()} Installer Name rows to CSV.`
+                  `Exported ${filteredRecords.length.toLocaleString()} Installation Log rows to CSV.`
                 );
               }}
               title={
                 canImportExport
-                  ? 'Export Installer Name to CSV'
+                  ? 'Export Installation Log to CSV'
                   : 'Admin only — operators cannot import or export data'
               }
               className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white/85 backdrop-blur-sm shadow-xs rounded-full hover:bg-white whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85"
@@ -858,12 +858,12 @@ export function MonthlyInstallerView({
                 if (!canImportExport) return;
                 exportInstallerReportTableToFile(filteredRecords, 'xlsx');
                 onNotifyExport(
-                  `Exported ${filteredRecords.length.toLocaleString()} Installer Name rows to Excel (.xlsx).`
+                  `Exported ${filteredRecords.length.toLocaleString()} Installation Log rows to Excel (.xlsx).`
                 );
               }}
               title={
                 canImportExport
-                  ? 'Export Installer Name to XLSX'
+                  ? 'Export Installation Log to XLSX'
                   : 'Admin only — operators cannot import or export data'
               }
               className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white/85 backdrop-blur-sm shadow-xs rounded-full hover:bg-white whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85"
@@ -1267,7 +1267,7 @@ export function MonthlyInstallerView({
         <div className="px-4 py-3 bg-white/35 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-[#111111]">
-              Installer Name — Terminal &amp; Accessory Deployment Table
+              Installation Log — Terminal &amp; Accessory Deployment Table
             </h2>
             <p className="text-[11px] text-[#52525b]">
               Filter directly on any column or click a header to sort. Duplicate TIDs and Serial
@@ -1481,7 +1481,7 @@ export function MonthlyInstallerView({
 
             {pageRows.length === 0 && (
               <div className="py-12 px-4 text-center text-sm text-[#52525b]">
-                No Installer Name records match your current filters.
+                No Installation Log records match your current filters.
               </div>
             )}
           </div>
@@ -2108,7 +2108,7 @@ export function MonthlyInstallerView({
               {pageRows.length === 0 && (
                 <tr>
                   <td colSpan={hideGroup2 ? 15 : 19} className="py-12 text-center text-sm text-[#52525b]">
-                    No Installer Name records match your current filters.
+                    No Installation Log records match your current filters.
                   </td>
                 </tr>
               )}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   BarChart3,
   Building2,
   ChevronDown,
@@ -29,6 +30,8 @@ interface NavSubItem {
   icon: typeof LayoutDashboard;
   count?: number;
   isNotification?: boolean;
+  notificationTone?: 'amber' | 'red';
+  notificationLabel?: string;
 }
 
 interface NavGroup {
@@ -51,13 +54,18 @@ interface SidebarProps {
     vendorsTotal: number;
     pinLogsTotal?: number;
     installerHold?: number;
+    installerDuplicates?: number;
   };
   currentUser: AuthUser;
   onSignOut: () => void;
 }
 
 function getGroupForSection(section: NavSection): AccordionGroupId {
-  if (section === 'monthlyInstaller' || section === 'monthlyPin') {
+  if (
+    section === 'monthlyInstaller' ||
+    section === 'monthlyPin' ||
+    section === 'duplicateAlerts'
+  ) {
     return 'monthlyReport';
   }
   if (section === 'vendors' || section === 'lists' || section === 'users') {
@@ -140,7 +148,7 @@ export function Sidebar({
       items: [
         {
           id: 'monthlyInstaller',
-          label: 'Installer Name',
+          label: 'Installation Log',
           sheetHint: 'Monthly by Installer',
           icon: UserCheck,
           count:
@@ -159,6 +167,23 @@ export function Sidebar({
               ? counts.pinLogsTotal
               : undefined,
         },
+        ...(currentUser.role === 'admin'
+          ? [
+              {
+                id: 'duplicateAlerts' as NavSection,
+                label: 'Duplicate Alerts',
+                sheetHint: 'MID & Serial Check',
+                icon: AlertTriangle,
+                count:
+                  counts.installerDuplicates && counts.installerDuplicates > 0
+                    ? counts.installerDuplicates
+                    : undefined,
+                isNotification: true,
+                notificationTone: 'red' as const,
+                notificationLabel: 'Duplicate Alert',
+              },
+            ]
+          : []),
       ],
     },
     {
@@ -280,7 +305,7 @@ export function Sidebar({
                     onClick={() => onSelectSection(item.id)}
                     title={
                       item.isNotification && item.count !== undefined
-                        ? `${item.label} — ${item.count.toLocaleString()} HOLD`
+                        ? `${item.label} — ${item.count.toLocaleString()} ${item.notificationLabel || 'HOLD'}`
                         : `${item.label} (${item.sheetHint})`
                     }
                     className={`relative w-full flex items-center justify-center px-2 py-2.5 rounded-full text-sm font-medium transition-all ${
@@ -295,7 +320,13 @@ export function Sidebar({
                       }`}
                     />
                     {item.isNotification && item.count !== undefined && (
-                      <span className="absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold tabular-nums flex items-center justify-center shadow-[0_2px_6px_rgba(245,158,11,0.5)]">
+                      <span
+                        className={`absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full text-white text-[9px] font-bold tabular-nums flex items-center justify-center ${
+                          item.notificationTone === 'red'
+                            ? 'bg-red-500 shadow-[0_2px_6px_rgba(239,68,68,0.5)]'
+                            : 'bg-amber-500 shadow-[0_2px_6px_rgba(245,158,11,0.5)]'
+                        }`}
+                      >
                         {item.count > 99 ? '99+' : item.count}
                       </span>
                     )}
@@ -381,11 +412,11 @@ export function Sidebar({
                                 {item.count !== undefined &&
                                   (item.isNotification ? (
                                     <span
-                                      title={`${item.count.toLocaleString()} HOLD`}
-                                      className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums ${
-                                        isActive
-                                          ? 'bg-amber-500 text-white shadow-[0_2px_6px_rgba(245,158,11,0.4)]'
-                                          : 'bg-amber-500 text-white shadow-[0_2px_8px_rgba(245,158,11,0.45)]'
+                                      title={`${item.count.toLocaleString()} ${item.notificationLabel || 'HOLD'}`}
+                                      className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums text-white ${
+                                        item.notificationTone === 'red'
+                                          ? 'bg-red-500 shadow-[0_2px_8px_rgba(239,68,68,0.45)]'
+                                          : 'bg-amber-500 shadow-[0_2px_8px_rgba(245,158,11,0.45)]'
                                       }`}
                                     >
                                       {item.count.toLocaleString()}

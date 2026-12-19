@@ -9,6 +9,22 @@ export interface InstallerDuplicateAnalysis {
   totalConflictingRows: number;
 }
 
+export interface MidSerialDuplicateGroup {
+  kind: 'mid' | 'serial';
+  key: string;
+  label: string;
+  records: InstallerReportRecord[];
+}
+
+export interface MidSerialDuplicateReport {
+  midGroups: MidSerialDuplicateGroup[];
+  serialGroups: MidSerialDuplicateGroup[];
+  duplicateMidCount: number;
+  duplicateSerialCount: number;
+  totalGroups: number;
+  totalAffectedRows: number;
+}
+
 export function normalizeMerchantStatus(value: string | undefined): string {
   const clean = (value ?? '').trim();
   if (!clean) return 'NEW';
@@ -239,5 +255,91 @@ export function deduplicateInstallerRecords(records: InstallerReportRecord[]): {
   return {
     cleaned,
     removedCount: Math.max(0, records.length - cleaned.length),
+  };
+}
+
+/**
+ * Detects duplicate MID and duplicate Serial Number groups in Installation Log records
+ * for Admin review and manual removal of incorrect entries.
+ */
+export function analyzeMidAndSerialDuplicates(
+  records: InstallerReportRecord[]
+): MidSerialDuplicateReport {
+  const midBuckets = new Map<string, { label: string; rows: InstallerReportRecord[] }>();
+  const serialBuckets = new Map<string, { label: string; rows: InstallerReportRecord[] }>();
+
+  for (const r of records) {
+    const rawMid = (r.mid || '').trim();
+    if (rawMid) {
+      const key = rawMid.toLowerCase();
+      const existing = midBuckets.get(key);
+      if (existing) {
+        existing.rows.push(r);
+      } else {
+        midBuckets.set(key, { label: rawMid, rows: [r] });
+      }
+    }
+
+    const rawSerial = (r.serialNumber || '').trim();
+    if (rawSerial) {
+      const key = rawSerial.toLowerCase();
+      const existing = serialBuckets.get(key);
+      if (existing) {
+        existing.rows.push(r);
+      } else {
+        serialBuckets.set(key, { label: rawSerial, rows: [r] });
+      }
+    }
+  }
+
+  const sortRowsNewestFirst = (rows: InstallerReportRecord[]) =>
+    [...rows].sort((a, b) => {
+      const da = (a.installDate || '').trim();
+      const db = (b.installDate || '').trim();
+      if (da !== db) return db.localeCompare(da);
+      return (b.no || 0) - (a.no || 0);
+    });
+
+  const midGroups: MidSerialDuplicateGroup[] = [];
+  const affectedIds = new Set<string>();
+
+  for (const [key, bucket] of midBuckets.entries()) {
+    if (bucket.rows.length > 1) {
+      midGroups.push({
+        kind: 'mid',
+        key: `mid:${key}`,
+        label: bucket.label,
+        records: sortRowsNewestFirst(bucket.rows),
+      });
+      for (const row of bucket.rows) affectedIds.add(row.id);
+    }
+  }
+
+  const serialGroups: MidSerialDuplicateGroup[] = [];
+  for (const [key, bucket] of serialBuckets.entries()) {
+    if (bucket.rows.length > 1) {
+      serialGroups.push({
+        kind: 'serial',
+        key: `serial:${key}`,
+        label: bucket.label,
+        records: sortRowsNewestFirst(bucket.rows),
+      });
+      for (const row of bucket.rows) affectedIds.add(row.id);
+    }
+  }
+
+  const sortGroups = (a: MidSerialDuplicateGroup, b: MidSerialDuplicateGroup) =>
+    b.records.length - a.records.length || a.label.localeCompare(b.label);
+
+  midGroups.sort(sortGroups);
+  serialGroups.sort(sortGroups);
+
+  return {
+    midGroups,
+    serialGroups,
+    duplicateMidCount: midGroups.length,
+    duplicateSerialCount: serialGroups.length,
+    totalGroups: midGroups.length + serialGroups.length,
+    totalAffectedRows: affectedIds.size,
   };
 }

@@ -11,6 +11,7 @@ import {
 import type { AuthUser } from '../shared/authCrypto';
 import { AuthScreen } from './components/AuthScreen';
 import { DashboardView } from './components/DashboardView';
+import { DuplicateAlertsView } from './components/DuplicateAlertsView';
 import { LiveTerminalModal } from './components/LiveTerminalModal';
 import { LiveTerminalsView } from './components/LiveTerminalsView';
 import { MasterListsView } from './components/MasterListsView';
@@ -66,6 +67,7 @@ import {
 } from './types/pos';
 import { exportFullWorkbook, parseWorkbookFile } from './utils/excelSync';
 import {
+  analyzeMidAndSerialDuplicates,
   deduplicateInstallerRecords,
   normalizeInstallType,
   normalizeMerchantStatus,
@@ -79,8 +81,9 @@ const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }>
   dashboard: { title: 'Dashboard & Monthly Summary', sourceSheet: 'DB & Monthly POS Summary' },
   uat: { title: 'UAT', sourceSheet: 'POS UAT' },
   live: { title: 'Integrations Live', sourceSheet: 'Integration' },
-  monthlyInstaller: { title: 'Installer Name', sourceSheet: 'Monthly by Installer' },
+  monthlyInstaller: { title: 'Installation Log', sourceSheet: 'Monthly by Installer' },
   monthlyPin: { title: 'Merchant change PIN', sourceSheet: 'Monthly PIN Requests' },
+  duplicateAlerts: { title: 'Duplicate Alerts', sourceSheet: 'MID & Serial Check' },
   vendors: { title: 'Vendor Matrix', sourceSheet: 'Vendor Information' },
   lists: { title: 'Master Lists', sourceSheet: 'List' },
   users: { title: 'User Access', sourceSheet: 'Roles & Permissions' },
@@ -311,6 +314,9 @@ export default function App() {
       installerHold: (workspace.installerReports ?? []).filter(
         (r) => normalizeMerchantStatus(r.merchantStatus) === 'HOLD'
       ).length,
+      installerDuplicates: analyzeMidAndSerialDuplicates(
+        workspace.installerReports ?? []
+      ).totalGroups,
     }),
     [
       workspace.uatTerminals,
@@ -820,7 +826,7 @@ export default function App() {
       installerReports: (prev.installerReports ?? []).filter((item) => item.id !== id),
       lastUpdated: new Date().toISOString(),
     }));
-    addToast('info', 'Installation removed', 'Deleted entry from Installer Name table.');
+    addToast('info', 'Installation removed', 'Deleted entry from Installation Log table.');
   };
 
   const handleImportInstallerReports = (imported: InstallerReportRecord[]) => {
@@ -837,7 +843,7 @@ export default function App() {
     }));
     addToast(
       'success',
-      'Installer Name sheet imported',
+      'Installation Log sheet imported',
       `Loaded ${cleaned.length.toLocaleString()} unique installation records.`
     );
   };
@@ -847,7 +853,7 @@ export default function App() {
     const current = workspace.installerReports ?? [];
     const { cleaned, removedCount } = deduplicateInstallerRecords(current);
     if (removedCount === 0) {
-      addToast('info', 'No duplicates found', 'All Installer Name records are already unique.');
+      addToast('info', 'No duplicates found', 'All Installation Log records are already unique.');
       return;
     }
     hasMutatedRef.current = true;
@@ -945,7 +951,9 @@ export default function App() {
 
   const isAdmin = authUser?.role === 'admin';
   const effectiveSection: NavSection =
-    activeSection === 'users' && !isAdmin ? 'dashboard' : activeSection;
+    (activeSection === 'users' || activeSection === 'duplicateAlerts') && !isAdmin
+      ? 'dashboard'
+      : activeSection;
   const sectionMeta = SECTION_TITLES[effectiveSection];
   const uatOverdueCount = useMemo(
     () =>
@@ -994,7 +1002,7 @@ export default function App() {
       <Sidebar
         activeSection={effectiveSection}
         onSelectSection={(sec) => {
-          if (sec === 'users' && !isAdmin) return;
+          if ((sec === 'users' || sec === 'duplicateAlerts') && !isAdmin) return;
           setActiveSection(sec);
           if (sec === 'uat') setUatVendorFilter('');
           if (sec === 'live') {
@@ -1309,6 +1317,14 @@ export default function App() {
             />
           )}
 
+          {effectiveSection === 'duplicateAlerts' && isAdmin && (
+            <DuplicateAlertsView
+              records={workspace.installerReports ?? []}
+              onDeleteRecord={handleDeleteInstallerReport}
+              onOpenInstallerView={() => setActiveSection('monthlyInstaller')}
+            />
+          )}
+
           {effectiveSection === 'vendors' && (
             <VendorMatrixView
               vendors={workspace.vendors}
@@ -1396,7 +1412,7 @@ export default function App() {
         uatPendingCount={counts.uatPending}
         installerHoldCount={counts.installerHold}
         onSelectSection={(sec) => {
-          if (sec === 'users' && !isAdmin) return;
+          if ((sec === 'users' || sec === 'duplicateAlerts') && !isAdmin) return;
           setActiveSection(sec);
           if (sec === 'uat') setUatVendorFilter('');
           if (sec === 'live') {

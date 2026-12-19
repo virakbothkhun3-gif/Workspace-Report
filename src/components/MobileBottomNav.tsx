@@ -17,6 +17,7 @@ interface MobileBottomNavProps {
 
 const MORE_SECTIONS: NavSection[] = [
   'monthlyPin',
+  'duplicateAlerts',
   'vendors',
   'lists',
   'users',

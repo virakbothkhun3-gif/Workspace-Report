@@ -4,6 +4,7 @@ export type NavSection =
   | 'live'
   | 'monthlyInstaller'
   | 'monthlyPin'
+  | 'duplicateAlerts'
   | 'vendors'
   | 'lists'
   | 'users';
