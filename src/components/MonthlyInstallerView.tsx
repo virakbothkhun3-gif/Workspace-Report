@@ -29,6 +29,7 @@ import {
 } from '../utils/excelSync';
 import {
   analyzeInstallerDuplicates,
+  normalizeInstallType,
   normalizeMerchantStatus,
 } from '../utils/installerHelpers';
 import {
@@ -103,18 +104,36 @@ function StatusPill({ value }: { value: string }) {
     upper === 'NEW' || upper === 'LIVE' || upper === 'ACTIVE' || upper === 'INSTALLED'
       ? 'bg-emerald-50/90 text-emerald-700'
       : upper === 'REPLACE' || upper === 'REPLACEMENT'
-        ? 'bg-indigo-50/90 text-indigo-700'
-        : upper === 'HOLD' || upper === 'ON HOLD' || upper === 'PENDING'
-          ? 'bg-amber-50/90 text-amber-800'
-          : upper === 'INACTIVE' || upper === 'CLOSED'
-            ? 'bg-red-50/90 text-red-700'
-            : 'bg-slate-900/[0.06] text-zinc-700';
+        ? 'bg-blue-50/90 text-blue-700'
+        : upper === 'HOLD' || upper === 'ON HOLD'
+          ? 'bg-red-50/90 text-red-700'
+          : upper === 'PENDING'
+            ? 'bg-amber-50/90 text-amber-800'
+            : upper === 'INACTIVE' || upper === 'CLOSED'
+              ? 'bg-red-50/90 text-red-700'
+              : 'bg-slate-900/[0.06] text-zinc-700';
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium whitespace-nowrap ${styles}`}
     >
       {value || '—'}
     </span>
+  );
+}
+
+function MerchantIdentityTag({ installType }: { installType?: string }) {
+  const normalized = normalizeInstallType(installType);
+  if (!normalized) return null;
+  const isReplace = normalized === 'Replace';
+
+  return (
+    <div
+      className={`mt-0.5 text-[10px] font-medium leading-none whitespace-nowrap ${
+        isReplace ? 'text-blue-600' : 'text-emerald-700'
+      }`}
+    >
+      {normalized}
+    </div>
   );
 }
 
@@ -180,6 +199,7 @@ interface InstallerFormState {
   tid: string;
   mid: string;
   merchantName: string;
+  installType: string;
   location: string;
   status: string;
   address: string;
@@ -239,6 +259,7 @@ export function MonthlyInstallerView({
     tid: '',
     mid: '',
     merchantName: '',
+    installType: 'New Install',
     location: 'Phnom Penh',
     status: 'LIVE',
     address: '',
@@ -606,6 +627,7 @@ export function MonthlyInstallerView({
       tid: '',
       mid: '',
       merchantName: '',
+      installType: 'New Install',
       location: 'Phnom Penh',
       status: 'LIVE',
       address: '',
@@ -638,6 +660,7 @@ export function MonthlyInstallerView({
       tid: row.tid,
       mid: row.mid,
       merchantName: row.merchantName,
+      installType: normalizeInstallType(row.installType),
       location: row.location,
       status: row.status,
       address: row.address,
@@ -706,6 +729,7 @@ export function MonthlyInstallerView({
         tid: form.tid.trim(),
         mid: form.mid.trim(),
         merchantName: form.merchantName.trim(),
+        installType: normalizeInstallType(form.installType),
         location: form.location.trim(),
         status: form.status.trim() || 'LIVE',
         address: form.address.trim(),
@@ -904,8 +928,8 @@ export function MonthlyInstallerView({
               }}
               className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
                 merchantStatusFilter === 'REPLACE'
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-indigo-800 hover:bg-indigo-100/70'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-blue-800 hover:bg-blue-100/70'
               }`}
             >
               REPLACE ({merchantStatusCounts.replaceCount})
@@ -923,18 +947,18 @@ export function MonthlyInstallerView({
               }
               className={`relative min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
                 merchantStatusFilter === 'HOLD'
-                  ? 'bg-amber-600 text-white shadow-xs'
-                  : 'text-amber-800 hover:bg-amber-100/70'
+                  ? 'bg-red-600 text-white shadow-xs'
+                  : 'text-red-800 hover:bg-red-100/70'
               }`}
             >
               <span>HOLD</span>
               <span
                 className={`inline-flex items-center justify-center min-w-[20px] h-[18px] px-1.5 rounded-full text-[11px] font-bold leading-none tabular-nums ${
                   merchantStatusFilter === 'HOLD'
-                    ? 'bg-white text-amber-700'
+                    ? 'bg-white text-red-700'
                     : merchantStatusCounts.holdCount > 0
-                      ? 'bg-amber-500 text-white shadow-[0_2px_6px_rgba(245,158,11,0.45)]'
-                      : 'bg-amber-900/10 text-amber-800/75'
+                      ? 'bg-red-500 text-white shadow-[0_2px_6px_rgba(239,68,68,0.45)]'
+                      : 'bg-red-900/10 text-red-800/75'
                 }`}
               >
                 {merchantStatusCounts.holdCount.toLocaleString()}
@@ -1148,7 +1172,7 @@ export function MonthlyInstallerView({
                 setMerchantStatusFilter((prev) => (prev === 'REPLACE' ? '' : 'REPLACE'));
                 setPage(1);
               }}
-              className="text-lg font-semibold text-indigo-700 hover:underline tracking-[-0.02em]"
+              className="text-lg font-semibold text-blue-700 hover:underline tracking-[-0.02em]"
               title="Filter by REPLACE"
             >
               {kpis.replaceMerchants.toLocaleString()}{' '}
@@ -1161,7 +1185,7 @@ export function MonthlyInstallerView({
                 setMerchantStatusFilter((prev) => (prev === 'HOLD' ? '' : 'HOLD'));
                 setPage(1);
               }}
-              className="text-lg font-semibold text-amber-700 hover:underline tracking-[-0.02em]"
+              className="text-lg font-semibold text-red-600 hover:underline tracking-[-0.02em]"
               title="Filter by HOLD"
             >
               {kpis.holdMerchants.toLocaleString()}{' '}
@@ -1949,10 +1973,13 @@ export function MonthlyInstallerView({
                       {row.mid || '—'}
                     </td>
                     <td
-                      className="py-2 px-2.5 font-semibold text-[#111111] whitespace-nowrap max-w-[160px] truncate"
+                      className="py-2 px-2.5 font-semibold text-[#111111] whitespace-nowrap min-w-[160px] max-w-[210px]"
                       title={row.merchantName}
                     >
-                      {row.merchantName || '—'}
+                      <div className="truncate">{row.merchantName || '—'}</div>
+                      {row.merchantName && (
+                        <MerchantIdentityTag installType={row.installType} />
+                      )}
                     </td>
                     <td className="py-2 px-2.5 text-zinc-700 whitespace-nowrap">
                       {row.location || '—'}
@@ -2258,18 +2285,34 @@ export function MonthlyInstallerView({
                     />
                   </div>
 
-                  <div className="sm:col-span-2">
-                    <label className="block font-semibold text-zinc-700 mb-1">
-                      Merchant Name <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={form.merchantName}
-                      onChange={(e) => setForm((p) => ({ ...p, merchantName: e.target.value }))}
-                      placeholder="Merchant outlet name"
-                      className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] hover:bg-slate-900/[0.07] text-[#111111] focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35"
-                    />
+                  <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div className="sm:col-span-2">
+                      <label className="block font-semibold text-zinc-700 mb-1">
+                        Merchant Name <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={form.merchantName}
+                        onChange={(e) => setForm((p) => ({ ...p, merchantName: e.target.value }))}
+                        placeholder="Merchant outlet name"
+                        className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] hover:bg-slate-900/[0.07] text-[#111111] focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-zinc-700 mb-1">
+                        Install Type
+                      </label>
+                      <select
+                        value={form.installType}
+                        onChange={(e) => setForm((p) => ({ ...p, installType: e.target.value }))}
+                        className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] hover:bg-slate-900/[0.07] text-[#111111] focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35"
+                      >
+                        <option value="">None</option>
+                        <option value="New Install">New Install</option>
+                        <option value="Replace">Replace</option>
+                      </select>
+                    </div>
                   </div>
 
                   <div>

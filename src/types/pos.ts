@@ -95,6 +95,7 @@ export interface InstallerReportRecord {
   tid: string;
   mid: string;
   merchantName: string;
+  installType?: string; // 'New Install' | 'Replace' | ''
   location: string;
   status: string;
   address: string;

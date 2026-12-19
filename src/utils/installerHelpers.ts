@@ -28,6 +28,20 @@ export function normalizeMerchantStatus(value: string | undefined): string {
   return clean;
 }
 
+export function normalizeInstallType(
+  value: string | undefined
+): 'New Install' | 'Replace' | '' {
+  const clean = (value ?? '').trim().toLowerCase();
+  if (!clean) return '';
+  if (clean === 'new' || clean === 'new install' || clean === 'new merchant') {
+    return 'New Install';
+  }
+  if (clean === 'replace' || clean === 'replacement' || clean === 'replaced') {
+    return 'Replace';
+  }
+  return '';
+}
+
 function makeCompositeKey(r: InstallerReportRecord): string {
   const merchant = (r.merchantName || '').trim().toLowerCase();
   const tid = (r.tid || '').trim().toLowerCase();
@@ -120,6 +134,7 @@ function scoreRecordCompleteness(r: InstallerReportRecord): number {
     r.tid,
     r.mid,
     r.merchantName,
+    r.installType ?? '',
     r.location,
     r.status,
     r.address,
@@ -146,6 +161,7 @@ function mergeRecords(primary: InstallerReportRecord, secondary: InstallerReport
     tid: pick(primary.tid, secondary.tid),
     mid: pick(primary.mid, secondary.mid),
     merchantName: pick(primary.merchantName, secondary.merchantName),
+    installType: pick(primary.installType ?? '', secondary.installType ?? ''),
     location: pick(primary.location, secondary.location),
     status: pick(primary.status, secondary.status),
     address: pick(primary.address, secondary.address),

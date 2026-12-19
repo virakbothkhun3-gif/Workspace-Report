@@ -17,6 +17,7 @@ import {
 } from './staffEntryHelpers';
 import {
   deduplicateInstallerRecords,
+  normalizeInstallType,
   normalizeMerchantStatus,
 } from './installerHelpers';
 import { calculateDaysPending, getAgingStatus, normalizeLiveMonthLabel } from './uatHelpers';
@@ -351,6 +352,27 @@ export function exportMonthlyInstallerToFile(
   }
 }
 
+function parseImportedMerchantName(
+  rawName: string,
+  rawInstallType: string
+): { merchantName: string; installType: 'New Install' | 'Replace' | '' } {
+  const trimmed = (rawName || '').trim();
+  const explicitType = normalizeInstallType(rawInstallType);
+  const match = trimmed.match(/^(.*?)\s*\((New Install|Replace)\)\s*$/i);
+  if (match) {
+    const inferredType: 'New Install' | 'Replace' =
+      match[2].toLowerCase() === 'replace' ? 'Replace' : 'New Install';
+    return {
+      merchantName: match[1].trim(),
+      installType: explicitType || inferredType,
+    };
+  }
+  return {
+    merchantName: trimmed,
+    installType: explicitType,
+  };
+}
+
 export function exportInstallerReportTableToFile(
   rows: InstallerReportRecord[],
   format: 'xlsx' | 'csv'
@@ -362,6 +384,7 @@ export function exportInstallerReportTableToFile(
     TID: r.tid,
     MID: r.mid,
     'Merchant Name': r.merchantName,
+    'Install Type': normalizeInstallType(r.installType),
     Location: r.location,
     Status: r.status,
     Address: r.address,
@@ -581,6 +604,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
     TID: r.tid,
     MID: r.mid,
     'Merchant Name': r.merchantName,
+    'Install Type': normalizeInstallType(r.installType),
     Location: r.location,
     Status: r.status,
     Address: r.address,
@@ -1484,6 +1508,10 @@ function extractInstallerReportsFromSheet(
       if (branchCode && !branchName) {
         branchName = findBranchByCode(branches, branchCode)?.name ?? '';
       }
+      const { merchantName, installType } = parseImportedMerchantName(
+        getField(r, ['Merchant Name', 'Outlet Name', 'Terminal Name', 'Merchant']),
+        getField(r, ['Install Type', 'Install type', 'Merchant Tag'])
+      );
       return {
         id: `inst-imp-${Date.now()}-${i + 1}`,
         no: Number(getField(r, ['No.', 'No'])) || i + 1,
@@ -1491,7 +1519,8 @@ function extractInstallerReportsFromSheet(
         serialNumber: getField(r, ['Serial Number', 'Serial', 'S/N']),
         tid: getField(r, ['TID', 'Terminal ID']),
         mid: getField(r, ['MID', 'Merchant ID']),
-        merchantName: getField(r, ['Merchant Name', 'Outlet Name', 'Terminal Name', 'Merchant']),
+        merchantName,
+        installType,
         location: getField(r, ['Location', 'Province', 'City']),
         status: getField(r, ['Status']) || 'LIVE',
         address: getField(r, ['Address']),

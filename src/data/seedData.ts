@@ -680,6 +680,12 @@ export function generateSeedInstallerReports(
       tid,
       mid: `85500${String(200000 + num).padStart(6, '0')}`,
       merchantName,
+      installType:
+        merchantStatus === 'REPLACE'
+          ? 'Replace'
+          : merchantStatus === 'NEW'
+            ? 'New Install'
+            : '',
       location: t.location || 'Phnom Penh',
       status: statusUpper,
       address: t.address || '',

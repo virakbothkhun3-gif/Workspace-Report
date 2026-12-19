@@ -67,6 +67,7 @@ import {
 import { exportFullWorkbook, parseWorkbookFile } from './utils/excelSync';
 import {
   deduplicateInstallerRecords,
+  normalizeInstallType,
   normalizeMerchantStatus,
 } from './utils/installerHelpers';
 import { deriveBranchesFromInstallBy, parseInstallByEntry } from './utils/staffEntryHelpers';
@@ -138,16 +139,28 @@ function loadInitialState(): PosWorkspaceState {
             if (!Array.isArray(parsed.installerReports)) {
               return generateSeedInstallerReports(parsed.liveTerminals);
             }
-            const normalizedRows = parsed.installerReports.map((r, idx) => ({
-              ...r,
-              no: r.no || idx + 1,
-              merchantStatus: normalizeMerchantStatus(r.merchantStatus),
-              zoneLead: r.zoneLead?.trim()
-                ? r.zoneLead.trim()
-                : /^inst-\d{4}$/.test(r.id)
-                  ? INITIAL_MASTER_LISTS.zoneLead[idx % INITIAL_MASTER_LISTS.zoneLead.length] ?? ''
-                  : '',
-            }));
+            const normalizedRows = parsed.installerReports.map((r, idx) => {
+              const normalizedStatus = normalizeMerchantStatus(r.merchantStatus);
+              const installType =
+                r.installType !== undefined
+                  ? normalizeInstallType(r.installType)
+                  : normalizedStatus === 'REPLACE'
+                    ? 'Replace'
+                    : normalizedStatus === 'NEW'
+                      ? 'New Install'
+                      : '';
+              return {
+                ...r,
+                no: r.no || idx + 1,
+                installType,
+                merchantStatus: normalizedStatus,
+                zoneLead: r.zoneLead?.trim()
+                  ? r.zoneLead.trim()
+                  : /^inst-\d{4}$/.test(r.id)
+                    ? INITIAL_MASTER_LISTS.zoneLead[idx % INITIAL_MASTER_LISTS.zoneLead.length] ?? ''
+                    : '',
+              };
+            });
             const isLegacySeedOnly =
               normalizedRows.length > 0 &&
               normalizedRows.every((r) => /^inst-\d{4}$/.test(r.id)) &&

@@ -7,6 +7,7 @@ import { isLegacyPlaceholderList } from '../data/staffDirectory';
 import { PosWorkspaceState } from '../types/pos';
 import {
   deduplicateInstallerRecords,
+  normalizeInstallType,
   normalizeMerchantStatus,
 } from '../utils/installerHelpers';
 import { normalizeLiveMonthLabel } from '../utils/uatHelpers';
@@ -35,6 +36,14 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
         tid: r.tid ?? '',
         mid: r.mid ?? '',
         merchantName: r.merchantName ?? '',
+        installType:
+          r.installType !== undefined
+            ? normalizeInstallType(r.installType)
+            : normalizeMerchantStatus(r.merchantStatus) === 'REPLACE'
+              ? 'Replace'
+              : normalizeMerchantStatus(r.merchantStatus) === 'NEW'
+                ? 'New Install'
+                : '',
         location: r.location ?? '',
         status: r.status ?? 'LIVE',
         address: r.address ?? '',
