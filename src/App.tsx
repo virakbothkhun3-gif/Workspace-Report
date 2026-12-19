@@ -9,6 +9,7 @@ import {
   Upload,
 } from 'lucide-react';
 import type { AuthUser } from '../shared/authCrypto';
+import { ActivityLogView } from './components/ActivityLogView';
 import { AuthScreen } from './components/AuthScreen';
 import { DashboardView } from './components/DashboardView';
 import { DuplicateAlertsView } from './components/DuplicateAlertsView';
@@ -65,6 +66,19 @@ import {
   UatTerminal,
   VendorInfo,
 } from './types/pos';
+import {
+  appendActivityLog,
+  createActivityEntry,
+  CreateActivityInput,
+  diffObjectFields,
+  INSTALLER_FIELD_LABELS,
+  LIVE_FIELD_LABELS,
+  MAX_ACTIVITY_LOGS,
+  PIN_LOG_FIELD_LABELS,
+  summarizeListDiff,
+  UAT_FIELD_LABELS,
+  VENDOR_FIELD_LABELS,
+} from './utils/activityLog';
 import { exportFullWorkbook, parseWorkbookFile } from './utils/excelSync';
 import {
   analyzeMidAndSerialDuplicates,
@@ -87,6 +101,7 @@ const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }>
   vendors: { title: 'Vendor Matrix', sourceSheet: 'Vendor Information' },
   lists: { title: 'Master Lists', sourceSheet: 'List' },
   users: { title: 'User Access', sourceSheet: 'Roles & Permissions' },
+  activityLog: { title: 'Activity Log', sourceSheet: 'Audit Trail' },
 };
 
 function loadInitialState(): PosWorkspaceState {
@@ -173,6 +188,9 @@ function loadInitialState(): PosWorkspaceState {
               ? generateSeedInstallerReports(parsed.liveTerminals)
               : deduplicateInstallerRecords(normalizedRows).cleaned;
           })(),
+          activityLogs: Array.isArray(parsed.activityLogs)
+            ? parsed.activityLogs.slice(0, MAX_ACTIVITY_LOGS)
+            : [],
         };
       }
     }
@@ -364,6 +382,12 @@ export default function App() {
     [addToast]
   );
 
+  const buildActivityEntry = useCallback(
+    (input: CreateActivityInput) =>
+      authUser ? createActivityEntry(authUser, input) : null,
+    [authUser]
+  );
+
   // Navigation helper from Dashboard & Vendor Matrix
   const handleNavigate = (
     section: NavSection,
@@ -380,7 +404,12 @@ export default function App() {
       editLiveId?: string;
     }
   ) => {
-    if (section === 'users' && authUser?.role !== 'admin') {
+    if (
+      (section === 'users' ||
+        section === 'duplicateAlerts' ||
+        section === 'activityLog') &&
+      authUser?.role !== 'admin'
+    ) {
       return;
     }
     const canEditNow = authUser?.role !== 'viewer';
@@ -442,11 +471,30 @@ export default function App() {
       nextUatList = workspace.uatTerminals.map((item) =>
         item.id === editingId ? targetRecord : item
       );
+      const changes = existing
+        ? diffObjectFields(
+            existing as unknown as Record<string, unknown>,
+            targetRecord as unknown as Record<string, unknown>,
+            UAT_FIELD_LABELS as Partial<Record<string, string>>
+          )
+        : [];
+      const logEntry =
+        changes.length > 0 || !existing
+          ? buildActivityEntry({
+              section: 'UAT',
+              action: 'updated',
+              target: `${data.terminalName || 'UAT Unit'} (${data.serialNumber || data.mid || `#${targetRecord.no}`})`,
+              changes,
+            })
+          : null;
       setWorkspace((prev) => ({
         ...prev,
         uatTerminals: prev.uatTerminals.map((item) =>
           item.id === editingId ? targetRecord : item
         ),
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
         lastUpdated: new Date().toISOString(),
       }));
       addToast('success', 'UAT terminal updated', `${data.terminalName} (${data.serialNumber})`);
@@ -459,9 +507,18 @@ export default function App() {
         no: nextNo,
       };
       nextUatList = [targetRecord, ...workspace.uatTerminals];
+      const logEntry = buildActivityEntry({
+        section: 'UAT',
+        action: 'created',
+        target: `${data.terminalName || 'UAT Unit'} (${data.serialNumber || data.mid || `#${nextNo}`})`,
+        summary: `Assigned to ${data.installBy || 'Unassigned'} · Status: ${data.posTestStatus || '—'}`,
+      });
       setWorkspace((prev) => ({
         ...prev,
         uatTerminals: [targetRecord, ...prev.uatTerminals],
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
         lastUpdated: new Date().toISOString(),
       }));
       addToast('success', 'UAT terminal issued', `${data.terminalName} assigned to ${data.installBy}`);
@@ -516,6 +573,21 @@ export default function App() {
           }
         : u
     );
+    const logEntry = buildActivityEntry({
+      section: 'UAT',
+      action: 'updated',
+      target: `${terminal.terminalName || 'UAT Unit'} (${terminal.serialNumber || terminal.mid || `#${terminal.no}`})`,
+      summary: 'Marked as Returned',
+      changes: diffObjectFields(
+        terminal as unknown as Record<string, unknown>,
+        {
+          ...terminal,
+          returnDate: today,
+          posTestStatus: 'Returned to Stock',
+        } as unknown as Record<string, unknown>,
+        UAT_FIELD_LABELS as Partial<Record<string, string>>
+      ),
+    });
     setWorkspace((prev) => ({
       ...prev,
       uatTerminals: prev.uatTerminals.map((u) =>
@@ -527,6 +599,9 @@ export default function App() {
             }
           : u
       ),
+      activityLogs: logEntry
+        ? appendActivityLog(prev.activityLogs, logEntry)
+        : prev.activityLogs,
       lastUpdated: new Date().toISOString(),
     }));
     addToast(
@@ -589,11 +664,30 @@ export default function App() {
         id: options.editingId,
         no: existing?.no ?? 1,
       };
+      const changes = existing
+        ? diffObjectFields(
+            existing as unknown as Record<string, unknown>,
+            targetLive as unknown as Record<string, unknown>,
+            LIVE_FIELD_LABELS as Partial<Record<string, string>>
+          )
+        : [];
+      const logEntry =
+        changes.length > 0 || !existing
+          ? buildActivityEntry({
+              section: 'Integrations Live',
+              action: 'updated',
+              target: `${data.outletName || 'Live Terminal'} (TID ${data.tid || '—'})`,
+              changes,
+            })
+          : null;
       setWorkspace((prev) => ({
         ...prev,
         liveTerminals: prev.liveTerminals.map((l) =>
           l.id === options.editingId ? targetLive : l
         ),
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
         lastUpdated: new Date().toISOString(),
       }));
       addToast('success', 'Live terminal updated', `${data.outletName} (TID ${data.tid})`);
@@ -607,6 +701,14 @@ export default function App() {
         no: nextNo,
       };
       nextLiveCount = workspace.liveTerminals.length + 1;
+      const logEntry = buildActivityEntry({
+        section: 'Integrations Live',
+        action: 'created',
+        target: `${data.outletName || 'Live Terminal'} (TID ${data.tid || '—'})`,
+        summary: options.promoteUatId
+          ? `Promoted from UAT${promotedUat ? ` (${promotedUat.serialNumber || promotedUat.terminalName})` : ''}`
+          : `MID ${data.mid || '—'} · Installer: ${data.installerName || 'Unassigned'}`,
+      });
 
       setWorkspace((prev) => ({
         ...prev,
@@ -625,6 +727,9 @@ export default function App() {
                 : u
             )
           : prev.uatTerminals,
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
         lastUpdated: new Date().toISOString(),
       }));
 
@@ -676,9 +781,29 @@ export default function App() {
   const handleUpdateVendor = async (updated: VendorInfo) => {
     if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
+    const existing = workspace.vendors.find((v) => v.id === updated.id);
+    const changes = existing
+      ? diffObjectFields(
+          existing as unknown as Record<string, unknown>,
+          updated as unknown as Record<string, unknown>,
+          VENDOR_FIELD_LABELS as Partial<Record<string, string>>
+        )
+      : [];
+    const logEntry =
+      changes.length > 0 || !existing
+        ? buildActivityEntry({
+            section: 'Vendor Matrix',
+            action: 'updated',
+            target: updated.vendorName || 'Vendor',
+            changes,
+          })
+        : null;
     setWorkspace((prev) => ({
       ...prev,
       vendors: prev.vendors.map((v) => (v.id === updated.id ? updated : v)),
+      activityLogs: logEntry
+        ? appendActivityLog(prev.activityLogs, logEntry)
+        : prev.activityLogs,
       lastUpdated: new Date().toISOString(),
     }));
     addToast('success', 'Vendor updated', `${updated.vendorName} saved.`);
@@ -697,6 +822,12 @@ export default function App() {
     const nextSystemTeam = hasInList
       ? undefined
       : [...workspace.masterLists.systemTeam, vendor.vendorName];
+    const logEntry = buildActivityEntry({
+      section: 'Vendor Matrix',
+      action: 'created',
+      target: vendor.vendorName || 'Vendor',
+      summary: `Readiness: ${vendor.readinessStatus || '—'}${nextSystemTeam ? ' · Added to System Team' : ''}`,
+    });
 
     setWorkspace((prev) => ({
       ...prev,
@@ -704,6 +835,9 @@ export default function App() {
       masterLists: nextSystemTeam
         ? { ...prev.masterLists, systemTeam: nextSystemTeam }
         : prev.masterLists,
+      activityLogs: logEntry
+        ? appendActivityLog(prev.activityLogs, logEntry)
+        : prev.activityLogs,
       lastUpdated: new Date().toISOString(),
     }));
     addToast('success', 'Vendor added', `${vendor.vendorName} added to Matrix & System Team.`);
@@ -734,11 +868,32 @@ export default function App() {
     if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
     if (editingId) {
+      const existing = (workspace.merchantPinLogs ?? []).find((i) => i.id === editingId);
+      const nextRecord = { ...data, id: editingId };
+      const changes = existing
+        ? diffObjectFields(
+            existing as unknown as Record<string, unknown>,
+            nextRecord as unknown as Record<string, unknown>,
+            PIN_LOG_FIELD_LABELS as Partial<Record<string, string>>
+          )
+        : [];
+      const logEntry =
+        changes.length > 0 || !existing
+          ? buildActivityEntry({
+              section: 'Merchant change PIN',
+              action: 'updated',
+              target: `${data.outletName || 'PIN Record'} (${data.tid || data.mid || '—'})`,
+              changes,
+            })
+          : null;
       setWorkspace((prev) => ({
         ...prev,
         merchantPinLogs: (prev.merchantPinLogs ?? []).map((item) =>
-          item.id === editingId ? { ...data, id: editingId } : item
+          item.id === editingId ? nextRecord : item
         ),
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
         lastUpdated: new Date().toISOString(),
       }));
       addToast('success', 'PIN change updated', `${data.outletName} (${data.tid || data.mid})`);
@@ -747,9 +902,18 @@ export default function App() {
         ...data,
         id: `pin-${Date.now()}`,
       };
+      const logEntry = buildActivityEntry({
+        section: 'Merchant change PIN',
+        action: 'created',
+        target: `${data.outletName || 'PIN Record'} (${data.tid || data.mid || '—'})`,
+        summary: `${data.pinAction} · Status: ${data.status}`,
+      });
       setWorkspace((prev) => ({
         ...prev,
         merchantPinLogs: [nextRecord, ...(prev.merchantPinLogs ?? [])],
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
         lastUpdated: new Date().toISOString(),
       }));
       addToast('success', 'PIN change logged', `${data.outletName} (${data.pinAction})`);
@@ -762,11 +926,20 @@ export default function App() {
     const order = ['Pending', 'Completed', 'Verified'];
     const idx = order.findIndex((s) => s.toLowerCase() === record.status.toLowerCase());
     const nextStatus = order[(idx + 1) % order.length];
+    const logEntry = buildActivityEntry({
+      section: 'Merchant change PIN',
+      action: 'updated',
+      target: `${record.outletName || 'PIN Record'} (${record.tid || record.mid || '—'})`,
+      changes: [{ field: 'Status', before: record.status || '—', after: nextStatus }],
+    });
     setWorkspace((prev) => ({
       ...prev,
       merchantPinLogs: (prev.merchantPinLogs ?? []).map((item) =>
         item.id === record.id ? { ...item, status: nextStatus } : item
       ),
+      activityLogs: logEntry
+        ? appendActivityLog(prev.activityLogs, logEntry)
+        : prev.activityLogs,
       lastUpdated: new Date().toISOString(),
     }));
     addToast('info', 'PIN status updated', `${record.outletName} marked as ${nextStatus}.`);
@@ -775,9 +948,21 @@ export default function App() {
   const handleDeleteMerchantPinLog = (id: string) => {
     if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
+    const existing = (workspace.merchantPinLogs ?? []).find((i) => i.id === id);
+    const logEntry = buildActivityEntry({
+      section: 'Merchant change PIN',
+      action: 'deleted',
+      target: existing
+        ? `${existing.outletName || 'PIN Record'} (${existing.tid || existing.mid || '—'})`
+        : id,
+      summary: existing ? `${existing.pinAction} · ${existing.status}` : undefined,
+    });
     setWorkspace((prev) => ({
       ...prev,
       merchantPinLogs: (prev.merchantPinLogs ?? []).filter((item) => item.id !== id),
+      activityLogs: logEntry
+        ? appendActivityLog(prev.activityLogs, logEntry)
+        : prev.activityLogs,
       lastUpdated: new Date().toISOString(),
     }));
     addToast('info', 'PIN record removed', 'Deleted entry from Merchant change PIN log.');
@@ -791,15 +976,42 @@ export default function App() {
     if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
     if (editingId) {
+      const existing = (workspace.installerReports ?? []).find((i) => i.id === editingId);
+      const nextRecord = { ...data, id: editingId, no: existing?.no ?? 1 };
+      const changes = existing
+        ? diffObjectFields(
+            existing as unknown as Record<string, unknown>,
+            nextRecord as unknown as Record<string, unknown>,
+            INSTALLER_FIELD_LABELS as Partial<Record<string, string>>
+          )
+        : [];
+      const logEntry =
+        changes.length > 0 || !existing
+          ? buildActivityEntry({
+              section: 'Installation Log',
+              action: 'updated',
+              target: `${data.merchantName || 'Merchant'} (${data.mid || data.tid || data.serialNumber || `#${nextRecord.no}`})`,
+              changes,
+            })
+          : null;
       setWorkspace((prev) => ({
         ...prev,
         installerReports: (prev.installerReports ?? []).map((item) =>
           item.id === editingId ? { ...data, id: editingId, no: item.no } : item
         ),
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
         lastUpdated: new Date().toISOString(),
       }));
       addToast('success', 'Installation updated', `${data.merchantName} (${data.tid || data.serialNumber})`);
     } else {
+      const logEntry = buildActivityEntry({
+        section: 'Installation Log',
+        action: 'created',
+        target: `${data.merchantName || 'Merchant'} (${data.mid || data.tid || data.serialNumber || 'New'})`,
+        summary: `Install by: ${data.installBy || 'Unassigned'} · Status: ${data.merchantStatus || '—'}${data.installType ? ` · ${data.installType}` : ''}`,
+      });
       setWorkspace((prev) => {
         const list = prev.installerReports ?? [];
         const nextNo = list.reduce((max, item) => Math.max(max, item.no || 0), 0) + 1;
@@ -811,6 +1023,9 @@ export default function App() {
         return {
           ...prev,
           installerReports: [nextRecord, ...list],
+          activityLogs: logEntry
+            ? appendActivityLog(prev.activityLogs, logEntry)
+            : prev.activityLogs,
           lastUpdated: new Date().toISOString(),
         };
       });
@@ -821,9 +1036,23 @@ export default function App() {
   const handleDeleteInstallerReport = (id: string) => {
     if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
+    const existing = (workspace.installerReports ?? []).find((i) => i.id === id);
+    const logEntry = buildActivityEntry({
+      section: 'Installation Log',
+      action: 'deleted',
+      target: existing
+        ? `${existing.merchantName || 'Merchant'} (${existing.mid || existing.tid || existing.serialNumber || `#${existing.no}`})`
+        : id,
+      summary: existing
+        ? `MID ${existing.mid || '—'} · S/N ${existing.serialNumber || '—'} · Install by ${existing.installBy || 'Unassigned'}`
+        : undefined,
+    });
     setWorkspace((prev) => ({
       ...prev,
       installerReports: (prev.installerReports ?? []).filter((item) => item.id !== id),
+      activityLogs: logEntry
+        ? appendActivityLog(prev.activityLogs, logEntry)
+        : prev.activityLogs,
       lastUpdated: new Date().toISOString(),
     }));
     addToast('info', 'Installation removed', 'Deleted entry from Installation Log table.');
@@ -836,9 +1065,18 @@ export default function App() {
     }
     hasMutatedRef.current = true;
     const { cleaned } = deduplicateInstallerRecords(imported);
+    const logEntry = buildActivityEntry({
+      section: 'Installation Log',
+      action: 'imported',
+      target: `${cleaned.length.toLocaleString()} installation records`,
+      summary: `Replaced previous ${(workspace.installerReports ?? []).length.toLocaleString()} rows via sheet import.`,
+    });
     setWorkspace((prev) => ({
       ...prev,
       installerReports: cleaned,
+      activityLogs: logEntry
+        ? appendActivityLog(prev.activityLogs, logEntry)
+        : prev.activityLogs,
       lastUpdated: new Date().toISOString(),
     }));
     addToast(
@@ -857,9 +1095,18 @@ export default function App() {
       return;
     }
     hasMutatedRef.current = true;
+    const logEntry = buildActivityEntry({
+      section: 'Installation Log',
+      action: 'updated',
+      target: `Auto-merged ${removedCount} duplicate record${removedCount === 1 ? '' : 's'}`,
+      summary: `Reduced from ${current.length.toLocaleString()} to ${cleaned.length.toLocaleString()} rows.`,
+    });
     setWorkspace((prev) => ({
       ...prev,
       installerReports: cleaned,
+      activityLogs: logEntry
+        ? appendActivityLog(prev.activityLogs, logEntry)
+        : prev.activityLogs,
       lastUpdated: new Date().toISOString(),
     }));
     addToast(
@@ -877,6 +1124,17 @@ export default function App() {
       key === 'installBy'
         ? deriveBranchesFromInstallBy(nextValues, workspace.masterLists.branches)
         : undefined;
+    const prevList = workspace.masterLists[key] ?? [];
+    const changes = summarizeListDiff(prevList, nextValues);
+    const logEntry =
+      changes.length > 0
+        ? buildActivityEntry({
+            section: 'Master Lists',
+            action: 'updated',
+            target: key,
+            changes,
+          })
+        : null;
 
     setWorkspace((prev) => ({
       ...prev,
@@ -885,6 +1143,9 @@ export default function App() {
         [key]: nextValues,
         ...(derivedBranches ? { branches: derivedBranches } : {}),
       },
+      activityLogs: logEntry
+        ? appendActivityLog(prev.activityLogs, logEntry)
+        : prev.activityLogs,
       lastUpdated: new Date().toISOString(),
     }));
     addToast(
@@ -929,7 +1190,18 @@ export default function App() {
     }
 
     hasMutatedRef.current = true;
-    setWorkspace(nextState);
+    const logEntry = buildActivityEntry({
+      section: 'Workspace',
+      action: 'imported',
+      target: file.name,
+      summary: `Sheets loaded: ${importedSheets.join(', ')}`,
+    });
+    setWorkspace({
+      ...nextState,
+      activityLogs: logEntry
+        ? appendActivityLog(workspace.activityLogs, logEntry)
+        : workspace.activityLogs ?? [],
+    });
     addToast(
       'success',
       'Excel workbook imported',
@@ -941,7 +1213,16 @@ export default function App() {
     if (authUser?.role !== 'admin') return;
     hasMutatedRef.current = true;
     const seeded = createSeedWorkspaceState();
-    setWorkspace(seeded);
+    const logEntry = buildActivityEntry({
+      section: 'Workspace',
+      action: 'reset',
+      target: 'Reset workspace to baseline report',
+      summary: 'Restored baseline UAT, Live POS, and Vendor records.',
+    });
+    setWorkspace({
+      ...seeded,
+      activityLogs: logEntry ? [logEntry] : [],
+    });
     addToast(
       'info',
       'Workspace reset to baseline report',
@@ -949,9 +1230,23 @@ export default function App() {
     );
   };
 
+  const handleClearActivityLogs = () => {
+    if (authUser?.role !== 'admin') return;
+    hasMutatedRef.current = true;
+    setWorkspace((prev) => ({
+      ...prev,
+      activityLogs: [],
+      lastUpdated: new Date().toISOString(),
+    }));
+    addToast('info', 'Activity log cleared', 'Removed stored audit log entries.');
+  };
+
   const isAdmin = authUser?.role === 'admin';
   const effectiveSection: NavSection =
-    (activeSection === 'users' || activeSection === 'duplicateAlerts') && !isAdmin
+    (activeSection === 'users' ||
+      activeSection === 'duplicateAlerts' ||
+      activeSection === 'activityLog') &&
+    !isAdmin
       ? 'dashboard'
       : activeSection;
   const sectionMeta = SECTION_TITLES[effectiveSection];
@@ -1002,7 +1297,12 @@ export default function App() {
       <Sidebar
         activeSection={effectiveSection}
         onSelectSection={(sec) => {
-          if ((sec === 'users' || sec === 'duplicateAlerts') && !isAdmin) return;
+          if (
+            (sec === 'users' || sec === 'duplicateAlerts' || sec === 'activityLog') &&
+            !isAdmin
+          ) {
+            return;
+          }
           setActiveSection(sec);
           if (sec === 'uat') setUatVendorFilter('');
           if (sec === 'live') {
@@ -1355,6 +1655,13 @@ export default function App() {
               onNotifyError={(title, description) => addToast('error', title, description)}
             />
           )}
+
+          {effectiveSection === 'activityLog' && isAdmin && (
+            <ActivityLogView
+              logs={workspace.activityLogs ?? []}
+              onClearLogs={handleClearActivityLogs}
+            />
+          )}
           </main>
         </div>
       </div>
@@ -1412,7 +1719,12 @@ export default function App() {
         uatPendingCount={counts.uatPending}
         installerHoldCount={counts.installerHold}
         onSelectSection={(sec) => {
-          if ((sec === 'users' || sec === 'duplicateAlerts') && !isAdmin) return;
+          if (
+            (sec === 'users' || sec === 'duplicateAlerts' || sec === 'activityLog') &&
+            !isAdmin
+          ) {
+            return;
+          }
           setActiveSection(sec);
           if (sec === 'uat') setUatVendorFilter('');
           if (sec === 'live') {

@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  History,
   KeyRound,
   LayoutDashboard,
   ListChecks,
@@ -68,7 +69,12 @@ function getGroupForSection(section: NavSection): AccordionGroupId {
   ) {
     return 'monthlyReport';
   }
-  if (section === 'vendors' || section === 'lists' || section === 'users') {
+  if (
+    section === 'vendors' ||
+    section === 'lists' ||
+    section === 'users' ||
+    section === 'activityLog'
+  ) {
     return 'fleetSetup';
   }
   return 'operations';
@@ -211,6 +217,12 @@ export function Sidebar({
                 label: 'User Access',
                 sheetHint: 'Roles & Permissions',
                 icon: Shield,
+              },
+              {
+                id: 'activityLog' as NavSection,
+                label: 'Activity Log',
+                sheetHint: 'Audit Trail',
+                icon: History,
               },
             ]
           : []),

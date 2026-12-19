@@ -10,6 +10,7 @@ import {
   normalizeInstallType,
   normalizeMerchantStatus,
 } from '../utils/installerHelpers';
+import { MAX_ACTIVITY_LOGS } from '../utils/activityLog';
 import { normalizeLiveMonthLabel } from '../utils/uatHelpers';
 import { getAuthHeaders } from './authService';
 
@@ -103,6 +104,9 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
         }))
       : [],
     installerReports,
+    activityLogs: Array.isArray(state.activityLogs)
+      ? state.activityLogs.slice(0, MAX_ACTIVITY_LOGS)
+      : [],
   };
 }
 

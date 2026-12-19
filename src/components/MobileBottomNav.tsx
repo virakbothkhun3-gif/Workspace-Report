@@ -21,6 +21,7 @@ const MORE_SECTIONS: NavSection[] = [
   'vendors',
   'lists',
   'users',
+  'activityLog',
 ];
 
 export function MobileBottomNav({

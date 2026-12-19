@@ -7,7 +7,8 @@ export type NavSection =
   | 'duplicateAlerts'
   | 'vendors'
   | 'lists'
-  | 'users';
+  | 'users'
+  | 'activityLog';
 
 export type AgingStatus =
   | '<= 90 Days'
@@ -126,6 +127,27 @@ export interface MasterLists {
 
 export type MasterListKey = keyof MasterLists;
 
+export type ActivityLogAction = 'created' | 'updated' | 'deleted' | 'imported' | 'reset';
+
+export interface ActivityFieldChange {
+  field: string;
+  before: string;
+  after: string;
+}
+
+export interface ActivityLogEntry {
+  id: string;
+  timestamp: string; // ISO string
+  userName: string;
+  username: string;
+  userRole: 'admin' | 'operator' | 'viewer';
+  section: string;
+  action: ActivityLogAction;
+  target: string;
+  summary?: string;
+  changes?: ActivityFieldChange[];
+}
+
 export interface PosWorkspaceState {
   uatTerminals: UatTerminal[];
   liveTerminals: LiveTerminal[];
@@ -133,6 +155,7 @@ export interface PosWorkspaceState {
   masterLists: MasterLists;
   merchantPinLogs?: MerchantPinChangeRecord[];
   installerReports?: InstallerReportRecord[];
+  activityLogs?: ActivityLogEntry[];
   lastUpdated: string;
 }
 
