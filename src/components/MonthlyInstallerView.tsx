@@ -1550,7 +1550,7 @@ export function MonthlyInstallerView({
                     { key: 'serialNumber', label: 'Serial Number', group: 1 },
                     { key: 'tid', label: 'TID', group: 1 },
                     { key: 'mid', label: 'MID', group: 1 },
-                    { key: 'merchantName', label: 'Merchant Name', group: 1 },
+                    { key: 'merchantName', label: 'Merchant Outlet', group: 1 },
                     { key: 'location', label: 'Location', group: 1 },
                     { key: 'address', label: 'Address', group: 1, extraClass: 'min-w-[260px]' },
                     { key: 'posStand', label: 'POS STAND', group: 2 },
