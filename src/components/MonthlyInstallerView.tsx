@@ -1609,7 +1609,7 @@ export function MonthlyInstallerView({
                     { key: 'types', label: 'Types', group: 1 },
                     { key: 'serialNumber', label: 'Serial Number', group: 1 },
                     { key: 'tid', label: 'TID', group: 1, extraClass: 'w-[78px] max-w-[82px]' },
-                    { key: 'mid', label: 'MID', group: 1 },
+                    { key: 'mid', label: 'MID', group: 1, extraClass: 'w-[96px] max-w-[104px]' },
                     { key: 'merchantName', label: 'Merchant Outlet', group: 1 },
                     { key: 'installType', label: 'Install Type', group: 1, extraClass: 'w-[86px] max-w-[92px] text-center' },
                     { key: 'location', label: 'Location', group: 1 },
@@ -1633,7 +1633,7 @@ export function MonthlyInstallerView({
                   const isCompactStatus = col.key === 'merchantStatus';
                   const isCompactInstallType = col.key === 'installType';
                   const isCompactWrap = isCompactCode || isCompactStatus || isCompactInstallType;
-                  const isCompactTid = col.key === 'tid';
+                  const isCompactTid = col.key === 'tid' || col.key === 'mid';
                   return (
                     <th
                       key={col.key}
@@ -1762,14 +1762,14 @@ export function MonthlyInstallerView({
                       }`}
                     />
                   </th>
-                  <th className="py-1 px-1.5 font-normal">
+                  <th className="py-1 px-1 font-normal w-[96px] max-w-[104px]">
                     <input
                       type="text"
                       value={columnFilters.mid}
                       onChange={(e) => updateColumnFilter('mid', e.target.value)}
-                      placeholder="MID..."
+                      placeholder="MID"
                       aria-label="Filter MID column"
-                      className={`w-full min-w-[80px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
+                      className={`w-full max-w-[86px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
                         columnFilters.mid
                           ? 'bg-sky-100/90 text-[#10243a] font-medium'
                           : 'bg-slate-900/[0.05] text-zinc-700'
@@ -2084,7 +2084,10 @@ export function MonthlyInstallerView({
                         </span>
                       )}
                     </td>
-                    <td className="py-2 px-2.5 font-mono text-zinc-600 whitespace-nowrap">
+                    <td
+                      className="py-2 px-1.5 font-mono text-zinc-600 whitespace-nowrap w-[96px] max-w-[104px] truncate"
+                      title={row.mid || undefined}
+                    >
                       {row.mid || '—'}
                     </td>
                     <td
