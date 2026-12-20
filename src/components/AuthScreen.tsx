@@ -470,12 +470,12 @@ export function AuthScreen({
         </svg>
       </div>
 
-      <div className="relative z-10 w-full max-w-[308px] sm:max-w-[390px] bg-white/92 backdrop-blur-2xl rounded-[18px] sm:rounded-[22px] shadow-[0_28px_64px_rgba(2,8,23,0.58)] overflow-hidden">
+      <div className="relative z-10 w-full max-w-[308px] sm:max-w-[400px] glass-surface-strong rounded-[22px] sm:rounded-[26px] overflow-hidden">
         {/* Card Header */}
-        <div className="hero-mesh relative overflow-hidden px-3.5 py-3 sm:px-5 sm:py-4.5 text-white">
+        <div className="hero-mesh relative overflow-hidden rounded-t-[21px] sm:rounded-t-[25px] border-x-0 border-t-0 px-4 py-3.5 sm:px-5 sm:py-5 text-white">
           <div className="flex items-center gap-2.5">
             {logoFailed ? (
-              <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-white text-[#10243a] flex items-center justify-center font-bold text-[11px] sm:text-xs tracking-tight shrink-0">
+              <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-white text-[#1c4e75] flex items-center justify-center font-bold text-[11px] sm:text-xs tracking-tight shrink-0">
                 OW
               </div>
             ) : (
@@ -484,28 +484,28 @@ export function AuthScreen({
                 alt="Operation Workspace logo"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoFailed(true)}
-                className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-cover shrink-0 bg-[#10243a]"
+                className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-cover shrink-0 bg-[#4893C6]"
               />
             )}
             <div className="min-w-0">
               <h1 className="text-[13px] sm:text-[15px] font-semibold text-white tracking-[-0.02em] leading-tight">
                 Operation Workspace
               </h1>
-              <p className="text-[10px] sm:text-[11px] text-white/80 mt-0.5">
+              <p className="text-[10px] sm:text-[11px] text-[#E2EFF6]/90 mt-0.5">
                 POS Integration &amp; UAT Command
               </p>
             </div>
           </div>
 
           {/* Mode Tabs */}
-          <div className="mt-3 sm:mt-4 grid grid-cols-2 gap-1 bg-black/25 backdrop-blur-md p-1 rounded-full">
+          <div className="mt-3 sm:mt-4 grid grid-cols-2 gap-1 bg-white/18 backdrop-blur-md p-1 rounded-full">
             <button
               type="button"
               onClick={() => switchMode('signin')}
               className={`min-h-[30px] sm:min-h-[34px] py-1 sm:py-1.5 px-2 rounded-full text-[10px] sm:text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors ${
                 mode === 'signin'
-                  ? 'bg-white text-[#10243a] shadow-sm'
-                  : 'text-white/85 hover:text-white'
+                  ? 'bg-white text-[#1c4e75] shadow-sm'
+                  : 'text-white/90 hover:text-white'
               }`}
             >
               <LogIn className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
@@ -516,8 +516,8 @@ export function AuthScreen({
               onClick={() => switchMode('register')}
               className={`min-h-[30px] sm:min-h-[34px] py-1 sm:py-1.5 px-2 rounded-full text-[10px] sm:text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors ${
                 mode === 'register'
-                  ? 'bg-white text-[#10243a] shadow-sm'
-                  : 'text-white/85 hover:text-white'
+                  ? 'bg-white text-[#1c4e75] shadow-sm'
+                  : 'text-white/90 hover:text-white'
               }`}
             >
               <UserPlus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
@@ -669,7 +669,7 @@ export function AuthScreen({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-1.5 sm:py-2 px-3.5 rounded-full bg-[#10243a] hover:bg-[#2d5c86] disabled:opacity-60 text-white text-xs sm:text-[13px] font-semibold shadow-[0_6px_18px_rgba(16,36,58,0.22)] transition-colors inline-flex items-center justify-center gap-1.5"
+            className="w-full py-1.5 sm:py-2 px-3.5 rounded-full bg-gradient-to-r from-[#4893C6] to-[#3478a8] hover:brightness-105 disabled:opacity-60 text-white text-xs sm:text-[13px] font-semibold shadow-[0_8px_22px_rgba(72,147,198,0.34)] transition-all inline-flex items-center justify-center gap-1.5"
           >
             {mode === 'signin' ? (
               <>
@@ -684,8 +684,8 @@ export function AuthScreen({
             )}
           </button>
 
-          <div className="pt-2 flex items-center justify-center gap-1.5 text-[9.5px] sm:text-[10.5px] text-zinc-600">
-            <Cloud className="h-3 w-3 text-[#2d5c86] shrink-0" />
+          <div className="pt-2 flex items-center justify-center gap-1.5 text-[9.5px] sm:text-[10.5px] text-[#436a89]">
+            <Cloud className="h-3 w-3 text-[#4893C6] shrink-0" />
             <span>
               {kvConfigured
                 ? 'Connected to Cloudflare Worker KV authentication'

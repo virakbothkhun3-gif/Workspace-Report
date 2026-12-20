@@ -1262,9 +1262,9 @@ export default function App() {
 
   if (!authChecked) {
     return (
-      <div className="relative min-h-screen overflow-hidden shell-navy-mesh flex items-center justify-center p-6 text-white">
+      <div className="relative min-h-screen overflow-hidden shell-navy-mesh flex items-center justify-center p-6 text-[#12334f]">
         <MoodyBlueFlowBackdrop variant="auth" />
-        <div className="relative z-10 px-5 py-2.5 rounded-full bg-white/12 backdrop-blur-xl text-sm font-medium text-white shadow-[0_10px_30px_rgba(2,8,23,0.45)]">
+        <div className="relative z-10 px-5 py-2.5 rounded-full glass-surface-strong text-sm font-medium text-[#12334f]">
           Checking workspace session...
         </div>
       </div>
@@ -1293,7 +1293,10 @@ export default function App() {
   const canEdit = authUser.role !== 'viewer';
 
   return (
-    <div className="min-h-screen flex bg-[#030812] text-zinc-900">
+    <div className="relative min-h-screen flex shell-navy-mesh text-zinc-900 overflow-x-clip">
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <MoodyBlueFlowBackdrop variant="workspace" />
+      </div>
       <Sidebar
         activeSection={effectiveSection}
         onSelectSection={(sec) => {
@@ -1324,62 +1327,42 @@ export default function App() {
         onSignOut={() => void handleSignOut()}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col shell-navy-mesh">
-        {/* Top Slate-Navy Announcement Bar */}
-        <div className="text-white px-3 sm:px-4 py-1.5 flex items-center justify-center gap-2 sm:gap-2.5 text-[11px] sm:text-xs font-medium">
-          <span className="bronze-gradient-text text-sm sm:text-lg font-extrabold tracking-[-0.04em] shrink-0">
-            POS Ops
-          </span>
-          <span className="text-white/90 truncate min-w-0">
-            {uatOverdueCount > 0
-              ? `${uatOverdueCount} UAT > 1Y · ${counts.liveTotal.toLocaleString()} live synced`
-              : `${counts.liveTotal.toLocaleString()} live · ${counts.vendorsTotal} partners`}
-          </span>
-          <button
-            type="button"
-            onClick={() =>
-              uatOverdueCount > 0
-                ? handleNavigate('uat', { uatFilter: 'Pending > 1 Year' })
-                : handleNavigate('live')
-            }
-            aria-label={uatOverdueCount > 0 ? 'Inspect overdue UAT units' : 'Inspect live terminals'}
-            title={uatOverdueCount > 0 ? 'Inspect overdue UAT units' : 'Inspect live terminals'}
-            className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white/15 text-white hover:bg-white/25 inline-flex items-center justify-center transition-colors shrink-0"
-          >
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        {/* Rounded Frosted Glass Workspace Frame with Moody Blue Flow */}
-        <div className="flex-1 flex flex-col relative glass-canvas rounded-t-[20px] sm:rounded-t-[24px] shadow-[0_-14px_48px_rgba(2,8,23,0.55)] overflow-x-clip">
-          <div className="pointer-events-none sticky top-0 z-0 h-0 overflow-visible" aria-hidden="true">
-            <div className="relative h-screen w-full overflow-hidden">
-              <MoodyBlueFlowBackdrop variant="workspace" />
-            </div>
-          </div>
-
-          {/* Top Dark Frosted Workspace Header */}
-          <header className="sticky top-0 z-20 h-[52px] sm:h-14 bg-[#061121]/72 backdrop-blur-2xl shadow-[0_8px_28px_rgba(2,8,23,0.38)] rounded-t-[20px] sm:rounded-t-[24px] px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 text-white">
+      <div className="relative z-10 flex-1 min-w-0 flex flex-col">
+        {/* Seamless Glass Workspace Area */}
+        <div className="flex-1 flex flex-col relative glass-canvas overflow-x-clip">
+          {/* Single Floating Frosted Glass Header */}
+          <header className="sticky top-2.5 sm:top-3 z-20 mx-2.5 sm:mx-3 lg:mx-4 mt-2.5 sm:mt-3 h-[54px] sm:h-14 glass-dark-shell rounded-[18px] px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 text-[#12334f]">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-sky-100/85 hover:text-white hover:bg-white/10 shrink-0 transition-colors"
+                className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-[#315978] hover:text-[#12334f] hover:bg-white/65 shrink-0 transition-colors"
                 aria-label="Open navigation menu"
               >
                 <Menu className="h-5 w-5" />
               </button>
               <div className="flex items-center gap-2 min-w-0 text-sm">
-                <span className="font-semibold text-white truncate whitespace-nowrap tracking-[-0.01em]">
+                <span className="font-semibold text-[#12334f] truncate whitespace-nowrap tracking-[-0.01em]">
                   {sectionMeta.title}
                 </span>
-                <span className="text-sky-200/35 hidden sm:inline" aria-hidden="true">
+                <span className="text-[#8DBEDC] hidden sm:inline" aria-hidden="true">
                   /
                 </span>
-                <span className="text-xs text-sky-100/70 hidden sm:inline truncate">
+                <span className="text-xs text-[#436a89] hidden sm:inline truncate">
                   {sectionMeta.sourceSheet}
                 </span>
               </div>
+              {uatOverdueCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('uat', { uatFilter: 'Pending > 1 Year' })}
+                  className="hidden xl:inline-flex items-center gap-1.5 ml-2 px-3 py-1 rounded-full bg-[#B7D7EA]/48 hover:bg-[#B7D7EA]/68 text-[11px] font-semibold text-[#1c4e75] transition-colors whitespace-nowrap shrink-0"
+                  title="Inspect overdue UAT units"
+                >
+                  <span className="tabular-nums">{uatOverdueCount} UAT &gt; 1Y</span>
+                  <ArrowRight className="h-3 w-3 opacity-80" />
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -1480,7 +1463,7 @@ export default function App() {
                     ? 'Export full Excel workbook'
                     : 'Admin only — operators cannot export workbook'
                 }
-                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-2.5 md:px-4 py-2 text-xs font-medium text-white bg-sky-500/22 hover:bg-sky-500/34 backdrop-blur-md shadow-[0_6px_18px_rgba(2,8,23,0.28)] rounded-full disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-sky-500/22 whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 md:px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] hover:brightness-105 shadow-[0_8px_20px_rgba(72,147,198,0.34)] rounded-full disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/50"
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden md:inline">Export Workbook</span>
@@ -1505,7 +1488,7 @@ export default function App() {
           </header>
 
           {/* Main Content Viewport */}
-          <main className="relative z-10 flex-1 p-3 pb-20 sm:p-4 sm:pb-20 lg:p-5 lg:pb-5 w-full mx-auto">
+          <main className="relative z-10 flex-1 p-2.5 pb-24 sm:p-3 sm:pb-24 lg:p-4 lg:pb-6 w-full mx-auto">
             {effectiveSection === 'dashboard' && (
               <DashboardView
                 uatTerminals={workspace.uatTerminals}

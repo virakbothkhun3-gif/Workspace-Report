@@ -66,11 +66,11 @@ export function PeriodFilterControl({
       )}
 
       <div
-        className="inline-flex items-center p-0.5 bg-slate-900/[0.06] backdrop-blur-md rounded-full max-w-full overflow-x-auto cards-scroller"
+        className="inline-flex items-center p-0.5 bg-[#B7D7EA]/45 backdrop-blur-md rounded-full max-w-full overflow-x-auto cards-scroller"
         role="group"
         aria-label="Period granularity"
       >
-        <Calendar className="h-3.5 w-3.5 text-zinc-400 ml-2.5 mr-1.5 shrink-0" />
+        <Calendar className="h-3.5 w-3.5 text-[#436a89] ml-2.5 mr-1.5 shrink-0" />
         {MODES.map((m) => {
           const active = value.mode === m.id;
           return (
@@ -78,10 +78,10 @@ export function PeriodFilterControl({
               key={m.id}
               type="button"
               onClick={() => handleModeChange(m.id)}
-              className={`min-h-[34px] px-3 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
+              className={`min-h-[34px] px-3 py-1 text-xs font-medium rounded-full transition-all whitespace-nowrap shrink-0 ${
                 active
-                  ? 'bg-[#111111] text-white shadow-sm'
-                  : 'text-zinc-600 hover:text-[#111111]'
+                  ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-[0_4px_12px_rgba(72,147,198,0.3)]'
+                  : 'text-[#436a89] hover:text-[#12334f]'
               }`}
             >
               {m.label}

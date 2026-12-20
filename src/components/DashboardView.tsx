@@ -537,43 +537,43 @@ export function DashboardView({
       {/* 1. Atmospheric Moody Blue Flow Hero Command + Overview KPIs */}
       <section
         aria-label="Operations overview and key metrics"
-        className="hero-mesh relative overflow-hidden rounded-[20px] sm:rounded-[24px] p-4 sm:p-7 text-white shadow-[0_14px_38px_rgba(2,8,23,0.42)]"
+        className="hero-mesh relative overflow-hidden rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 text-white"
       >
         <MoodyBlueFlowBackdrop variant="hero" />
         <div className="relative z-10">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-5 sm:mb-7">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-6 sm:mb-7">
           <div className="max-w-xl">
-            <h1 className="text-2xl sm:text-[36px] font-normal leading-[1.15] tracking-[-0.03em] text-white text-balance">
+            <h1 className="text-2xl sm:text-[38px] font-semibold leading-[1.12] tracking-[-0.03em] text-white text-balance">
               POS Integration &amp; UAT Command
             </h1>
-            <p className="mt-2 sm:mt-2.5 text-sm sm:text-[15px] leading-relaxed text-white/90 max-w-md">
+            <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#E2EFF6]/95 max-w-md">
               Executive fleet preview combining live deployments, monthly summary trends, and
               pending UAT follow-ups in one view.
             </p>
-            <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2.5">
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => onNavigate('uat', { uatFilter: 'All' })}
-                className="min-h-[40px] px-5 py-2 rounded-full bg-white/95 text-[#10243a] text-xs sm:text-sm font-medium shadow-[0_6px_18px_rgba(0,0,0,0.16)] hover:bg-white transition-all whitespace-nowrap"
+                className="min-h-[40px] px-5 py-2 rounded-full bg-white/95 text-[#1c4e75] text-xs sm:text-sm font-semibold shadow-[0_10px_28px_rgba(28,78,117,0.22),inset_0_1px_0_rgba(255,255,255,1)] hover:bg-white hover:-translate-y-px transition-all whitespace-nowrap"
               >
                 Open UAT
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('live')}
-                className="min-h-[40px] px-5 py-2 rounded-full bg-white/15 backdrop-blur-md hover:bg-white/25 text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+                className="min-h-[40px] px-5 py-2 rounded-full bg-white/18 backdrop-blur-xl hover:bg-white/28 text-white text-xs sm:text-sm font-medium transition-all whitespace-nowrap"
               >
                 Inspect Live Terminals
               </button>
             </div>
           </div>
 
-          <div className="glass-surface-strong text-zinc-900 rounded-[18px] sm:rounded-[20px] px-3.5 sm:px-4 py-3 flex flex-col gap-2 lg:items-end max-w-full overflow-hidden">
-            <div className="text-xs text-zinc-600 flex flex-wrap items-center gap-1.5">
-              <span className="font-semibold text-[#111111]">Overview Scope:</span>
-              <span className="font-medium text-[#2d5c86]">{activePeriodLabel}</span>
+          <div className="glass-surface-strong text-[#12334f] rounded-[20px] px-4 py-3.5 flex flex-col gap-2 lg:items-end max-w-full overflow-hidden">
+            <div className="text-xs text-[#436a89] flex flex-wrap items-center gap-1.5">
+              <span className="font-semibold text-[#12334f]">Overview Scope:</span>
+              <span className="font-semibold text-[#2c6f9e]">{activePeriodLabel}</span>
               {periodFilter.mode !== 'all' && (
-                <span className="text-zinc-500 hidden sm:inline">
+                <span className="text-[#436a89]/85 hidden sm:inline">
                   &middot; Install / Integrated Date
                 </span>
               )}
@@ -586,7 +586,7 @@ export function DashboardView({
           </div>
         </div>
 
-        {/* 6-Card Overview KPI Strip */}
+        {/* 6-Card Liquid Glass KPI Strip */}
         <div className="cards-scroller flex gap-3 overflow-x-auto pb-1 -mx-1 px-1 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 xl:grid-cols-6 md:gap-3.5 md:overflow-visible">
           {kpiCards.map((card) => {
             const valueColor =
@@ -597,24 +597,24 @@ export function DashboardView({
                   : card.tone === 'green'
                     ? 'text-emerald-700'
                     : card.tone === 'steel'
-                      ? 'text-[#2d5c86]'
-                      : 'text-[#0f0f0f]';
+                      ? 'text-[#2c6f9e]'
+                      : 'text-[#12334f]';
 
             return (
               <button
                 key={card.label}
                 type="button"
                 onClick={card.onClick}
-                className="flex-[0_0_68%] sm:flex-[0_0_44%] md:flex-initial min-h-[132px] sm:min-h-[148px] text-left glass-surface-strong text-[#0f0f0f] rounded-[18px] sm:rounded-[20px] p-4 sm:p-5 flex flex-col justify-between hover:-translate-y-0.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="glass-kpi-tile flex-[0_0_68%] sm:flex-[0_0_44%] md:flex-initial min-h-[132px] sm:min-h-[146px] text-left text-[#12334f] rounded-[20px] p-4 sm:p-5 flex flex-col justify-between hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8DBEDC]"
               >
                 <div
-                  className={`text-[30px] sm:text-[34px] leading-none font-normal tracking-[-0.03em] tabular-nums ${valueColor}`}
+                  className={`text-[30px] sm:text-[34px] leading-none font-semibold tracking-[-0.03em] tabular-nums ${valueColor}`}
                 >
                   {card.value.toLocaleString()}
                 </div>
                 <div className="pt-3 sm:pt-4">
-                  <div className="text-sm font-medium text-[#111111] truncate">{card.label}</div>
-                  <div className="mt-0.5 text-xs text-[#52525b] truncate">{card.sub}</div>
+                  <div className="text-[13px] font-semibold text-[#12334f] truncate">{card.label}</div>
+                  <div className="mt-0.5 text-xs text-[#436a89] truncate">{card.sub}</div>
                 </div>
               </button>
             );
@@ -732,7 +732,7 @@ export function DashboardView({
         </div>
 
         {/* Unified 4-Metric Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 bg-white/40">
+        <div className="grid grid-cols-2 lg:grid-cols-4 bg-white/35 divide-y lg:divide-y-0 divide-x divide-[#4893C6]/[0.08]">
           <div className="p-4 sm:px-6 sm:py-4">
             <p className="text-xs font-medium text-[#52525b]">
               Live Deployed ({monthlyYearFilter || 'All'})
@@ -821,30 +821,30 @@ export function DashboardView({
                         setSelectedMonthKey((prev) => (prev === row.monthKey ? '' : row.monthKey))
                       }
                       className={`group flex flex-col items-center gap-1.5 py-2 px-1 rounded-xl transition-colors ${
-                        isSelected ? 'bg-[#2d5c86]/14' : 'hover:bg-white/60'
+                        isSelected ? 'bg-[#8DBEDC]/28' : 'hover:bg-white/60'
                       }`}
                       title={`${row.monthLabel}: ${row.liveTotal} Live terminals`}
                     >
                       <span
                         className={`text-[11px] font-medium tabular-nums ${
-                          isSelected ? 'text-[#2d5c86] font-semibold' : 'text-zinc-600'
+                          isSelected ? 'text-[#2c6f9e] font-semibold' : 'text-[#436a89]'
                         }`}
                       >
                         {row.liveTotal}
                       </span>
                       <div className="w-full h-32 flex items-end justify-center">
                         <div
-                          className={`w-5 sm:w-6 rounded-t-md transition-colors ${
+                          className={`w-5 sm:w-6 rounded-t-lg transition-all ${
                             isSelected
-                              ? 'bg-[#2d5c86]'
-                              : 'bg-[#10243a] group-hover:bg-[#2d5c86]'
+                              ? 'bg-gradient-to-t from-[#2c6f9e] to-[#4893C6] shadow-[0_6px_16px_rgba(72,147,198,0.34)]'
+                              : 'bg-gradient-to-t from-[#4893C6] to-[#8DBEDC] group-hover:from-[#2c6f9e] group-hover:to-[#4893C6]'
                           }`}
                           style={{ height: `${row.liveTotal === 0 ? 4 : heightPct}%` }}
                         />
                       </div>
                       <span
                         className={`text-[11px] whitespace-nowrap tabular-nums ${
-                          isSelected ? 'font-semibold text-[#2d5c86]' : 'text-zinc-500'
+                          isSelected ? 'font-semibold text-[#2c6f9e]' : 'text-[#436a89]'
                         }`}
                       >
                         {row.monthLabel.split(' ')[0]}
@@ -874,14 +874,14 @@ export function DashboardView({
                 </p>
               </div>
 
-              <div className="flex items-center gap-1 p-1 bg-slate-900/[0.06] backdrop-blur-sm rounded-full shrink-0">
+              <div className="flex items-center gap-1 p-1 bg-[#B7D7EA]/45 backdrop-blur-sm rounded-full shrink-0">
                 <button
                   type="button"
                   onClick={() => setBreakdownTab('systems')}
                   className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
                     breakdownTab === 'systems'
-                      ? 'bg-[#111111] text-white shadow-sm'
-                      : 'text-zinc-600 hover:text-[#111111]'
+                      ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-[0_4px_12px_rgba(72,147,198,0.28)]'
+                      : 'text-[#436a89] hover:text-[#12334f]'
                   }`}
                 >
                   Systems
@@ -891,8 +891,8 @@ export function DashboardView({
                   onClick={() => setBreakdownTab('branches')}
                   className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
                     breakdownTab === 'branches'
-                      ? 'bg-[#111111] text-white shadow-sm'
-                      : 'text-zinc-600 hover:text-[#111111]'
+                      ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-[0_4px_12px_rgba(72,147,198,0.28)]'
+                      : 'text-[#436a89] hover:text-[#12334f]'
                   }`}
                 >
                   Branches
@@ -901,7 +901,7 @@ export function DashboardView({
             </div>
 
             {activeBreakdownItems.length === 0 ? (
-              <div className="py-10 text-center text-xs text-[#52525b]">
+              <div className="py-10 text-center text-xs text-[#436a89]">
                 No deployments in this period.
               </div>
             ) : (
@@ -915,18 +915,18 @@ export function DashboardView({
                   return (
                     <div key={label} className="space-y-1">
                       <div className="flex items-center justify-between gap-3 text-xs">
-                        <span className="font-medium text-zinc-800 truncate">{label}</span>
-                        <span className="text-zinc-600 tabular-nums shrink-0">
-                          <span className="font-semibold text-[#111111]">
+                        <span className="font-medium text-[#12334f] truncate">{label}</span>
+                        <span className="text-[#436a89] tabular-nums shrink-0">
+                          <span className="font-semibold text-[#12334f]">
                             {count.toLocaleString()}
                           </span>{' '}
                           ({sharePct}%)
                         </span>
                       </div>
-                      <div className="h-1.5 w-full bg-slate-900/[0.07] rounded-full overflow-hidden">
+                      <div className="h-1.5 w-full bg-[#E2EFF6] rounded-full overflow-hidden">
                         <div
                           style={{ width: `${barPct}%` }}
-                          className="h-full bg-[#2d5c86] rounded-full"
+                          className="h-full bg-gradient-to-r from-[#4893C6] to-[#8DBEDC] rounded-full"
                         />
                       </div>
                     </div>
@@ -1182,10 +1182,10 @@ export function DashboardView({
                   <div className="w-full flex-1 flex items-end">
                     <div
                       style={{ height: `${heightPct}%` }}
-                      className={`w-full rounded-t-md transition-colors ${
+                      className={`w-full rounded-t-lg transition-all ${
                         isHighlighted
-                          ? 'bg-[#2d5c86] group-hover:bg-[#234869]'
-                          : 'bg-zinc-200 group-hover:bg-[#84a0b4]'
+                          ? 'bg-gradient-to-t from-[#2c6f9e] to-[#4893C6] shadow-[0_6px_16px_rgba(72,147,198,0.32)]'
+                          : 'bg-[#B7D7EA]/75 group-hover:bg-gradient-to-t group-hover:from-[#4893C6] group-hover:to-[#8DBEDC]'
                       }`}
                     />
                   </div>
@@ -1199,8 +1199,8 @@ export function DashboardView({
                 key={item.year}
                 className={`flex-1 min-w-0 text-center text-[11px] sm:text-xs tabular-nums ${
                   item.year === activeYearHighlight
-                    ? 'font-semibold text-[#2d5c86]'
-                    : 'text-zinc-500'
+                    ? 'font-semibold text-[#2c6f9e]'
+                    : 'text-[#436a89]'
                 }`}
               >
                 <span className="sm:hidden">&apos;{String(item.year).slice(2)}</span>
@@ -1213,19 +1213,19 @@ export function DashboardView({
         {/* POS Model Breakdown */}
         <section className="xl:col-span-3 glass-surface rounded-[20px] p-5 sm:p-6">
           <div className="flex items-baseline justify-between mb-4">
-            <h2 className="text-base font-semibold text-[#111111]">POS Models</h2>
-            <span className="text-xs text-[#52525b]">{activePeriodLabel}</span>
+            <h2 className="text-base font-semibold text-[#12334f]">POS Models</h2>
+            <span className="text-xs text-[#436a89]">{activePeriodLabel}</span>
           </div>
           <div className="space-y-3">
             {metrics.modelCounts.map((model, i) => {
               const pct =
                 metrics.totalLive > 0 ? Math.round((model.count / metrics.totalLive) * 100) : 0;
               const barColors = [
-                'bg-[#2d5c86]',
-                'bg-[#111111]',
-                'bg-[#5b6a7a]',
-                'bg-[#84a0b4]',
-                'bg-zinc-400',
+                'bg-[#4893C6]',
+                'bg-[#2c6f9e]',
+                'bg-[#8DBEDC]',
+                'bg-[#6d99b8]',
+                'bg-[#B7D7EA]',
               ];
               return (
                 <button
@@ -1236,20 +1236,20 @@ export function DashboardView({
                       livePosType: model.name === 'Other Models' ? '' : model.name,
                     })
                   }
-                  className="w-full text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86] rounded"
+                  className="w-full text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6] rounded"
                 >
                   <div className="flex items-center justify-between text-xs mb-1 gap-2">
-                    <span className="font-medium text-zinc-700 group-hover:text-[#2d5c86] transition-colors truncate">
+                    <span className="font-medium text-[#12334f] group-hover:text-[#2c6f9e] transition-colors truncate">
                       {model.name}
                     </span>
-                    <span className="tabular-nums text-[#52525b] shrink-0">
-                      <span className="font-semibold text-[#111111]">
+                    <span className="tabular-nums text-[#436a89] shrink-0">
+                      <span className="font-semibold text-[#12334f]">
                         {model.count.toLocaleString()}
                       </span>{' '}
                       ({pct}%)
                     </span>
                   </div>
-                  <div className="h-2 w-full bg-slate-900/[0.07] rounded-full overflow-hidden">
+                  <div className="h-2 w-full bg-[#E2EFF6] rounded-full overflow-hidden">
                     <div
                       style={{ width: `${pct}%` }}
                       className={`h-full rounded-full ${barColors[i % barColors.length]}`}
@@ -1264,8 +1264,8 @@ export function DashboardView({
         {/* Top Locations */}
         <section className="xl:col-span-3 glass-surface rounded-[20px] p-5 sm:p-6">
           <div className="flex items-baseline justify-between mb-4">
-            <h2 className="text-base font-semibold text-[#111111]">Top Locations</h2>
-            <span className="text-xs text-[#52525b]">Live fleet</span>
+            <h2 className="text-base font-semibold text-[#12334f]">Top Locations</h2>
+            <span className="text-xs text-[#436a89]">Live fleet</span>
           </div>
           <div className="space-y-2.5">
             {metrics.locationCounts.map((loc) => {
@@ -1277,16 +1277,16 @@ export function DashboardView({
                   onClick={() => onNavigate('live', { liveLocation: loc.location })}
                   className="w-full flex items-center gap-2.5 text-xs group hover:bg-white/60 py-1 px-1.5 -mx-1.5 rounded transition-colors"
                 >
-                  <span className="w-24 shrink-0 text-left font-medium text-zinc-700 group-hover:text-[#2d5c86] truncate">
+                  <span className="w-24 shrink-0 text-left font-medium text-[#12334f] group-hover:text-[#2c6f9e] truncate">
                     {loc.location}
                   </span>
-                  <div className="flex-1 h-2 bg-slate-900/[0.07] rounded-full overflow-hidden">
+                  <div className="flex-1 h-2 bg-[#E2EFF6] rounded-full overflow-hidden">
                     <div
                       style={{ width: `${widthPct}%` }}
-                      className="h-full bg-[#2d5c86] rounded-full"
+                      className="h-full bg-gradient-to-r from-[#4893C6] to-[#8DBEDC] rounded-full"
                     />
                   </div>
-                  <span className="w-10 text-right tabular-nums font-semibold text-[#111111] shrink-0">
+                  <span className="w-10 text-right tabular-nums font-semibold text-[#12334f] shrink-0">
                     {loc.count.toLocaleString()}
                   </span>
                 </button>

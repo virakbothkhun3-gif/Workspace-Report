@@ -244,17 +244,23 @@ export function Sidebar({
     const isCollapsedDesktop = collapsed && !isMobile;
 
     return (
-      <div className="flex h-full flex-col shell-navy-mesh backdrop-blur-2xl text-white select-none">
+      <div
+        className={`flex h-full flex-col text-[#12334f] select-none overflow-hidden ${
+          isMobile
+            ? 'bg-gradient-to-b from-[#f0f7fb]/95 to-[#d7e9f4]/95 backdrop-blur-3xl shadow-[8px_0_32px_rgba(34,84,122,0.16)]'
+            : 'glass-dark-shell rounded-[22px]'
+        }`}
+      >
         {/* Brand header */}
         <div
-          className={`flex items-center h-14 px-3.5 bg-white/[0.03] ${
+          className={`flex items-center h-14 px-3.5 border-b border-[#4893C6]/15 ${
             isCollapsedDesktop ? 'justify-center' : 'justify-between'
           }`}
         >
           {!isCollapsedDesktop && (
             <div className="flex items-center gap-2.5 min-w-0">
               {logoFailed ? (
-                <div className="h-8 w-8 rounded-lg bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
+                <div className="h-8 w-8 rounded-lg bg-[#4893C6] text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0 shadow-sm">
                   OW
                 </div>
               ) : (
@@ -263,10 +269,10 @@ export function Sidebar({
                   alt="Operation Workspace logo"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoFailed(true)}
-                  className="h-8 w-8 rounded-lg object-cover shrink-0 bg-[#0b0d10]"
+                  className="h-8 w-8 rounded-lg object-cover shrink-0 bg-[#12334f] shadow-sm"
                 />
               )}
-              <span className="text-sm font-semibold text-white tracking-[-0.02em] whitespace-nowrap">
+              <span className="text-sm font-semibold text-[#12334f] tracking-[-0.02em] whitespace-nowrap">
                 Operation Workspace
               </span>
             </div>
@@ -274,7 +280,7 @@ export function Sidebar({
 
           {isCollapsedDesktop &&
             (logoFailed ? (
-              <div className="h-8 w-8 rounded-lg bg-white text-[#111111] flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
+              <div className="h-8 w-8 rounded-lg bg-[#4893C6] text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0 shadow-sm">
                 OW
               </div>
             ) : (
@@ -283,7 +289,7 @@ export function Sidebar({
                 alt="Operation Workspace logo"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoFailed(true)}
-                className="h-8 w-8 rounded-lg object-cover shrink-0 bg-[#0b0d10]"
+                className="h-8 w-8 rounded-lg object-cover shrink-0 bg-[#12334f] shadow-sm"
               />
             ))}
 
@@ -291,7 +297,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors"
+              className="p-1.5 rounded-xl text-[#436a89] hover:text-[#12334f] hover:bg-white/60 transition-colors"
               aria-label="Close navigation menu"
             >
               <X className="h-4 w-4" />
@@ -300,7 +306,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className={`p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors ${
+              className={`p-1.5 rounded-xl text-[#436a89] hover:text-[#12334f] hover:bg-white/60 transition-colors ${
                 collapsed ? 'hidden' : ''
               }`}
               aria-label="Collapse sidebar"
@@ -328,15 +334,15 @@ export function Sidebar({
                         ? `${item.label} — ${item.count.toLocaleString()} ${item.notificationLabel || 'HOLD'}`
                         : `${item.label} (${item.sheetHint})`
                     }
-                    className={`relative w-full flex items-center justify-center px-2 py-2.5 rounded-full text-sm font-medium transition-all ${
+                    className={`relative w-full flex items-center justify-center px-2 py-2.5 rounded-xl text-sm font-medium transition-all ${
                       isActive
-                        ? 'bg-white/95 text-[#10243a] shadow-[0_6px_18px_rgba(0,0,0,0.22)]'
-                        : 'text-white/85 hover:bg-white/15 hover:text-white'
+                        ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-[0_8px_20px_rgba(72,147,198,0.34),inset_0_1px_0_rgba(255,255,255,0.35)]'
+                        : 'text-[#315978] hover:bg-white/65 hover:text-[#12334f]'
                     }`}
                   >
                     <Icon
                       className={`h-4 w-4 shrink-0 ${
-                        isActive ? 'text-[#10243a]' : 'text-white/75'
+                        isActive ? 'text-white' : 'text-[#4893C6]'
                       }`}
                     />
                     {item.isNotification && item.count !== undefined && (
@@ -364,7 +370,7 @@ export function Sidebar({
                 return (
                   <div
                     key={group.id}
-                    className="rounded-2xl bg-white/[0.08] backdrop-blur-md overflow-hidden"
+                    className="rounded-2xl bg-white/40 backdrop-blur-md overflow-hidden"
                   >
                     <button
                       type="button"
@@ -372,12 +378,12 @@ export function Sidebar({
                       aria-expanded={isOpen}
                       className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors whitespace-nowrap ${
                         hasActiveChild || isOpen
-                          ? 'text-white'
-                          : 'text-white/75 hover:text-white'
-                      } hover:bg-white/10`}
+                          ? 'text-[#12334f]'
+                          : 'text-[#3a6180] hover:text-[#12334f]'
+                      } hover:bg-white/45`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
-                        <GroupIcon className="h-4 w-4 shrink-0 text-white/80" />
+                        <GroupIcon className="h-4 w-4 shrink-0 text-[#4893C6]" />
                         <span className="text-xs font-semibold uppercase tracking-[0.06em] whitespace-nowrap">
                           {group.label}
                         </span>
@@ -385,12 +391,12 @@ export function Sidebar({
                       <span className="flex items-center gap-1.5 shrink-0">
                         {!isOpen && hasActiveChild && (
                           <span
-                            className="h-1.5 w-1.5 rounded-full bg-white"
+                            className="h-1.5 w-1.5 rounded-full bg-[#4893C6]"
                             aria-hidden="true"
                           />
                         )}
                         <ChevronDown
-                          className={`h-4 w-4 text-white/70 transition-transform duration-200 ${
+                          className={`h-4 w-4 text-[#436a89] transition-transform duration-200 ${
                             isOpen ? 'rotate-180' : ''
                           }`}
                         />
@@ -415,16 +421,16 @@ export function Sidebar({
                                   onSelectSection(item.id);
                                   if (isMobile) onCloseMobile();
                                 }}
-                                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
+                                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition-all whitespace-nowrap ${
                                   isActive
-                                    ? 'bg-white/95 text-[#10243a] shadow-[0_6px_18px_rgba(0,0,0,0.2)]'
-                                    : 'text-white/85 hover:bg-white/15 hover:text-white'
+                                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-[0_8px_20px_rgba(72,147,198,0.34),inset_0_1px_0_rgba(255,255,255,0.35)]'
+                                    : 'text-[#214765] hover:bg-white/65 hover:text-[#12334f]'
                                 }`}
                               >
                                 <span className="flex items-center gap-2.5 min-w-0">
                                   <Icon
                                     className={`h-4 w-4 shrink-0 ${
-                                      isActive ? 'text-[#10243a]' : 'text-white/70'
+                                      isActive ? 'text-white' : 'text-[#4893C6]'
                                     }`}
                                   />
                                   <span className="whitespace-nowrap">{item.label}</span>
@@ -435,8 +441,8 @@ export function Sidebar({
                                       title={`${item.count.toLocaleString()} ${item.notificationLabel || 'HOLD'}`}
                                       className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums text-white ${
                                         item.notificationTone === 'red'
-                                          ? 'bg-red-500 shadow-[0_2px_8px_rgba(239,68,68,0.45)]'
-                                          : 'bg-amber-500 shadow-[0_2px_8px_rgba(245,158,11,0.45)]'
+                                          ? 'bg-red-500 shadow-[0_2px_8px_rgba(239,68,68,0.4)]'
+                                          : 'bg-amber-500 shadow-[0_2px_8px_rgba(245,158,11,0.4)]'
                                       }`}
                                     >
                                       {item.count.toLocaleString()}
@@ -444,7 +450,7 @@ export function Sidebar({
                                   ) : (
                                     <span
                                       className={`text-xs tabular-nums font-medium ${
-                                        isActive ? 'text-[#2d5c86]' : 'text-white/65'
+                                        isActive ? 'text-white/90' : 'text-[#4a7394]'
                                       }`}
                                     >
                                       {item.count.toLocaleString()}
@@ -465,12 +471,12 @@ export function Sidebar({
 
         {/* Expand button when collapsed on desktop */}
         {isCollapsedDesktop && (
-          <div className="p-3 bg-white/[0.02] flex flex-col items-center gap-2">
+          <div className="p-3 border-t border-[#4893C6]/15 flex flex-col items-center gap-2">
             <button
               type="button"
               onClick={onSignOut}
-              className="p-2 rounded-full text-white/75 hover:text-white hover:bg-white/15 transition-colors"
-              aria-label={`Sign out (@${currentUser.username})`}
+              className="p-2 rounded-xl text-[#315978] hover:text-[#12334f] hover:bg-white/65 transition-colors"
+              aria-label={`Sign out (${currentUser.name})`}
               title={`Sign out (${currentUser.name})`}
             >
               <LogOut className="h-4 w-4" />
@@ -478,7 +484,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="p-2 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors"
+              className="p-2 rounded-xl text-[#315978] hover:text-[#12334f] hover:bg-white/65 transition-colors"
               aria-label="Expand sidebar"
               title="Expand sidebar"
             >
@@ -488,18 +494,18 @@ export function Sidebar({
         )}
 
         {!isCollapsedDesktop && (
-          <div className="bg-white/[0.03]">
+          <div className="border-t border-[#4893C6]/15 bg-white/35">
             <div className="px-3.5 py-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-8 w-8 rounded-full bg-white/15 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[#4893C6] to-[#2c6f9e] text-white text-xs font-semibold flex items-center justify-center shrink-0 shadow-sm">
                   {initials}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-white truncate">
+                  <div className="text-xs font-semibold text-[#12334f] truncate">
                     {currentUser.name}
                   </div>
-                  <div className="text-[11px] text-white/70 truncate">
-                    @{currentUser.username} · {currentUser.role}
+                  <div className="text-[11px] text-[#436a89] truncate">
+                    {currentUser.role}
                   </div>
                 </div>
               </div>
@@ -508,14 +514,10 @@ export function Sidebar({
                 onClick={onSignOut}
                 title="Sign Out"
                 aria-label="Sign Out"
-                className="p-2 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors shrink-0"
+                className="p-2 rounded-xl text-[#315978] hover:text-red-600 hover:bg-white/65 transition-colors shrink-0"
               >
                 <LogOut className="h-4 w-4" />
               </button>
-            </div>
-            <div className="px-4 py-2.5 bg-white/[0.02] text-xs text-white/75 flex items-center justify-between">
-              <span>POS Operations</span>
-              <span className="bronze-gradient-text font-bold tracking-tight">Ops</span>
             </div>
           </div>
         )}
@@ -525,13 +527,13 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop collapsible sidebar */}
+      {/* Desktop floating glass collapsible sidebar */}
       <aside
-        className={`hidden lg:block shrink-0 transition-[width] duration-200 ease-out bg-[#030812] ${
-          collapsed ? 'w-[68px]' : 'w-[252px]'
+        className={`relative z-10 hidden lg:block shrink-0 transition-[width] duration-200 ease-out ${
+          collapsed ? 'w-[80px]' : 'w-[264px]'
         }`}
       >
-        <div className="sticky top-0 h-screen">{renderContent(false)}</div>
+        <div className="sticky top-0 h-screen p-3 pr-0">{renderContent(false)}</div>
       </aside>
 
       {/* Mobile / tablet slide-over drawer */}
