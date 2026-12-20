@@ -234,6 +234,7 @@ export function MonthlyInstallerView({
   const [yearFilter, setYearFilter] = useState('');
   const [monthFilter, setMonthFilter] = useState('');
   const [merchantStatusFilter, setMerchantStatusFilter] = useState('');
+  const [installTypeFilter, setInstallTypeFilter] = useState('');
   const [hardwareFilter, setHardwareFilter] = useState<
     '' | 'stand_yes' | 'stand_no' | 'dock_yes' | 'sim_yes'
   >('');
@@ -353,6 +354,19 @@ export function MonthlyInstallerView({
     return { newCount, replaceCount, holdCount };
   }, [records]);
 
+  const installTypeCounts = useMemo(() => {
+    let newInstallCount = 0;
+    let replaceCount = 0;
+    let noneCount = 0;
+    for (const r of records) {
+      const normalized = normalizeInstallType(r.installType);
+      if (normalized === 'New Install') newInstallCount += 1;
+      else if (normalized === 'Replace') replaceCount += 1;
+      else noneCount += 1;
+    }
+    return { newInstallCount, replaceCount, noneCount };
+  }, [records]);
+
   const availableYears = useMemo(
     () => extractAvailableYears(records.map((r) => r.installDate)),
     [records]
@@ -427,6 +441,7 @@ export function MonthlyInstallerView({
   const clearTableFilters = () => {
     setColumnFilters(EMPTY_COLUMN_FILTERS);
     setMerchantStatusFilter('');
+    setInstallTypeFilter('');
     setInstallerFilter('');
     setZoneLeadFilter('');
     setPage(1);
@@ -446,10 +461,11 @@ export function MonthlyInstallerView({
     return (
       colCount +
       (merchantStatusFilter ? 1 : 0) +
+      (installTypeFilter ? 1 : 0) +
       (installerFilter ? 1 : 0) +
       (zoneLeadFilter ? 1 : 0)
     );
-  }, [columnFilters, merchantStatusFilter, installerFilter, zoneLeadFilter]);
+  }, [columnFilters, merchantStatusFilter, installTypeFilter, installerFilter, zoneLeadFilter]);
 
   const filteredRecords = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -493,6 +509,14 @@ export function MonthlyInstallerView({
       ) {
         return false;
       }
+      if (installTypeFilter) {
+        const normalizedType = normalizeInstallType(r.installType);
+        if (installTypeFilter === '__none__') {
+          if (normalizedType !== '') return false;
+        } else if (normalizedType !== installTypeFilter) {
+          return false;
+        }
+      }
       if (hardwareFilter === 'stand_yes' && !isAffirmative(r.posStand)) return false;
       if (hardwareFilter === 'stand_no' && isAffirmative(r.posStand)) return false;
       if (hardwareFilter === 'dock_yes' && !isAffirmative(r.chargingDock)) return false;
@@ -523,6 +547,7 @@ export function MonthlyInstallerView({
         r.tid.toLowerCase().includes(q) ||
         r.mid.toLowerCase().includes(q) ||
         r.merchantName.toLowerCase().includes(q) ||
+        normalizeInstallType(r.installType).toLowerCase().includes(q) ||
         r.location.toLowerCase().includes(q) ||
         r.address.toLowerCase().includes(q) ||
         r.simCard.toLowerCase().includes(q) ||
@@ -542,8 +567,14 @@ export function MonthlyInstallerView({
       if (key === 'no') {
         return ((a.no || 0) - (b.no || 0)) * dir;
       }
-      const va = String(a[key] ?? '').trim();
-      const vb = String(b[key] ?? '').trim();
+      const va =
+        key === 'installType'
+          ? normalizeInstallType(a.installType)
+          : String(a[key] ?? '').trim();
+      const vb =
+        key === 'installType'
+          ? normalizeInstallType(b.installType)
+          : String(b[key] ?? '').trim();
       if (!va && !vb) return 0;
       if (!va) return 1;
       if (!vb) return -1;
@@ -559,6 +590,7 @@ export function MonthlyInstallerView({
     yearFilter,
     activeMonthFilter,
     merchantStatusFilter,
+    installTypeFilter,
     hardwareFilter,
     columnFilters,
     sortConfig,
@@ -627,7 +659,7 @@ export function MonthlyInstallerView({
       tid: '',
       mid: '',
       merchantName: '',
-      installType: 'New Install',
+      installType: installTypeFilter === 'Replace' ? 'Replace' : 'New Install',
       location: 'Phnom Penh',
       status: 'LIVE',
       address: '',
@@ -778,6 +810,7 @@ export function MonthlyInstallerView({
       yearFilter ||
       activeMonthFilter ||
       merchantStatusFilter ||
+      installTypeFilter ||
       hardwareFilter ||
       duplicatesOnly ||
       hasColumnFilters
@@ -967,6 +1000,31 @@ export function MonthlyInstallerView({
           </div>
 
           <select
+            value={installTypeFilter}
+            onChange={(e) => {
+              setInstallTypeFilter(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by Install Type"
+            className={`rounded-full px-3 py-1.5 text-xs font-medium backdrop-blur-sm shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/40 transition-colors ${
+              installTypeFilter === 'New Install'
+                ? 'bg-emerald-50 text-emerald-800'
+                : installTypeFilter === 'Replace'
+                  ? 'bg-blue-50 text-blue-800'
+                  : installTypeFilter === '__none__'
+                    ? 'bg-sky-100/90 text-[#12334f]'
+                    : 'bg-white/85 text-[#12334f] hover:bg-white'
+            }`}
+          >
+            <option value="">All Install Types</option>
+            <option value="New Install">New Install ({installTypeCounts.newInstallCount})</option>
+            <option value="Replace">Replace ({installTypeCounts.replaceCount})</option>
+            {installTypeCounts.noneCount > 0 && (
+              <option value="__none__">Unset ({installTypeCounts.noneCount})</option>
+            )}
+          </select>
+
+          <select
             value={installerFilter}
             onChange={(e) => {
               setInstallerFilter(e.target.value);
@@ -1061,6 +1119,7 @@ export function MonthlyInstallerView({
                 setYearFilter('');
                 setMonthFilter('');
                 setMerchantStatusFilter('');
+                setInstallTypeFilter('');
                 setHardwareFilter('');
                 setDuplicatesOnly(false);
                 setColumnFilters(EMPTY_COLUMN_FILTERS);
@@ -1385,6 +1444,7 @@ export function MonthlyInstallerView({
                       <h3 className="text-sm font-semibold text-[#111111] mt-0.5 leading-snug">
                         {row.merchantName}
                       </h3>
+                      <MerchantIdentityTag installType={row.installType} />
                     </div>
                     <StatusPill value={row.merchantStatus} />
                   </div>
@@ -1493,7 +1553,7 @@ export function MonthlyInstallerView({
               {/* Tier 1: Easy-to-understand Column Group Bar */}
               <tr className="border-b border-slate-900/[0.06] text-[10px] font-semibold tracking-wide uppercase">
                 <th
-                  colSpan={8}
+                  colSpan={9}
                   className="py-1.5 px-2.5 bg-zinc-100/80 text-zinc-700"
                 >
                   1. Terminal &amp; Merchant
@@ -1551,6 +1611,7 @@ export function MonthlyInstallerView({
                     { key: 'tid', label: 'TID', group: 1, extraClass: 'w-[78px] max-w-[82px]' },
                     { key: 'mid', label: 'MID', group: 1 },
                     { key: 'merchantName', label: 'Merchant Outlet', group: 1 },
+                    { key: 'installType', label: 'Install Type', group: 1, extraClass: 'w-[86px] max-w-[92px] text-center' },
                     { key: 'location', label: 'Location', group: 1 },
                     { key: 'address', label: 'Address', group: 1, extraClass: 'min-w-[260px]' },
                     { key: 'posStand', label: 'POS Stand', group: 2 },
@@ -1570,7 +1631,8 @@ export function MonthlyInstallerView({
                   const isSorted = sortConfig.key === col.key;
                   const isCompactCode = col.key === 'branchCode';
                   const isCompactStatus = col.key === 'merchantStatus';
-                  const isCompactWrap = isCompactCode || isCompactStatus;
+                  const isCompactInstallType = col.key === 'installType';
+                  const isCompactWrap = isCompactCode || isCompactStatus || isCompactInstallType;
                   const isCompactTid = col.key === 'tid';
                   return (
                     <th
@@ -1597,7 +1659,9 @@ export function MonthlyInstallerView({
                               ? 'max-w-[46px] inline-block'
                               : isCompactStatus
                                 ? 'max-w-[58px] inline-block'
-                                : ''
+                                : isCompactInstallType
+                                  ? 'max-w-[50px] inline-block'
+                                  : ''
                           }
                         >
                           {col.label}
@@ -1612,6 +1676,13 @@ export function MonthlyInstallerView({
                           <ArrowUpDown className="h-3 w-3 text-zinc-300 group-hover:text-zinc-500 shrink-0" />
                         )}
                       </button>
+                      {col.key === 'installType' && installTypeFilter && (
+                        <div className="mt-0.5 flex justify-center">
+                          <span className="px-1 py-0.5 rounded bg-[#4893C6] text-white text-[9px] leading-none font-semibold whitespace-nowrap">
+                            {installTypeFilter === '__none__' ? 'Unset' : installTypeFilter}
+                          </span>
+                        </div>
+                      )}
                       {col.key === 'merchantStatus' && merchantStatusFilter && (
                         <div className="mt-0.5 flex justify-center">
                           <span className="px-1 py-0.5 rounded bg-[#2d5c86] text-white text-[9px] leading-none font-semibold">
@@ -1718,6 +1789,26 @@ export function MonthlyInstallerView({
                           : 'bg-slate-900/[0.05] text-zinc-700'
                       }`}
                     />
+                  </th>
+                  <th className="py-1 px-1 font-normal w-[86px] max-w-[92px] text-center">
+                    <select
+                      value={installTypeFilter}
+                      onChange={(e) => {
+                        setInstallTypeFilter(e.target.value);
+                        setPage(1);
+                      }}
+                      aria-label="Filter Install Type column"
+                      className={`w-full max-w-[80px] min-w-0 h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#4893C6]/45 ${
+                        installTypeFilter
+                          ? 'bg-sky-100/90 text-[#12334f] font-medium'
+                          : 'bg-slate-900/[0.05] text-zinc-700'
+                      }`}
+                    >
+                      <option value="">All</option>
+                      <option value="New Install">New Install</option>
+                      <option value="Replace">Replace</option>
+                      <option value="__none__">Unset</option>
+                    </select>
                   </th>
                   <th className="py-1 px-1.5 font-normal">
                     <select
@@ -2001,9 +2092,26 @@ export function MonthlyInstallerView({
                       title={row.merchantName}
                     >
                       <div className="truncate">{row.merchantName || '—'}</div>
-                      {row.merchantName && (
-                        <MerchantIdentityTag installType={row.installType} />
-                      )}
+                    </td>
+                    <td className="py-2 px-1.5 whitespace-nowrap text-center w-[86px] max-w-[92px]">
+                      {(() => {
+                        const normalizedType = normalizeInstallType(row.installType);
+                        if (!normalizedType) {
+                          return <span className="text-zinc-400">—</span>;
+                        }
+                        const isReplace = normalizedType === 'Replace';
+                        return (
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium whitespace-nowrap ${
+                              isReplace
+                                ? 'bg-blue-50/95 text-blue-700'
+                                : 'bg-emerald-50/95 text-emerald-700'
+                            }`}
+                          >
+                            {normalizedType}
+                          </span>
+                        );
+                      })()}
                     </td>
                     <td className="py-2 px-2.5 text-zinc-700 whitespace-nowrap">
                       {row.location || '—'}
@@ -2131,7 +2239,7 @@ export function MonthlyInstallerView({
 
               {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={hideGroup2 ? 15 : 19} className="py-12 text-center text-sm text-[#52525b]">
+                  <td colSpan={hideGroup2 ? 16 : 20} className="py-12 text-center text-sm text-[#52525b]">
                     No Installation Log records match your current filters.
                   </td>
                 </tr>
