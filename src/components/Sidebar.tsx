@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  FileBarChart2,
   History,
   KeyRound,
   LayoutDashboard,
@@ -22,7 +23,7 @@ import { NavSection } from '../types/pos';
 
 const WEBAPP_LOGO_URL = '/assets/aistudio/Logo_eb34ec6f.jpg';
 
-type AccordionGroupId = 'operations' | 'monthlyReport' | 'fleetSetup';
+type AccordionGroupId = 'operations' | 'monthlyReport' | 'report' | 'fleetSetup';
 
 interface NavSubItem {
   id: NavSection;
@@ -62,11 +63,10 @@ interface SidebarProps {
 }
 
 function getGroupForSection(section: NavSection): AccordionGroupId {
-  if (
-    section === 'monthlyInstaller' ||
-    section === 'monthlyPin' ||
-    section === 'duplicateAlerts'
-  ) {
+  if (section === 'monthlyPin') {
+    return 'report';
+  }
+  if (section === 'monthlyInstaller' || section === 'duplicateAlerts') {
     return 'monthlyReport';
   }
   if (
@@ -103,6 +103,7 @@ export function Sidebar({
   const [openGroups, setOpenGroups] = useState<Record<AccordionGroupId, boolean>>({
     operations: true,
     monthlyReport: true,
+    report: true,
     fleetSetup: false,
   });
 
@@ -163,16 +164,6 @@ export function Sidebar({
               : undefined,
           isNotification: true,
         },
-        {
-          id: 'monthlyPin',
-          label: 'Merchant change PIN',
-          sheetHint: 'Monthly PIN Requests',
-          icon: KeyRound,
-          count:
-            counts.pinLogsTotal && counts.pinLogsTotal > 0
-              ? counts.pinLogsTotal
-              : undefined,
-        },
         ...(currentUser.role === 'admin'
           ? [
               {
@@ -193,8 +184,25 @@ export function Sidebar({
       ],
     },
     {
+      id: 'report',
+      label: 'Report',
+      icon: FileBarChart2,
+      items: [
+        {
+          id: 'monthlyPin',
+          label: 'Merchant change PIN',
+          sheetHint: 'Monthly PIN Requests',
+          icon: KeyRound,
+          count:
+            counts.pinLogsTotal && counts.pinLogsTotal > 0
+              ? counts.pinLogsTotal
+              : undefined,
+        },
+      ],
+    },
+    {
       id: 'fleetSetup',
-      label: 'In-Store',
+      label: 'Administration',
       icon: Building2,
       items: [
         {
