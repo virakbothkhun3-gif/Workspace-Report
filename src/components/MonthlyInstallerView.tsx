@@ -1496,7 +1496,7 @@ export function MonthlyInstallerView({
                   colSpan={8}
                   className="py-1.5 px-2.5 bg-zinc-100/80 text-zinc-700"
                 >
-                  1. Terminal &amp; Merchant Identity
+                  1. Terminal &amp; Merchant
                 </th>
                 {!hideGroup2 && (
                   <th
@@ -1522,7 +1522,7 @@ export function MonthlyInstallerView({
                   className="py-1.5 px-2.5 bg-emerald-50/70 text-emerald-800"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span>3. Install, Branch &amp; Merchant Status</span>
+                    <span>3. Status, Install &amp; Branch</span>
                     {hideGroup2 && (
                       <button
                         type="button"
@@ -1546,7 +1546,7 @@ export function MonthlyInstallerView({
                 {(
                   [
                     { key: 'no', label: 'No.', group: 1 },
-                    { key: 'types', label: 'TYPES', group: 1 },
+                    { key: 'types', label: 'Types', group: 1 },
                     { key: 'serialNumber', label: 'Serial Number', group: 1 },
                     { key: 'tid', label: 'TID', group: 1 },
                     { key: 'mid', label: 'MID', group: 1 },
@@ -1556,10 +1556,10 @@ export function MonthlyInstallerView({
                     { key: 'posStand', label: 'POS Stand', group: 2 },
                     { key: 'posStandInstallDate', label: 'Install Date-PS', group: 2 },
                     { key: 'chargingDock', label: 'Charging Dock', group: 2 },
-                    { key: 'simCard', label: 'Sim CARD', group: 2 },
+                    { key: 'simCard', label: 'SIM Card', group: 2 },
                     { key: 'merchantStatus', label: 'Merchant Status', group: 3 },
-                    { key: 'installDate', label: 'Install date', group: 3 },
-                    { key: 'installBy', label: 'Install by', group: 3 },
+                    { key: 'installDate', label: 'Install Date', group: 3 },
+                    { key: 'installBy', label: 'Install By', group: 3 },
                     { key: 'zoneLead', label: 'Zone Lead', group: 3 },
                     { key: 'branchCode', label: 'Branch Code', group: 3 },
                     { key: 'branchName', label: 'Branch Name', group: 3 },
@@ -1624,7 +1624,7 @@ export function MonthlyInstallerView({
                     <select
                       value={columnFilters.types}
                       onChange={(e) => updateColumnFilter('types', e.target.value)}
-                      aria-label="Filter TYPES column"
+                      aria-label="Filter Types column"
                       className={`w-full min-w-[95px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
                         columnFilters.types
                           ? 'bg-sky-100/90 text-[#10243a] font-medium'
@@ -1687,7 +1687,7 @@ export function MonthlyInstallerView({
                       value={columnFilters.merchantName}
                       onChange={(e) => updateColumnFilter('merchantName', e.target.value)}
                       placeholder="Merchant..."
-                      aria-label="Filter Merchant Name column"
+                      aria-label="Filter Merchant Outlet column"
                       className={`w-full min-w-[105px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
                         columnFilters.merchantName
                           ? 'bg-sky-100/90 text-[#10243a] font-medium'
@@ -1734,7 +1734,7 @@ export function MonthlyInstallerView({
                         <select
                           value={columnFilters.posStand}
                           onChange={(e) => updateColumnFilter('posStand', e.target.value)}
-                          aria-label="Filter POS STAND column"
+                          aria-label="Filter POS Stand column"
                           className={`w-full min-w-[66px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
                             columnFilters.posStand
                               ? 'bg-sky-100/90 text-[#10243a] font-medium'
@@ -1755,7 +1755,7 @@ export function MonthlyInstallerView({
                           value={columnFilters.posStandInstallDate}
                           onChange={(e) => updateColumnFilter('posStandInstallDate', e.target.value)}
                           placeholder="YYYY-MM"
-                          aria-label="Filter INSTALL DATE (POS STAND) column"
+                          aria-label="Filter Install Date-PS column"
                           className={`w-full min-w-[82px] h-6.5 px-1.5 rounded-md text-[11px] tabular-nums focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
                             columnFilters.posStandInstallDate
                               ? 'bg-sky-100/90 text-[#10243a] font-medium'
