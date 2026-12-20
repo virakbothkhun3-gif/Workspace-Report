@@ -1306,14 +1306,14 @@ export function DashboardView({
             </p>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-900/[0.06] backdrop-blur-sm rounded-full max-w-full overflow-x-auto cards-scroller flex-nowrap">
+          <div className="flex items-center gap-1 p-1 bg-[#B7D7EA]/45 backdrop-blur-sm rounded-full max-w-full overflow-x-auto cards-scroller flex-nowrap">
             <button
               type="button"
               onClick={() => setActionTab('gt1y')}
               className={`min-h-[34px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                 actionTab === 'gt1y'
-                  ? 'bg-[#111111] text-white shadow-sm'
-                  : 'text-zinc-600 hover:text-[#111111]'
+                  ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-[0_4px_12px_rgba(72,147,198,0.28)]'
+                  : 'text-[#436a89] hover:text-[#12334f]'
               }`}
             >
               UAT &gt; 1 Year ({metrics.pendingGt1Y.length})
@@ -1323,8 +1323,8 @@ export function DashboardView({
               onClick={() => setActionTab('missingDate')}
               className={`min-h-[34px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                 actionTab === 'missingDate'
-                  ? 'bg-[#111111] text-white shadow-sm'
-                  : 'text-zinc-600 hover:text-[#111111]'
+                  ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-[0_4px_12px_rgba(72,147,198,0.28)]'
+                  : 'text-[#436a89] hover:text-[#12334f]'
               }`}
             >
               Missing Install Date ({metrics.missingInstallDate.length})
@@ -1334,8 +1334,8 @@ export function DashboardView({
               onClick={() => setActionTab('missingCompany')}
               className={`min-h-[34px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                 actionTab === 'missingCompany'
-                  ? 'bg-[#111111] text-white shadow-sm'
-                  : 'text-zinc-600 hover:text-[#111111]'
+                  ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-[0_4px_12px_rgba(72,147,198,0.28)]'
+                  : 'text-[#436a89] hover:text-[#12334f]'
               }`}
             >
               Missing System Co. ({metrics.missingSystemCompany.length.toLocaleString()})

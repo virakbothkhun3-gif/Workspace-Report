@@ -300,7 +300,7 @@ export function MasterListsView({
                 }}
                 className={`shrink-0 lg:w-full flex items-center justify-between gap-2 px-3.5 lg:px-4 py-2 lg:py-2.5 min-h-[38px] rounded-full text-xs lg:text-sm font-medium transition-colors text-left whitespace-nowrap ${
                   active
-                    ? 'bg-[#10243a] text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
                     : 'bg-white/70 lg:bg-transparent text-zinc-700 hover:bg-white/80'
                 }`}
               >
@@ -447,7 +447,7 @@ export function MasterListsView({
                   type="button"
                   disabled={parsedStaffCandidates.length === 0}
                   onClick={() => applyStaffImport('replace')}
-                  className="px-4 py-2 text-xs font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="px-4 py-2 text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   Sync Exact List ({parsedStaffCandidates.length})
                 </button>
@@ -553,7 +553,7 @@ export function MasterListsView({
                 ? `Add ${isInstallByTab ? 'Entry' : isZoneLeadTab ? 'Name' : 'Item'}`
                 : 'View-only account — cannot edit records'
             }
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#10243a] whitespace-nowrap transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 whitespace-nowrap transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             Add {isInstallByTab ? 'Entry' : isZoneLeadTab ? 'Name' : 'Item'}

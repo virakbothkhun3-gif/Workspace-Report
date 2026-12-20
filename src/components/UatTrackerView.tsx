@@ -567,7 +567,7 @@ export function UatTrackerView({
                   ? 'Issue new UAT terminal'
                   : 'View-only account — cannot edit records'
               }
-              className="min-h-[38px] ml-auto sm:ml-0 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#10243a] whitespace-nowrap transition-colors"
+              className="min-h-[38px] ml-auto sm:ml-0 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 whitespace-nowrap transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
               UAT Terminal
@@ -587,7 +587,7 @@ export function UatTrackerView({
                     onClick={() => onQuickFilterChange(tab.id)}
                     className={`min-h-[34px] px-3 sm:px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-[#111111] text-white shadow-sm'
+                        ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
                         : 'text-zinc-600 hover:text-[#111111]'
                     }`}
                   >
@@ -674,7 +674,7 @@ export function UatTrackerView({
                 onClick={() => setMobileView('cards')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   mobileView === 'cards'
-                    ? 'bg-[#111111] text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
                     : 'text-zinc-600'
                 }`}
               >
@@ -686,7 +686,7 @@ export function UatTrackerView({
                 onClick={() => setMobileView('table')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   mobileView === 'table'
-                    ? 'bg-[#111111] text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
                     : 'text-zinc-600'
                 }`}
               >
@@ -709,7 +709,7 @@ export function UatTrackerView({
               onClick={() => setShowTableFilters((prev) => !prev)}
               className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                 showTableFilters
-                  ? 'bg-[#10243a] text-white shadow-xs'
+                  ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-xs'
                   : 'bg-white/85 text-zinc-700 shadow-xs hover:bg-white'
               }`}
             >
@@ -865,7 +865,7 @@ export function UatTrackerView({
                   [
                     { key: 'no', label: 'No.', extraClass: '' },
                     { key: 'serialNumber', label: 'Serial Number', extraClass: '' },
-                    { key: 'mid', label: 'MID', extraClass: 'w-[96px] max-w-[104px]' },
+                    { key: 'mid', label: 'MID', extraClass: '' },
                     { key: 'terminalType', label: 'Terminal Type', extraClass: '' },
                     { key: 'terminalName', label: 'Terminal Name', extraClass: 'min-w-[180px]' },
                     { key: 'systemName', label: 'System Name', extraClass: '' },
@@ -886,16 +886,11 @@ export function UatTrackerView({
                   ] as Array<{ key: SortKey; label: string; extraClass: string }>
                 ).map((col) => {
                   const isCompactCode = col.key === 'branchCode';
-                  const isCompactMid = col.key === 'mid';
                   return (
                     <th
                       key={col.key}
                       className={`py-2.5 ${
-                        isCompactCode
-                          ? 'px-1.5 whitespace-normal leading-tight'
-                          : isCompactMid
-                            ? 'px-1.5 whitespace-nowrap'
-                            : 'px-3 whitespace-nowrap'
+                        isCompactCode ? 'px-1.5 whitespace-normal leading-tight' : 'px-3 whitespace-nowrap'
                       } ${col.extraClass}`}
                     >
                       <button
@@ -952,14 +947,14 @@ export function UatTrackerView({
                       }`}
                     />
                   </th>
-                  <th className="py-1.5 px-1 font-normal w-[96px] max-w-[104px]">
+                  <th className="py-1.5 px-2 font-normal">
                     <input
                       type="text"
                       value={columnFilters.mid}
                       onChange={(e) => updateColumnFilter('mid', e.target.value)}
-                      placeholder="MID"
+                      placeholder="MID..."
                       aria-label="Filter MID column"
-                      className={`w-full max-w-[86px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[85px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
                         columnFilters.mid
                           ? 'bg-sky-100/90 text-[#10243a]'
                           : 'bg-slate-900/[0.05] text-zinc-700'
@@ -1275,10 +1270,7 @@ export function UatTrackerView({
                     <td className="py-2.5 px-3 font-mono tabular-nums text-[#111111] whitespace-nowrap">
                       {row.serialNumber}
                     </td>
-                    <td
-                      className="py-2.5 px-1.5 font-mono tabular-nums text-zinc-600 whitespace-nowrap w-[96px] max-w-[104px] truncate"
-                      title={row.mid || undefined}
-                    >
+                    <td className="py-2.5 px-3 font-mono tabular-nums text-zinc-600 whitespace-nowrap">
                       {row.mid || '—'}
                     </td>
                     <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">

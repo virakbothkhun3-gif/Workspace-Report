@@ -150,7 +150,7 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
       {/* Header */}
       <div className="glass-surface rounded-[18px] p-4 sm:p-5 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
-          <div className="h-10 w-10 rounded-xl bg-[#10243a]/10 text-[#10243a] flex items-center justify-center shrink-0">
+          <div className="h-10 w-10 rounded-xl bg-[#4893C6]/15 text-[#2c6f9e] flex items-center justify-center shrink-0">
             <History className="h-5 w-5" />
           </div>
           <div className="min-w-0">
@@ -260,8 +260,8 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
                 onClick={() => setActionFilter(key)}
                 className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
                   actionFilter === key
-                    ? 'bg-[#10243a] text-white'
-                    : 'text-zinc-700 hover:text-[#111111]'
+                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-[0_4px_12px_rgba(72,147,198,0.28)]'
+                    : 'text-[#436a89] hover:text-[#12334f]'
                 }`}
               >
                 {label}

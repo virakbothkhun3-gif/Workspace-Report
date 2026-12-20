@@ -63,7 +63,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm transition-colors"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105 shadow-sm transition-colors"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reload Workspace

@@ -914,7 +914,7 @@ export function MonthlyInstallerView({
                   ? 'Add Installation record'
                   : 'View-only account — cannot edit records'
               }
-              className="min-h-[38px] ml-auto sm:ml-0 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#10243a] whitespace-nowrap transition-colors"
+              className="min-h-[38px] ml-auto sm:ml-0 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 whitespace-nowrap transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Installation
@@ -933,7 +933,7 @@ export function MonthlyInstallerView({
               }}
               className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 merchantStatusFilter === ''
-                  ? 'bg-[#10243a] text-white'
+                  ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white'
                   : 'text-zinc-700 hover:text-[#111111]'
               }`}
             >
@@ -1186,7 +1186,7 @@ export function MonthlyInstallerView({
                   ? 'Merge and remove duplicate records'
                   : 'View-only account — cannot edit records'
               }
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium bg-[#10243a] text-white hover:bg-[#2d5c86] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#10243a] transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 transition-colors"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Fix All Duplicates
@@ -1292,7 +1292,7 @@ export function MonthlyInstallerView({
             }}
             className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors ${
               installerFilter === ''
-                ? 'bg-[#10243a] text-white'
+                ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white'
                 : 'bg-white/70 text-zinc-700 hover:bg-white'
             }`}
           >
@@ -1344,7 +1344,7 @@ export function MonthlyInstallerView({
                 onClick={() => setMobileView('cards')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   mobileView === 'cards'
-                    ? 'bg-[#111111] text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
                     : 'text-zinc-600'
                 }`}
               >
@@ -1356,7 +1356,7 @@ export function MonthlyInstallerView({
                 onClick={() => setMobileView('table')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   mobileView === 'table'
-                    ? 'bg-[#111111] text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
                     : 'text-zinc-600'
                 }`}
               >
@@ -1398,7 +1398,7 @@ export function MonthlyInstallerView({
               onClick={() => setShowTableFilters((prev) => !prev)}
               className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                 showTableFilters
-                  ? 'bg-[#10243a] text-white shadow-xs'
+                  ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-xs'
                   : 'bg-white/85 text-zinc-700 hover:bg-white shadow-xs'
               }`}
             >
@@ -1609,7 +1609,7 @@ export function MonthlyInstallerView({
                     { key: 'types', label: 'Types', group: 1 },
                     { key: 'serialNumber', label: 'Serial Number', group: 1 },
                     { key: 'tid', label: 'TID', group: 1, extraClass: 'w-[78px] max-w-[82px]' },
-                    { key: 'mid', label: 'MID', group: 1, extraClass: 'w-[96px] max-w-[104px]' },
+                    { key: 'mid', label: 'MID', group: 1 },
                     { key: 'merchantName', label: 'Merchant Outlet', group: 1 },
                     { key: 'installType', label: 'Install Type', group: 1, extraClass: 'w-[86px] max-w-[92px] text-center' },
                     { key: 'location', label: 'Location', group: 1 },
@@ -1633,7 +1633,7 @@ export function MonthlyInstallerView({
                   const isCompactStatus = col.key === 'merchantStatus';
                   const isCompactInstallType = col.key === 'installType';
                   const isCompactWrap = isCompactCode || isCompactStatus || isCompactInstallType;
-                  const isCompactTid = col.key === 'tid' || col.key === 'mid';
+                  const isCompactTid = col.key === 'tid';
                   return (
                     <th
                       key={col.key}
@@ -1762,14 +1762,14 @@ export function MonthlyInstallerView({
                       }`}
                     />
                   </th>
-                  <th className="py-1 px-1 font-normal w-[96px] max-w-[104px]">
+                  <th className="py-1 px-1.5 font-normal">
                     <input
                       type="text"
                       value={columnFilters.mid}
                       onChange={(e) => updateColumnFilter('mid', e.target.value)}
-                      placeholder="MID"
+                      placeholder="MID..."
                       aria-label="Filter MID column"
-                      className={`w-full max-w-[86px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
+                      className={`w-full min-w-[80px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
                         columnFilters.mid
                           ? 'bg-sky-100/90 text-[#10243a] font-medium'
                           : 'bg-slate-900/[0.05] text-zinc-700'
@@ -2084,10 +2084,7 @@ export function MonthlyInstallerView({
                         </span>
                       )}
                     </td>
-                    <td
-                      className="py-2 px-1.5 font-mono text-zinc-600 whitespace-nowrap w-[96px] max-w-[104px] truncate"
-                      title={row.mid || undefined}
-                    >
+                    <td className="py-2 px-2.5 font-mono text-zinc-600 whitespace-nowrap">
                       {row.mid || '—'}
                     </td>
                     <td
@@ -2678,7 +2675,7 @@ export function MonthlyInstallerView({
                     Boolean(modalDuplicateConflicts.tidMatch) ||
                     Boolean(modalDuplicateConflicts.snMatch)
                   }
-                  className="px-5 py-2 rounded-full text-xs font-medium text-white bg-[#10243a] hover:bg-[#2d5c86] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="px-5 py-2 rounded-full text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] hover:brightness-105 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {editingRecord ? 'Save Changes' : 'Add Record'}
                 </button>

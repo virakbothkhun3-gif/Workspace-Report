@@ -183,7 +183,7 @@ export function VendorMatrixView({
                 ? 'Add new POS vendor'
                 : 'View-only account — cannot edit records'
             }
-            className="min-h-[38px] self-end sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#10243a] whitespace-nowrap transition-colors"
+            className="min-h-[38px] self-end sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 whitespace-nowrap transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Vendor
@@ -208,7 +208,7 @@ export function VendorMatrixView({
                   onClick={() => setFilter(tab.id)}
                   className={`min-h-[34px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-[#10243a] text-white shadow-sm'
+                      ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
                       : 'text-zinc-600 hover:text-[#111111]'
                   }`}
                 >
@@ -267,7 +267,7 @@ export function VendorMatrixView({
               <button
                 type="button"
                 onClick={handleCreateVendor}
-                className="px-3.5 py-2 text-xs font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86]"
+                className="px-3.5 py-2 text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105"
               >
                 Save
               </button>

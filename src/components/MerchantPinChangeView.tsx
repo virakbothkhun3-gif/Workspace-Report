@@ -469,7 +469,7 @@ export function MerchantPinChangeView({
                 ? 'Log PIN Change'
                 : 'View-only account — cannot edit records'
             }
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#10243a] whitespace-nowrap transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 whitespace-nowrap transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             Log PIN Change
@@ -539,7 +539,7 @@ export function MerchantPinChangeView({
                 onClick={() => setMobileView('cards')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   mobileView === 'cards'
-                    ? 'bg-[#10243a] text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
                     : 'text-zinc-600'
                 }`}
               >
@@ -551,7 +551,7 @@ export function MerchantPinChangeView({
                 onClick={() => setMobileView('table')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   mobileView === 'table'
-                    ? 'bg-[#10243a] text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
                     : 'text-zinc-600'
                 }`}
               >
@@ -1062,7 +1062,7 @@ export function MerchantPinChangeView({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full text-xs font-medium text-white bg-[#10243a] hover:bg-[#2d5c86] shadow-sm transition-colors"
+                  className="px-5 py-2 rounded-full text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] hover:brightness-105 shadow-sm transition-colors"
                 >
                   {editingRecord ? 'Save Changes' : 'Save PIN Record'}
                 </button>

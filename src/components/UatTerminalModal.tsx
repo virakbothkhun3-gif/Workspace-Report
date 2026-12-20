@@ -468,7 +468,7 @@ export function UatTerminalModal({
             </button>
             <button
               type="submit"
-              className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm transition-colors"
+              className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105 shadow-sm transition-colors"
             >
               {editingTerminal ? 'Save Changes' : 'Issue UAT Terminal'}
             </button>

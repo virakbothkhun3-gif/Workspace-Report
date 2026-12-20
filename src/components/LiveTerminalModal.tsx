@@ -540,7 +540,7 @@ export function LiveTerminalModal({
             <button
               type="submit"
               disabled={Boolean(duplicateConflict)}
-              className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-[#10243a] rounded-full hover:bg-[#2d5c86] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {promoteFromUat
                 ? 'Promote & Mark UAT Returned'

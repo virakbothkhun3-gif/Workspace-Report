@@ -112,7 +112,7 @@ export function DuplicateAlertsView({
         <button
           type="button"
           onClick={onOpenInstallerView}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-[#10243a] text-white hover:bg-[#2d5c86] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white hover:brightness-105 transition-colors whitespace-nowrap shrink-0"
         >
           Open Installation Log
           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -168,7 +168,7 @@ export function DuplicateAlertsView({
             onClick={() => setFilter('all')}
             className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
               filter === 'all'
-                ? 'bg-[#10243a] text-white'
+                ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white'
                 : 'text-zinc-700 hover:text-[#111111]'
             }`}
           >

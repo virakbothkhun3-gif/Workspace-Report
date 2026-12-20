@@ -476,7 +476,7 @@ export function TelegramAlertsModal({
             <button
               type="button"
               onClick={handleSave}
-              className="min-h-[38px] px-5 py-2 rounded-full text-xs font-medium text-white bg-[#10243a] hover:bg-[#2d5c86] shadow-sm"
+              className="min-h-[38px] px-5 py-2 rounded-full text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] hover:brightness-105 shadow-sm"
             >
               Save Settings
             </button>

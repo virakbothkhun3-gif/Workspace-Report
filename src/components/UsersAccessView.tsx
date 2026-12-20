@@ -30,7 +30,7 @@ const ROLE_OPTIONS: Array<{ value: AuthRole; label: string; summary: string }> =
 function RoleBadge({ role }: { role: AuthRole }) {
   const styles =
     role === 'admin'
-      ? 'bg-[#10243a] text-white'
+      ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white'
       : role === 'operator'
         ? 'bg-sky-50 text-[#2d5c86]'
         : 'bg-zinc-100 text-zinc-700';
@@ -154,7 +154,7 @@ export function UsersAccessView({
       <div className="glass-surface rounded-[20px] p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-full bg-[#10243a]/10 text-[#10243a] flex items-center justify-center">
+            <div className="h-9 w-9 rounded-full bg-[#4893C6]/15 text-[#2c6f9e] flex items-center justify-center">
               <Shield className="h-4 w-4" />
             </div>
             <div>
@@ -223,7 +223,7 @@ export function UsersAccessView({
                   onClick={() => setRoleFilter(tab.id)}
                   className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-[#10243a] text-white shadow-sm'
+                      ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
                       : 'text-zinc-600 hover:text-[#111111]'
                   }`}
                 >
