@@ -1561,25 +1561,30 @@ export function MonthlyInstallerView({
                     { key: 'installDate', label: 'Install Date', group: 3 },
                     { key: 'installBy', label: 'Install By', group: 3 },
                     { key: 'zoneLead', label: 'Zone Lead', group: 3 },
-                    { key: 'branchCode', label: 'Branch Code', group: 3 },
+                    { key: 'branchCode', label: 'Branch Code', group: 3, extraClass: 'w-[68px] max-w-[72px] text-center' },
                     { key: 'branchName', label: 'Branch Name', group: 3 },
                   ] as Array<{ key: SortKey; label: string; group: 1 | 2 | 3; extraClass?: string }>
                 )
                   .filter((col) => !(hideGroup2 && col.group === 2))
                   .map((col) => {
                   const isSorted = sortConfig.key === col.key;
+                  const isCompactCode = col.key === 'branchCode';
                   return (
                     <th
                       key={col.key}
-                      className={`py-2 px-2.5 whitespace-nowrap ${col.extraClass ?? ''}`}
+                      className={`py-2 ${
+                        isCompactCode ? 'px-1.5 whitespace-normal leading-tight' : 'px-2.5 whitespace-nowrap'
+                      } ${col.extraClass ?? ''}`}
                     >
                       <button
                         type="button"
                         onClick={() => toggleSort(col.key)}
-                        className="group inline-flex items-center gap-1 hover:text-[#10243a] transition-colors text-left font-semibold"
+                        className={`group inline-flex items-center gap-1 hover:text-[#10243a] transition-colors font-semibold ${
+                          isCompactCode ? 'justify-center text-center' : 'text-left'
+                        }`}
                         title={`Sort by ${col.label}`}
                       >
-                        <span>{col.label}</span>
+                        <span className={isCompactCode ? 'max-w-[46px] inline-block' : ''}>{col.label}</span>
                         {col.key === 'merchantStatus' && merchantStatusFilter && (
                           <span className="px-1.5 py-0.5 rounded bg-[#2d5c86] text-white text-[10px] font-semibold">
                             {merchantStatusFilter}
@@ -1883,14 +1888,14 @@ export function MonthlyInstallerView({
                       ))}
                     </select>
                   </th>
-                  <th className="py-1 px-1.5 font-normal">
+                  <th className="py-1 px-1 font-normal w-[68px] max-w-[72px] text-center">
                     <input
                       type="text"
                       value={columnFilters.branchCode}
                       onChange={(e) => updateColumnFilter('branchCode', e.target.value)}
-                      placeholder="Code..."
+                      placeholder="Code"
                       aria-label="Filter Branch Code column"
-                      className={`w-full min-w-[62px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
+                      className={`w-full max-w-[58px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono text-center focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
                         columnFilters.branchCode
                           ? 'bg-sky-100/90 text-[#10243a] font-medium'
                           : 'bg-slate-900/[0.05] text-zinc-700'
@@ -2038,7 +2043,7 @@ export function MonthlyInstallerView({
                         <span className="text-zinc-400">—</span>
                       )}
                     </td>
-                    <td className="py-2 px-2.5 font-mono text-zinc-700 whitespace-nowrap">
+                    <td className="py-2 px-1.5 font-mono text-zinc-700 whitespace-nowrap text-center w-[68px] max-w-[72px]">
                       {row.branchCode || '—'}
                     </td>
                     <td

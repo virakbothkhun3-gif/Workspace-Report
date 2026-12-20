@@ -877,31 +877,40 @@ export function UatTrackerView({
                     { key: 'returnDate', label: 'Return Date', extraClass: '' },
                     { key: 'staffId', label: 'Staff ID', extraClass: '' },
                     { key: 'installBy', label: 'Install by', extraClass: '' },
-                    { key: 'branchCode', label: 'BRANCH CODE', extraClass: '' },
+                    { key: 'branchCode', label: 'BRANCH CODE', extraClass: 'w-[70px] max-w-[74px] text-center' },
                     { key: 'branchName', label: 'BRANCHES NAME', extraClass: 'min-w-[140px]' },
                     { key: 'telegramGroup', label: 'Telegram Group / Channel', extraClass: '' },
                     { key: 'remarks', label: 'Remarks', extraClass: 'min-w-[180px]' },
                     { key: 'daysPending', label: 'Days Pending', extraClass: 'text-right' },
                     { key: 'agingStatus', label: 'Aging Status', extraClass: '' },
                   ] as Array<{ key: SortKey; label: string; extraClass: string }>
-                ).map((col) => (
-                  <th
-                    key={col.key}
-                    className={`py-2.5 px-3 whitespace-nowrap ${col.extraClass}`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => toggleSort(col.key)}
-                      className={`group inline-flex items-center gap-1 hover:text-[#10243a] transition-colors font-semibold ${
-                        col.key === 'daysPending' ? 'ml-auto justify-end' : 'text-left'
-                      }`}
-                      title={`Sort by ${col.label}`}
+                ).map((col) => {
+                  const isCompactCode = col.key === 'branchCode';
+                  return (
+                    <th
+                      key={col.key}
+                      className={`py-2.5 ${
+                        isCompactCode ? 'px-1.5 whitespace-normal leading-tight' : 'px-3 whitespace-nowrap'
+                      } ${col.extraClass}`}
                     >
-                      <span>{col.label}</span>
-                      {renderSortIcon(col.key)}
-                    </button>
-                  </th>
-                ))}
+                      <button
+                        type="button"
+                        onClick={() => toggleSort(col.key)}
+                        className={`group inline-flex items-center gap-1 hover:text-[#10243a] transition-colors font-semibold ${
+                          col.key === 'daysPending'
+                            ? 'ml-auto justify-end'
+                            : isCompactCode
+                              ? 'justify-center text-center'
+                              : 'text-left'
+                        }`}
+                        title={`Sort by ${col.label}`}
+                      >
+                        <span className={isCompactCode ? 'max-w-[50px] inline-block' : ''}>{col.label}</span>
+                        {renderSortIcon(col.key)}
+                      </button>
+                    </th>
+                  );
+                })}
                 <th className="py-2.5 px-3 whitespace-nowrap sticky right-0 z-10 bg-slate-50/95 backdrop-blur-md shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] text-right">
                   Actions
                 </th>
@@ -1141,14 +1150,14 @@ export function UatTrackerView({
                       ))}
                     </select>
                   </th>
-                  <th className="py-1.5 px-2 font-normal">
+                  <th className="py-1.5 px-1 font-normal w-[70px] max-w-[74px] text-center">
                     <input
                       type="text"
                       value={columnFilters.branchCode}
                       onChange={(e) => updateColumnFilter('branchCode', e.target.value)}
-                      placeholder="Code..."
+                      placeholder="Code"
                       aria-label="Filter BRANCH CODE column"
-                      className={`w-full min-w-[70px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full max-w-[58px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono text-center focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
                         columnFilters.branchCode
                           ? 'bg-sky-100/90 text-[#10243a]'
                           : 'bg-slate-900/[0.05] text-zinc-700'
@@ -1303,7 +1312,7 @@ export function UatTrackerView({
                         <span className="text-amber-700 font-medium">Missing</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 font-mono tabular-nums text-zinc-700 whitespace-nowrap">
+                    <td className="py-2.5 px-1.5 font-mono tabular-nums text-zinc-700 whitespace-nowrap text-center w-[70px] max-w-[74px]">
                       {row.branchCode || staffEntry?.branchCode || '—'}
                     </td>
                     <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">

@@ -706,7 +706,7 @@ export function MasterListsView({
                   <th className="py-2.5 px-4 w-12">No.</th>
                   <th className="py-2.5 px-3 whitespace-nowrap">Staff ID</th>
                   <th className="py-2.5 px-3 whitespace-nowrap">Name</th>
-                  <th className="py-2.5 px-3 whitespace-nowrap">BRANCH CODE</th>
+                  <th className="py-2.5 px-2 w-[72px] max-w-[76px] whitespace-normal leading-tight text-center">BRANCH CODE</th>
                   <th className="py-2.5 px-3 whitespace-nowrap">BRANCHES NAME</th>
                   <th className="py-2.5 px-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
@@ -742,13 +742,13 @@ export function MasterListsView({
                               autoFocus
                             />
                           </td>
-                          <td className="py-2 px-3">
+                          <td className="py-2 px-2 text-center w-[72px] max-w-[76px]">
                             <input
                               type="text"
                               value={editBranchCode}
                               onChange={(e) => setEditBranchCode(e.target.value)}
-                              placeholder="BRANCH CODE"
-                              className="w-24 rounded-lg bg-slate-900/[0.05] hover:bg-slate-900/[0.08] focus:bg-white px-2.5 py-1 text-xs font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
+                              placeholder="Code"
+                              className="w-16 rounded-lg bg-slate-900/[0.05] hover:bg-slate-900/[0.08] focus:bg-white px-2 py-1 text-xs font-mono text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                             />
                           </td>
                           <td className="py-2 px-3">
@@ -789,7 +789,7 @@ export function MasterListsView({
                           <td className="py-2.5 px-3 text-sm font-medium text-[#111111] whitespace-nowrap">
                             {parsedStaff.name}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">
+                          <td className="py-2.5 px-2 font-mono text-zinc-700 whitespace-nowrap text-center w-[72px] max-w-[76px]">
                             {parsedStaff.branchCode || '—'}
                           </td>
                           <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">
