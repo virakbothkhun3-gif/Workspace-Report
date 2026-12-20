@@ -1557,7 +1557,7 @@ export function MonthlyInstallerView({
                     { key: 'posStandInstallDate', label: 'Install Date-PS', group: 2 },
                     { key: 'chargingDock', label: 'Charging Dock', group: 2 },
                     { key: 'simCard', label: 'SIM Card', group: 2 },
-                    { key: 'merchantStatus', label: 'Merchant Status', group: 3 },
+                    { key: 'merchantStatus', label: 'Merchant Status', group: 3, extraClass: 'w-[80px] max-w-[84px] text-center' },
                     { key: 'installDate', label: 'Install Date', group: 3 },
                     { key: 'installBy', label: 'Install By', group: 3 },
                     { key: 'zoneLead', label: 'Zone Lead', group: 3 },
@@ -1569,12 +1569,14 @@ export function MonthlyInstallerView({
                   .map((col) => {
                   const isSorted = sortConfig.key === col.key;
                   const isCompactCode = col.key === 'branchCode';
+                  const isCompactStatus = col.key === 'merchantStatus';
+                  const isCompactWrap = isCompactCode || isCompactStatus;
                   const isCompactTid = col.key === 'tid';
                   return (
                     <th
                       key={col.key}
                       className={`py-2 ${
-                        isCompactCode
+                        isCompactWrap
                           ? 'px-1.5 whitespace-normal leading-tight'
                           : isCompactTid
                             ? 'px-1.5 whitespace-nowrap'
@@ -1585,26 +1587,38 @@ export function MonthlyInstallerView({
                         type="button"
                         onClick={() => toggleSort(col.key)}
                         className={`group inline-flex items-center gap-1 hover:text-[#10243a] transition-colors font-semibold ${
-                          isCompactCode ? 'justify-center text-center' : 'text-left'
+                          isCompactWrap ? 'justify-center text-center' : 'text-left'
                         }`}
                         title={`Sort by ${col.label}`}
                       >
-                        <span className={isCompactCode ? 'max-w-[46px] inline-block' : ''}>{col.label}</span>
-                        {col.key === 'merchantStatus' && merchantStatusFilter && (
-                          <span className="px-1.5 py-0.5 rounded bg-[#2d5c86] text-white text-[10px] font-semibold">
-                            {merchantStatusFilter}
-                          </span>
-                        )}
+                        <span
+                          className={
+                            isCompactCode
+                              ? 'max-w-[46px] inline-block'
+                              : isCompactStatus
+                                ? 'max-w-[58px] inline-block'
+                                : ''
+                          }
+                        >
+                          {col.label}
+                        </span>
                         {isSorted ? (
                           sortConfig.direction === 'asc' ? (
-                            <ArrowUp className="h-3 w-3 text-[#2d5c86]" />
+                            <ArrowUp className="h-3 w-3 text-[#2d5c86] shrink-0" />
                           ) : (
-                            <ArrowDown className="h-3 w-3 text-[#2d5c86]" />
+                            <ArrowDown className="h-3 w-3 text-[#2d5c86] shrink-0" />
                           )
                         ) : (
-                          <ArrowUpDown className="h-3 w-3 text-zinc-300 group-hover:text-zinc-500" />
+                          <ArrowUpDown className="h-3 w-3 text-zinc-300 group-hover:text-zinc-500 shrink-0" />
                         )}
                       </button>
+                      {col.key === 'merchantStatus' && merchantStatusFilter && (
+                        <div className="mt-0.5 flex justify-center">
+                          <span className="px-1 py-0.5 rounded bg-[#2d5c86] text-white text-[9px] leading-none font-semibold">
+                            {merchantStatusFilter}
+                          </span>
+                        </div>
+                      )}
                     </th>
                   );
                 })}
@@ -1813,7 +1827,7 @@ export function MonthlyInstallerView({
                       </th>
                     </>
                   )}
-                  <th className="py-1 px-1.5 font-normal">
+                  <th className="py-1 px-1 font-normal w-[80px] max-w-[84px] text-center">
                     <select
                       value={merchantStatusFilter}
                       onChange={(e) => {
@@ -1821,7 +1835,7 @@ export function MonthlyInstallerView({
                         setPage(1);
                       }}
                       aria-label="Filter MERCHANT STATUS column"
-                      className={`w-full min-w-[80px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
+                      className={`w-full max-w-[74px] min-w-0 h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
                         merchantStatusFilter
                           ? 'bg-sky-100/90 text-[#10243a] font-medium'
                           : 'bg-slate-900/[0.05] text-zinc-700'
@@ -2027,7 +2041,7 @@ export function MonthlyInstallerView({
                         </td>
                       </>
                     )}
-                    <td className="py-2 px-2.5 whitespace-nowrap">
+                    <td className="py-2 px-1.5 whitespace-nowrap text-center w-[80px] max-w-[84px]">
                       <StatusPill value={row.merchantStatus} />
                     </td>
                     <td className="py-2 px-2.5 text-zinc-700 tabular-nums whitespace-nowrap">
