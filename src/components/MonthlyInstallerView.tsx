@@ -1548,7 +1548,7 @@ export function MonthlyInstallerView({
                     { key: 'no', label: 'No.', group: 1 },
                     { key: 'types', label: 'Types', group: 1 },
                     { key: 'serialNumber', label: 'Serial Number', group: 1 },
-                    { key: 'tid', label: 'TID', group: 1 },
+                    { key: 'tid', label: 'TID', group: 1, extraClass: 'w-[78px] max-w-[82px]' },
                     { key: 'mid', label: 'MID', group: 1 },
                     { key: 'merchantName', label: 'Merchant Outlet', group: 1 },
                     { key: 'location', label: 'Location', group: 1 },
@@ -1569,11 +1569,16 @@ export function MonthlyInstallerView({
                   .map((col) => {
                   const isSorted = sortConfig.key === col.key;
                   const isCompactCode = col.key === 'branchCode';
+                  const isCompactTid = col.key === 'tid';
                   return (
                     <th
                       key={col.key}
                       className={`py-2 ${
-                        isCompactCode ? 'px-1.5 whitespace-normal leading-tight' : 'px-2.5 whitespace-nowrap'
+                        isCompactCode
+                          ? 'px-1.5 whitespace-normal leading-tight'
+                          : isCompactTid
+                            ? 'px-1.5 whitespace-nowrap'
+                            : 'px-2.5 whitespace-nowrap'
                       } ${col.extraClass ?? ''}`}
                     >
                       <button
@@ -1658,14 +1663,14 @@ export function MonthlyInstallerView({
                       }`}
                     />
                   </th>
-                  <th className="py-1 px-1.5 font-normal">
+                  <th className="py-1 px-1 font-normal w-[78px] max-w-[82px]">
                     <input
                       type="text"
                       value={columnFilters.tid}
                       onChange={(e) => updateColumnFilter('tid', e.target.value)}
-                      placeholder="TID..."
+                      placeholder="TID"
                       aria-label="Filter TID column"
-                      className={`w-full min-w-[72px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
+                      className={`w-full max-w-[70px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
                         columnFilters.tid
                           ? 'bg-sky-100/90 text-[#10243a] font-medium'
                           : 'bg-slate-900/[0.05] text-zinc-700'
@@ -1966,10 +1971,10 @@ export function MonthlyInstallerView({
                         </span>
                       )}
                     </td>
-                    <td className="py-2 px-2.5 font-mono text-zinc-800 whitespace-nowrap">
+                    <td className="py-2 px-1.5 font-mono text-zinc-800 whitespace-nowrap w-[78px] max-w-[82px]">
                       <span>{row.tid || '—'}</span>
                       {dupReasons.includes('Duplicate TID') && (
-                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-sans font-semibold">
+                        <span className="mt-0.5 block w-fit px-1 py-0.5 rounded bg-red-100 text-red-700 text-[9px] leading-none font-sans font-semibold">
                           Dup TID
                         </span>
                       )}

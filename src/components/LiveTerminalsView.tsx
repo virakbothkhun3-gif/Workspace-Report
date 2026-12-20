@@ -913,7 +913,7 @@ export function LiveTerminalsView({
                     { key: 'outletName', label: 'Outlet Name', extraClass: 'min-w-[160px]' },
                     { key: 'address', label: 'Address', extraClass: 'min-w-[260px]' },
                     { key: 'mid', label: 'MID', extraClass: '' },
-                    { key: 'tid', label: 'TID', extraClass: '' },
+                    { key: 'tid', label: 'TID', extraClass: 'w-[78px] max-w-[82px]' },
                     { key: 'location', label: 'Location', extraClass: '' },
                     { key: 'serviceType', label: 'Service Type', extraClass: '' },
                     { key: 'merchantType', label: 'Merchant Type', extraClass: '' },
@@ -925,7 +925,7 @@ export function LiveTerminalsView({
                 ).map((col) => (
                   <th
                     key={col.key}
-                    className={`py-2 px-2.5 whitespace-nowrap ${col.extraClass}`}
+                    className={`py-2 ${col.key === 'tid' ? 'px-1.5' : 'px-2.5'} whitespace-nowrap ${col.extraClass}`}
                   >
                     <button
                       type="button"
@@ -1045,14 +1045,14 @@ export function LiveTerminalsView({
                       }`}
                     />
                   </th>
-                  <th className="py-1 px-1.5 font-normal">
+                  <th className="py-1 px-1 font-normal w-[78px] max-w-[82px]">
                     <input
                       type="text"
                       value={columnFilters.tid}
                       onChange={(e) => updateColumnFilter('tid', e.target.value)}
-                      placeholder="TID..."
+                      placeholder="TID"
                       aria-label="Filter TID column"
-                      className={`w-full min-w-[80px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
+                      className={`w-full max-w-[70px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
                         columnFilters.tid
                           ? 'bg-sky-100/90 text-[#10243a] font-medium'
                           : 'bg-slate-900/[0.05] text-zinc-700'
@@ -1225,7 +1225,7 @@ export function LiveTerminalsView({
                     <td className="py-2 px-2.5 font-mono tabular-nums text-zinc-600 whitespace-nowrap">
                       {row.mid || '—'}
                     </td>
-                    <td className="py-2 px-2.5 font-mono tabular-nums font-medium text-[#111111] whitespace-nowrap">
+                    <td className="py-2 px-1.5 font-mono tabular-nums font-medium text-[#111111] whitespace-nowrap w-[78px] max-w-[82px]">
                       {row.tid}
                     </td>
                     <td className="py-2 px-2.5 whitespace-nowrap text-zinc-700">
