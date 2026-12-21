@@ -1,4 +1,4 @@
-import { InstallerReportRecord } from '../types/pos';
+import { InstallerReportRecord, LiveTerminal } from '../types/pos';
 
 export interface InstallerDuplicateAnalysis {
   duplicateRowIds: Set<string>;
@@ -10,17 +10,21 @@ export interface InstallerDuplicateAnalysis {
 }
 
 export interface MidSerialDuplicateGroup {
-  kind: 'mid' | 'serial';
+  kind: 'mid' | 'serial' | 'mismatch';
   key: string;
   label: string;
+  reason?: string;
   records: InstallerReportRecord[];
+  liveMatches?: LiveTerminal[];
 }
 
 export interface MidSerialDuplicateReport {
   midGroups: MidSerialDuplicateGroup[];
   serialGroups: MidSerialDuplicateGroup[];
+  mismatchGroups: MidSerialDuplicateGroup[];
   duplicateMidCount: number;
   duplicateSerialCount: number;
+  mismatchCount: number;
   totalGroups: number;
   totalAffectedRows: number;
 }
@@ -259,14 +263,16 @@ export function deduplicateInstallerRecords(records: InstallerReportRecord[]): {
 }
 
 /**
- * Detects duplicate MID and duplicate Serial Number groups in Installation Log records
- * for Admin review and manual removal of incorrect entries.
+ * Detects duplicate MID, duplicate Serial Number, and TID/MID mismatches
+ * across Installation Log records (and optionally cross-checked against Live Terminals).
  */
 export function analyzeMidAndSerialDuplicates(
-  records: InstallerReportRecord[]
+  records: InstallerReportRecord[],
+  liveTerminals: LiveTerminal[] = []
 ): MidSerialDuplicateReport {
   const midBuckets = new Map<string, { label: string; rows: InstallerReportRecord[] }>();
   const serialBuckets = new Map<string, { label: string; rows: InstallerReportRecord[] }>();
+  const tidBuckets = new Map<string, { label: string; rows: InstallerReportRecord[] }>();
 
   for (const r of records) {
     const rawMid = (r.mid || '').trim();
@@ -289,6 +295,34 @@ export function analyzeMidAndSerialDuplicates(
       } else {
         serialBuckets.set(key, { label: rawSerial, rows: [r] });
       }
+    }
+
+    const rawTid = (r.tid || '').trim();
+    if (rawTid) {
+      const key = rawTid.toLowerCase();
+      const existing = tidBuckets.get(key);
+      if (existing) {
+        existing.rows.push(r);
+      } else {
+        tidBuckets.set(key, { label: rawTid, rows: [r] });
+      }
+    }
+  }
+
+  const liveByTid = new Map<string, LiveTerminal[]>();
+  const liveByMid = new Map<string, LiveTerminal[]>();
+  for (const lt of liveTerminals) {
+    const tidKey = (lt.tid || '').trim().toLowerCase();
+    const midKey = (lt.mid || '').trim().toLowerCase();
+    if (tidKey) {
+      const arr = liveByTid.get(tidKey) ?? [];
+      arr.push(lt);
+      liveByTid.set(tidKey, arr);
+    }
+    if (midKey) {
+      const arr = liveByMid.get(midKey) ?? [];
+      arr.push(lt);
+      liveByMid.set(midKey, arr);
     }
   }
 
@@ -328,18 +362,93 @@ export function analyzeMidAndSerialDuplicates(
     }
   }
 
+  const mismatchGroups: MidSerialDuplicateGroup[] = [];
+
+  // 1) Intra-sheet conflict: same TID appears on multiple Installation Log rows with different MIDs
+  for (const [tidKey, bucket] of tidBuckets.entries()) {
+    if (bucket.rows.length > 1) {
+      const distinctMids = new Set(
+        bucket.rows
+          .map((row) => (row.mid || '').trim().toLowerCase())
+          .filter(Boolean)
+      );
+      if (distinctMids.size > 1) {
+        mismatchGroups.push({
+          kind: 'mismatch',
+          key: `mismatch:inst-tid:${tidKey}`,
+          label: `TID ${bucket.label}`,
+          reason: 'Same TID has different MID values in Installation Log',
+          records: sortRowsNewestFirst(bucket.rows),
+        });
+        for (const row of bucket.rows) affectedIds.add(row.id);
+      }
+    }
+  }
+
+  // 2) Cross-sheet mismatch: Installation Log row vs Live Terminals
+  if (liveTerminals.length > 0) {
+    for (const r of records) {
+      const rawTid = (r.tid || '').trim();
+      const rawMid = (r.mid || '').trim();
+      if (!rawTid || !rawMid) continue;
+
+      const tidKey = rawTid.toLowerCase();
+      const midKey = rawMid.toLowerCase();
+
+      const tidMatches = (liveByTid.get(tidKey) ?? []).filter((lt) =>
+        (lt.mid || '').trim()
+      );
+      if (
+        tidMatches.length > 0 &&
+        !tidMatches.some((lt) => (lt.mid || '').trim().toLowerCase() === midKey)
+      ) {
+        mismatchGroups.push({
+          kind: 'mismatch',
+          key: `mismatch:live-tid:${r.id}`,
+          label: `TID ${rawTid}`,
+          reason: 'MID does not match Live Terminals for this TID',
+          records: [r],
+          liveMatches: tidMatches,
+        });
+        affectedIds.add(r.id);
+        continue;
+      }
+
+      const midMatches = (liveByMid.get(midKey) ?? []).filter((lt) =>
+        (lt.tid || '').trim()
+      );
+      if (
+        midMatches.length > 0 &&
+        !midMatches.some((lt) => (lt.tid || '').trim().toLowerCase() === tidKey)
+      ) {
+        mismatchGroups.push({
+          kind: 'mismatch',
+          key: `mismatch:live-mid:${r.id}`,
+          label: `MID ${rawMid}`,
+          reason: 'TID does not match Live Terminals for this MID',
+          records: [r],
+          liveMatches: midMatches,
+        });
+        affectedIds.add(r.id);
+      }
+    }
+  }
+
   const sortGroups = (a: MidSerialDuplicateGroup, b: MidSerialDuplicateGroup) =>
     b.records.length - a.records.length || a.label.localeCompare(b.label);
 
   midGroups.sort(sortGroups);
   serialGroups.sort(sortGroups);
+  mismatchGroups.sort(sortGroups);
 
   return {
     midGroups,
     serialGroups,
+    mismatchGroups,
     duplicateMidCount: midGroups.length,
     duplicateSerialCount: serialGroups.length,
-    totalGroups: midGroups.length + serialGroups.length,
+    mismatchCount: mismatchGroups.length,
+    totalGroups: midGroups.length + serialGroups.length + mismatchGroups.length,
     totalAffectedRows: affectedIds.size,
   };
 }

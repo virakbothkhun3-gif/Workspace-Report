@@ -164,12 +164,12 @@ export function Sidebar({
               : undefined,
           isNotification: true,
         },
-        ...(currentUser.role === 'admin'
+        ...(currentUser.role === 'admin' || currentUser.role === 'operator'
           ? [
               {
                 id: 'duplicateAlerts' as NavSection,
                 label: 'Duplicate Alerts',
-                sheetHint: 'MID & Serial Check',
+                sheetHint: 'MID, Serial & TID/MID Check',
                 icon: AlertTriangle,
                 count:
                   counts.installerDuplicates && counts.installerDuplicates > 0
@@ -177,7 +177,7 @@ export function Sidebar({
                     : undefined,
                 isNotification: true,
                 notificationTone: 'red' as const,
-                notificationLabel: 'Duplicate Alert',
+                notificationLabel: 'Duplicate & Mismatch Alert',
               },
             ]
           : []),

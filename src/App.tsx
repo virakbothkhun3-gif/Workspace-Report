@@ -97,7 +97,7 @@ const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }>
   live: { title: 'Integrations Live', sourceSheet: 'Integration' },
   monthlyInstaller: { title: 'Installation Log', sourceSheet: 'Monthly by Installer' },
   monthlyPin: { title: 'Merchant change PIN', sourceSheet: 'Monthly PIN Requests' },
-  duplicateAlerts: { title: 'Duplicate Alerts', sourceSheet: 'MID & Serial Check' },
+  duplicateAlerts: { title: 'Duplicate Alerts', sourceSheet: 'MID, Serial & TID/MID Check' },
   vendors: { title: 'Vendor Matrix', sourceSheet: 'Vendor Information' },
   lists: { title: 'Master Lists', sourceSheet: 'List' },
   users: { title: 'User Access', sourceSheet: 'Roles & Permissions' },
@@ -333,7 +333,8 @@ export default function App() {
         (r) => normalizeMerchantStatus(r.merchantStatus) === 'HOLD'
       ).length,
       installerDuplicates: analyzeMidAndSerialDuplicates(
-        workspace.installerReports ?? []
+        workspace.installerReports ?? [],
+        workspace.liveTerminals ?? []
       ).totalGroups,
     }),
     [
@@ -405,10 +406,8 @@ export default function App() {
     }
   ) => {
     if (
-      (section === 'users' ||
-        section === 'duplicateAlerts' ||
-        section === 'activityLog') &&
-      authUser?.role !== 'admin'
+      ((section === 'users' || section === 'activityLog') && authUser?.role !== 'admin') ||
+      (section === 'duplicateAlerts' && authUser?.role === 'viewer')
     ) {
       return;
     }
@@ -1242,11 +1241,10 @@ export default function App() {
   };
 
   const isAdmin = authUser?.role === 'admin';
+  const canViewAlerts = authUser?.role === 'admin' || authUser?.role === 'operator';
   const effectiveSection: NavSection =
-    (activeSection === 'users' ||
-      activeSection === 'duplicateAlerts' ||
-      activeSection === 'activityLog') &&
-    !isAdmin
+    ((activeSection === 'users' || activeSection === 'activityLog') && !isAdmin) ||
+    (activeSection === 'duplicateAlerts' && !canViewAlerts)
       ? 'dashboard'
       : activeSection;
   const sectionMeta = SECTION_TITLES[effectiveSection];
@@ -1301,8 +1299,8 @@ export default function App() {
         activeSection={effectiveSection}
         onSelectSection={(sec) => {
           if (
-            (sec === 'users' || sec === 'duplicateAlerts' || sec === 'activityLog') &&
-            !isAdmin
+            ((sec === 'users' || sec === 'activityLog') && !isAdmin) ||
+            (sec === 'duplicateAlerts' && !canViewAlerts)
           ) {
             return;
           }
@@ -1600,9 +1598,11 @@ export default function App() {
             />
           )}
 
-          {effectiveSection === 'duplicateAlerts' && isAdmin && (
+          {effectiveSection === 'duplicateAlerts' && canViewAlerts && (
             <DuplicateAlertsView
               records={workspace.installerReports ?? []}
+              liveTerminals={workspace.liveTerminals ?? []}
+              canDelete={isAdmin}
               onDeleteRecord={handleDeleteInstallerReport}
               onOpenInstallerView={() => setActiveSection('monthlyInstaller')}
             />
@@ -1703,8 +1703,8 @@ export default function App() {
         installerHoldCount={counts.installerHold}
         onSelectSection={(sec) => {
           if (
-            (sec === 'users' || sec === 'duplicateAlerts' || sec === 'activityLog') &&
-            !isAdmin
+            ((sec === 'users' || sec === 'activityLog') && !isAdmin) ||
+            (sec === 'duplicateAlerts' && !canViewAlerts)
           ) {
             return;
           }

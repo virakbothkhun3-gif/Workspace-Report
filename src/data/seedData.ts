@@ -678,7 +678,7 @@ export function generateSeedInstallerReports(
       types: t.posType || 'Wizar POS Q2 Pro',
       serialNumber,
       tid,
-      mid: `85500${String(200000 + num).padStart(6, '0')}`,
+      mid: t.mid || `85500${String(200000 + num).padStart(6, '0')}`,
       merchantName,
       installType:
         merchantStatus === 'REPLACE'
