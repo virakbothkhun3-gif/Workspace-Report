@@ -44,6 +44,37 @@ function StatusBadge({ value }: { value: string }) {
   );
 }
 
+function renderHighlightedMid(mid: string) {
+  const value = (mid || '').trim();
+  if (!value) return '—';
+  // Highlight the last 8 characters (or last 8 digits when formatted with separators)
+  let digitCount = 0;
+  let splitIdx = Math.max(0, value.length - 8);
+  const hasDigits = /\d/.test(value);
+  if (hasDigits) {
+    splitIdx = 0;
+    for (let i = value.length - 1; i >= 0; i -= 1) {
+      if (/\d/.test(value[i])) {
+        digitCount += 1;
+        if (digitCount === 8) {
+          splitIdx = i;
+          break;
+        }
+      }
+    }
+  }
+  const prefix = value.slice(0, splitIdx);
+  const suffix = value.slice(splitIdx);
+  return (
+    <>
+      {prefix && <span className="text-[#436a89]/75 font-normal">{prefix}</span>}
+      <span className="font-semibold text-amber-700 bg-amber-100/75 px-0.5 rounded">
+        {suffix}
+      </span>
+    </>
+  );
+}
+
 export function DuplicateAlertsView({
   records,
   liveTerminals,
@@ -138,8 +169,8 @@ export function DuplicateAlertsView({
             </h1>
             <p className="text-xs text-[#436a89] mt-0.5">
               Flags duplicate <strong>MID</strong>, duplicate <strong>Serial Number</strong>, and{' '}
-              any record where <strong>MID and TID are different numbers</strong> (plus conflicts
-              with Live Terminals).
+              any record where the <strong>last 8 digits of MID do not match TID</strong> (plus
+              conflicts with Live Terminals).
               {!canDelete && ' View-only access for operators — contact an Admin to remove rows.'}
             </p>
           </div>
@@ -167,7 +198,7 @@ export function DuplicateAlertsView({
             {report.mismatchCount.toLocaleString()}
           </p>
           <p className="mt-0.5 text-[11px] text-[#436a89]/80">
-            Different MID &amp; TID numbers
+            MID (last 8) ≠ TID
           </p>
         </div>
 
@@ -292,7 +323,7 @@ export function DuplicateAlertsView({
           </h2>
           <p className="mt-1 text-xs text-[#436a89]">
             {report.totalGroups === 0
-              ? 'All Installation Log records have unique MID & Serial Number values and matching TID/MID numbers.'
+              ? 'All Installation Log records have unique MID & Serial Number values, and the last 8 digits of every MID match its TID.'
               : 'Try switching tabs or clearing your search query.'}
           </p>
         </div>
@@ -542,13 +573,13 @@ export function DuplicateAlertsView({
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold whitespace-nowrap bg-amber-500 text-white">
                     <AlertTriangle className="h-3 w-3" />
-                    MID ≠ TID
+                    MID (last 8) ≠ TID
                   </span>
                   <span className="text-sm font-semibold text-[#12334f]">
-                    Different MID &amp; TID numbers
+                    Last 8 digits of MID do not match TID
                   </span>
                   <span className="text-xs text-amber-900/80">
-                    &middot; Records where MID and TID do not match
+                    &middot; Highlighted digits show the last 8 compared to TID
                   </span>
                 </div>
                 <span className="text-xs font-medium tabular-nums whitespace-nowrap text-amber-800">
@@ -606,8 +637,8 @@ export function DuplicateAlertsView({
                               </div>
                             )}
                           </td>
-                          <td className="py-2.5 px-3 font-mono font-semibold text-amber-700 whitespace-nowrap">
-                            {row.mid || '—'}
+                          <td className="py-2.5 px-3 font-mono whitespace-nowrap">
+                            {renderHighlightedMid(row.mid)}
                           </td>
                           <td className="py-2.5 px-2 text-center whitespace-nowrap">
                             <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">

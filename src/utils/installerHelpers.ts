@@ -447,20 +447,30 @@ export function analyzeMidAndSerialDuplicates(
     }
   }
 
-  // 3) Direct row check: flag any Installation Log record where MID and TID are different numbers
+  // 3) Direct row check: compare the last 8 digits of MID against TID
+  const getIdDigits = (val: string | undefined) => {
+    const clean = normalizeId(val);
+    const digitsOnly = clean.replace(/\D/g, '');
+    return digitsOnly.length > 0 ? digitsOnly : clean;
+  };
+
   for (const r of sortRowsNewestFirst(records)) {
     if (flaggedMismatchRowIds.has(r.id)) continue;
     const rawTid = (r.tid || '').trim();
     const rawMid = (r.mid || '').trim();
     if (!rawTid || !rawMid) continue;
 
-    if (normalizeId(rawMid) !== normalizeId(rawTid)) {
+    const midDigits = getIdDigits(rawMid);
+    const midLast8 = midDigits.length > 8 ? midDigits.slice(-8) : midDigits;
+    const tidDigits = getIdDigits(rawTid);
+
+    if (midLast8 !== tidDigits) {
       mismatchGroups.push({
         kind: 'mismatch',
         mismatchType: 'different',
         key: `mismatch:diff:${r.id}`,
-        label: `MID ${rawMid} ≠ TID ${rawTid}`,
-        reason: 'MID and TID are different numbers',
+        label: `MID(...${midLast8}) ≠ TID ${rawTid}`,
+        reason: `Last 8 digits of MID (${midLast8}) do not match TID (${rawTid})`,
         records: [r],
       });
       affectedIds.add(r.id);
