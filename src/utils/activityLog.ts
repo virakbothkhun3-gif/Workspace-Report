@@ -134,6 +134,7 @@ export const INSTALLER_FIELD_LABELS: Partial<Record<keyof InstallerReportRecord,
   zoneLead: 'Zone Lead',
   branchCode: 'Branch Code',
   branchName: 'Branch Name',
+  remark: 'Remark',
 };
 
 export const PIN_LOG_FIELD_LABELS: Partial<Record<keyof MerchantPinChangeRecord, string>> = {
@@ -160,6 +161,7 @@ export const VENDOR_FIELD_LABELS: Partial<Record<keyof VendorInfo, string>> = {
   contactNumber: 'Contact Number',
   terminalSupport: 'Terminal Support',
   integrationMethod: 'Integration Method',
+  remark: 'Remark',
 };
 
 export function summarizeListDiff(before: string[], after: string[]): ActivityFieldChange[] {

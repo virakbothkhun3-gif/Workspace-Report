@@ -398,6 +398,7 @@ export function exportInstallerReportTableToFile(
     'Zone Lead': r.zoneLead ?? '',
     'Branch Code': r.branchCode,
     'Branch Name': r.branchName,
+    Remark: r.remark ?? '',
   }));
 
   const ws = XLSX.utils.json_to_sheet(sheetData);
@@ -560,6 +561,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
     'Contact Number': v.contactNumber,
     'Terminal Support': v.terminalSupport,
     'Integration Method': v.integrationMethod,
+    Remark: v.remark ?? '',
   }));
 
   const installByRows = installByList.map((raw) => {
@@ -618,6 +620,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
     'Zone Lead': r.zoneLead ?? '',
     'Branch Code': r.branchCode,
     'Branch Name': r.branchName,
+    Remark: r.remark ?? '',
   }));
 
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(uatRows), 'POS UAT');
@@ -1304,6 +1307,7 @@ export async function parseWorkbookFile(
         contactNumber: getField(r, ['Contact Number', 'Phone', 'Tel']),
         terminalSupport: getField(r, ['Terminal Support', 'Supported Terminal']),
         integrationMethod: getField(r, ['Integration Method', 'Method']),
+        remark: getField(r, ['Remark', 'Remarks', 'Note', 'Notes']),
       }));
     if (parsed.length > 0) {
       vendors = parsed;
@@ -1540,6 +1544,7 @@ function extractInstallerReportsFromSheet(
         zoneLead: getField(r, ['Zone Lead', 'Zone lead', 'Zone Leader']),
         branchCode,
         branchName,
+        remark: getField(r, ['Remark', 'Remarks', 'Note', 'Notes']),
       };
     });
 

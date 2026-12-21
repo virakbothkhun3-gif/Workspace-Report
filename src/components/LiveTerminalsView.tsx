@@ -84,6 +84,7 @@ interface ColumnFiltersState {
   merchantType: string;
   integratedDate: string;
   groupTelegram: string;
+  remark: string;
 }
 
 const EMPTY_COLUMN_FILTERS: ColumnFiltersState = {
@@ -97,6 +98,7 @@ const EMPTY_COLUMN_FILTERS: ColumnFiltersState = {
   merchantType: '',
   integratedDate: '',
   groupTelegram: '',
+  remark: '',
 };
 
 type SortKey =
@@ -113,7 +115,8 @@ type SortKey =
   | 'systemCompany'
   | 'status'
   | 'integratedDate'
-  | 'groupTelegram';
+  | 'groupTelegram'
+  | 'remark';
 
 function LiveStatusBadge({ status }: { status: string }) {
   const upper = status.toUpperCase();
@@ -411,6 +414,7 @@ export function LiveTerminalsView({
     const cfMerchant = columnFilters.merchantType.trim().toLowerCase();
     const cfDate = columnFilters.integratedDate.trim().toLowerCase();
     const cfTelegram = columnFilters.groupTelegram.trim().toLowerCase();
+    const cfRemark = columnFilters.remark.trim().toLowerCase();
 
     const matched = terminals.filter((t) => {
       const displayMonth = normalizeLiveMonthLabel(t.month, t.integratedDate);
@@ -450,6 +454,7 @@ export function LiveTerminalsView({
       if (cfMerchant && (t.merchantType || '').trim().toLowerCase() !== cfMerchant) return false;
       if (cfDate && !t.integratedDate.toLowerCase().includes(cfDate)) return false;
       if (cfTelegram && !(t.groupTelegram || '').toLowerCase().includes(cfTelegram)) return false;
+      if (cfRemark && !(t.remark || '').toLowerCase().includes(cfRemark)) return false;
 
       if (!q) return true;
       const staffEntry = staffLookup.get((t.installerName ?? '').trim().toLowerCase());
@@ -466,7 +471,8 @@ export function LiveTerminalsView({
         staffId.toLowerCase().includes(q) ||
         (t.branchCode ?? '').toLowerCase().includes(q) ||
         (t.branchName ?? '').toLowerCase().includes(q) ||
-        (t.groupTelegram ?? '').toLowerCase().includes(q)
+        (t.groupTelegram ?? '').toLowerCase().includes(q) ||
+        (t.remark ?? '').toLowerCase().includes(q)
       );
     });
 
@@ -541,7 +547,7 @@ export function LiveTerminalsView({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Fast search by TID, MID, Outlet, System Co., Group..."
+              placeholder="Fast search by TID, MID, Outlet, System Co., Group, Remark..."
               className="w-full min-h-[40px] rounded-full bg-white/85 hover:bg-white focus:bg-white backdrop-blur-sm shadow-xs pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
             />
           </div>
@@ -870,6 +876,14 @@ export function LiveTerminalsView({
                         {row.groupTelegram && <span className="truncate">TG: {row.groupTelegram}</span>}
                       </div>
                     )}
+                    {row.remark && (
+                      <div className="col-span-2 min-w-0">
+                        <span className="text-[11px] text-zinc-400 block">Remark</span>
+                        <span className="text-zinc-600 whitespace-normal break-words leading-snug block">
+                          {row.remark}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="pt-2 flex items-center justify-between gap-2">
@@ -921,6 +935,7 @@ export function LiveTerminalsView({
                     { key: 'status', label: 'Status', extraClass: '' },
                     { key: 'integratedDate', label: 'Integrated Date', extraClass: '' },
                     { key: 'groupTelegram', label: 'Group Telegram', extraClass: '' },
+                    { key: 'remark', label: 'Remark', extraClass: 'min-w-[160px]' },
                   ] as Array<{ key: SortKey; label: string; extraClass: string }>
                 ).map((col) => (
                   <th
@@ -1185,6 +1200,20 @@ export function LiveTerminalsView({
                       }`}
                     />
                   </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.remark}
+                      onChange={(e) => updateColumnFilter('remark', e.target.value)}
+                      placeholder="Remark..."
+                      aria-label="Filter Remark column"
+                      className={`w-full min-w-[130px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
+                        columnFilters.remark
+                          ? 'bg-sky-100/90 text-[#10243a] font-medium'
+                          : 'bg-slate-900/[0.05] text-zinc-700'
+                      }`}
+                    />
+                  </th>
                   <th className="sticky right-0 z-10 py-1 px-1.5 bg-slate-50/95 backdrop-blur-md shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)]" />
                 </tr>
               )}
@@ -1257,6 +1286,12 @@ export function LiveTerminalsView({
                       {row.groupTelegram || '—'}
                     </td>
                     <td
+                      className="py-2 px-2.5 text-zinc-600 min-w-[160px] max-w-[240px] truncate"
+                      title={row.remark}
+                    >
+                      {row.remark || '—'}
+                    </td>
+                    <td
                       className={`py-1.5 px-2.5 sticky right-0 z-10 shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] backdrop-blur-md text-right ${
                         missingSystem
                           ? 'bg-amber-50/95 group-hover:bg-amber-50'
@@ -1287,7 +1322,7 @@ export function LiveTerminalsView({
 
               {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={15} className="py-10 text-center text-sm text-[#52525b]">
+                  <td colSpan={16} className="py-10 text-center text-sm text-[#52525b]">
                     No Live terminals match your search or filter criteria.
                   </td>
                 </tr>

@@ -169,6 +169,7 @@ function scoreRecordCompleteness(r: InstallerReportRecord): number {
     r.zoneLead,
     r.branchCode,
     r.branchName,
+    r.remark ?? '',
   ];
   return fields.reduce((acc, f) => acc + (String(f ?? '').trim() ? 1 : 0), 0);
 }
@@ -196,6 +197,7 @@ function mergeRecords(primary: InstallerReportRecord, secondary: InstallerReport
     zoneLead: pick(primary.zoneLead ?? '', secondary.zoneLead ?? ''),
     branchCode: pick(primary.branchCode, secondary.branchCode),
     branchName: pick(primary.branchName, secondary.branchName),
+    remark: pick(primary.remark ?? '', secondary.remark ?? ''),
   };
 }
 

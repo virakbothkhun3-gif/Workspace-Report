@@ -171,6 +171,7 @@ interface ColumnFiltersState {
   installDate: string;
   branchCode: string;
   branchName: string;
+  remark: string;
 }
 
 const EMPTY_COLUMN_FILTERS: ColumnFiltersState = {
@@ -189,6 +190,7 @@ const EMPTY_COLUMN_FILTERS: ColumnFiltersState = {
   installDate: '',
   branchCode: '',
   branchName: '',
+  remark: '',
 };
 
 type SortKey = keyof Omit<InstallerReportRecord, 'id'>;
@@ -213,6 +215,7 @@ interface InstallerFormState {
   zoneLead: string;
   branchCode: string;
   branchName: string;
+  remark: string;
 }
 
 export function MonthlyInstallerView({
@@ -274,6 +277,7 @@ export function MonthlyInstallerView({
     zoneLead: '',
     branchCode: '',
     branchName: '',
+    remark: '',
   });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -484,6 +488,7 @@ export function MonthlyInstallerView({
     const cfInstallDate = columnFilters.installDate.trim().toLowerCase();
     const cfBranchCode = columnFilters.branchCode.trim().toLowerCase();
     const cfBranchName = columnFilters.branchName.trim().toLowerCase();
+    const cfRemark = columnFilters.remark.trim().toLowerCase();
 
     const filtered = records.filter((r, idx) => {
       if (duplicatesOnly && !duplicateAnalysis.duplicateRowIds.has(r.id)) return false;
@@ -538,6 +543,7 @@ export function MonthlyInstallerView({
       if (cfInstallDate && !r.installDate.toLowerCase().includes(cfInstallDate)) return false;
       if (cfBranchCode && !r.branchCode.toLowerCase().includes(cfBranchCode)) return false;
       if (cfBranchName && r.branchName.trim().toLowerCase() !== cfBranchName) return false;
+      if (cfRemark && !(r.remark ?? '').toLowerCase().includes(cfRemark)) return false;
 
       if (!q) return true;
       const staffId = staffLookup.get((r.installBy || '').trim().toLowerCase())?.staffId ?? '';
@@ -556,7 +562,8 @@ export function MonthlyInstallerView({
         (r.zoneLead ?? '').toLowerCase().includes(q) ||
         staffId.toLowerCase().includes(q) ||
         r.branchCode.toLowerCase().includes(q) ||
-        r.branchName.toLowerCase().includes(q)
+        r.branchName.toLowerCase().includes(q) ||
+        (r.remark ?? '').toLowerCase().includes(q)
       );
     });
 
@@ -678,6 +685,7 @@ export function MonthlyInstallerView({
       zoneLead: zoneLeadFilter && zoneLeadFilter !== 'Unassigned' ? zoneLeadFilter : '',
       branchCode: '',
       branchName: '',
+      remark: '',
     });
     setModalOpen(true);
   };
@@ -706,6 +714,7 @@ export function MonthlyInstallerView({
       zoneLead: row.zoneLead ?? '',
       branchCode: row.branchCode,
       branchName: row.branchName,
+      remark: row.remark ?? '',
     });
     setModalOpen(true);
   };
@@ -728,6 +737,7 @@ export function MonthlyInstallerView({
       installBy: found.installerName || prev.installBy,
       branchCode: found.branchCode || prev.branchCode,
       branchName: found.branchName || prev.branchName,
+      remark: found.remark || prev.remark,
     }));
   };
 
@@ -775,6 +785,7 @@ export function MonthlyInstallerView({
         zoneLead: form.zoneLead.trim(),
         branchCode: form.branchCode.trim(),
         branchName: form.branchName.trim(),
+        remark: form.remark.trim(),
       },
       editingRecord?.id
     );
@@ -1494,6 +1505,14 @@ export function MonthlyInstallerView({
                       <span>Dock: {row.chargingDock || '—'}</span>
                       <span>SIM: {row.simCard || '—'}</span>
                     </div>
+                    {row.remark && (
+                      <div className="col-span-2 min-w-0">
+                        <span className="text-[11px] text-zinc-400 block">Remark</span>
+                        <span className="text-zinc-600 whitespace-normal break-words leading-snug block">
+                          {row.remark}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="pt-2 flex items-center justify-between gap-2">
@@ -1578,7 +1597,7 @@ export function MonthlyInstallerView({
                   </th>
                 )}
                 <th
-                  colSpan={6}
+                  colSpan={7}
                   className="py-1.5 px-2.5 bg-emerald-50/70 text-emerald-800"
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -1624,6 +1643,7 @@ export function MonthlyInstallerView({
                     { key: 'zoneLead', label: 'Zone Lead', group: 3 },
                     { key: 'branchCode', label: 'Branch Code', group: 3, extraClass: 'w-[68px] max-w-[72px] text-center' },
                     { key: 'branchName', label: 'Branch Name', group: 3 },
+                    { key: 'remark', label: 'Remark', group: 3, extraClass: 'min-w-[160px]' },
                   ] as Array<{ key: SortKey; label: string; group: 1 | 2 | 3; extraClass?: string }>
                 )
                   .filter((col) => !(hideGroup2 && col.group === 2))
@@ -2031,6 +2051,20 @@ export function MonthlyInstallerView({
                       ))}
                     </select>
                   </th>
+                  <th className="py-1 px-1.5 font-normal">
+                    <input
+                      type="text"
+                      value={columnFilters.remark}
+                      onChange={(e) => updateColumnFilter('remark', e.target.value)}
+                      placeholder="Remark..."
+                      aria-label="Filter Remark column"
+                      className={`w-full min-w-[130px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 ${
+                        columnFilters.remark
+                          ? 'bg-sky-100/90 text-[#10243a] font-medium'
+                          : 'bg-slate-900/[0.05] text-zinc-700'
+                      }`}
+                    />
+                  </th>
                   <th className="sticky right-0 z-10 py-1 px-1.5 bg-slate-50/95 backdrop-blur-md font-normal text-right shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)]">
                     {activeTableFilterCount > 0 && (
                       <button
@@ -2180,6 +2214,12 @@ export function MonthlyInstallerView({
                       {row.branchName || '—'}
                     </td>
                     <td
+                      className="py-2 px-2.5 text-zinc-600 min-w-[160px] max-w-[240px] truncate"
+                      title={row.remark}
+                    >
+                      {row.remark || '—'}
+                    </td>
+                    <td
                       className={`sticky right-0 z-10 py-2 px-2.5 text-right whitespace-nowrap shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] backdrop-blur-md transition-colors ${
                         isDuplicate
                           ? 'bg-amber-50/95 group-hover:bg-amber-50'
@@ -2239,7 +2279,7 @@ export function MonthlyInstallerView({
 
               {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={hideGroup2 ? 16 : 20} className="py-12 text-center text-sm text-[#52525b]">
+                  <td colSpan={hideGroup2 ? 17 : 21} className="py-12 text-center text-sm text-[#52525b]">
                     No Installation Log records match your current filters.
                   </td>
                 </tr>
@@ -2658,6 +2698,17 @@ export function MonthlyInstallerView({
                       setForm((p) => ({ ...p, branchCode: nextCode, branchName: nextName }))
                     }
                   />
+
+                  <div className="sm:col-span-2">
+                    <label className="block font-semibold text-zinc-700 mb-1">Remark</label>
+                    <textarea
+                      rows={2}
+                      value={form.remark}
+                      onChange={(e) => setForm((p) => ({ ...p, remark: e.target.value }))}
+                      placeholder="Optional notes or follow-up details..."
+                      className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] hover:bg-slate-900/[0.07] text-[#111111] focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 resize-y"
+                    />
+                  </div>
                 </div>
               </div>
 

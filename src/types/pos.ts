@@ -71,6 +71,7 @@ export interface VendorInfo {
   contactNumber: string;
   terminalSupport: string;
   integrationMethod: string;
+  remark?: string;
 }
 
 export interface MerchantPinChangeRecord {
@@ -111,6 +112,7 @@ export interface InstallerReportRecord {
   zoneLead: string;
   branchCode: string;
   branchName: string;
+  remark?: string;
 }
 
 export interface MasterLists {

@@ -65,6 +65,7 @@ export function VendorMatrixView({
     contactNumber: '',
     terminalSupport: 'Q2_USB, Q2 Pro',
     integrationMethod: masterLists.integrationMethod[0] || 'REST API v2',
+    remark: '',
   });
 
   const terminalCountsByVendor = useMemo(() => {
@@ -110,7 +111,8 @@ export function VendorMatrixView({
       return (
         v.vendorName.toLowerCase().includes(q) ||
         v.contactPerson.toLowerCase().includes(q) ||
-        v.integrationMethod.toLowerCase().includes(q)
+        v.integrationMethod.toLowerCase().includes(q) ||
+        (v.remark ?? '').toLowerCase().includes(q)
       );
     });
   }, [vendors, filter, search]);
@@ -118,7 +120,7 @@ export function VendorMatrixView({
   const startEdit = (v: VendorInfo) => {
     if (!canEdit) return;
     setEditingId(v.id);
-    setDraft({ ...v });
+    setDraft({ ...v, remark: v.remark ?? '' });
   };
 
   const saveEdit = () => {
@@ -129,6 +131,7 @@ export function VendorMatrixView({
       contactPerson: draft.contactPerson.trim(),
       contactNumber: draft.contactNumber.trim(),
       terminalSupport: draft.terminalSupport.trim(),
+      remark: (draft.remark ?? '').trim(),
     });
     setEditingId(null);
     setDraft(null);
@@ -141,6 +144,7 @@ export function VendorMatrixView({
       vendorName: newVendor.vendorName.trim(),
       contactPerson: newVendor.contactPerson.trim(),
       contactNumber: newVendor.contactNumber.trim(),
+      remark: (newVendor.remark ?? '').trim(),
     });
     setAddingNew(false);
     setNewVendor({
@@ -152,6 +156,7 @@ export function VendorMatrixView({
       contactNumber: '',
       terminalSupport: 'Q2_USB, Q2 Pro',
       integrationMethod: masterLists.integrationMethod[0] || 'REST API v2',
+      remark: '',
     });
   };
 
@@ -166,7 +171,7 @@ export function VendorMatrixView({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search vendor name, contact person, or integration method..."
+              placeholder="Search vendor name, contact person, integration method, or remark..."
               className="w-full min-h-[40px] rounded-full bg-white/85 hover:bg-white focus:bg-white backdrop-blur-sm shadow-xs pl-10 pr-4 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
             />
           </div>
@@ -279,6 +284,13 @@ export function VendorMatrixView({
                 Cancel
               </button>
             </div>
+            <input
+              type="text"
+              placeholder="Remark (optional)"
+              value={newVendor.remark ?? ''}
+              onChange={(e) => setNewVendor({ ...newVendor, remark: e.target.value })}
+              className="sm:col-span-2 lg:col-span-4 rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-3 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
+            />
           </div>
         )}
       </div>
@@ -383,6 +395,13 @@ export function VendorMatrixView({
                       placeholder="Terminal Support"
                       className="w-full rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-3 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
                     />
+                    <input
+                      type="text"
+                      value={draft.remark ?? ''}
+                      onChange={(e) => setDraft({ ...draft, remark: e.target.value })}
+                      placeholder="Remark (optional)"
+                      className="w-full rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white px-3 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
+                    />
                     <div className="flex justify-end gap-2 pt-1">
                       <button
                         type="button"
@@ -427,6 +446,14 @@ export function VendorMatrixView({
                       <div className="col-span-2 text-[11px] text-zinc-500 truncate">
                         {vendor.terminalSupport} · {vendor.integrationMethod}
                       </div>
+                      {vendor.remark && (
+                        <div className="col-span-2 min-w-0">
+                          <span className="text-[11px] text-zinc-400 block">Remark</span>
+                          <span className="text-zinc-600 whitespace-normal break-words leading-snug block">
+                            {vendor.remark}
+                          </span>
+                        </div>
+                      )}
                     </div>
                     <div className="pt-2 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
@@ -482,6 +509,7 @@ export function VendorMatrixView({
                 <th className="py-3 px-3 whitespace-nowrap min-w-[140px]">Contact Number</th>
                 <th className="py-3 px-3 whitespace-nowrap min-w-[160px]">Terminal Support</th>
                 <th className="py-3 px-3 whitespace-nowrap">Integration Method</th>
+                <th className="py-3 px-3 whitespace-nowrap min-w-[160px]">Remark</th>
                 <th className="py-3 px-3 whitespace-nowrap text-right">View Terminals</th>
                 <th className="py-3 px-3 whitespace-nowrap text-right">Edit</th>
               </tr>
@@ -658,6 +686,27 @@ export function VendorMatrixView({
                       )}
                     </td>
 
+                    <td className="py-2.5 px-3 min-w-[160px] max-w-[240px]">
+                      {isEditing ? (
+                        <input
+                          type="text"
+                          value={draft.remark ?? ''}
+                          onChange={(e) =>
+                            setDraft({ ...draft, remark: e.target.value })
+                          }
+                          placeholder="Remark..."
+                          className="w-full rounded-lg bg-slate-900/[0.05] hover:bg-slate-900/[0.08] focus:bg-white px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
+                        />
+                      ) : (
+                        <span
+                          className="block truncate text-zinc-600"
+                          title={vendor.remark}
+                        >
+                          {vendor.remark || '—'}
+                        </span>
+                      )}
+                    </td>
+
                     <td className="py-2 px-3 whitespace-nowrap text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <button
@@ -725,7 +774,7 @@ export function VendorMatrixView({
 
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={11} className="py-12 text-center text-sm text-[#52525b]">
+                  <td colSpan={12} className="py-12 text-center text-sm text-[#52525b]">
                     No vendors match the current search or filter.
                   </td>
                 </tr>

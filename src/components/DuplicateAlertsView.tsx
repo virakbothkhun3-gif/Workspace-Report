@@ -116,14 +116,16 @@ export function DuplicateAlertsView({
                 (r.tid || '').toLowerCase().includes(q) ||
                 (r.serialNumber || '').toLowerCase().includes(q) ||
                 (r.installBy || '').toLowerCase().includes(q) ||
-                (r.zoneLead || '').toLowerCase().includes(q)
+                (r.zoneLead || '').toLowerCase().includes(q) ||
+                (r.remark || '').toLowerCase().includes(q)
             ) ||
             (group.liveMatches ?? []).some(
               (lt) =>
                 (lt.outletName || '').toLowerCase().includes(q) ||
                 (lt.mid || '').toLowerCase().includes(q) ||
                 (lt.tid || '').toLowerCase().includes(q) ||
-                (lt.installerName || '').toLowerCase().includes(q)
+                (lt.installerName || '').toLowerCase().includes(q) ||
+                (lt.remark || '').toLowerCase().includes(q)
             )
         );
 
@@ -397,6 +399,7 @@ export function DuplicateAlertsView({
                         <th className="py-2 px-3 whitespace-nowrap">Install by</th>
                         <th className="py-2 px-3 whitespace-nowrap">Zone Lead</th>
                         <th className="py-2 px-3 whitespace-nowrap">Branch</th>
+                        <th className="py-2 px-3 whitespace-nowrap min-w-[140px]">Remark</th>
                         {canDelete && (
                           <th className="py-2 px-3 text-right whitespace-nowrap">Action</th>
                         )}
@@ -476,6 +479,12 @@ export function DuplicateAlertsView({
                             <td className="py-2.5 px-3 text-zinc-600 whitespace-nowrap">
                               {[row.branchCode, row.branchName].filter(Boolean).join(' ') || '—'}
                             </td>
+                            <td
+                              className="py-2.5 px-3 text-zinc-600 min-w-[140px] max-w-[220px] truncate"
+                              title={row.remark}
+                            >
+                              {row.remark || '—'}
+                            </td>
                             {canDelete && (
                               <td className="py-2.5 px-3 text-right whitespace-nowrap">
                                 {isConfirming ? (
@@ -553,6 +562,12 @@ export function DuplicateAlertsView({
                           <td className="py-2.5 px-3 text-zinc-600 whitespace-nowrap">
                             {[lt.branchCode, lt.branchName].filter(Boolean).join(' ') || '—'}
                           </td>
+                          <td
+                            className="py-2.5 px-3 text-zinc-600 min-w-[140px] max-w-[220px] truncate"
+                            title={lt.remark}
+                          >
+                            {lt.remark || '—'}
+                          </td>
                           {canDelete && (
                             <td className="py-2.5 px-3 text-right whitespace-nowrap text-[11px] text-[#436a89]">
                               Reference
@@ -602,6 +617,7 @@ export function DuplicateAlertsView({
                       <th className="py-2 px-3 whitespace-nowrap">Install Date</th>
                       <th className="py-2 px-3 whitespace-nowrap">Install by</th>
                       <th className="py-2 px-3 whitespace-nowrap">Branch</th>
+                      <th className="py-2 px-3 whitespace-nowrap min-w-[140px]">Remark</th>
                       {canDelete && (
                         <th className="py-2 px-3 text-right whitespace-nowrap">Action</th>
                       )}
@@ -662,6 +678,12 @@ export function DuplicateAlertsView({
                           </td>
                           <td className="py-2.5 px-3 text-zinc-600 whitespace-nowrap">
                             {[row.branchCode, row.branchName].filter(Boolean).join(' ') || '—'}
+                          </td>
+                          <td
+                            className="py-2.5 px-3 text-zinc-600 min-w-[140px] max-w-[220px] truncate"
+                            title={row.remark}
+                          >
+                            {row.remark || '—'}
                           </td>
                           {canDelete && (
                             <td className="py-2.5 px-3 text-right whitespace-nowrap">
@@ -787,6 +809,7 @@ export function DuplicateAlertsView({
                         <th className="py-2 px-3 whitespace-nowrap">Install by</th>
                         <th className="py-2 px-3 whitespace-nowrap">Zone Lead</th>
                         <th className="py-2 px-3 whitespace-nowrap">Branch</th>
+                        <th className="py-2 px-3 whitespace-nowrap min-w-[140px]">Remark</th>
                         {canDelete && (
                           <th className="py-2 px-3 text-right whitespace-nowrap">Action</th>
                         )}
@@ -853,6 +876,12 @@ export function DuplicateAlertsView({
                             </td>
                             <td className="py-2.5 px-3 text-zinc-600 whitespace-nowrap">
                               {[row.branchCode, row.branchName].filter(Boolean).join(' ') || '—'}
+                            </td>
+                            <td
+                              className="py-2.5 px-3 text-zinc-600 min-w-[140px] max-w-[220px] truncate"
+                              title={row.remark}
+                            >
+                              {row.remark || '—'}
                             </td>
                             {canDelete && (
                               <td className="py-2.5 px-3 text-right whitespace-nowrap">
