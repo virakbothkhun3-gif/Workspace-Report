@@ -6,6 +6,7 @@ import type {
   InstallerReportRecord,
   LiveTerminal,
   MerchantPinChangeRecord,
+  OnSiteActionRecord,
   UatTerminal,
   VendorInfo,
 } from '../types/pos';
@@ -149,6 +150,20 @@ export const PIN_LOG_FIELD_LABELS: Partial<Record<keyof MerchantPinChangeRecord,
   handledBy: 'Handled By',
   pinAction: 'PIN Action',
   status: 'Status',
+  remark: 'Remark',
+};
+
+export const ON_SITE_ACTION_FIELD_LABELS: Partial<Record<keyof OnSiteActionRecord, string>> = {
+  requestDate: 'Request Date',
+  terminalName: 'Terminal Name',
+  serialNumber: 'Serial Number',
+  location: 'Location',
+  issueRequestType: 'Issue/Request Type',
+  status: 'Status',
+  actionDate: 'Action Date',
+  actionBy: 'Action By',
+  branchCode: 'Branch Code',
+  branchName: 'Branch Name',
   remark: 'Remark',
 };
 

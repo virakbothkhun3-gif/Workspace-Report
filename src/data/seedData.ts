@@ -711,6 +711,7 @@ export function createSeedWorkspaceState(): PosWorkspaceState {
     vendors: INITIAL_VENDORS,
     masterLists: INITIAL_MASTER_LISTS,
     merchantPinLogs: [],
+    onSiteActions: [],
     installerReports: generateSeedInstallerReports(liveTerminals),
     lastUpdated: new Date().toISOString(),
   };

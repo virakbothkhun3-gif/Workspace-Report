@@ -16,6 +16,7 @@ import {
   Radio,
   Shield,
   UserCheck,
+  Wrench,
   X,
 } from 'lucide-react';
 import type { AuthUser } from '../../shared/authCrypto';
@@ -55,6 +56,7 @@ interface SidebarProps {
     liveTotal: number;
     vendorsTotal: number;
     pinLogsTotal?: number;
+    onSiteActionsTotal?: number;
     installerHold?: number;
     installerDuplicates?: number;
   };
@@ -63,7 +65,7 @@ interface SidebarProps {
 }
 
 function getGroupForSection(section: NavSection): AccordionGroupId {
-  if (section === 'monthlyPin') {
+  if (section === 'monthlyPin' || section === 'onSiteAction') {
     return 'report';
   }
   if (section === 'monthlyInstaller' || section === 'duplicateAlerts') {
@@ -196,6 +198,16 @@ export function Sidebar({
           count:
             counts.pinLogsTotal && counts.pinLogsTotal > 0
               ? counts.pinLogsTotal
+              : undefined,
+        },
+        {
+          id: 'onSiteAction',
+          label: 'On-Site Action',
+          sheetHint: 'Field Support Requests',
+          icon: Wrench,
+          count:
+            counts.onSiteActionsTotal && counts.onSiteActionsTotal > 0
+              ? counts.onSiteActionsTotal
               : undefined,
         },
       ],

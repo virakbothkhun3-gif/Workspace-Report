@@ -103,6 +103,15 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
           branchName: p.branchName ?? '',
         }))
       : [],
+    onSiteActions: Array.isArray(state.onSiteActions)
+      ? state.onSiteActions.map((a, idx) => ({
+          ...a,
+          no: a.no || idx + 1,
+          branchCode: a.branchCode ?? '',
+          branchName: a.branchName ?? '',
+          remark: a.remark ?? '',
+        }))
+      : [],
     installerReports,
     activityLogs: Array.isArray(state.activityLogs)
       ? state.activityLogs.slice(0, MAX_ACTIVITY_LOGS)

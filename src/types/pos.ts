@@ -4,6 +4,7 @@ export type NavSection =
   | 'live'
   | 'monthlyInstaller'
   | 'monthlyPin'
+  | 'onSiteAction'
   | 'duplicateAlerts'
   | 'vendors'
   | 'lists'
@@ -90,6 +91,22 @@ export interface MerchantPinChangeRecord {
   remark: string;
 }
 
+export interface OnSiteActionRecord {
+  id: string;
+  no: number;
+  requestDate: string; // YYYY-MM-DD
+  terminalName: string;
+  serialNumber: string;
+  location: string;
+  issueRequestType: string;
+  status: 'Pending' | 'In Progress' | 'Completed' | 'Cancelled' | string;
+  actionDate: string; // YYYY-MM-DD or ''
+  actionBy: string;
+  branchCode: string;
+  branchName?: string;
+  remark?: string;
+}
+
 export interface InstallerReportRecord {
   id: string;
   no: number;
@@ -156,6 +173,7 @@ export interface PosWorkspaceState {
   vendors: VendorInfo[];
   masterLists: MasterLists;
   merchantPinLogs?: MerchantPinChangeRecord[];
+  onSiteActions?: OnSiteActionRecord[];
   installerReports?: InstallerReportRecord[];
   activityLogs?: ActivityLogEntry[];
   lastUpdated: string;

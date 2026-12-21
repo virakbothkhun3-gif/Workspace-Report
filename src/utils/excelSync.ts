@@ -4,6 +4,7 @@ import {
   LiveTerminal,
   MasterLists,
   MerchantPinChangeRecord,
+  OnSiteActionRecord,
   PosWorkspaceState,
   UatTerminal,
   VendorInfo,
@@ -14,6 +15,7 @@ import {
   deriveBranchesFromInstallBy,
   formatInstallByEntry,
   parseInstallByEntry,
+  resolveStaffMatch,
 } from './staffEntryHelpers';
 import {
   deduplicateInstallerRecords,
@@ -445,6 +447,35 @@ export function exportMerchantPinToFile(
   }
 }
 
+export function exportOnSiteActionsToFile(
+  rows: OnSiteActionRecord[],
+  format: 'xlsx' | 'csv'
+) {
+  const sheetData = rows.map((r, idx) => ({
+    'No.': idx + 1,
+    'Request Date': r.requestDate,
+    'Terminal Name': r.terminalName,
+    'Serial Number': r.serialNumber,
+    Location: r.location,
+    'Issue/Request Type': r.issueRequestType,
+    Status: r.status,
+    'Action date': r.actionDate,
+    'Action By': r.actionBy,
+    'Branch Code': r.branchCode,
+    Remark: r.remark ?? '',
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(sheetData);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'On-Site Action');
+  const dateTag = new Date().toISOString().slice(0, 10);
+  if (format === 'csv') {
+    XLSX.writeFile(wb, `On_Site_Action_${dateTag}.csv`, { bookType: 'csv' });
+  } else {
+    XLSX.writeFile(wb, `On_Site_Action_${dateTag}.xlsx`);
+  }
+}
+
 export function exportTerminalReportToFile(
   modelRows: Array<{
     posType: string;
@@ -623,11 +654,44 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
     Remark: r.remark ?? '',
   }));
 
+  const onSiteRows = (state.onSiteActions ?? []).map((r, idx) => ({
+    'No.': idx + 1,
+    'Request Date': r.requestDate,
+    'Terminal Name': r.terminalName,
+    'Serial Number': r.serialNumber,
+    Location: r.location,
+    'Issue/Request Type': r.issueRequestType,
+    Status: r.status,
+    'Action date': r.actionDate,
+    'Action By': r.actionBy,
+    'Branch Code': r.branchCode,
+    Remark: r.remark ?? '',
+  }));
+
+  const onSiteHeaders = [
+    'No.',
+    'Request Date',
+    'Terminal Name',
+    'Serial Number',
+    'Location',
+    'Issue/Request Type',
+    'Status',
+    'Action date',
+    'Action By',
+    'Branch Code',
+    'Remark',
+  ];
+  const onSiteSheet =
+    onSiteRows.length > 0
+      ? XLSX.utils.json_to_sheet(onSiteRows, { header: onSiteHeaders })
+      : XLSX.utils.aoa_to_sheet([onSiteHeaders]);
+
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(uatRows), 'POS UAT');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(liveRows), 'Integration');
   if (installerRows.length > 0) {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(installerRows), 'Installer Name');
   }
+  XLSX.utils.book_append_sheet(wb, onSiteSheet, 'On-Site Action');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(vendorRows), 'Vendor Information');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(installByRows), 'Install by');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(listRows), 'List');
@@ -1046,6 +1110,7 @@ export async function parseWorkbookFile(
   let liveTerminals = fallback.liveTerminals;
   let vendors = fallback.vendors;
   let installerReports = fallback.installerReports ?? [];
+  let onSiteActions = fallback.onSiteActions ?? [];
   const masterLists: MasterLists = {
     ...fallback.masterLists,
     branches: [...(fallback.masterLists.branches ?? [])],
@@ -1333,6 +1398,57 @@ export async function parseWorkbookFile(
     }
   }
 
+  const onSiteSheetName = findSheet(['On-Site Action', 'On Site Action', 'OnSite Action']);
+  if (onSiteSheetName) {
+    const raw = sheetToSmartObjects(wb.Sheets[onSiteSheetName], [
+      'Request Date',
+      'Terminal Name',
+      'Serial Number',
+      'Issue/Request Type',
+      'Action date',
+      'Action By',
+      'Branch Code',
+    ]);
+    const parsedOnSite: OnSiteActionRecord[] = raw
+      .filter(
+        (r) =>
+          getField(r, ['Terminal Name', 'Serial Number', 'Issue/Request Type']) !== ''
+      )
+      .map((r, i) => {
+        const actionBy = getField(r, ['Action By', 'Action by', 'Handled By']);
+        let branchCode = getField(r, ['Branch Code', 'BRANCH CODE', 'Branch ID', 'Br Code']);
+        let branchName = branchCode
+          ? findBranchByCode(masterLists.branches, branchCode)?.name ?? ''
+          : '';
+        if (!branchCode && actionBy) {
+          const staffMatch = resolveStaffMatch(actionBy, masterLists.installBy, true);
+          if (staffMatch) {
+            branchCode = staffMatch.branchCode;
+            branchName = staffMatch.branchName || branchName;
+          }
+        }
+        return {
+          id: `osa-imp-${Date.now()}-${i + 1}`,
+          no: Number(getField(r, ['No.', 'No'])) || i + 1,
+          requestDate: normalizeExcelDate(getRawField(r, ['Request Date', 'Req Date'])),
+          terminalName: getField(r, ['Terminal Name', 'Merchant Name', 'Outlet Name']),
+          serialNumber: getField(r, ['Serial Number', 'Serial', 'S/N']),
+          location: getField(r, ['Location', 'Province', 'City']),
+          issueRequestType: getField(r, ['Issue/Request Type', 'Issue Type', 'Request Type']),
+          status: getField(r, ['Status']) || 'Pending',
+          actionDate: normalizeExcelDate(getRawField(r, ['Action date', 'Action Date'])),
+          actionBy,
+          branchCode,
+          branchName,
+          remark: getField(r, ['Remark', 'Remarks', 'Note', 'Notes']),
+        };
+      });
+    if (parsedOnSite.length > 0) {
+      onSiteActions = parsedOnSite;
+      importedSheets.push(`${onSiteSheetName} (${parsedOnSite.length})`);
+    }
+  }
+
   // Fallback for single-sheet standalone files uploaded via header "Import .xlsx"
   if (importedSheets.length === 0 && wb.SheetNames.length > 0) {
     const firstSheet = wb.Sheets[wb.SheetNames[0]];
@@ -1451,6 +1567,7 @@ export async function parseWorkbookFile(
       vendors,
       masterLists,
       merchantPinLogs: fallback.merchantPinLogs ?? [],
+      onSiteActions,
       installerReports,
       lastUpdated: new Date().toISOString(),
     },

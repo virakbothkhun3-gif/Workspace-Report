@@ -20,6 +20,7 @@ import { MerchantPinChangeView } from './components/MerchantPinChangeView';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MoodyBlueFlowBackdrop } from './components/MoodyBlueFlowBackdrop';
 import { MonthlyInstallerView } from './components/MonthlyInstallerView';
+import { OnSiteActionView } from './components/OnSiteActionView';
 import { Sidebar } from './components/Sidebar';
 import { TelegramAlertsModal } from './components/TelegramAlertsModal';
 import { ToastContainer } from './components/ToastContainer';
@@ -61,6 +62,7 @@ import {
   MasterListKey,
   MerchantPinChangeRecord,
   NavSection,
+  OnSiteActionRecord,
   PosWorkspaceState,
   ToastMessage,
   UatTerminal,
@@ -74,6 +76,7 @@ import {
   INSTALLER_FIELD_LABELS,
   LIVE_FIELD_LABELS,
   MAX_ACTIVITY_LOGS,
+  ON_SITE_ACTION_FIELD_LABELS,
   PIN_LOG_FIELD_LABELS,
   summarizeListDiff,
   UAT_FIELD_LABELS,
@@ -97,6 +100,7 @@ const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }>
   live: { title: 'Integrations Live', sourceSheet: 'Integration' },
   monthlyInstaller: { title: 'Installation Log', sourceSheet: 'Monthly by Installer' },
   monthlyPin: { title: 'Merchant change PIN', sourceSheet: 'Monthly PIN Requests' },
+  onSiteAction: { title: 'On-Site Action', sourceSheet: 'Field Support Requests' },
   duplicateAlerts: { title: 'Duplicate Alerts', sourceSheet: 'MID, Serial & TID/MID Check' },
   vendors: { title: 'Vendor Matrix', sourceSheet: 'Vendor Information' },
   lists: { title: 'Master Lists', sourceSheet: 'List' },
@@ -152,6 +156,15 @@ function loadInitialState(): PosWorkspaceState {
           },
           merchantPinLogs: Array.isArray(parsed.merchantPinLogs)
             ? parsed.merchantPinLogs
+            : [],
+          onSiteActions: Array.isArray(parsed.onSiteActions)
+            ? parsed.onSiteActions.map((a, idx) => ({
+                ...a,
+                no: a.no || idx + 1,
+                branchCode: a.branchCode ?? '',
+                branchName: a.branchName ?? '',
+                remark: a.remark ?? '',
+              }))
             : [],
           installerReports: (() => {
             if (!Array.isArray(parsed.installerReports)) {
@@ -329,6 +342,7 @@ export default function App() {
       liveTotal: workspace.liveTerminals.length,
       vendorsTotal: workspace.vendors.length,
       pinLogsTotal: (workspace.merchantPinLogs ?? []).length,
+      onSiteActionsTotal: (workspace.onSiteActions ?? []).length,
       installerHold: (workspace.installerReports ?? []).filter(
         (r) => normalizeMerchantStatus(r.merchantStatus) === 'HOLD'
       ).length,
@@ -342,6 +356,7 @@ export default function App() {
       workspace.liveTerminals,
       workspace.vendors,
       workspace.merchantPinLogs,
+      workspace.onSiteActions,
       workspace.installerReports,
     ]
   );
@@ -965,6 +980,130 @@ export default function App() {
       lastUpdated: new Date().toISOString(),
     }));
     addToast('info', 'PIN record removed', 'Deleted entry from Merchant change PIN log.');
+  };
+
+  // On-Site Action Report Actions
+  const handleSaveOnSiteAction = (
+    data: Omit<OnSiteActionRecord, 'id' | 'no'>,
+    editingId?: string
+  ) => {
+    if (authUser?.role === 'viewer') return;
+    hasMutatedRef.current = true;
+    if (editingId) {
+      const existing = (workspace.onSiteActions ?? []).find((i) => i.id === editingId);
+      const nextRecord: OnSiteActionRecord = {
+        ...data,
+        id: editingId,
+        no: existing?.no ?? 1,
+      };
+      const changes = existing
+        ? diffObjectFields(
+            existing as unknown as Record<string, unknown>,
+            nextRecord as unknown as Record<string, unknown>,
+            ON_SITE_ACTION_FIELD_LABELS as Partial<Record<string, string>>
+          )
+        : [];
+      const logEntry =
+        changes.length > 0 || !existing
+          ? buildActivityEntry({
+              section: 'On-Site Action',
+              action: 'updated',
+              target: `${data.terminalName || 'On-Site Action'} (${data.serialNumber || data.branchCode || '—'})`,
+              changes,
+            })
+          : null;
+      setWorkspace((prev) => ({
+        ...prev,
+        onSiteActions: (prev.onSiteActions ?? []).map((item) =>
+          item.id === editingId ? nextRecord : item
+        ),
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
+        lastUpdated: new Date().toISOString(),
+      }));
+      addToast('success', 'On-Site Action updated', `${data.terminalName} (${data.issueRequestType})`);
+    } else {
+      const current = workspace.onSiteActions ?? [];
+      const nextNo = current.reduce((max, r) => Math.max(max, r.no || 0), 0) + 1;
+      const nextRecord: OnSiteActionRecord = {
+        ...data,
+        id: `osa-${Date.now()}`,
+        no: nextNo,
+      };
+      const logEntry = buildActivityEntry({
+        section: 'On-Site Action',
+        action: 'created',
+        target: `${data.terminalName || 'On-Site Action'} (${data.serialNumber || data.branchCode || '—'})`,
+        summary: `${data.issueRequestType} · Status: ${data.status}`,
+      });
+      setWorkspace((prev) => ({
+        ...prev,
+        onSiteActions: [nextRecord, ...(prev.onSiteActions ?? [])],
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
+        lastUpdated: new Date().toISOString(),
+      }));
+      addToast('success', 'On-Site Action logged', `${data.terminalName} (${data.issueRequestType})`);
+    }
+  };
+
+  const handleToggleOnSiteActionStatus = (record: OnSiteActionRecord) => {
+    if (authUser?.role === 'viewer') return;
+    hasMutatedRef.current = true;
+    const order = ['Pending', 'In Progress', 'Completed'];
+    const idx = order.findIndex((s) => s.toLowerCase() === (record.status || '').toLowerCase());
+    const nextStatus = order[(idx + 1) % order.length];
+    const nextActionDate =
+      nextStatus === 'Completed' && !record.actionDate?.trim()
+        ? getTodayIsoDate()
+        : record.actionDate;
+    const logEntry = buildActivityEntry({
+      section: 'On-Site Action',
+      action: 'updated',
+      target: `${record.terminalName || 'On-Site Action'} (${record.serialNumber || record.branchCode || '—'})`,
+      changes: [{ field: 'Status', before: record.status || '—', after: nextStatus }],
+    });
+    setWorkspace((prev) => ({
+      ...prev,
+      onSiteActions: (prev.onSiteActions ?? []).map((item) =>
+        item.id === record.id
+          ? { ...item, status: nextStatus, actionDate: nextActionDate }
+          : item
+      ),
+      activityLogs: logEntry
+        ? appendActivityLog(prev.activityLogs, logEntry)
+        : prev.activityLogs,
+      lastUpdated: new Date().toISOString(),
+    }));
+    addToast('info', 'Status updated', `${record.terminalName} marked as ${nextStatus}.`);
+  };
+
+  const handleDeleteOnSiteAction = (id: string) => {
+    if (authUser?.role === 'viewer') return;
+    hasMutatedRef.current = true;
+    const existing = (workspace.onSiteActions ?? []).find((i) => i.id === id);
+    const logEntry = buildActivityEntry({
+      section: 'On-Site Action',
+      action: 'deleted',
+      target: existing
+        ? `${existing.terminalName || 'On-Site Action'} (${existing.serialNumber || existing.branchCode || '—'})`
+        : id,
+      summary: existing ? `${existing.issueRequestType} · ${existing.status}` : undefined,
+    });
+    setWorkspace((prev) => {
+      const remaining = (prev.onSiteActions ?? []).filter((item) => item.id !== id);
+      return {
+        ...prev,
+        onSiteActions: remaining.map((item, idx) => ({ ...item, no: remaining.length - idx })),
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
+        lastUpdated: new Date().toISOString(),
+      };
+    });
+    addToast('info', 'On-Site Action removed', 'Deleted entry from On-Site Action report.');
   };
 
   // Installer Name Table Actions
@@ -1593,6 +1732,22 @@ export default function App() {
               onSaveRecord={handleSaveMerchantPinLog}
               onToggleStatus={handleTogglePinLogStatus}
               onDeleteRecord={handleDeleteMerchantPinLog}
+              onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
+              onValidationError={(msg) => addToast('error', 'Validation error', msg)}
+            />
+          )}
+
+          {effectiveSection === 'onSiteAction' && (
+            <OnSiteActionView
+              records={workspace.onSiteActions ?? []}
+              liveTerminals={workspace.liveTerminals}
+              uatTerminals={workspace.uatTerminals}
+              masterLists={workspace.masterLists}
+              canExport={canImportExport}
+              canEdit={canEdit}
+              onSaveRecord={handleSaveOnSiteAction}
+              onToggleStatus={handleToggleOnSiteActionStatus}
+              onDeleteRecord={handleDeleteOnSiteAction}
               onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
               onValidationError={(msg) => addToast('error', 'Validation error', msg)}
             />
