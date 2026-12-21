@@ -11,6 +11,7 @@ export interface InstallerDuplicateAnalysis {
 
 export interface MidSerialDuplicateGroup {
   kind: 'mid' | 'serial' | 'mismatch';
+  mismatchType?: 'different' | 'conflict';
   key: string;
   label: string;
   reason?: string;
@@ -363,24 +364,31 @@ export function analyzeMidAndSerialDuplicates(
   }
 
   const mismatchGroups: MidSerialDuplicateGroup[] = [];
+  const flaggedMismatchRowIds = new Set<string>();
+  const normalizeId = (val: string | undefined) =>
+    (val || '').trim().replace(/\s+/g, '').toLowerCase();
 
   // 1) Intra-sheet conflict: same TID appears on multiple Installation Log rows with different MIDs
   for (const [tidKey, bucket] of tidBuckets.entries()) {
     if (bucket.rows.length > 1) {
       const distinctMids = new Set(
         bucket.rows
-          .map((row) => (row.mid || '').trim().toLowerCase())
+          .map((row) => normalizeId(row.mid))
           .filter(Boolean)
       );
       if (distinctMids.size > 1) {
         mismatchGroups.push({
           kind: 'mismatch',
+          mismatchType: 'conflict',
           key: `mismatch:inst-tid:${tidKey}`,
           label: `TID ${bucket.label}`,
           reason: 'Same TID has different MID values in Installation Log',
           records: sortRowsNewestFirst(bucket.rows),
         });
-        for (const row of bucket.rows) affectedIds.add(row.id);
+        for (const row of bucket.rows) {
+          affectedIds.add(row.id);
+          flaggedMismatchRowIds.add(row.id);
+        }
       }
     }
   }
@@ -388,22 +396,24 @@ export function analyzeMidAndSerialDuplicates(
   // 2) Cross-sheet mismatch: Installation Log row vs Live Terminals
   if (liveTerminals.length > 0) {
     for (const r of records) {
+      if (flaggedMismatchRowIds.has(r.id)) continue;
       const rawTid = (r.tid || '').trim();
       const rawMid = (r.mid || '').trim();
       if (!rawTid || !rawMid) continue;
 
-      const tidKey = rawTid.toLowerCase();
-      const midKey = rawMid.toLowerCase();
+      const tidKey = normalizeId(rawTid);
+      const midKey = normalizeId(rawMid);
 
-      const tidMatches = (liveByTid.get(tidKey) ?? []).filter((lt) =>
+      const tidMatches = (liveByTid.get(rawTid.toLowerCase()) ?? []).filter((lt) =>
         (lt.mid || '').trim()
       );
       if (
         tidMatches.length > 0 &&
-        !tidMatches.some((lt) => (lt.mid || '').trim().toLowerCase() === midKey)
+        !tidMatches.some((lt) => normalizeId(lt.mid) === midKey)
       ) {
         mismatchGroups.push({
           kind: 'mismatch',
+          mismatchType: 'conflict',
           key: `mismatch:live-tid:${r.id}`,
           label: `TID ${rawTid}`,
           reason: 'MID does not match Live Terminals for this TID',
@@ -411,18 +421,20 @@ export function analyzeMidAndSerialDuplicates(
           liveMatches: tidMatches,
         });
         affectedIds.add(r.id);
+        flaggedMismatchRowIds.add(r.id);
         continue;
       }
 
-      const midMatches = (liveByMid.get(midKey) ?? []).filter((lt) =>
+      const midMatches = (liveByMid.get(rawMid.toLowerCase()) ?? []).filter((lt) =>
         (lt.tid || '').trim()
       );
       if (
         midMatches.length > 0 &&
-        !midMatches.some((lt) => (lt.tid || '').trim().toLowerCase() === tidKey)
+        !midMatches.some((lt) => normalizeId(lt.tid) === tidKey)
       ) {
         mismatchGroups.push({
           kind: 'mismatch',
+          mismatchType: 'conflict',
           key: `mismatch:live-mid:${r.id}`,
           label: `MID ${rawMid}`,
           reason: 'TID does not match Live Terminals for this MID',
@@ -430,7 +442,28 @@ export function analyzeMidAndSerialDuplicates(
           liveMatches: midMatches,
         });
         affectedIds.add(r.id);
+        flaggedMismatchRowIds.add(r.id);
       }
+    }
+  }
+
+  // 3) Direct row check: flag any Installation Log record where MID and TID are different numbers
+  for (const r of sortRowsNewestFirst(records)) {
+    if (flaggedMismatchRowIds.has(r.id)) continue;
+    const rawTid = (r.tid || '').trim();
+    const rawMid = (r.mid || '').trim();
+    if (!rawTid || !rawMid) continue;
+
+    if (normalizeId(rawMid) !== normalizeId(rawTid)) {
+      mismatchGroups.push({
+        kind: 'mismatch',
+        mismatchType: 'different',
+        key: `mismatch:diff:${r.id}`,
+        label: `MID ${rawMid} ≠ TID ${rawTid}`,
+        reason: 'MID and TID are different numbers',
+        records: [r],
+      });
+      affectedIds.add(r.id);
     }
   }
 
@@ -439,7 +472,12 @@ export function analyzeMidAndSerialDuplicates(
 
   midGroups.sort(sortGroups);
   serialGroups.sort(sortGroups);
-  mismatchGroups.sort(sortGroups);
+  mismatchGroups.sort((a, b) => {
+    const aIsConflict = a.mismatchType === 'conflict' ? 0 : 1;
+    const bIsConflict = b.mismatchType === 'conflict' ? 0 : 1;
+    if (aIsConflict !== bIsConflict) return aIsConflict - bIsConflict;
+    return sortGroups(a, b);
+  });
 
   return {
     midGroups,

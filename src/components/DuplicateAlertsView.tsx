@@ -54,13 +54,14 @@ export function DuplicateAlertsView({
   const [filter, setFilter] = useState<ConflictFilter>('all');
   const [search, setSearch] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [diffLimit, setDiffLimit] = useState(25);
 
   const report = useMemo(
     () => analyzeMidAndSerialDuplicates(records, liveTerminals),
     [records, liveTerminals]
   );
 
-  const visibleGroups = useMemo(() => {
+  const { visibleCardGroups, visibleDiffRows } = useMemo(() => {
     const base =
       filter === 'mid'
         ? report.midGroups
@@ -71,30 +72,47 @@ export function DuplicateAlertsView({
             : [...report.mismatchGroups, ...report.midGroups, ...report.serialGroups];
 
     const q = search.trim().toLowerCase();
-    if (!q) return base;
+    const filtered = !q
+      ? base
+      : base.filter(
+          (group) =>
+            group.label.toLowerCase().includes(q) ||
+            (group.reason ?? '').toLowerCase().includes(q) ||
+            group.records.some(
+              (r) =>
+                (r.merchantName || '').toLowerCase().includes(q) ||
+                (r.mid || '').toLowerCase().includes(q) ||
+                (r.tid || '').toLowerCase().includes(q) ||
+                (r.serialNumber || '').toLowerCase().includes(q) ||
+                (r.installBy || '').toLowerCase().includes(q) ||
+                (r.zoneLead || '').toLowerCase().includes(q)
+            ) ||
+            (group.liveMatches ?? []).some(
+              (lt) =>
+                (lt.outletName || '').toLowerCase().includes(q) ||
+                (lt.mid || '').toLowerCase().includes(q) ||
+                (lt.tid || '').toLowerCase().includes(q) ||
+                (lt.installerName || '').toLowerCase().includes(q)
+            )
+        );
 
-    return base.filter(
-      (group) =>
-        group.label.toLowerCase().includes(q) ||
-        (group.reason ?? '').toLowerCase().includes(q) ||
-        group.records.some(
-          (r) =>
-            (r.merchantName || '').toLowerCase().includes(q) ||
-            (r.mid || '').toLowerCase().includes(q) ||
-            (r.tid || '').toLowerCase().includes(q) ||
-            (r.serialNumber || '').toLowerCase().includes(q) ||
-            (r.installBy || '').toLowerCase().includes(q) ||
-            (r.zoneLead || '').toLowerCase().includes(q)
-        ) ||
-        (group.liveMatches ?? []).some(
-          (lt) =>
-            (lt.outletName || '').toLowerCase().includes(q) ||
-            (lt.mid || '').toLowerCase().includes(q) ||
-            (lt.tid || '').toLowerCase().includes(q) ||
-            (lt.installerName || '').toLowerCase().includes(q)
-        )
+    const cardGroups = filtered.filter(
+      (g) => !(g.kind === 'mismatch' && g.mismatchType === 'different')
     );
+    const diffRows = filtered
+      .filter((g) => g.kind === 'mismatch' && g.mismatchType === 'different')
+      .flatMap((g) => g.records);
+
+    return { visibleCardGroups: cardGroups, visibleDiffRows: diffRows };
   }, [report, filter, search]);
+
+  const conflictCardGroups = visibleCardGroups.filter((g) => g.kind === 'mismatch');
+  const duplicateCardGroups = visibleCardGroups.filter((g) => g.kind !== 'mismatch');
+  const hasVisibleAlerts =
+    conflictCardGroups.length > 0 ||
+    visibleDiffRows.length > 0 ||
+    duplicateCardGroups.length > 0;
+  const shownDiffRows = visibleDiffRows.slice(0, diffLimit);
 
   return (
     <div className="space-y-4">
@@ -120,7 +138,8 @@ export function DuplicateAlertsView({
             </h1>
             <p className="text-xs text-[#436a89] mt-0.5">
               Flags duplicate <strong>MID</strong>, duplicate <strong>Serial Number</strong>, and{' '}
-              <strong>TID / MID mismatches</strong> between Installation Log and Live Terminals.
+              any record where <strong>MID and TID are different numbers</strong> (plus conflicts
+              with Live Terminals).
               {!canDelete && ' View-only access for operators — contact an Admin to remove rows.'}
             </p>
           </div>
@@ -148,7 +167,7 @@ export function DuplicateAlertsView({
             {report.mismatchCount.toLocaleString()}
           </p>
           <p className="mt-0.5 text-[11px] text-[#436a89]/80">
-            Conflicting TID &amp; MID pairs
+            Different MID &amp; TID numbers
           </p>
         </div>
 
@@ -263,7 +282,7 @@ export function DuplicateAlertsView({
       </div>
 
       {/* Empty State / Clean Workspace */}
-      {visibleGroups.length === 0 ? (
+      {!hasVisibleAlerts ? (
         <div className="glass-surface rounded-[18px] py-12 px-5 text-center">
           <CheckCircle2 className="h-9 w-9 text-emerald-600 mx-auto" />
           <h2 className="mt-2.5 text-sm font-semibold text-[#12334f]">
@@ -273,13 +292,13 @@ export function DuplicateAlertsView({
           </h2>
           <p className="mt-1 text-xs text-[#436a89]">
             {report.totalGroups === 0
-              ? 'All Installation Log records have unique MID & Serial Number values and matching TID/MID pairs.'
+              ? 'All Installation Log records have unique MID & Serial Number values and matching TID/MID numbers.'
               : 'Try switching tabs or clearing your search query.'}
           </p>
         </div>
       ) : (
         <div className="space-y-3">
-          {visibleGroups.map((group) => {
+          {conflictCardGroups.map((group) => {
             const isMismatch = group.kind === 'mismatch';
             const isMid = group.kind === 'mid';
             const headerBg = isMismatch
@@ -510,6 +529,337 @@ export function DuplicateAlertsView({
                           )}
                         </tr>
                       ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            );
+          })}
+
+          {visibleDiffRows.length > 0 && (
+            <div className="glass-surface rounded-[18px] overflow-hidden">
+              <div className="px-4 py-3 bg-amber-50/85 border-b border-amber-100/80 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold whitespace-nowrap bg-amber-500 text-white">
+                    <AlertTriangle className="h-3 w-3" />
+                    MID ≠ TID
+                  </span>
+                  <span className="text-sm font-semibold text-[#12334f]">
+                    Different MID &amp; TID numbers
+                  </span>
+                  <span className="text-xs text-amber-900/80">
+                    &middot; Records where MID and TID do not match
+                  </span>
+                </div>
+                <span className="text-xs font-medium tabular-nums whitespace-nowrap text-amber-800">
+                  {visibleDiffRows.length.toLocaleString()} record
+                  {visibleDiffRows.length === 1 ? '' : 's'}
+                </span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-white/40 border-b border-slate-900/[0.06] text-[11px] font-semibold text-[#436a89]">
+                      <th className="py-2 px-3 whitespace-nowrap">Source</th>
+                      <th className="py-2 px-3 whitespace-nowrap">Merchant Name</th>
+                      <th className="py-2 px-3 whitespace-nowrap">MID</th>
+                      <th className="py-2 px-2 text-center whitespace-nowrap">Match</th>
+                      <th className="py-2 px-3 whitespace-nowrap">TID</th>
+                      <th className="py-2 px-3 whitespace-nowrap">Serial Number</th>
+                      <th className="py-2 px-3 whitespace-nowrap">Status</th>
+                      <th className="py-2 px-3 whitespace-nowrap">Install Date</th>
+                      <th className="py-2 px-3 whitespace-nowrap">Install by</th>
+                      <th className="py-2 px-3 whitespace-nowrap">Branch</th>
+                      {canDelete && (
+                        <th className="py-2 px-3 text-right whitespace-nowrap">Action</th>
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-900/[0.05]">
+                    {shownDiffRows.map((row) => {
+                      const installType = normalizeInstallType(row.installType);
+                      const isConfirming = confirmDeleteId === row.id;
+                      return (
+                        <tr
+                          key={`diff-${row.id}`}
+                          className="hover:bg-white/60 transition-colors"
+                        >
+                          <td className="py-2.5 px-3 whitespace-nowrap">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#E2EFF6] text-[#1c4e75] text-[10px] font-semibold">
+                              Install #{row.no}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 whitespace-nowrap">
+                            <div className="font-semibold text-[#12334f]">
+                              {row.merchantName || '—'}
+                            </div>
+                            {installType && (
+                              <div
+                                className={`mt-0.5 text-[10px] font-medium leading-none ${
+                                  installType === 'Replace'
+                                    ? 'text-blue-600'
+                                    : 'text-emerald-700'
+                                }`}
+                              >
+                                {installType}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 font-mono font-semibold text-amber-700 whitespace-nowrap">
+                            {row.mid || '—'}
+                          </td>
+                          <td className="py-2.5 px-2 text-center whitespace-nowrap">
+                            <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
+                              ≠
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 font-mono font-semibold text-amber-700 whitespace-nowrap">
+                            {row.tid || '—'}
+                          </td>
+                          <td className="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">
+                            {row.serialNumber || '—'}
+                          </td>
+                          <td className="py-2.5 px-3 whitespace-nowrap">
+                            <StatusBadge value={row.merchantStatus} />
+                          </td>
+                          <td className="py-2.5 px-3 text-zinc-700 tabular-nums whitespace-nowrap">
+                            {row.installDate || '—'}
+                          </td>
+                          <td className="py-2.5 px-3 text-zinc-800 whitespace-nowrap">
+                            {row.installBy || '—'}
+                          </td>
+                          <td className="py-2.5 px-3 text-zinc-600 whitespace-nowrap">
+                            {[row.branchCode, row.branchName].filter(Boolean).join(' ') || '—'}
+                          </td>
+                          {canDelete && (
+                            <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                              {isConfirming ? (
+                                <div className="inline-flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      onDeleteRecord(row.id);
+                                      setConfirmDeleteId(null);
+                                    }}
+                                    className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-red-600 text-white hover:bg-red-700 transition-colors"
+                                  >
+                                    Confirm Remove
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    className="px-2 py-1 rounded-full text-[11px] font-medium text-zinc-600 hover:bg-zinc-100"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(row.id)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-red-700 bg-red-50 hover:bg-red-100 transition-colors"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                  Remove
+                                </button>
+                              )}
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {visibleDiffRows.length > 25 && (
+                <div className="px-4 py-2.5 bg-white/35 border-t border-slate-900/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs text-[#436a89]">
+                  <span className="tabular-nums">
+                    Showing {shownDiffRows.length.toLocaleString()} of{' '}
+                    {visibleDiffRows.length.toLocaleString()} records
+                  </span>
+                  <div className="inline-flex items-center gap-2">
+                    {diffLimit < visibleDiffRows.length && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setDiffLimit((n) => n + 50)}
+                          className="px-3 py-1 rounded-full text-[11px] font-medium bg-white/80 text-[#12334f] hover:bg-white transition-colors"
+                        >
+                          Show 50 more
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDiffLimit(visibleDiffRows.length)}
+                          className="px-3 py-1 rounded-full text-[11px] font-medium bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white hover:brightness-105 transition-all"
+                        >
+                          Show all
+                        </button>
+                      </>
+                    )}
+                    {diffLimit > 25 && (
+                      <button
+                        type="button"
+                        onClick={() => setDiffLimit(25)}
+                        className="px-3 py-1 rounded-full text-[11px] font-medium text-[#436a89] hover:text-[#12334f] transition-colors"
+                      >
+                        Collapse
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {duplicateCardGroups.map((group) => {
+            const isMid = group.kind === 'mid';
+            const badgeBg = isMid
+              ? 'bg-red-600 text-white'
+              : 'bg-orange-500 text-white';
+            const badgeLabel = isMid ? 'Duplicate MID' : 'Duplicate Serial Number';
+
+            return (
+              <div
+                key={group.key}
+                className="glass-surface rounded-[18px] overflow-hidden"
+              >
+                <div className="px-4 py-3 bg-red-50/80 border-b border-red-100/80 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold whitespace-nowrap ${badgeBg}`}
+                    >
+                      <AlertTriangle className="h-3 w-3" />
+                      {badgeLabel}
+                    </span>
+                    <span className="text-sm font-semibold font-mono text-[#12334f] break-words">
+                      {group.label}
+                    </span>
+                  </div>
+                  <span className="text-xs font-medium tabular-nums whitespace-nowrap text-red-700">
+                    {group.records.length} matching records
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-white/40 border-b border-slate-900/[0.06] text-[11px] font-semibold text-[#436a89]">
+                        <th className="py-2 px-3 whitespace-nowrap">Source</th>
+                        <th className="py-2 px-3 whitespace-nowrap">Merchant Name</th>
+                        <th className="py-2 px-3 whitespace-nowrap">MID</th>
+                        <th className="py-2 px-3 whitespace-nowrap">TID</th>
+                        <th className="py-2 px-3 whitespace-nowrap">Serial Number</th>
+                        <th className="py-2 px-3 whitespace-nowrap">Status</th>
+                        <th className="py-2 px-3 whitespace-nowrap">Install Date</th>
+                        <th className="py-2 px-3 whitespace-nowrap">Install by</th>
+                        <th className="py-2 px-3 whitespace-nowrap">Zone Lead</th>
+                        <th className="py-2 px-3 whitespace-nowrap">Branch</th>
+                        {canDelete && (
+                          <th className="py-2 px-3 text-right whitespace-nowrap">Action</th>
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-900/[0.05]">
+                      {group.records.map((row) => {
+                        const installType = normalizeInstallType(row.installType);
+                        const isConfirming = confirmDeleteId === row.id;
+                        return (
+                          <tr
+                            key={`${group.key}-${row.id}`}
+                            className="hover:bg-white/60 transition-colors"
+                          >
+                            <td className="py-2.5 px-3 whitespace-nowrap">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#E2EFF6] text-[#1c4e75] text-[10px] font-semibold">
+                                Install #{row.no}
+                              </span>
+                            </td>
+                            <td className="py-2.5 px-3 whitespace-nowrap">
+                              <div className="font-semibold text-[#12334f]">
+                                {row.merchantName || '—'}
+                              </div>
+                              {installType && (
+                                <div
+                                  className={`mt-0.5 text-[10px] font-medium leading-none ${
+                                    installType === 'Replace'
+                                      ? 'text-blue-600'
+                                      : 'text-emerald-700'
+                                  }`}
+                                >
+                                  {installType}
+                                </div>
+                              )}
+                            </td>
+                            <td
+                              className={`py-2.5 px-3 font-mono whitespace-nowrap ${
+                                isMid ? 'font-semibold text-red-700' : 'text-zinc-700'
+                              }`}
+                            >
+                              {row.mid || '—'}
+                            </td>
+                            <td className="py-2.5 px-3 font-mono text-zinc-800 whitespace-nowrap">
+                              {row.tid || '—'}
+                            </td>
+                            <td
+                              className={`py-2.5 px-3 font-mono whitespace-nowrap ${
+                                !isMid ? 'font-semibold text-orange-700' : 'text-zinc-700'
+                              }`}
+                            >
+                              {row.serialNumber || '—'}
+                            </td>
+                            <td className="py-2.5 px-3 whitespace-nowrap">
+                              <StatusBadge value={row.merchantStatus} />
+                            </td>
+                            <td className="py-2.5 px-3 text-zinc-700 tabular-nums whitespace-nowrap">
+                              {row.installDate || '—'}
+                            </td>
+                            <td className="py-2.5 px-3 text-zinc-800 whitespace-nowrap">
+                              {row.installBy || '—'}
+                            </td>
+                            <td className="py-2.5 px-3 text-[#2c6f9e] font-medium whitespace-nowrap">
+                              {row.zoneLead || '—'}
+                            </td>
+                            <td className="py-2.5 px-3 text-zinc-600 whitespace-nowrap">
+                              {[row.branchCode, row.branchName].filter(Boolean).join(' ') || '—'}
+                            </td>
+                            {canDelete && (
+                              <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                                {isConfirming ? (
+                                  <div className="inline-flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        onDeleteRecord(row.id);
+                                        setConfirmDeleteId(null);
+                                      }}
+                                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-red-600 text-white hover:bg-red-700 transition-colors"
+                                    >
+                                      Confirm Remove
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setConfirmDeleteId(null)}
+                                      className="px-2 py-1 rounded-full text-[11px] font-medium text-zinc-600 hover:bg-zinc-100"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(row.id)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-red-700 bg-red-50 hover:bg-red-100 transition-colors"
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                    Remove
+                                  </button>
+                                )}
+                              </td>
+                            )}
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
