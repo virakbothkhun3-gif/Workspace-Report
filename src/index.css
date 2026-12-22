@@ -329,29 +329,58 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 9999px;
   color: #1c4a70;
-  background-color: rgba(255, 255, 255, 0.72);
-  border: none;
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 6px 16px rgba(38, 86, 122, 0.14);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(220, 236, 247, 0.88) 55%, rgba(190, 219, 239, 0.82) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transform-style: preserve-3d;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 6px rgba(48, 108, 154, 0.16),
+    0 5px 0 rgba(162, 200, 226, 0.55),
+    0 10px 20px -6px rgba(24, 70, 106, 0.28);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms ease,
+    border-color 200ms ease;
+}
+
+.uiverse-icon-btn::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  right: 6px;
+  height: 44%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+  z-index: 2;
 }
 
 .dark .uiverse-icon-btn {
-  color: #b7d7ea;
-  background-color: rgba(20, 48, 74, 0.72);
+  color: #cfe8fa;
+  background: linear-gradient(155deg, rgba(42, 92, 134, 0.88) 0%, rgba(19, 49, 78, 0.92) 58%, rgba(10, 29, 48, 0.96) 100%);
+  border-color: rgba(141, 196, 232, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(183, 215, 234, 0.12),
-    0 6px 16px rgba(1, 8, 16, 0.42);
+    inset 0 2px 3px rgba(205, 232, 252, 0.24),
+    inset 0 -3px 7px rgba(2, 10, 20, 0.65),
+    0 4px 0 rgba(6, 20, 34, 0.88),
+    0 11px 22px -6px rgba(0, 6, 14, 0.72);
+}
+
+.dark .uiverse-icon-btn::before {
+  background: linear-gradient(180deg, rgba(200, 230, 255, 0.28) 0%, rgba(200, 230, 255, 0) 100%);
 }
 
 .uiverse-icon-btn svg {
   position: relative;
-  z-index: 1;
+  z-index: 3;
 }
 
 .uiverse-icon-btn .uiverse-filled {
@@ -362,20 +391,41 @@
   width: 100%;
   height: 0;
   background-color: #4893c6;
-  transition: all 0.3s ease-in-out;
+  transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
 }
 
 .uiverse-icon-item:hover .uiverse-icon-btn,
 .uiverse-icon-btn:focus-visible {
   color: #ffffff;
-  box-shadow: 0 8px 20px rgba(72, 147, 198, 0.3);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: perspective(300px) translateY(-3px) rotateX(10deg);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.45),
+    inset 0 -3px 6px rgba(10, 42, 72, 0.32),
+    0 7px 0 rgba(28, 76, 114, 0.55),
+    0 16px 28px -6px rgba(38, 112, 166, 0.45);
   outline: none;
 }
 
 .dark .uiverse-icon-item:hover .uiverse-icon-btn,
 .dark .uiverse-icon-btn:focus-visible {
   color: #ffffff;
-  box-shadow: 0 8px 22px rgba(72, 147, 198, 0.38);
+  border-color: rgba(162, 214, 248, 0.48);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.32),
+    inset 0 -3px 7px rgba(0, 10, 22, 0.5),
+    0 6px 0 rgba(7, 26, 44, 0.9),
+    0 16px 30px -6px rgba(56, 150, 214, 0.48);
+}
+
+.uiverse-icon-item:active .uiverse-icon-btn,
+.uiverse-icon-btn:active {
+  transform: perspective(300px) translateY(2px) scale(0.94);
+  box-shadow:
+    inset 0 2px 5px rgba(14, 42, 68, 0.25),
+    0 1px 0 rgba(162, 200, 226, 0.45),
+    0 4px 10px -4px rgba(24, 70, 106, 0.25);
 }
 
 .uiverse-icon-item:hover .uiverse-icon-btn .uiverse-filled,
@@ -438,6 +488,336 @@
 .uiverse-icon-btn[data-action="logout"] .uiverse-filled,
 .uiverse-icon-btn[data-action="logout"] ~ .uiverse-icon-tooltip {
   background-color: #dc2626;
+}
+
+/* ============================================================================
+ * Global 3D Animated Icon System
+ * Applies sculpted 3D extrusion shadows, specular depth, and smooth
+ * GPU-composited 3D micro-animations to every Lucide icon & 3D icon tile.
+ * ============================================================================ */
+
+@keyframes icon-3d-float {
+  0%,
+  100% {
+    transform: perspective(260px) translateY(0px) rotateX(0deg) rotateY(0deg);
+  }
+  50% {
+    transform: perspective(260px) translateY(-1.75px) rotateX(6deg) rotateY(-6deg);
+  }
+}
+
+@keyframes icon-3d-bell-ring {
+  0%,
+  100% {
+    transform: perspective(240px) rotateZ(0deg) scale(1.1);
+  }
+  20% {
+    transform: perspective(240px) rotateZ(15deg) rotateX(-8deg) scale(1.14);
+  }
+  40% {
+    transform: perspective(240px) rotateZ(-14deg) rotateX(-8deg) scale(1.14);
+  }
+  60% {
+    transform: perspective(240px) rotateZ(9deg) scale(1.12);
+  }
+  80% {
+    transform: perspective(240px) rotateZ(-6deg) scale(1.1);
+  }
+}
+
+@keyframes icon-3d-spin-pop {
+  0% {
+    transform: perspective(260px) rotateZ(0deg) scale(1);
+  }
+  50% {
+    transform: perspective(260px) rotateZ(190deg) rotateX(14deg) scale(1.16);
+  }
+  100% {
+    transform: perspective(260px) rotateZ(360deg) scale(1.08);
+  }
+}
+
+@keyframes icon-3d-bounce-down {
+  0%,
+  100% {
+    transform: perspective(240px) translateY(0px) scale(1.1);
+  }
+  40% {
+    transform: perspective(240px) translateY(2.5px) rotateX(14deg) scale(1.12);
+  }
+  70% {
+    transform: perspective(240px) translateY(-1px) scale(1.08);
+  }
+}
+
+@keyframes icon-3d-bounce-up {
+  0%,
+  100% {
+    transform: perspective(240px) translateY(0px) scale(1.1);
+  }
+  40% {
+    transform: perspective(240px) translateY(-2.75px) rotateX(-14deg) scale(1.12);
+  }
+  70% {
+    transform: perspective(240px) translateY(1px) scale(1.08);
+  }
+}
+
+@keyframes icon-3d-wiggle {
+  0%,
+  100% {
+    transform: perspective(240px) rotateZ(0deg) scale(1.1);
+  }
+  25% {
+    transform: perspective(240px) rotateZ(-10deg) rotateY(-12deg) scale(1.14);
+  }
+  60% {
+    transform: perspective(240px) rotateZ(10deg) rotateY(12deg) scale(1.14);
+  }
+}
+
+@keyframes icon-3d-send-glide {
+  0% {
+    transform: perspective(240px) translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: perspective(240px) translate3d(2.5px, -2.5px, 4px) rotateZ(-6deg) scale(1.16);
+  }
+  100% {
+    transform: perspective(240px) translate3d(1px, -1px, 2px) scale(1.1);
+  }
+}
+
+@keyframes icon-3d-radio-pulse {
+  0%,
+  100% {
+    transform: perspective(240px) scale(1);
+    filter: drop-shadow(0 2px 3px rgba(24, 72, 108, 0.24));
+  }
+  50% {
+    transform: perspective(240px) translateY(-1.5px) rotateX(-8deg) scale(1.12);
+    filter: drop-shadow(0 0 8px rgba(72, 147, 198, 0.58)) drop-shadow(0 4px 6px rgba(24, 72, 108, 0.28));
+  }
+}
+
+/* Sculpted 3D Glass Icon Badge Tile (used in Sidebar, Mobile Nav & feature icons) */
+.icon-3d-tile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  transform-style: preserve-3d;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.92) 0%, rgba(219, 237, 249, 0.86) 60%, rgba(183, 215, 237, 0.82) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 3px rgba(48, 108, 154, 0.14),
+    0 2.5px 0 rgba(154, 196, 224, 0.56),
+    0 6px 12px -4px rgba(24, 70, 106, 0.22);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 220ms ease,
+    border-color 220ms ease;
+}
+
+.icon-3d-tile::before {
+  content: "";
+  position: absolute;
+  inset: 1px 2px auto 2px;
+  height: 46%;
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.dark .icon-3d-tile {
+  background: linear-gradient(150deg, rgba(44, 96, 138, 0.62) 0%, rgba(20, 52, 82, 0.78) 58%, rgba(11, 31, 52, 0.9) 100%);
+  border-color: rgba(141, 196, 232, 0.26);
+  box-shadow:
+    inset 0 1.5px 2px rgba(198, 230, 255, 0.24),
+    inset 0 -2px 4px rgba(2, 10, 20, 0.62),
+    0 2.5px 0 rgba(6, 22, 38, 0.88),
+    0 7px 14px -4px rgba(0, 6, 14, 0.65);
+}
+
+.dark .icon-3d-tile::before {
+  background: linear-gradient(180deg, rgba(200, 230, 255, 0.22) 0%, rgba(200, 230, 255, 0) 100%);
+}
+
+.icon-3d-tile-active {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.16) 55%, rgba(20, 72, 112, 0.26) 100%);
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.52),
+    inset 0 -2px 4px rgba(12, 46, 76, 0.34),
+    0 2.5px 0 rgba(22, 72, 112, 0.48),
+    0 8px 16px -4px rgba(8, 36, 62, 0.42);
+  animation: icon-3d-float 3.6s ease-in-out infinite;
+}
+
+.icon-3d-tile-active::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.icon-3d-tile-primary {
+  background: linear-gradient(145deg, #5da9dc 0%, #3d84b8 55%, #276492 100%);
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.58),
+    inset 0 -2px 4px rgba(10, 42, 70, 0.38),
+    0 2.5px 0 rgba(22, 68, 106, 0.65),
+    0 8px 16px -4px rgba(34, 106, 158, 0.48);
+  animation: icon-3d-float 3.6s ease-in-out infinite;
+}
+
+.icon-3d-tile-primary::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+button:hover .icon-3d-tile,
+a:hover .icon-3d-tile,
+.group:hover .icon-3d-tile {
+  transform: perspective(260px) translateY(-2px) rotateX(-10deg) rotateY(12deg) scale(1.08);
+  box-shadow:
+    inset 0 2px 2.5px rgba(255, 255, 255, 0.96),
+    inset 0 -2px 4px rgba(48, 108, 154, 0.18),
+    0 4px 0 rgba(126, 178, 214, 0.65),
+    0 10px 18px -4px rgba(34, 96, 146, 0.34);
+}
+
+button:hover .icon-3d-tile-active,
+a:hover .icon-3d-tile-active,
+button:hover .icon-3d-tile-primary,
+a:hover .icon-3d-tile-primary {
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.64),
+    inset 0 -2px 4px rgba(10, 42, 70, 0.38),
+    0 4px 0 rgba(18, 60, 96, 0.56),
+    0 11px 20px -4px rgba(8, 36, 62, 0.48);
+}
+
+.dark button:hover .icon-3d-tile,
+.dark a:hover .icon-3d-tile,
+.dark .group:hover .icon-3d-tile {
+  box-shadow:
+    inset 0 2px 3px rgba(210, 236, 255, 0.34),
+    inset 0 -2px 4px rgba(2, 10, 20, 0.68),
+    0 4px 0 rgba(8, 28, 48, 0.9),
+    0 11px 20px -4px rgba(64, 158, 222, 0.42);
+}
+
+button:active .icon-3d-tile,
+a:active .icon-3d-tile {
+  transform: perspective(260px) translateY(1.5px) scale(0.93);
+  box-shadow:
+    inset 0 2px 4px rgba(20, 56, 86, 0.2),
+    0 1px 0 rgba(154, 196, 224, 0.45),
+    0 3px 6px -2px rgba(24, 70, 106, 0.22);
+}
+
+/* Global sculpted 3D treatment for all Lucide icons (excluding falling snowflakes & spinners) */
+svg.lucide:not(.lucide-snowflake) {
+  transform-style: preserve-3d;
+  transform-origin: center;
+  backface-visibility: visible;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.55)) drop-shadow(0 2px 2.5px rgba(20, 62, 96, 0.24));
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms ease;
+}
+
+.dark svg.lucide:not(.lucide-snowflake) {
+  filter: drop-shadow(0 -0.5px 0 rgba(210, 236, 255, 0.28)) drop-shadow(0 2.5px 4px rgba(0, 8, 18, 0.68));
+}
+
+/* Elevated bright specular shadow for icons on dark blue hero/active buttons */
+.bg-gradient-to-r svg.lucide:not(.lucide-snowflake),
+.hero-mesh svg.lucide:not(.lucide-snowflake),
+.icon-3d-tile-active svg.lucide:not(.lucide-snowflake) {
+  filter: drop-shadow(0 1.5px 0 rgba(10, 40, 68, 0.34)) drop-shadow(0 3px 5px rgba(10, 40, 68, 0.32));
+}
+
+/* Subtle ambient 3D motion utility & active bottom/side nav icons */
+.icon-3d-float {
+  animation: icon-3d-float 3.8s ease-in-out infinite;
+}
+
+[aria-current="page"] > svg.lucide:not(.lucide-snowflake):not(.animate-spin) {
+  animation: icon-3d-float 3.4s ease-in-out infinite;
+  filter: drop-shadow(0 2px 4px rgba(56, 148, 212, 0.42));
+}
+
+/* Hover 3D tilt & lift on interactive controls */
+:is(button, a, [role="button"], .group):not(:disabled):hover > svg.lucide:not(.lucide-snowflake):not(.animate-spin),
+:is(button, a, [role="button"], .group):not(:disabled):hover > span > svg.lucide:not(.lucide-snowflake):not(.animate-spin),
+.icon-3d-tile:hover > svg.lucide:not(.lucide-snowflake):not(.animate-spin) {
+  transform: perspective(260px) translateY(-1px) rotateX(-12deg) rotateY(14deg) scale(1.13);
+  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.45)) drop-shadow(0 5px 8px rgba(24, 82, 128, 0.36));
+}
+
+.dark :is(button, a, [role="button"], .group):not(:disabled):hover > svg.lucide:not(.lucide-snowflake):not(.animate-spin),
+.dark :is(button, a, [role="button"], .group):not(:disabled):hover > span > svg.lucide:not(.lucide-snowflake):not(.animate-spin),
+.dark .icon-3d-tile:hover > svg.lucide:not(.lucide-snowflake):not(.animate-spin) {
+  filter: drop-shadow(0 0 6px rgba(123, 192, 237, 0.45)) drop-shadow(0 5px 10px rgba(0, 8, 18, 0.78));
+}
+
+/* Tactile 3D keycap press feedback */
+:is(button, a, [role="button"]):not(:disabled):active > svg.lucide:not(.lucide-snowflake):not(.animate-spin),
+:is(button, a, [role="button"]):not(:disabled):active > span > svg.lucide:not(.lucide-snowflake):not(.animate-spin) {
+  transform: perspective(260px) translateY(1px) scale(0.92);
+}
+
+/* Semantic per-icon 3D hover animations */
+:is(button, a, .group):not(:disabled):hover :is(.lucide-bell, .lucide-bell-ring, .lucide-alert-triangle, .lucide-triangle-alert, .lucide-alert-circle, .lucide-circle-alert):not(.animate-spin) {
+  animation: icon-3d-bell-ring 0.6s ease-in-out;
+}
+
+:is(button, a, .group):not(:disabled):hover :is(.lucide-refresh-cw, .lucide-rotate-ccw, .lucide-history):not(.animate-spin) {
+  animation: icon-3d-spin-pop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:is(button, a, .group):not(:disabled):hover :is(.lucide-sun):not(.animate-spin) {
+  animation: icon-3d-spin-pop 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:is(button, a, .group):not(:disabled):hover :is(.lucide-download, .lucide-arrow-down, .lucide-file-down):not(.animate-spin) {
+  animation: icon-3d-bounce-down 0.55s ease-in-out;
+}
+
+:is(button, a, .group):not(:disabled):hover :is(.lucide-upload, .lucide-arrow-up, .lucide-file-up):not(.animate-spin) {
+  animation: icon-3d-bounce-up 0.55s ease-in-out;
+}
+
+:is(button, a, .group):not(:disabled):hover :is(.lucide-send):not(.animate-spin) {
+  animation: icon-3d-send-glide 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:is(button, a, .group):not(:disabled):hover :is(.lucide-trash-2, .lucide-pencil, .lucide-wrench, .lucide-key-round, .lucide-lock):not(.animate-spin) {
+  animation: icon-3d-wiggle 0.5s ease-in-out;
+}
+
+:is(button, a, .group):not(:disabled):hover :is(.lucide-radio):not(.animate-spin) {
+  animation: icon-3d-radio-pulse 0.85s ease-in-out infinite;
+}
+
+:is(button, a, .group):not(:disabled):hover :is(.lucide-arrow-right, .lucide-log-in, .lucide-log-out):not(.animate-spin) {
+  transform: perspective(260px) translateX(2px) rotateY(16deg) scale(1.13);
+}
+
+:is(button, a, .group):not(:disabled):hover :is(.lucide-arrow-left):not(.animate-spin) {
+  transform: perspective(260px) translateX(-2px) rotateY(-16deg) scale(1.13);
+}
+
+:is(button, a, .group):not(:disabled):hover :is(.lucide-plus, .lucide-user-plus):not(.animate-spin) {
+  transform: perspective(260px) rotateZ(90deg) scale(1.16);
+}
+
+:is(button, a, .group):not(:disabled):hover :is(.lucide-search):not(.animate-spin) {
+  transform: perspective(260px) translateY(-1px) rotateZ(-10deg) scale(1.16);
 }
 
 /* Horizontal Card Scroller without visible scrollbar */

@@ -81,7 +81,15 @@ export function MobileBottomNav({
               }`}
             >
               <span className="relative inline-flex items-center justify-center">
-                <Icon className={`h-5 w-5 ${active ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
+                <span
+                  className={`h-8 w-9 icon-3d-tile ${active ? 'icon-3d-tile-primary' : ''}`}
+                >
+                  <Icon
+                    className={`h-4 w-4 ${
+                      active ? 'stroke-[2.25] text-white' : 'stroke-[1.9]'
+                    }`}
+                  />
+                </span>
                 {tab.badge !== undefined && (
                   <span
                     className={`absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full text-white text-[9px] font-semibold tabular-nums flex items-center justify-center ${
@@ -121,7 +129,15 @@ export function MobileBottomNav({
               : 'text-[#436a89] hover:text-[#12334f] dark:text-[#8db2cf] dark:hover:text-[#e6f1fa]'
           }`}
         >
-          <Menu className={`h-5 w-5 ${isMoreActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
+          <span
+            className={`h-8 w-9 icon-3d-tile ${isMoreActive ? 'icon-3d-tile-primary' : ''}`}
+          >
+            <Menu
+              className={`h-4 w-4 ${
+                isMoreActive ? 'stroke-[2.25] text-white' : 'stroke-[1.9]'
+              }`}
+            />
+          </span>
           <span
             className={`text-[10px] leading-none tracking-tight ${
               isMoreActive ? 'font-semibold text-[#1c4e75] dark:text-[#a8d5f5]' : 'font-medium'

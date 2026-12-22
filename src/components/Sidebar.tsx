@@ -352,11 +352,17 @@ export function Sidebar({
                         : 'text-[#315978] hover:bg-white/65 hover:text-[#12334f] dark:text-[#9ec2dd] dark:hover:bg-white/[0.08] dark:hover:text-white'
                     }`}
                   >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${
-                        isActive ? 'text-white' : 'text-[#4893C6] dark:text-[#6ab3e6]'
+                    <span
+                      className={`h-8 w-8 shrink-0 icon-3d-tile ${
+                        isActive ? 'icon-3d-tile-active' : ''
                       }`}
-                    />
+                    >
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isActive ? 'text-white' : 'text-[#4893C6] dark:text-[#6ab3e6]'
+                        }`}
+                      />
+                    </span>
                     {item.isNotification && item.count !== undefined && (
                       <span
                         className={`absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full text-white text-[9px] font-bold tabular-nums flex items-center justify-center ${
@@ -395,7 +401,9 @@ export function Sidebar({
                       } hover:bg-white/45 dark:hover:bg-white/[0.06]`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
-                        <GroupIcon className="h-4 w-4 shrink-0 text-[#4893C6] dark:text-[#6ab3e6]" />
+                        <span className="h-7 w-7 shrink-0 icon-3d-tile">
+                          <GroupIcon className="h-3.5 w-3.5 shrink-0 text-[#4893C6] dark:text-[#6ab3e6]" />
+                        </span>
                         <span className="text-xs font-semibold uppercase tracking-[0.06em] whitespace-nowrap">
                           {group.label}
                         </span>
@@ -440,11 +448,17 @@ export function Sidebar({
                                 }`}
                               >
                                 <span className="flex items-center gap-2.5 min-w-0">
-                                  <Icon
-                                    className={`h-4 w-4 shrink-0 ${
-                                      isActive ? 'text-white' : 'text-[#4893C6] dark:text-[#6ab3e6]'
+                                  <span
+                                    className={`h-7 w-7 shrink-0 icon-3d-tile ${
+                                      isActive ? 'icon-3d-tile-active' : ''
                                     }`}
-                                  />
+                                  >
+                                    <Icon
+                                      className={`h-3.5 w-3.5 shrink-0 ${
+                                        isActive ? 'text-white' : 'text-[#4893C6] dark:text-[#6ab3e6]'
+                                      }`}
+                                    />
+                                  </span>
                                   <span className="whitespace-nowrap">{item.label}</span>
                                 </span>
                                 {item.count !== undefined &&
