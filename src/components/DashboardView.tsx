@@ -1,4 +1,13 @@
-import { useMemo, useState } from 'react';
+import {
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   ArrowRight,
@@ -7,6 +16,8 @@ import {
   ChevronUp,
   Clock,
   Download,
+  GripHorizontal,
+  RotateCcw,
   X,
 } from 'lucide-react';
 import { LiveTerminal, NavSection, UatTerminal, VendorInfo } from '../types/pos';
@@ -119,6 +130,92 @@ function getTopItem(counts: Map<string, number>, fallback = '—'): string {
   return bestKey || fallback;
 }
 
+type KpiCardId =
+  | 'totalUat'
+  | 'pendingDev'
+  | 'pendingGt1Y'
+  | 'missingInstallDate'
+  | 'totalLive'
+  | 'ytd2026';
+
+type DashboardSectionId =
+  | 'hero'
+  | 'monthlySummary'
+  | 'trendGrid'
+  | 'needsAction'
+  | 'partners';
+
+type TrendCardId = 'yearlyTrend' | 'posModels' | 'topLocations';
+
+const DEFAULT_KPI_ORDER: KpiCardId[] = [
+  'totalUat',
+  'pendingDev',
+  'pendingGt1Y',
+  'missingInstallDate',
+  'totalLive',
+  'ytd2026',
+];
+
+const DEFAULT_SECTION_ORDER: DashboardSectionId[] = [
+  'hero',
+  'monthlySummary',
+  'trendGrid',
+  'needsAction',
+  'partners',
+];
+
+const DEFAULT_TREND_ORDER: TrendCardId[] = [
+  'yearlyTrend',
+  'posModels',
+  'topLocations',
+];
+
+const KPI_ORDER_STORAGE_KEY = 'operation_workspace_dashboard_kpi_order';
+const SECTION_ORDER_STORAGE_KEY = 'operation_workspace_dashboard_section_order';
+const TREND_ORDER_STORAGE_KEY = 'operation_workspace_dashboard_trend_order';
+
+function readStoredOrder<T extends string>(storageKey: string, defaults: T[]): T[] {
+  try {
+    if (typeof window === 'undefined') return defaults;
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return defaults;
+    const valid = new Set<T>(defaults);
+    const seen = new Set<T>();
+    const ordered: T[] = [];
+    for (const item of parsed) {
+      if (typeof item === 'string' && valid.has(item as T) && !seen.has(item as T)) {
+        seen.add(item as T);
+        ordered.push(item as T);
+      }
+    }
+    for (const id of defaults) {
+      if (!seen.has(id)) ordered.push(id);
+    }
+    return ordered;
+  } catch {
+    return defaults;
+  }
+}
+
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  if (target.closest('[data-drag-handle="true"]')) return false;
+  return Boolean(target.closest('button, a, input, select, textarea, label, [role="tab"]'));
+}
+
+function reorderItems<T extends string>(prev: T[], fromId: T, toId: T): T[] {
+  if (fromId === toId) return prev;
+  const fromIdx = prev.indexOf(fromId);
+  const toIdx = prev.indexOf(toId);
+  if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return prev;
+  const next = [...prev];
+  const [moved] = next.splice(fromIdx, 1);
+  next.splice(toIdx, 0, moved);
+  return next;
+}
+
 export function DashboardView({
   uatTerminals,
   liveTerminals,
@@ -132,6 +229,281 @@ export function DashboardView({
   const [periodFilter, setPeriodFilter] = useState<PeriodFilterValue>(() =>
     createDefaultPeriodFilter()
   );
+
+  // Persistent drag-and-drop orders for ALL Dashboard blocks (KPI cards, trend cards, sections)
+  const [kpiOrder, setKpiOrder] = useState<KpiCardId[]>(() =>
+    readStoredOrder(KPI_ORDER_STORAGE_KEY, DEFAULT_KPI_ORDER)
+  );
+  const [sectionOrder, setSectionOrder] = useState<DashboardSectionId[]>(() =>
+    readStoredOrder(SECTION_ORDER_STORAGE_KEY, DEFAULT_SECTION_ORDER)
+  );
+  const [trendOrder, setTrendOrder] = useState<TrendCardId[]>(() =>
+    readStoredOrder(TREND_ORDER_STORAGE_KEY, DEFAULT_TREND_ORDER)
+  );
+
+  type DragScope = 'kpi' | 'trend' | 'section';
+  interface ActiveDragState {
+    scope: DragScope;
+    id: string;
+    width: number;
+    height: number;
+    offsetX: number;
+    offsetY: number;
+    x: number;
+    y: number;
+  }
+  const [activeDrag, setActiveDrag] = useState<ActiveDragState | null>(null);
+  const activeDragRef = useRef<ActiveDragState | null>(null);
+  const pressOriginRef = useRef<{
+    scope: DragScope;
+    id: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    offsetX: number;
+    offsetY: number;
+    pointerType: string;
+  } | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
+  const suppressClickRef = useRef(false);
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(KPI_ORDER_STORAGE_KEY, JSON.stringify(kpiOrder));
+    } catch {
+      // Ignore storage quota or privacy-mode errors
+    }
+  }, [kpiOrder]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SECTION_ORDER_STORAGE_KEY, JSON.stringify(sectionOrder));
+    } catch {
+      // Ignore storage quota or privacy-mode errors
+    }
+  }, [sectionOrder]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(TREND_ORDER_STORAGE_KEY, JSON.stringify(trendOrder));
+    } catch {
+      // Ignore storage quota or privacy-mode errors
+    }
+  }, [trendOrder]);
+
+  const moveKpiCard = useCallback((fromId: KpiCardId, toId: KpiCardId) => {
+    setKpiOrder((prev) => reorderItems(prev, fromId, toId));
+  }, []);
+
+  const moveTrendCard = useCallback((fromId: TrendCardId, toId: TrendCardId) => {
+    setTrendOrder((prev) => reorderItems(prev, fromId, toId));
+  }, []);
+
+  const moveSection = useCallback((fromId: DashboardSectionId, toId: DashboardSectionId) => {
+    setSectionOrder((prev) => reorderItems(prev, fromId, toId));
+  }, []);
+
+  const clearHoldTimer = useCallback(() => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+  }, []);
+
+  const stopDragging = useCallback(() => {
+    clearHoldTimer();
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (activeDragRef.current !== null) {
+      suppressClickRef.current = true;
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 150);
+    }
+    activeDragRef.current = null;
+    pressOriginRef.current = null;
+    setActiveDrag(null);
+  }, [clearHoldTimer]);
+
+  const activateDrag = useCallback(
+    (
+      origin: NonNullable<typeof pressOriginRef.current>,
+      clientX: number,
+      clientY: number
+    ) => {
+      try {
+        window.getSelection()?.removeAllRanges();
+      } catch {
+        // Ignore selection clear failures
+      }
+      const next: ActiveDragState = {
+        scope: origin.scope,
+        id: origin.id,
+        width: origin.width,
+        height: origin.height,
+        offsetX: origin.offsetX,
+        offsetY: origin.offsetY,
+        x: clientX,
+        y: clientY,
+      };
+      activeDragRef.current = next;
+      setActiveDrag(next);
+    },
+    []
+  );
+
+  useEffect(() => {
+    const handlePointerMove = (e: PointerEvent) => {
+      const origin = pressOriginRef.current;
+      if (!origin) return;
+
+      const dx = e.clientX - origin.x;
+      const dy = e.clientY - origin.y;
+      const movedDist = Math.hypot(dx, dy);
+
+      if (activeDragRef.current === null) {
+        if (origin.pointerType === 'touch') {
+          if (movedDist > 8) {
+            clearHoldTimer();
+            pressOriginRef.current = null;
+          }
+          return;
+        }
+        const threshold = origin.scope === 'section' ? 10 : 6;
+        if (movedDist > threshold) {
+          clearHoldTimer();
+          activateDrag(origin, e.clientX, e.clientY);
+        } else {
+          return;
+        }
+      }
+
+      const current = activeDragRef.current;
+      if (current) {
+        if (e.cancelable) e.preventDefault();
+        current.x = e.clientX;
+        current.y = e.clientY;
+
+        if (rafRef.current === null) {
+          rafRef.current = window.requestAnimationFrame(() => {
+            rafRef.current = null;
+            if (activeDragRef.current) {
+              setActiveDrag({ ...activeDragRef.current });
+            }
+          });
+        }
+
+        // Gentle vertical auto-scroll near viewport edges while dragging sections/cards
+        if (e.clientY < 72) {
+          window.scrollBy({ top: -10, behavior: 'auto' });
+        } else if (window.innerHeight - e.clientY < 72) {
+          window.scrollBy({ top: 10, behavior: 'auto' });
+        }
+
+        const attrMap: Record<DragScope, string> = {
+          kpi: 'kpiId',
+          trend: 'trendId',
+          section: 'sectionId',
+        };
+        const selectorMap: Record<DragScope, string> = {
+          kpi: '[data-kpi-id]',
+          trend: '[data-trend-id]',
+          section: '[data-section-id]',
+        };
+        const hit = document
+          .elementFromPoint(e.clientX, e.clientY)
+          ?.closest(selectorMap[current.scope]) as HTMLElement | null;
+        const targetId = hit?.dataset[attrMap[current.scope]];
+        if (targetId && targetId !== current.id) {
+          if (current.scope === 'kpi') {
+            moveKpiCard(current.id as KpiCardId, targetId as KpiCardId);
+          } else if (current.scope === 'trend') {
+            moveTrendCard(current.id as TrendCardId, targetId as TrendCardId);
+          } else {
+            moveSection(current.id as DashboardSectionId, targetId as DashboardSectionId);
+          }
+        }
+      }
+    };
+
+    const handlePointerUp = () => {
+      if (pressOriginRef.current !== null || activeDragRef.current !== null) {
+        stopDragging();
+      }
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: false });
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+    return () => {
+      clearHoldTimer();
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+  }, [activateDrag, clearHoldTimer, moveKpiCard, moveSection, moveTrendCard, stopDragging]);
+
+  const startHoldDrag = (
+    scope: DragScope,
+    id: string,
+    e: ReactPointerEvent<HTMLElement>,
+    allowInteractiveCheck = false
+  ) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (allowInteractiveCheck && isInteractiveTarget(e.target)) return;
+    e.stopPropagation();
+    clearHoldTimer();
+    suppressClickRef.current = false;
+
+    const selectorMap: Record<DragScope, string> = {
+      kpi: `[data-kpi-id="${id}"]`,
+      trend: `[data-trend-id="${id}"]`,
+      section: `[data-section-id="${id}"]`,
+    };
+    const boxEl =
+      (e.currentTarget.closest(selectorMap[scope]) as HTMLElement | null) || e.currentTarget;
+    const rect = boxEl.getBoundingClientRect();
+
+    const origin = {
+      scope,
+      id,
+      x: e.clientX,
+      y: e.clientY,
+      width: rect.width,
+      height: rect.height,
+      offsetX: Math.min(Math.max(e.clientX - rect.left, 16), Math.max(rect.width - 16, 16)),
+      offsetY: Math.min(Math.max(e.clientY - rect.top, 16), Math.max(rect.height - 16, 16)),
+      pointerType: e.pointerType,
+    };
+    pressOriginRef.current = origin;
+    holdTimerRef.current = window.setTimeout(() => {
+      activateDrag(origin, origin.x, origin.y);
+    }, 160);
+  };
+
+  const draggingKpiId = activeDrag?.scope === 'kpi' ? (activeDrag.id as KpiCardId) : null;
+  const draggingTrendId = activeDrag?.scope === 'trend' ? (activeDrag.id as TrendCardId) : null;
+  const draggingSectionId =
+    activeDrag?.scope === 'section' ? (activeDrag.id as DashboardSectionId) : null;
+
+  const isCustomLayout = useMemo(
+    () =>
+      kpiOrder.some((id, idx) => id !== DEFAULT_KPI_ORDER[idx]) ||
+      sectionOrder.some((id, idx) => id !== DEFAULT_SECTION_ORDER[idx]) ||
+      trendOrder.some((id, idx) => id !== DEFAULT_TREND_ORDER[idx]),
+    [kpiOrder, sectionOrder, trendOrder]
+  );
+
+  const resetAllLayout = () => {
+    setKpiOrder(DEFAULT_KPI_ORDER);
+    setSectionOrder(DEFAULT_SECTION_ORDER);
+    setTrendOrder(DEFAULT_TREND_ORDER);
+  };
 
   // Monthly Summary interactive preview state
   const monthlyAvailableYears = useMemo(
@@ -481,64 +853,142 @@ export function DashboardView({
           ? Number(periodFilter.day.slice(0, 4))
           : 2026;
 
-  const kpiCards = [
+  const kpiCardsById: Record<
+    KpiCardId,
     {
+      id: KpiCardId;
+      label: string;
+      value: number;
+      sub: string;
+      tone: 'neutral' | 'steel' | 'red' | 'amber' | 'green';
+      onClick: () => void;
+    }
+  > = {
+    totalUat: {
+      id: 'totalUat',
       label: 'Total UAT Terminals',
       value: metrics.totalUat,
       sub: `${metrics.totalUat - metrics.pendingDev} returned`,
-      tone: 'neutral' as const,
+      tone: 'neutral',
       onClick: () => onNavigate('uat', { uatFilter: 'All' }),
     },
-    {
+    pendingDev: {
+      id: 'pendingDev',
       label: 'Pending Development',
       value: metrics.pendingDev,
       sub: 'Active UAT units',
-      tone: 'steel' as const,
+      tone: 'steel',
       onClick: () => onNavigate('uat', { uatFilter: 'All' }),
     },
-    {
+    pendingGt1Y: {
+      id: 'pendingGt1Y',
       label: 'Pending > 1 Year',
       value: metrics.pendingGt1Y.length,
       sub: 'Over 365 days aging',
-      tone: metrics.pendingGt1Y.length > 0 ? ('red' as const) : ('green' as const),
+      tone: metrics.pendingGt1Y.length > 0 ? 'red' : 'green',
       onClick: () => onNavigate('uat', { uatFilter: 'Pending > 1 Year' }),
     },
-    {
+    missingInstallDate: {
+      id: 'missingInstallDate',
       label: 'Missing Install Date',
       value: metrics.missingInstallDate.length,
       sub: 'Needs date entry',
-      tone: metrics.missingInstallDate.length > 0 ? ('amber' as const) : ('green' as const),
+      tone: metrics.missingInstallDate.length > 0 ? 'amber' : 'green',
       onClick: () => onNavigate('uat', { uatFilter: 'No Install Date' }),
     },
-    {
+    totalLive: {
+      id: 'totalLive',
       label: periodFilter.mode === 'all' ? 'Total Live POS' : `Live POS (${activePeriodLabel})`,
       value: metrics.totalLive,
       sub: `${metrics.missingSystemCompany.length.toLocaleString()} missing System Co.`,
-      tone: 'neutral' as const,
+      tone: 'neutral',
       onClick: () => onNavigate('live'),
     },
-    {
+    ytd2026: {
+      id: 'ytd2026',
       label: '2026 YTD Live',
       value: metrics.ytd2026,
       sub:
         periodFilter.mode === 'all'
           ? 'Integrated in 2026'
           : `of ${metrics.allLiveTotal.toLocaleString()} total Live`,
-      tone: 'steel' as const,
+      tone: 'steel',
       onClick: () => onNavigate('live', { liveYear: '2026' }),
     },
-  ];
+  };
+
+  const kpiCards = kpiOrder.map((id) => kpiCardsById[id]);
 
   const activeBreakdownItems = breakdownTab === 'systems' ? systemBreakdown : branchBreakdown;
   const maxBreakdownCount = Math.max(1, ...activeBreakdownItems.map(([, c]) => c));
 
-  return (
-    <div className="space-y-6">
-      {/* 1. Atmospheric Moody Blue Flow Hero Command + Overview KPIs */}
+  const getSectionDragClass = (id: DashboardSectionId) =>
+    draggingSectionId === id
+      ? 'pointer-events-none opacity-35 ring-2 ring-dashed ring-[#4893C6] dark:ring-[#7bc0ed] scale-[0.99] transition-all duration-150'
+      : draggingSectionId
+        ? 'opacity-90 transition-all duration-200'
+        : 'transition-all duration-200';
+
+  const getTrendDragClass = (id: TrendCardId) =>
+    draggingTrendId === id
+      ? 'pointer-events-none opacity-35 ring-2 ring-dashed ring-[#4893C6] dark:ring-[#7bc0ed] scale-[0.98] transition-all duration-150'
+      : draggingTrendId
+        ? 'opacity-90 transition-all duration-200'
+        : 'transition-all duration-200';
+
+  const getKpiToneColor = (tone: 'neutral' | 'steel' | 'red' | 'amber' | 'green') =>
+    tone === 'red'
+      ? 'text-red-600 dark:text-red-400'
+      : tone === 'amber'
+        ? 'text-amber-600 dark:text-amber-400'
+        : tone === 'green'
+          ? 'text-emerald-700 dark:text-emerald-300'
+          : tone === 'steel'
+            ? 'text-[#2c6f9e] dark:text-[#7bc0ed]'
+            : 'text-[#12334f] dark:text-[#e6f1fa]';
+
+  const renderSectionGrip = (id: DashboardSectionId, lightOnDark = false) => (
+    <button
+      type="button"
+      data-drag-handle="true"
+      aria-label="Hold and drag to move section"
+      title="Hold & drag to move section"
+      onPointerDown={(e) => startHoldDrag('section', id, e, false)}
+      className={`p-1.5 rounded-lg cursor-grab active:cursor-grabbing transition-colors shrink-0 ${
+        lightOnDark
+          ? 'text-white/55 hover:text-white hover:bg-white/15'
+          : 'text-[#436a89]/55 hover:text-[#12334f] dark:text-[#8db2cf]/55 dark:hover:text-[#e6f1fa] hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.08]'
+      }`}
+    >
+      <GripHorizontal className="h-4 w-4" />
+    </button>
+  );
+
+  const renderTrendGrip = (id: TrendCardId) => (
+    <button
+      type="button"
+      data-drag-handle="true"
+      aria-label="Hold and drag to move card"
+      title="Hold & drag to move card"
+      onPointerDown={(e) => startHoldDrag('trend', id, e, false)}
+      className="p-1 rounded-lg cursor-grab active:cursor-grabbing text-[#436a89]/50 hover:text-[#12334f] dark:text-[#8db2cf]/50 dark:hover:text-[#e6f1fa] hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.08] transition-colors shrink-0"
+    >
+      <GripHorizontal className="h-4 w-4" />
+    </button>
+  );
+
+  const sectionElements: Record<DashboardSectionId, ReactNode> = {
+    hero: (
       <section
+        key="hero"
+        data-section-id="hero"
+        onPointerDown={(e) => startHoldDrag('section', 'hero', e, true)}
         aria-label="Operations overview and key metrics"
-        className="hero-mesh relative overflow-hidden rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 text-white"
+        className={`hero-mesh relative overflow-hidden rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 text-white ${getSectionDragClass(
+          'hero'
+        )}`}
       >
+        <div className="absolute top-3 right-3 z-20">{renderSectionGrip('hero', true)}</div>
         <MoodyBlueFlowBackdrop variant="hero" />
         <div className="relative z-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-6 sm:mb-7">
@@ -586,29 +1036,61 @@ export function DashboardView({
           </div>
         </div>
 
-        {/* 6-Card Liquid Glass KPI Strip */}
-        <div className="cards-scroller flex gap-3 overflow-x-auto pb-1 -mx-1 px-1 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 xl:grid-cols-6 md:gap-3.5 md:overflow-visible">
-          {kpiCards.map((card) => {
-            const valueColor =
-              card.tone === 'red'
-                ? 'text-red-600 dark:text-red-400'
-                : card.tone === 'amber'
-                  ? 'text-amber-600 dark:text-amber-400'
-                  : card.tone === 'green'
-                    ? 'text-emerald-700 dark:text-emerald-300'
-                    : card.tone === 'steel'
-                      ? 'text-[#2c6f9e] dark:text-[#7bc0ed]'
-                      : 'text-[#12334f] dark:text-[#e6f1fa]';
+        {/* 6-Card Liquid Glass KPI Strip (Hold & drag to reorder) */}
+        <div
+          className={`cards-scroller flex gap-3 overflow-x-auto pb-1 -mx-1 px-1 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 xl:grid-cols-6 md:gap-3.5 md:overflow-visible ${
+            activeDrag ? 'select-none' : ''
+          }`}
+        >
+          {kpiCards.map((card, index) => {
+            const valueColor = getKpiToneColor(card.tone);
+            const isDragging = draggingKpiId === card.id;
 
             return (
               <button
-                key={card.label}
+                key={card.id}
+                data-kpi-id={card.id}
                 type="button"
-                onClick={card.onClick}
-                className="glass-kpi-tile flex-[0_0_68%] sm:flex-[0_0_44%] md:flex-initial min-h-[132px] sm:min-h-[146px] text-left text-[#12334f] dark:text-[#e6f1fa] rounded-[20px] p-4 sm:p-5 flex flex-col justify-between hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8DBEDC]"
+                draggable={false}
+                onDragStart={(e) => e.preventDefault()}
+                title="Click to open · Hold & drag to move box"
+                onPointerDown={(e) => startHoldDrag('kpi', card.id, e, false)}
+                onClick={(e) => {
+                  if (suppressClickRef.current) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                  }
+                  card.onClick();
+                }}
+                onKeyDown={(e) => {
+                  if (!e.altKey) return;
+                  if (e.key === 'ArrowLeft' && index > 0) {
+                    e.preventDefault();
+                    moveKpiCard(card.id, kpiOrder[index - 1]);
+                  } else if (e.key === 'ArrowRight' && index < kpiOrder.length - 1) {
+                    e.preventDefault();
+                    moveKpiCard(card.id, kpiOrder[index + 1]);
+                  }
+                }}
+                className={`group glass-kpi-tile relative flex-[0_0_68%] sm:flex-[0_0_44%] md:flex-initial min-h-[132px] sm:min-h-[146px] text-left text-[#12334f] dark:text-[#e6f1fa] rounded-[20px] p-4 sm:p-5 flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8DBEDC] transition-all duration-150 ${
+                  isDragging
+                    ? 'pointer-events-none opacity-30 border-2 border-dashed border-[#4893C6] dark:border-[#7bc0ed] scale-[0.97]'
+                    : draggingKpiId
+                      ? 'cursor-grabbing'
+                      : 'cursor-grab hover:-translate-y-0.5'
+                }`}
               >
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-3 right-3 text-[#436a89]/55 dark:text-[#8db2cf]/55 transition-opacity duration-150 ${
+                    isDragging ? 'opacity-100 text-[#2c6f9e] dark:text-[#7bc0ed]' : 'opacity-25 group-hover:opacity-75'
+                  }`}
+                >
+                  <GripHorizontal className="h-3.5 w-3.5" />
+                </span>
                 <div
-                  className={`text-[30px] sm:text-[34px] leading-none font-semibold tracking-[-0.03em] tabular-nums ${valueColor}`}
+                  className={`text-[30px] sm:text-[34px] leading-none font-semibold tracking-[-0.03em] tabular-nums pr-5 ${valueColor}`}
                 >
                   {card.value.toLocaleString()}
                 </div>
@@ -622,15 +1104,23 @@ export function DashboardView({
         </div>
         </div>
       </section>
+    ),
 
-      {/* 2. Combined Monthly POS Summary & Interactive Preview Workspace */}
+    monthlySummary: (
       <section
+        key="monthlySummary"
+        data-section-id="monthlySummary"
+        onPointerDown={(e) => startHoldDrag('section', 'monthlySummary', e, true)}
         aria-label="Monthly POS summary and preview"
-        className="glass-surface rounded-[20px] overflow-hidden"
+        className={`glass-surface relative rounded-[20px] overflow-hidden ${getSectionDragClass(
+          'monthlySummary'
+        )}`}
       >
         {/* Header & Controls */}
         <div className="px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="min-w-0">
+          <div className="flex items-start gap-2 min-w-0">
+            <div className="mt-0.5">{renderSectionGrip('monthlySummary')}</div>
+            <div className="min-w-0">
             <h2 className="text-base font-semibold text-[#111111] dark:text-[#e6f1fa]">Monthly POS Summary</h2>
             <p className="text-xs text-[#52525b] dark:text-[#9cbcd4] mt-0.5 flex flex-wrap items-center gap-1.5">
               <span>{monthlyScopeLabel}</span>
@@ -641,6 +1131,7 @@ export function DashboardView({
                 {monthlyRows.length} month{monthlyRows.length === 1 ? '' : 's'}
               </span>
             </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -1129,12 +1620,31 @@ export function DashboardView({
           )}
         </div>
       </section>
+    ),
 
-      {/* 3. Multi-Year Trend & Fleet Breakdown Grid */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        {/* Yearly Integrations Trend (2017–2026) */}
-        <section className="xl:col-span-6 glass-surface rounded-[20px] p-4 sm:p-6 flex flex-col justify-between">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4 sm:mb-5">
+    trendGrid: (
+      <div
+        key="trendGrid"
+        data-section-id="trendGrid"
+        onPointerDown={(e) => startHoldDrag('section', 'trendGrid', e, true)}
+        className={`relative grid grid-cols-1 xl:grid-cols-12 gap-6 rounded-[22px] ${getSectionDragClass(
+          'trendGrid'
+        )}`}
+      >
+        {trendOrder.map((trendId) => {
+          if (trendId === 'yearlyTrend') {
+            return (
+        <section
+          key="yearlyTrend"
+          data-trend-id="yearlyTrend"
+          onPointerDown={(e) => startHoldDrag('trend', 'yearlyTrend', e, true)}
+          className={`xl:col-span-6 glass-surface rounded-[20px] p-4 sm:p-6 flex flex-col justify-between ${getTrendDragClass(
+            'yearlyTrend'
+          )}`}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-2 mb-4 sm:mb-5">
+            <div className="flex items-start gap-2 min-w-0">
+              <div className="mt-0.5">{renderTrendGrip('yearlyTrend')}</div>
             <div>
               <h2 className="text-base font-semibold text-[#111111] dark:text-[#e6f1fa]">
                 Yearly Live Integrations (2017–2026)
@@ -1146,6 +1656,7 @@ export function DashboardView({
                 </span>{' '}
                 records &middot; Tap any year to filter
               </p>
+            </div>
             </div>
             <div className="text-xs text-[#52525b] dark:text-[#9cbcd4] tabular-nums">
               2026 YTD:{' '}
@@ -1209,12 +1720,25 @@ export function DashboardView({
             ))}
           </div>
         </section>
+            );
+          }
 
-        {/* POS Model Breakdown */}
-        <section className="xl:col-span-3 glass-surface rounded-[20px] p-5 sm:p-6">
-          <div className="flex items-baseline justify-between mb-4">
-            <h2 className="text-base font-semibold text-[#12334f] dark:text-[#e6f1fa]">POS Models</h2>
-            <span className="text-xs text-[#436a89] dark:text-[#8db2cf]">{activePeriodLabel}</span>
+          if (trendId === 'posModels') {
+            return (
+        <section
+          key="posModels"
+          data-trend-id="posModels"
+          onPointerDown={(e) => startHoldDrag('trend', 'posModels', e, true)}
+          className={`xl:col-span-3 glass-surface rounded-[20px] p-5 sm:p-6 ${getTrendDragClass(
+            'posModels'
+          )}`}
+        >
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-1.5 min-w-0">
+              {renderTrendGrip('posModels')}
+              <h2 className="text-base font-semibold text-[#12334f] dark:text-[#e6f1fa] truncate">POS Models</h2>
+            </div>
+            <span className="text-xs text-[#436a89] dark:text-[#8db2cf] shrink-0">{activePeriodLabel}</span>
           </div>
           <div className="space-y-3">
             {metrics.modelCounts.map((model, i) => {
@@ -1260,12 +1784,24 @@ export function DashboardView({
             })}
           </div>
         </section>
+            );
+          }
 
-        {/* Top Locations */}
-        <section className="xl:col-span-3 glass-surface rounded-[20px] p-5 sm:p-6">
-          <div className="flex items-baseline justify-between mb-4">
-            <h2 className="text-base font-semibold text-[#12334f] dark:text-[#e6f1fa]">Top Locations</h2>
-            <span className="text-xs text-[#436a89] dark:text-[#8db2cf]">Live fleet</span>
+          return (
+        <section
+          key="topLocations"
+          data-trend-id="topLocations"
+          onPointerDown={(e) => startHoldDrag('trend', 'topLocations', e, true)}
+          className={`xl:col-span-3 glass-surface rounded-[20px] p-5 sm:p-6 ${getTrendDragClass(
+            'topLocations'
+          )}`}
+        >
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-1.5 min-w-0">
+              {renderTrendGrip('topLocations')}
+              <h2 className="text-base font-semibold text-[#12334f] dark:text-[#e6f1fa] truncate">Top Locations</h2>
+            </div>
+            <span className="text-xs text-[#436a89] dark:text-[#8db2cf] shrink-0">Live fleet</span>
           </div>
           <div className="space-y-2.5">
             {metrics.locationCounts.map((loc) => {
@@ -1294,16 +1830,29 @@ export function DashboardView({
             })}
           </div>
         </section>
+          );
+        })}
       </div>
+    ),
 
-      {/* 4. Needs Action Today Panel */}
-      <section className="glass-surface rounded-[20px] overflow-hidden">
+    needsAction: (
+      <section
+        key="needsAction"
+        data-section-id="needsAction"
+        onPointerDown={(e) => startHoldDrag('section', 'needsAction', e, true)}
+        className={`glass-surface relative rounded-[20px] overflow-hidden ${getSectionDragClass(
+          'needsAction'
+        )}`}
+      >
         <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-[#111111] dark:text-[#e6f1fa]">Needs Action Today</h2>
-            <p className="text-xs text-[#52525b] dark:text-[#9cbcd4] mt-0.5">
-              High-priority data gaps and aging UAT devices requiring team follow-up
-            </p>
+          <div className="flex items-start gap-2 min-w-0">
+            <div className="mt-0.5">{renderSectionGrip('needsAction')}</div>
+            <div>
+              <h2 className="text-base font-semibold text-[#111111] dark:text-[#e6f1fa]">Needs Action Today</h2>
+              <p className="text-xs text-[#52525b] dark:text-[#9cbcd4] mt-0.5">
+                High-priority data gaps and aging UAT devices requiring team follow-up
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-1 p-1 bg-[#B7D7EA]/45 dark:bg-white/[0.07] backdrop-blur-sm rounded-full max-w-full overflow-x-auto cards-scroller flex-nowrap">
@@ -1548,13 +2097,20 @@ export function DashboardView({
           )}
         </div>
       </section>
+    ),
 
-      {/* Bottom Integrated Partner Strip */}
-      {featuredPartners.length > 0 && (
+    partners:
+      featuredPartners.length > 0 ? (
         <section
+          key="partners"
+          data-section-id="partners"
+          onPointerDown={(e) => startHoldDrag('section', 'partners', e, true)}
           aria-label="Top integrated POS partners"
-          className="glass-surface rounded-[20px] px-6 py-6 flex flex-wrap items-center justify-around gap-x-8 gap-y-4"
+          className={`glass-surface relative rounded-[20px] px-6 py-6 flex flex-wrap items-center justify-around gap-x-8 gap-y-4 ${getSectionDragClass(
+            'partners'
+          )}`}
         >
+          <div className="absolute top-2.5 right-2.5">{renderSectionGrip('partners')}</div>
           {featuredPartners.map((partner) => (
             <button
               key={partner}
@@ -1567,7 +2123,101 @@ export function DashboardView({
             </button>
           ))}
         </section>
+      ) : null,
+  };
+
+  const floatingKpiCard =
+    activeDrag?.scope === 'kpi' ? kpiCardsById[activeDrag.id as KpiCardId] : null;
+
+  const dragBlockLabels: Record<string, string> = {
+    hero: 'Operations Overview & KPIs',
+    monthlySummary: 'Monthly POS Summary',
+    trendGrid: 'Trend & Fleet Breakdown Grid',
+    needsAction: 'Needs Action Today',
+    partners: 'Top Integrated POS Partners',
+    yearlyTrend: 'Yearly Live Integrations',
+    posModels: 'POS Models',
+    topLocations: 'Top Locations',
+  };
+
+  return (
+    <div
+      className={`space-y-6 ${activeDrag ? 'select-none cursor-grabbing' : ''}`}
+      onDragStart={(e) => {
+        if (activeDrag) e.preventDefault();
+      }}
+    >
+      {isCustomLayout && (
+        <div className="flex justify-end -mb-3">
+          <button
+            type="button"
+            onClick={resetAllLayout}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[#2c6f9e] dark:text-[#7bc0ed] bg-white/80 dark:bg-[#102d48]/80 hover:bg-white dark:hover:bg-[#163a5c] shadow-sm transition-colors whitespace-nowrap"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset dashboard layout
+          </button>
+        </div>
       )}
+      {sectionOrder.map((id) => sectionElements[id])}
+
+      {/* Floating box clone following cursor/finger 1:1 while dragging */}
+      {typeof document !== 'undefined' &&
+        activeDrag &&
+        createPortal(
+          floatingKpiCard ? (
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'fixed',
+                left: activeDrag.x - activeDrag.offsetX,
+                top: activeDrag.y - activeDrag.offsetY,
+                width: activeDrag.width,
+                height: activeDrag.height,
+                pointerEvents: 'none',
+                zIndex: 9999,
+                transform: 'scale(1.045) rotate(-1.5deg)',
+              }}
+              className="glass-kpi-tile rounded-[20px] p-4 sm:p-5 flex flex-col justify-between text-left text-[#12334f] dark:text-[#e6f1fa] ring-2 ring-[#4893C6] dark:ring-[#7bc0ed] shadow-[0_28px_56px_-12px_rgba(10,36,62,0.5)] select-none"
+            >
+              <span className="absolute top-3 right-3 text-[#2c6f9e] dark:text-[#7bc0ed]">
+                <GripHorizontal className="h-3.5 w-3.5" />
+              </span>
+              <div
+                className={`text-[30px] sm:text-[34px] leading-none font-semibold tracking-[-0.03em] tabular-nums pr-5 ${getKpiToneColor(
+                  floatingKpiCard.tone
+                )}`}
+              >
+                {floatingKpiCard.value.toLocaleString()}
+              </div>
+              <div className="pt-3 sm:pt-4">
+                <div className="text-[13px] font-semibold text-[#12334f] dark:text-[#e6f1fa] truncate">
+                  {floatingKpiCard.label}
+                </div>
+                <div className="mt-0.5 text-xs text-[#436a89] dark:text-[#8db2cf] truncate">
+                  {floatingKpiCard.sub}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'fixed',
+                left: Math.min(Math.max(activeDrag.x - 110, 12), window.innerWidth - 260),
+                top: Math.min(Math.max(activeDrag.y - 26, 12), window.innerHeight - 64),
+                pointerEvents: 'none',
+                zIndex: 9999,
+                transform: 'scale(1.03) rotate(-1deg)',
+              }}
+              className="glass-surface-strong rounded-2xl px-4 py-3 flex items-center gap-2.5 text-sm font-semibold text-[#12334f] dark:text-[#e6f1fa] ring-2 ring-[#4893C6] dark:ring-[#7bc0ed] shadow-[0_24px_48px_-10px_rgba(10,36,62,0.48)] select-none whitespace-nowrap"
+            >
+              <GripHorizontal className="h-4 w-4 text-[#2c6f9e] dark:text-[#7bc0ed] shrink-0" />
+              <span>{dragBlockLabels[activeDrag.id] || 'Moving box'}</span>
+            </div>
+          ),
+          document.body
+        )}
     </div>
   );
 }
