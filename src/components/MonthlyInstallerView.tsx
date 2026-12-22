@@ -1,4 +1,4 @@
-import { ChangeEvent, FormEvent, useMemo, useRef, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowDown,
@@ -58,6 +58,7 @@ interface MonthlyInstallerViewProps {
 }
 
 const PAGE_SIZE = 50;
+const HIDE_GROUP2_STORAGE_KEY = 'operation_workspace_installer_hide_group2';
 
 const SIM_OPTIONS = ['Smart', 'Cellcard', 'Metfone', 'Seatel', 'Wi-Fi Only', 'No SIM'];
 const YES_NO_OPTIONS = ['Yes', 'No', 'Pending', 'N/A'];
@@ -243,7 +244,21 @@ export function MonthlyInstallerView({
   >('');
   const [duplicatesOnly, setDuplicatesOnly] = useState(false);
   const [showTableFilters, setShowTableFilters] = useState(true);
-  const [hideGroup2, setHideGroup2] = useState(false);
+  const [hideGroup2, setHideGroup2] = useState<boolean>(() => {
+    try {
+      return typeof window !== 'undefined' && window.localStorage.getItem(HIDE_GROUP2_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(HIDE_GROUP2_STORAGE_KEY, String(hideGroup2));
+    } catch {
+      // Ignore storage quota or privacy-mode errors
+    }
+  }, [hideGroup2]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(EMPTY_COLUMN_FILTERS);
   const [sortConfig, setSortConfig] = useState<{
     key: SortKey | null;
