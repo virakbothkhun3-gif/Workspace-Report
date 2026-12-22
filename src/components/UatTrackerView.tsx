@@ -144,12 +144,12 @@ function matchesDaysPendingFilter(days: number | null, rawQuery: string): boolea
 
 function AgingBadge({ status }: { status: AgingStatus }) {
   const styleMap: Record<AgingStatus, string> = {
-    '<= 90 Days': 'bg-emerald-50 text-emerald-700',
-    '91-180 Days': 'bg-amber-50 text-amber-800',
-    '181-365 Days': 'bg-orange-50 text-orange-800',
-    '> 1 Year': 'bg-red-50 text-red-700',
-    'No Install Date': 'bg-amber-50 text-amber-800',
-    Returned: 'bg-emerald-50 text-emerald-700',
+    '<= 90 Days': 'bg-emerald-50 dark:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300',
+    '91-180 Days': 'bg-amber-50 dark:bg-amber-500/16 text-amber-800 dark:text-amber-300',
+    '181-365 Days': 'bg-orange-50 dark:bg-orange-500/18 text-orange-800 dark:text-orange-300',
+    '> 1 Year': 'bg-red-50 dark:bg-red-500/16 text-red-700 dark:text-red-300',
+    'No Install Date': 'bg-amber-50 dark:bg-amber-500/16 text-amber-800 dark:text-amber-300',
+    Returned: 'bg-emerald-50 dark:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300',
   };
 
   return (
@@ -488,12 +488,12 @@ export function UatTrackerView({
 
   const renderSortIcon = (key: SortKey) => {
     if (sortConfig.key !== key) {
-      return <ArrowUpDown className="h-3 w-3 text-zinc-300 group-hover:text-zinc-500 shrink-0" />;
+      return <ArrowUpDown className="h-3 w-3 text-zinc-300 dark:text-[#587e9e] group-hover:text-zinc-500 dark:group-hover:text-[#9cbcd4] shrink-0" />;
     }
     return sortConfig.direction === 'asc' ? (
-      <ArrowUp className="h-3 w-3 text-[#2d5c86] shrink-0" />
+      <ArrowUp className="h-3 w-3 text-[#2d5c86] dark:text-[#7bc0ed] shrink-0" />
     ) : (
-      <ArrowDown className="h-3 w-3 text-[#2d5c86] shrink-0" />
+      <ArrowDown className="h-3 w-3 text-[#2d5c86] dark:text-[#7bc0ed] shrink-0" />
     );
   };
 
@@ -510,13 +510,13 @@ export function UatTrackerView({
       <div className="glass-surface rounded-[20px] p-3.5 sm:p-5 space-y-3">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
           <div className="relative w-full sm:flex-1 sm:min-w-[240px] sm:max-w-md">
-            <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-4 w-4 text-zinc-400 dark:text-[#6f96b6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search Serial, Terminal Name, Install By, MID, Branch..."
-              className="w-full min-h-[40px] rounded-full bg-white/85 hover:bg-white focus:bg-white backdrop-blur-sm shadow-xs pl-10 pr-4 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
+              className="w-full min-h-[40px] rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] focus:bg-white dark:focus:bg-[#133250] backdrop-blur-sm shadow-xs pl-10 pr-4 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
             />
           </div>
 
@@ -532,7 +532,7 @@ export function UatTrackerView({
               title={
                 canExport ? 'Export UAT to CSV' : 'Admin only — operators cannot export data'
               }
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white/85 backdrop-blur-sm shadow-xs rounded-full hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 whitespace-nowrap transition-colors"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               <span className="sm:hidden">CSV</span>
@@ -549,7 +549,7 @@ export function UatTrackerView({
               title={
                 canExport ? 'Export UAT to XLSX' : 'Admin only — operators cannot export data'
               }
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 bg-white/85 backdrop-blur-sm shadow-xs rounded-full hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 whitespace-nowrap transition-colors"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               <span className="sm:hidden">XLSX</span>
@@ -577,7 +577,7 @@ export function UatTrackerView({
 
         <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex flex-wrap items-center gap-2 max-w-full">
-            <div className="inline-flex items-center rounded-full bg-slate-900/[0.06] backdrop-blur-sm p-1 max-w-full overflow-x-auto cards-scroller">
+            <div className="inline-flex items-center rounded-full bg-slate-900/[0.06] dark:bg-white/[0.08] backdrop-blur-sm p-1 max-w-full overflow-x-auto cards-scroller">
               {filterTabs.map((tab) => {
                 const active = quickFilter === tab.id;
                 return (
@@ -588,13 +588,13 @@ export function UatTrackerView({
                     className={`min-h-[34px] px-3 sm:px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
-                        : 'text-zinc-600 hover:text-[#111111]'
+                        : 'text-zinc-600 dark:text-[#9cbcd4] hover:text-[#111111] dark:hover:text-white'
                     }`}
                   >
                     {tab.label}{' '}
                     <span
                       className={`tabular-nums ml-1 ${
-                        active ? 'text-zinc-300' : 'text-zinc-500'
+                        active ? 'text-zinc-300 dark:text-[#587e9e]' : 'text-zinc-500 dark:text-[#82a6c4]'
                       }`}
                     >
                       ({tab.count})
@@ -614,7 +614,7 @@ export function UatTrackerView({
                   setSortConfig({ key: null, direction: 'asc' });
                   clearTableFilters();
                 }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:text-[#111111] rounded-full hover:bg-zinc-100"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-zinc-600 dark:text-[#9cbcd4] hover:text-[#111111] dark:hover:text-white rounded-full hover:bg-zinc-100 dark:hover:bg-white/[0.09]"
               >
                 <X className="h-3.5 w-3.5" />
                 Reset
@@ -635,13 +635,13 @@ export function UatTrackerView({
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#52525b]">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#52525b] dark:text-[#9cbcd4]">
           <div className="flex flex-wrap items-center gap-2">
             {vendorFilter && (
               <button
                 type="button"
                 onClick={onClearVendorFilter}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2d5c86]/10 text-[#2d5c86] font-medium hover:bg-[#2d5c86]/15 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2d5c86]/10 dark:bg-[#4893C6]/18 text-[#2d5c86] dark:text-[#7bc0ed] font-medium hover:bg-[#2d5c86]/15 dark:hover:bg-[#4893C6]/28 transition-colors"
               >
                 Vendor: {vendorFilter}
                 <X className="h-3.5 w-3.5" />
@@ -654,18 +654,18 @@ export function UatTrackerView({
 
       {/* Dense Data Table with In-Table Column Filters & Sorting */}
       <div className="glass-surface rounded-[20px] overflow-hidden">
-        <div className="px-4 py-2.5 bg-white/35 flex flex-wrap items-center justify-between gap-2">
+        <div className="px-4 py-2.5 bg-white/35 dark:bg-white/[0.035] flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-[#111111]">
+            <h2 className="text-sm font-semibold text-[#111111] dark:text-[#e6f1fa]">
               UAT Terminal Tracking Table
             </h2>
-            <p className="text-[11px] text-[#52525b]">
+            <p className="text-[11px] text-[#52525b] dark:text-[#9cbcd4]">
               Filter directly inside any column below, or click any column header to sort.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div
-              className="md:hidden inline-flex items-center rounded-full bg-slate-900/[0.06] p-0.5"
+              className="md:hidden inline-flex items-center rounded-full bg-slate-900/[0.06] dark:bg-white/[0.08] p-0.5"
               role="group"
               aria-label="Mobile layout switcher"
             >
@@ -675,7 +675,7 @@ export function UatTrackerView({
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   mobileView === 'cards'
                     ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
-                    : 'text-zinc-600'
+                    : 'text-zinc-600 dark:text-[#9cbcd4]'
                 }`}
               >
                 <LayoutGrid className="h-3 w-3" />
@@ -687,7 +687,7 @@ export function UatTrackerView({
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   mobileView === 'table'
                     ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
-                    : 'text-zinc-600'
+                    : 'text-zinc-600 dark:text-[#9cbcd4]'
                 }`}
               >
                 <Table2 className="h-3 w-3" />
@@ -698,7 +698,7 @@ export function UatTrackerView({
               <button
                 type="button"
                 onClick={clearTableFilters}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-sky-50 text-[#2d5c86] hover:bg-sky-100 transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-sky-50 dark:bg-sky-500/15 text-[#2d5c86] dark:text-[#7bc0ed] hover:bg-sky-100 dark:hover:bg-sky-500/22 transition-colors"
               >
                 <X className="h-3 w-3" />
                 Clear Column Filters ({activeTableFilterCount})
@@ -710,13 +710,13 @@ export function UatTrackerView({
               className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                 showTableFilters
                   ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-xs'
-                  : 'bg-white/85 text-zinc-700 shadow-xs hover:bg-white'
+                  : 'bg-white/85 dark:bg-[#102d48]/82 text-zinc-700 dark:text-[#bdd5e7] shadow-xs hover:bg-white dark:hover:bg-[#163a5c]'
               }`}
             >
               <Filter className="h-3 w-3" />
               {showTableFilters ? 'Column Filters On' : 'Column Filters Off'}
             </button>
-            <span className="text-xs text-zinc-500 tabular-nums ml-1">
+            <span className="text-xs text-zinc-500 dark:text-[#82a6c4] tabular-nums ml-1">
               Showing {pageRows.length} of {filtered.length.toLocaleString()} record
               {filtered.length === 1 ? '' : 's'}
             </span>
@@ -725,7 +725,7 @@ export function UatTrackerView({
 
         {/* Mobile Cards View (< md) */}
         {mobileView === 'cards' && (
-          <div className="md:hidden divide-y divide-slate-900/[0.05]">
+          <div className="md:hidden divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
             {pageRows.map((row) => {
               const daysPending = calculateDaysPending(row.installDate, row.returnDate);
               const agingStatus = getAgingStatus(row);
@@ -735,16 +735,16 @@ export function UatTrackerView({
               return (
                 <div
                   key={`card-${row.id}`}
-                  className={`p-4 space-y-2.5 ${incomplete ? 'bg-amber-50/75' : 'bg-white/35'}`}
+                  className={`p-4 space-y-2.5 ${incomplete ? 'bg-amber-50/75' : 'bg-white/35 dark:bg-white/[0.035]'}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-[11px] font-mono text-zinc-500 tabular-nums">
+                      <div className="flex items-center gap-1.5 text-[11px] font-mono text-zinc-500 dark:text-[#82a6c4] tabular-nums">
                         <span>#{row.no}</span>
                         <span>&middot;</span>
-                        <span className="text-zinc-800 font-medium">{row.serialNumber}</span>
+                        <span className="text-zinc-800 dark:text-[#d5e5f2] font-medium">{row.serialNumber}</span>
                       </div>
-                      <h3 className="text-sm font-semibold text-[#111111] mt-0.5 leading-snug">
+                      <h3 className="text-sm font-semibold text-[#111111] dark:text-[#e6f1fa] mt-0.5 leading-snug">
                         {row.terminalName}
                       </h3>
                     </div>
@@ -753,22 +753,22 @@ export function UatTrackerView({
 
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                     <div className="min-w-0">
-                      <span className="text-[11px] text-zinc-400 block">System</span>
-                      <span className="font-medium text-zinc-800 truncate block">
+                      <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">System</span>
+                      <span className="font-medium text-zinc-800 dark:text-[#d5e5f2] truncate block">
                         {row.systemName || 'Unassigned'}
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] text-zinc-400 block">POS / Type</span>
-                      <span className="text-zinc-700 truncate block">
+                      <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">POS / Type</span>
+                      <span className="text-zinc-700 dark:text-[#bdd5e7] truncate block">
                         {row.posType || row.terminalType || '—'}
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] text-zinc-400 block">Install Date</span>
+                      <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">Install Date</span>
                       <span
                         className={`tabular-nums block ${
-                          row.installDate ? 'text-zinc-800' : 'text-red-700 font-medium'
+                          row.installDate ? 'text-zinc-800 dark:text-[#d5e5f2]' : 'text-red-700 dark:text-red-300 font-medium'
                         }`}
                       >
                         {row.installDate || 'Missing'}
@@ -776,17 +776,17 @@ export function UatTrackerView({
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] text-zinc-400 block">Install By</span>
+                      <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">Install By</span>
                       <span
                         className={`truncate block ${
-                          row.installBy ? 'text-zinc-800' : 'text-amber-700 font-medium'
+                          row.installBy ? 'text-zinc-800 dark:text-[#d5e5f2]' : 'text-amber-700 dark:text-amber-300 font-medium'
                         }`}
                       >
                         {row.installBy || 'Missing'}
                       </span>
                     </div>
                     {(row.branchName || staffEntry?.branchName || row.mid) && (
-                      <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-zinc-500">
+                      <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-zinc-500 dark:text-[#82a6c4]">
                         {(row.branchName || staffEntry?.branchName) && (
                           <span>
                             Branch: {row.branchCode || staffEntry?.branchCode || ''}{' '}
@@ -799,7 +799,7 @@ export function UatTrackerView({
                   </div>
 
                   <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] text-zinc-500 truncate max-w-[48%]">
+                    <span className="text-[11px] text-zinc-500 dark:text-[#82a6c4] truncate max-w-[48%]">
                       {row.posTestStatus || row.integrationMethod || 'UAT'}
                     </span>
                     <div className="flex items-center gap-1.5 ml-auto">
@@ -810,7 +810,7 @@ export function UatTrackerView({
                           if (!canEdit) return;
                           onOpenEditModal(row);
                         }}
-                        className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-zinc-100 dark:bg-white/[0.08] hover:bg-zinc-200 dark:hover:bg-white/[0.14] disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                         Edit
@@ -824,7 +824,7 @@ export function UatTrackerView({
                               if (!canEdit) return;
                               onMarkReturned(row);
                             }}
-                            className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-emerald-700 bg-emerald-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/18 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <Check className="h-3.5 w-3.5" />
                             Return
@@ -836,7 +836,7 @@ export function UatTrackerView({
                               if (!canEdit) return;
                               onPromoteToLive(row);
                             }}
-                            className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-[#2d5c86] dark:text-[#7bc0ed] bg-[#2d5c86]/10 dark:bg-[#4893C6]/18 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             Promote
                             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -850,7 +850,7 @@ export function UatTrackerView({
             })}
 
             {pageRows.length === 0 && (
-              <div className="py-12 px-4 text-center text-sm text-[#52525b]">
+              <div className="py-12 px-4 text-center text-sm text-[#52525b] dark:text-[#9cbcd4]">
                 No UAT terminals match the current search or filter criteria.
               </div>
             )}
@@ -860,7 +860,7 @@ export function UatTrackerView({
         <div className={`${mobileView === 'table' ? 'block' : 'hidden md:block'} overflow-x-auto`}>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-white/75 backdrop-blur-md border-b border-slate-900/[0.06] text-zinc-700 font-semibold">
+              <tr className="bg-white/75 dark:bg-[#102d48]/72 backdrop-blur-md border-b border-slate-900/[0.06] dark:border-white/[0.07] text-zinc-700 dark:text-[#bdd5e7] font-semibold">
                 {(
                   [
                     { key: 'no', label: 'No.', extraClass: '' },
@@ -896,7 +896,7 @@ export function UatTrackerView({
                       <button
                         type="button"
                         onClick={() => toggleSort(col.key)}
-                        className={`group inline-flex items-center gap-1 hover:text-[#10243a] transition-colors font-semibold ${
+                        className={`group inline-flex items-center gap-1 hover:text-[#10243a] dark:hover:text-white transition-colors font-semibold ${
                           col.key === 'daysPending'
                             ? 'ml-auto justify-end'
                             : isCompactCode
@@ -911,14 +911,14 @@ export function UatTrackerView({
                     </th>
                   );
                 })}
-                <th className="py-2.5 px-3 whitespace-nowrap sticky right-0 z-10 bg-slate-50/95 backdrop-blur-md shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] text-right">
+                <th className="py-2.5 px-3 whitespace-nowrap sticky right-0 z-10 bg-slate-50/95 dark:bg-[#0d243b]/95 backdrop-blur-md shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] text-right">
                   Actions
                 </th>
               </tr>
 
               {/* In-Table Column Filter Row */}
               {showTableFilters && (
-                <tr className="bg-white/55 border-b border-slate-900/[0.06]">
+                <tr className="bg-white/55 dark:bg-[#102d48]/50 border-b border-slate-900/[0.06] dark:border-white/[0.07]">
                   <th className="py-1.5 px-2 font-normal">
                     <input
                       type="text"
@@ -926,10 +926,10 @@ export function UatTrackerView({
                       onChange={(e) => updateColumnFilter('no', e.target.value)}
                       placeholder="#"
                       aria-label="Filter No."
-                      className={`w-10 h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-10 h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.no
-                          ? 'bg-sky-100/90 text-[#10243a]'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa]'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     />
                   </th>
@@ -940,10 +940,10 @@ export function UatTrackerView({
                       onChange={(e) => updateColumnFilter('serialNumber', e.target.value)}
                       placeholder="Serial..."
                       aria-label="Filter Serial Number column"
-                      className={`w-full min-w-[100px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[100px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.serialNumber
-                          ? 'bg-sky-100/90 text-[#10243a]'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa]'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     />
                   </th>
@@ -954,10 +954,10 @@ export function UatTrackerView({
                       onChange={(e) => updateColumnFilter('mid', e.target.value)}
                       placeholder="MID..."
                       aria-label="Filter MID column"
-                      className={`w-full min-w-[85px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[85px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.mid
-                          ? 'bg-sky-100/90 text-[#10243a]'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa]'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     />
                   </th>
@@ -966,10 +966,10 @@ export function UatTrackerView({
                       value={columnFilters.terminalType}
                       onChange={(e) => updateColumnFilter('terminalType', e.target.value)}
                       aria-label="Filter Terminal Type column"
-                      className={`w-full min-w-[90px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[90px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.terminalType
-                          ? 'bg-sky-100/90 text-[#10243a] font-medium'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     >
                       <option value="">All Types</option>
@@ -987,10 +987,10 @@ export function UatTrackerView({
                       onChange={(e) => updateColumnFilter('terminalName', e.target.value)}
                       placeholder="Terminal..."
                       aria-label="Filter Terminal Name column"
-                      className={`w-full min-w-[120px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[120px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.terminalName
-                          ? 'bg-sky-100/90 text-[#10243a]'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa]'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     />
                   </th>
@@ -1002,10 +1002,10 @@ export function UatTrackerView({
                         updateColumnFilter('systemName', e.target.value);
                       }}
                       aria-label="Filter System Name column"
-                      className={`w-full min-w-[105px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[105px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         activeSystemFilter
-                          ? 'bg-sky-100/90 text-[#10243a] font-medium'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     >
                       <option value="">All Systems</option>
@@ -1022,10 +1022,10 @@ export function UatTrackerView({
                       value={columnFilters.posTestStatus}
                       onChange={(e) => updateColumnFilter('posTestStatus', e.target.value)}
                       aria-label="Filter POS Test Status column"
-                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.posTestStatus
-                          ? 'bg-sky-100/90 text-[#10243a] font-medium'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     >
                       <option value="">All Status</option>
@@ -1041,10 +1041,10 @@ export function UatTrackerView({
                       value={columnFilters.posType}
                       onChange={(e) => updateColumnFilter('posType', e.target.value)}
                       aria-label="Filter POS Type column"
-                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.posType
-                          ? 'bg-sky-100/90 text-[#10243a] font-medium'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     >
                       <option value="">All POS Types</option>
@@ -1062,10 +1062,10 @@ export function UatTrackerView({
                       onChange={(e) => updateColumnFilter('testingReason', e.target.value)}
                       placeholder="Reason..."
                       aria-label="Filter Testing Reason column"
-                      className={`w-full min-w-[110px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[110px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.testingReason
-                          ? 'bg-sky-100/90 text-[#10243a]'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa]'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     />
                   </th>
@@ -1074,10 +1074,10 @@ export function UatTrackerView({
                       value={columnFilters.integrationMethod}
                       onChange={(e) => updateColumnFilter('integrationMethod', e.target.value)}
                       aria-label="Filter Integration Method column"
-                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.integrationMethod
-                          ? 'bg-sky-100/90 text-[#10243a] font-medium'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     >
                       <option value="">All Methods</option>
@@ -1095,10 +1095,10 @@ export function UatTrackerView({
                       onChange={(e) => updateColumnFilter('installDate', e.target.value)}
                       placeholder="YYYY-MM-DD"
                       aria-label="Filter Install Date column"
-                      className={`w-full min-w-[92px] h-6.5 px-1.5 rounded-md text-[11px] tabular-nums focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[92px] h-6.5 px-1.5 rounded-md text-[11px] tabular-nums focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.installDate
-                          ? 'bg-sky-100/90 text-[#10243a]'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa]'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     />
                   </th>
@@ -1109,10 +1109,10 @@ export function UatTrackerView({
                       onChange={(e) => updateColumnFilter('returnDate', e.target.value)}
                       placeholder="YYYY-MM-DD"
                       aria-label="Filter Return Date column"
-                      className={`w-full min-w-[92px] h-6.5 px-1.5 rounded-md text-[11px] tabular-nums focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[92px] h-6.5 px-1.5 rounded-md text-[11px] tabular-nums focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.returnDate
-                          ? 'bg-sky-100/90 text-[#10243a]'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa]'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     />
                   </th>
@@ -1123,10 +1123,10 @@ export function UatTrackerView({
                       onChange={(e) => updateColumnFilter('staffId', e.target.value)}
                       placeholder="ID..."
                       aria-label="Filter Staff ID column"
-                      className={`w-full min-w-[70px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[70px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.staffId
-                          ? 'bg-sky-100/90 text-[#10243a]'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa]'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     />
                   </th>
@@ -1135,10 +1135,10 @@ export function UatTrackerView({
                       value={columnFilters.installBy}
                       onChange={(e) => updateColumnFilter('installBy', e.target.value)}
                       aria-label="Filter Install by column"
-                      className={`w-full min-w-[100px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[100px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.installBy
-                          ? 'bg-sky-100/90 text-[#10243a] font-medium'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     >
                       <option value="">All Installers</option>
@@ -1157,10 +1157,10 @@ export function UatTrackerView({
                       onChange={(e) => updateColumnFilter('branchCode', e.target.value)}
                       placeholder="Code"
                       aria-label="Filter BRANCH CODE column"
-                      className={`w-full max-w-[58px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono text-center focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full max-w-[58px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono text-center focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.branchCode
-                          ? 'bg-sky-100/90 text-[#10243a]'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa]'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     />
                   </th>
@@ -1169,10 +1169,10 @@ export function UatTrackerView({
                       value={columnFilters.branchName}
                       onChange={(e) => updateColumnFilter('branchName', e.target.value)}
                       aria-label="Filter BRANCHES NAME column"
-                      className={`w-full min-w-[110px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[110px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.branchName
-                          ? 'bg-sky-100/90 text-[#10243a] font-medium'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     >
                       <option value="">All Branches</option>
@@ -1190,10 +1190,10 @@ export function UatTrackerView({
                       onChange={(e) => updateColumnFilter('telegramGroup', e.target.value)}
                       placeholder="Group..."
                       aria-label="Filter Telegram Group column"
-                      className={`w-full min-w-[100px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[100px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.telegramGroup
-                          ? 'bg-sky-100/90 text-[#10243a]'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa]'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     />
                   </th>
@@ -1204,10 +1204,10 @@ export function UatTrackerView({
                       onChange={(e) => updateColumnFilter('remarks', e.target.value)}
                       placeholder="Remarks..."
                       aria-label="Filter Remarks column"
-                      className={`w-full min-w-[110px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[110px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.remarks
-                          ? 'bg-sky-100/90 text-[#10243a]'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa]'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     />
                   </th>
@@ -1219,10 +1219,10 @@ export function UatTrackerView({
                       placeholder=">90"
                       title="Enter a number or comparison like >90, <=180"
                       aria-label="Filter Days Pending column"
-                      className={`w-16 h-6.5 px-1.5 rounded-md text-[11px] text-right tabular-nums focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-16 h-6.5 px-1.5 rounded-md text-[11px] text-right tabular-nums focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.daysPending
-                          ? 'bg-sky-100/90 text-[#10243a]'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa]'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     />
                   </th>
@@ -1231,10 +1231,10 @@ export function UatTrackerView({
                       value={columnFilters.agingStatus}
                       onChange={(e) => updateColumnFilter('agingStatus', e.target.value)}
                       aria-label="Filter Aging Status column"
-                      className={`w-full min-w-[100px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 transition-colors ${
+                      className={`w-full min-w-[100px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
                         columnFilters.agingStatus
-                          ? 'bg-sky-100/90 text-[#10243a] font-medium'
-                          : 'bg-slate-900/[0.05] text-zinc-700'
+                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
+                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     >
                       <option value="">All Aging</option>
@@ -1245,11 +1245,11 @@ export function UatTrackerView({
                       ))}
                     </select>
                   </th>
-                  <th className="sticky right-0 z-10 py-1.5 px-2 bg-slate-50/95 backdrop-blur-md shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)]" />
+                  <th className="sticky right-0 z-10 py-1.5 px-2 bg-slate-50/95 dark:bg-[#0d243b]/95 backdrop-blur-md shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)]" />
                 </tr>
               )}
             </thead>
-            <tbody className="divide-y divide-slate-900/[0.05]">
+            <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
               {pageRows.map((row) => {
                 const daysPending = calculateDaysPending(row.installDate, row.returnDate);
                 const agingStatus = getAgingStatus(row);
@@ -1262,69 +1262,69 @@ export function UatTrackerView({
                     key={row.id}
                     className={`transition-colors ${
                       incomplete
-                        ? 'bg-amber-50/70 hover:bg-amber-50/90'
-                        : 'hover:bg-white/60'
+                        ? 'bg-amber-50/70 dark:bg-amber-500/12 hover:bg-amber-50/90 dark:hover:bg-amber-500/20'
+                        : 'hover:bg-white/60 dark:hover:bg-white/[0.08]'
                     }`}
                   >
-                    <td className="py-2.5 px-3 tabular-nums text-zinc-500">{row.no}</td>
-                    <td className="py-2.5 px-3 font-mono tabular-nums text-[#111111] whitespace-nowrap">
+                    <td className="py-2.5 px-3 tabular-nums text-zinc-500 dark:text-[#82a6c4]">{row.no}</td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums text-[#111111] dark:text-[#e6f1fa] whitespace-nowrap">
                       {row.serialNumber}
                     </td>
-                    <td className="py-2.5 px-3 font-mono tabular-nums text-zinc-600 whitespace-nowrap">
+                    <td className="py-2.5 px-3 font-mono tabular-nums text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">
                       {row.mid || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
                       {row.terminalType}
                     </td>
-                    <td className="py-2.5 px-3 font-medium text-[#111111]">
+                    <td className="py-2.5 px-3 font-medium text-[#111111] dark:text-[#e6f1fa]">
                       {row.terminalName}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">
-                      {row.systemName || <span className="text-zinc-400">Unassigned</span>}
+                    <td className="py-2.5 px-3 text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
+                      {row.systemName || <span className="text-zinc-400 dark:text-[#6f96b6]">Unassigned</span>}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
                       {row.posTestStatus}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
                       {row.posType}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-600">{row.testingReason || '—'}</td>
-                    <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4]">{row.testingReason || '—'}</td>
+                    <td className="py-2.5 px-3 text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
                       {row.integrationMethod || '—'}
                     </td>
                     <td className="py-2.5 px-3 tabular-nums whitespace-nowrap">
                       {row.installDate ? (
-                        <span className="text-zinc-800">{row.installDate}</span>
+                        <span className="text-zinc-800 dark:text-[#d5e5f2]">{row.installDate}</span>
                       ) : (
-                        <span className="text-red-700 font-medium">Missing</span>
+                        <span className="text-red-700 dark:text-red-300 font-medium">Missing</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 tabular-nums text-zinc-700 whitespace-nowrap">
+                    <td className="py-2.5 px-3 tabular-nums text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
                       {row.returnDate || '—'}
                     </td>
-                    <td className="py-2.5 px-3 font-mono tabular-nums text-zinc-600 whitespace-nowrap">
+                    <td className="py-2.5 px-3 font-mono tabular-nums text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">
                       {staffEntry?.staffId || '—'}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       {row.installBy ? (
-                        <span className="text-zinc-800">{row.installBy}</span>
+                        <span className="text-zinc-800 dark:text-[#d5e5f2]">{row.installBy}</span>
                       ) : (
-                        <span className="text-amber-700 font-medium">Missing</span>
+                        <span className="text-amber-700 dark:text-amber-300 font-medium">Missing</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-1.5 font-mono tabular-nums text-zinc-700 whitespace-nowrap text-center w-[70px] max-w-[74px]">
+                    <td className="py-2.5 px-1.5 font-mono tabular-nums text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap text-center w-[70px] max-w-[74px]">
                       {row.branchCode || staffEntry?.branchCode || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
                       {row.branchName || staffEntry?.branchName || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-600 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">
                       {row.telegramGroup || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-600 max-w-[240px] truncate" title={row.remarks}>
+                    <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] max-w-[240px] truncate" title={row.remarks}>
                       {row.remarks || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-right tabular-nums font-semibold text-[#111111] whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-right tabular-nums font-semibold text-[#111111] dark:text-[#e6f1fa] whitespace-nowrap">
                       {daysPending !== null ? `${daysPending}d` : '—'}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
@@ -1332,7 +1332,7 @@ export function UatTrackerView({
                     </td>
                     <td
                       className={`py-2 px-3 sticky right-0 z-10 shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] backdrop-blur-md whitespace-nowrap text-right ${
-                        incomplete ? 'bg-amber-50/95' : 'bg-white/90'
+                        incomplete ? 'bg-amber-50/95 dark:bg-amber-500/20' : 'bg-white/90 dark:bg-[#102b46]/90'
                       }`}
                     >
                       <div className="inline-flex items-center gap-1.5">
@@ -1343,7 +1343,7 @@ export function UatTrackerView({
                             if (!canEdit) return;
                             onOpenEditModal(row);
                           }}
-                          className="p-1.5 rounded-full text-zinc-600 hover:text-[#111111] hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                          className="p-1.5 rounded-full text-zinc-600 dark:text-[#9cbcd4] hover:text-[#111111] dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.09] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                           title={
                             canEdit
                               ? 'Edit UAT row'
@@ -1362,7 +1362,7 @@ export function UatTrackerView({
                                 if (!canEdit) return;
                                 onMarkReturned(row);
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-50 transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/18 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-50 dark:disabled:hover:bg-emerald-500/18 transition-colors"
                               title={
                                 canEdit
                                   ? 'Set Return Date to today'
@@ -1379,7 +1379,7 @@ export function UatTrackerView({
                                 if (!canEdit) return;
                                 onPromoteToLive(row);
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-[#2d5c86] bg-[#2d5c86]/10 hover:bg-[#2d5c86]/15 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#2d5c86]/10 transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-[#2d5c86] dark:text-[#7bc0ed] bg-[#2d5c86]/10 dark:bg-[#4893C6]/18 hover:bg-[#2d5c86]/15 dark:hover:bg-[#4893C6]/28 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#2d5c86]/10 transition-colors"
                               title={
                                 canEdit
                                   ? 'Promote to Live Terminals and mark Returned'
@@ -1399,7 +1399,7 @@ export function UatTrackerView({
 
               {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={21} className="py-12 text-center text-sm text-[#52525b]">
+                  <td colSpan={21} className="py-12 text-center text-sm text-[#52525b] dark:text-[#9cbcd4]">
                     No UAT terminals match the current search or filter criteria.
                   </td>
                 </tr>
@@ -1409,35 +1409,35 @@ export function UatTrackerView({
         </div>
 
         {/* Pagination */}
-        <div className="px-5 py-3 bg-white/45 flex flex-wrap items-center justify-between gap-3 text-xs text-[#52525b]">
+        <div className="px-5 py-3 bg-white/45 dark:bg-white/[0.05] flex flex-wrap items-center justify-between gap-3 text-xs text-[#52525b] dark:text-[#9cbcd4]">
           <div className="tabular-nums">
             Showing{' '}
-            <span className="font-medium text-[#111111]">
+            <span className="font-medium text-[#111111] dark:text-[#e6f1fa]">
               {filtered.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}
             </span>
             –
-            <span className="font-medium text-[#111111]">
+            <span className="font-medium text-[#111111] dark:text-[#e6f1fa]">
               {Math.min(safePage * PAGE_SIZE, filtered.length)}
             </span>{' '}
-            of <span className="font-medium text-[#111111]">{filtered.length}</span> UAT rows
+            of <span className="font-medium text-[#111111] dark:text-[#e6f1fa]">{filtered.length}</span> UAT rows
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3.5 py-1.5 rounded-full bg-white/85 text-zinc-700 hover:bg-white shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-3.5 py-1.5 rounded-full bg-white/85 dark:bg-[#102d48]/82 text-zinc-700 dark:text-[#bdd5e7] hover:bg-white dark:hover:bg-[#163a5c] shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Previous
             </button>
-            <span className="tabular-nums font-medium text-zinc-700">
+            <span className="tabular-nums font-medium text-zinc-700 dark:text-[#bdd5e7]">
               Page {safePage} / {totalPages}
             </span>
             <button
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="px-3.5 py-1.5 rounded-full bg-white/85 text-zinc-700 hover:bg-white shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-3.5 py-1.5 rounded-full bg-white/85 dark:bg-[#102d48]/82 text-zinc-700 dark:text-[#bdd5e7] hover:bg-white dark:hover:bg-[#163a5c] shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Next
             </button>

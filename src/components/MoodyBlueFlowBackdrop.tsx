@@ -14,32 +14,32 @@ export function MoodyBlueFlowBackdrop({ variant = 'workspace' }: MoodyBlueFlowBa
       <div
         className={`moody-flow-orb moody-flow-orb-1 absolute -top-36 -left-28 rounded-full blur-[135px] ${
           isHero
-            ? 'h-80 w-80 sm:h-[26rem] sm:w-[26rem] bg-[#E2EFF6]/35'
-            : 'h-[34rem] w-[34rem] sm:h-[48rem] sm:w-[48rem] bg-[#B7D7EA]/70'
+            ? 'h-80 w-80 sm:h-[26rem] sm:w-[26rem] bg-[#E2EFF6]/35 dark:bg-[#4893C6]/28'
+            : 'h-[34rem] w-[34rem] sm:h-[48rem] sm:w-[48rem] bg-[#B7D7EA]/70 dark:bg-[#1c4f7a]/45'
         }`}
       />
       <div
         className={`moody-flow-orb moody-flow-orb-2 absolute top-[12%] -right-32 rounded-full blur-[145px] ${
           isHero
-            ? 'h-72 w-72 sm:h-96 sm:w-96 bg-[#8DBEDC]/38'
-            : 'h-[32rem] w-[32rem] sm:h-[46rem] sm:w-[46rem] bg-[#8DBEDC]/62'
+            ? 'h-72 w-72 sm:h-96 sm:w-96 bg-[#8DBEDC]/38 dark:bg-[#2c6f9e]/32'
+            : 'h-[32rem] w-[32rem] sm:h-[46rem] sm:w-[46rem] bg-[#8DBEDC]/62 dark:bg-[#16426b]/48'
         }`}
       />
       <div
         className={`moody-flow-orb moody-flow-orb-3 absolute -bottom-40 left-[22%] rounded-full blur-[155px] ${
           isHero
-            ? 'h-64 w-96 bg-[#4893C6]/30'
-            : 'h-[30rem] w-[40rem] sm:h-[40rem] sm:w-[54rem] bg-[#4893C6]/28'
+            ? 'h-64 w-96 bg-[#4893C6]/30 dark:bg-[#3478a8]/28'
+            : 'h-[30rem] w-[40rem] sm:h-[40rem] sm:w-[54rem] bg-[#4893C6]/28 dark:bg-[#286494]/30'
         }`}
       />
       {!isHero && (
-        <div className="moody-flow-orb moody-flow-orb-1 absolute top-[44%] left-[44%] h-[26rem] w-[26rem] sm:h-[38rem] sm:w-[38rem] rounded-full bg-[#E2EFF6]/65 blur-[140px]" />
+        <div className="moody-flow-orb moody-flow-orb-1 absolute top-[44%] left-[44%] h-[26rem] w-[26rem] sm:h-[38rem] sm:w-[38rem] rounded-full bg-[#E2EFF6]/65 dark:bg-[#0f3454]/42 blur-[140px]" />
       )}
 
       {/* Heavily Blurred Soft Sky Silk Waves */}
       <div
         className={`moody-flow-wave moody-flow-wave-slow absolute inset-y-0 -left-[14%] w-[128%] blur-[52px] ${
-          isHero ? 'opacity-45' : 'opacity-60'
+          isHero ? 'opacity-45 dark:opacity-35' : 'opacity-60 dark:opacity-28'
         }`}
       >
         <svg
@@ -77,12 +77,11 @@ export function MoodyBlueFlowBackdrop({ variant = 'workspace' }: MoodyBlueFlowBa
 
       {/* Soft Luminous Mist Veil */}
       <div
-        className="absolute inset-0"
-        style={{
-          background: isHero
-            ? 'radial-gradient(ellipse at 50% 30%, rgba(226, 239, 246, 0.14) 0%, rgba(28, 76, 114, 0.22) 100%)'
-            : 'radial-gradient(ellipse at 50% 38%, rgba(226, 239, 246, 0.22) 0%, rgba(183, 215, 234, 0.18) 100%)',
-        }}
+        className={`absolute inset-0 ${
+          isHero
+            ? 'bg-[radial-gradient(ellipse_at_50%_30%,rgba(226,239,246,0.14)_0%,rgba(28,76,114,0.22)_100%)] dark:bg-[radial-gradient(ellipse_at_50%_30%,rgba(72,147,198,0.12)_0%,rgba(4,16,28,0.34)_100%)]'
+            : 'bg-[radial-gradient(ellipse_at_50%_38%,rgba(226,239,246,0.22)_0%,rgba(183,215,234,0.18)_100%)] dark:bg-[radial-gradient(ellipse_at_50%_38%,rgba(12,38,62,0.12)_0%,rgba(5,16,28,0.42)_100%)]'
+        }`}
       />
     </div>
   );

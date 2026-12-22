@@ -46,7 +46,7 @@ export function BranchSelectFields({
     <>
       <div>
         <div className="flex items-center justify-between mb-1">
-          <label className="block text-xs font-medium text-zinc-700">BRANCH CODE</label>
+          <label className="block text-xs font-medium text-zinc-700 dark:text-[#b7d1e5]">BRANCH CODE</label>
           {manualMode && parsedBranches.length > 0 && (
             <button
               type="button"
@@ -56,7 +56,7 @@ export function BranchSelectFields({
                   onChange('', '');
                 }
               }}
-              className="text-[11px] font-medium text-[#2d5c86] hover:text-[#111111]"
+              className="text-[11px] font-medium text-[#2d5c86] hover:text-[#111111] dark:text-[#7bc0ed] dark:hover:text-white"
             >
               Use Master List
             </button>
@@ -73,7 +73,7 @@ export function BranchSelectFields({
               onChange(nextCode, autoMatch ? autoMatch.name : branchName);
             }}
             placeholder="e.g. 100"
-            className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm font-mono focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
+            className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] dark:text-[#e6f1fa] dark:placeholder:text-[#6f96b6] px-3 py-2 text-sm font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
           />
         ) : (
           <select
@@ -92,7 +92,7 @@ export function BranchSelectFields({
               const found = parsedBranches.find((b) => b.raw === val);
               onChange(found ? found.code : val, found ? found.name : '');
             }}
-            className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] px-3 py-2 text-sm focus:outline-none focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors"
+            className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
           >
             <option value="">-- Select Branch Code --</option>
             {parsedBranches.map((b) => (
@@ -106,10 +106,10 @@ export function BranchSelectFields({
       </div>
 
       <div>
-        <label className="block text-xs font-medium text-zinc-700 mb-1">
+        <label className="block text-xs font-medium text-zinc-700 dark:text-[#b7d1e5] mb-1">
           BRANCHES NAME{' '}
           {matched && !manualMode && (
-            <span className="text-[11px] font-normal text-emerald-700">(Auto-filled)</span>
+            <span className="text-[11px] font-normal text-emerald-700 dark:text-emerald-400">(Auto-filled)</span>
           )}
         </label>
         <input
@@ -118,10 +118,10 @@ export function BranchSelectFields({
           readOnly={!manualMode && Boolean(matched)}
           onChange={(e) => onChange(branchCode, e.target.value)}
           placeholder={manualMode ? 'Enter branch name' : 'Auto-filled from Branch Code'}
-          className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 transition-colors ${
+          className={`w-full rounded-xl px-3 py-2 text-sm dark:text-[#e6f1fa] dark:placeholder:text-[#6f96b6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
             !manualMode && matched
-              ? 'bg-slate-900/[0.03] text-zinc-700'
-              : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white'
+              ? 'bg-slate-900/[0.03] text-zinc-700 dark:bg-white/[0.04] dark:text-[#b7d1e5]'
+              : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] focus:bg-white dark:focus:bg-[#133250]'
           }`}
         />
       </div>

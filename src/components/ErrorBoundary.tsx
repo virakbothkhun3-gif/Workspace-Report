@@ -51,12 +51,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <MoodyBlueFlowBackdrop variant="auth" />
           <div className="relative z-10 max-w-lg w-full glass-surface-strong rounded-[20px] p-6 space-y-4">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+              <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <h1 className="text-base font-semibold text-zinc-900">
+                <h1 className="text-base font-semibold text-zinc-900 dark:text-[#e6f1fa]">
                   Workspace Sync Interrupted
                 </h1>
-                <p className="text-sm text-zinc-600 mt-1 break-words">{friendlyMessage}</p>
+                <p className="text-sm text-zinc-600 dark:text-[#9cbcd4] mt-1 break-words">{friendlyMessage}</p>
               </div>
             </div>
             <div className="flex justify-end">

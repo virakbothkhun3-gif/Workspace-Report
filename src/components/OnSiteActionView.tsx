@@ -89,12 +89,12 @@ function ActionStatusBadge({ status }: { status: string }) {
   const norm = (status || '').trim().toLowerCase();
   const styles =
     norm === 'completed'
-      ? 'bg-emerald-50/90 text-emerald-700'
+      ? 'bg-emerald-50/90 dark:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300'
       : norm === 'in progress'
-        ? 'bg-sky-50/90 text-sky-700'
+        ? 'bg-sky-50/90 dark:bg-sky-500/16 text-sky-700 dark:text-sky-300'
         : norm === 'cancelled'
-          ? 'bg-red-50/90 text-red-700'
-          : 'bg-amber-50/90 text-amber-800';
+          ? 'bg-red-50/90 dark:bg-red-500/18 text-red-700 dark:text-red-300'
+          : 'bg-amber-50/90 dark:bg-amber-500/18 text-amber-800 dark:text-amber-300';
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${styles}`}
@@ -313,12 +313,12 @@ export function OnSiteActionView({
 
   const renderSortIcon = (key: SortKey) => {
     if (sortConfig.key !== key) {
-      return <ArrowUpDown className="h-3 w-3 text-[#436a89]/50 shrink-0" />;
+      return <ArrowUpDown className="h-3 w-3 text-[#436a89]/50 dark:text-[#8db2cf]/50 shrink-0" />;
     }
     return sortConfig.direction === 'asc' ? (
-      <ArrowUp className="h-3 w-3 text-[#2c6f9e] shrink-0" />
+      <ArrowUp className="h-3 w-3 text-[#2c6f9e] dark:text-[#7bc0ed] shrink-0" />
     ) : (
-      <ArrowDown className="h-3 w-3 text-[#2c6f9e] shrink-0" />
+      <ArrowDown className="h-3 w-3 text-[#2c6f9e] dark:text-[#7bc0ed] shrink-0" />
     );
   };
 
@@ -439,20 +439,20 @@ export function OnSiteActionView({
       <div className="glass-surface rounded-[18px] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
           <div className="relative w-full sm:w-64 lg:w-72">
-            <Search className="h-4 w-4 text-[#436a89]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-4 w-4 text-[#436a89]/70 dark:text-[#7da3c2]/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search Terminal, S/N, Issue, Action By, Remark..."
-              className="w-full min-h-[38px] rounded-full bg-white/85 hover:bg-white focus:bg-white shadow-xs pl-10 pr-8 py-1.5 text-xs text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 transition-colors"
+              className="w-full min-h-[38px] rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] focus:bg-white dark:focus:bg-[#133250] shadow-xs pl-10 pr-8 py-1.5 text-xs text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-[#436a89]/70 hover:text-[#12334f]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-[#436a89]/70 dark:text-[#7da3c2]/80 hover:text-[#12334f] dark:hover:text-white"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -466,7 +466,7 @@ export function OnSiteActionView({
               setMonthFilter('');
             }}
             aria-label="Filter On-Site Actions by year"
-            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 hover:bg-white shadow-xs text-[#12334f] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 transition-colors"
+            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs text-[#12334f] dark:text-[#e6f1fa] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
           >
             <option value="">All Years</option>
             {availableYears.map((y) => (
@@ -480,7 +480,7 @@ export function OnSiteActionView({
             value={activeMonthFilter}
             onChange={(e) => setMonthFilter(e.target.value)}
             aria-label="Filter On-Site Actions by month"
-            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 hover:bg-white shadow-xs text-[#12334f] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 transition-colors"
+            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs text-[#12334f] dark:text-[#e6f1fa] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
           >
             <option value="">All Months</option>
             {availableMonths.map((mk) => (
@@ -494,7 +494,7 @@ export function OnSiteActionView({
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             aria-label="Filter On-Site Actions by issue type"
-            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 hover:bg-white shadow-xs text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 transition-colors"
+            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
           >
             <option value="">All Issue / Request</option>
             {issueTypeOptions.map((t) => (
@@ -508,7 +508,7 @@ export function OnSiteActionView({
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter On-Site Actions by status"
-            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 hover:bg-white shadow-xs text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 transition-colors"
+            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
           >
             <option value="">All Statuses</option>
             {ACTION_STATUSES.map((s) => (
@@ -523,7 +523,7 @@ export function OnSiteActionView({
               value={actionByFilter}
               onChange={(e) => setActionByFilter(e.target.value)}
               aria-label="Filter On-Site Actions by staff"
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 hover:bg-white shadow-xs text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 transition-colors"
+              className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
             >
               <option value="">All Action By</option>
               {actionByOptions.map((name) => (
@@ -545,7 +545,7 @@ export function OnSiteActionView({
                 setStatusFilter('');
                 setActionByFilter('');
               }}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#436a89] hover:text-[#12334f] rounded-full hover:bg-white/70"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#436a89] dark:text-[#8db2cf] hover:text-[#12334f] dark:hover:text-white rounded-full hover:bg-white/70 dark:hover:bg-white/[0.09]"
             >
               <X className="h-3.5 w-3.5" />
               Reset
@@ -567,7 +567,7 @@ export function OnSiteActionView({
                 ? 'Export On-Site Action logs to CSV'
                 : 'Admin only — operators cannot export data'
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#12334f] bg-white/85 shadow-xs rounded-full hover:bg-white whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#12334f] dark:text-[#e6f1fa] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
@@ -587,7 +587,7 @@ export function OnSiteActionView({
                 ? 'Export On-Site Action logs to XLSX'
                 : 'Admin only — operators cannot export data'
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#12334f] bg-white/85 shadow-xs rounded-full hover:bg-white whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#12334f] dark:text-[#e6f1fa] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Download className="h-3.5 w-3.5" />
             Export XLSX
@@ -610,35 +610,35 @@ export function OnSiteActionView({
       {/* 4-Column KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="glass-surface rounded-[18px] p-4 sm:p-5">
-          <p className="text-xs font-medium text-[#436a89]">Total Requests</p>
-          <p className="mt-1.5 text-2xl font-semibold text-[#12334f] tabular-nums tracking-[-0.02em]">
+          <p className="text-xs font-medium text-[#436a89] dark:text-[#8db2cf]">Total Requests</p>
+          <p className="mt-1.5 text-2xl font-semibold text-[#12334f] dark:text-[#e6f1fa] tabular-nums tracking-[-0.02em]">
             {summary.total.toLocaleString()}
           </p>
-          <p className="mt-1 text-[11px] text-[#436a89]/80">Logged field support actions</p>
+          <p className="mt-1 text-[11px] text-[#436a89]/80 dark:text-[#8db2cf]/85">Logged field support actions</p>
         </div>
 
         <div className="glass-surface rounded-[18px] p-4 sm:p-5">
-          <p className="text-xs font-medium text-[#436a89]">Completed</p>
-          <p className="mt-1.5 text-2xl font-semibold text-emerald-700 tabular-nums tracking-[-0.02em]">
+          <p className="text-xs font-medium text-[#436a89] dark:text-[#8db2cf]">Completed</p>
+          <p className="mt-1.5 text-2xl font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums tracking-[-0.02em]">
             {summary.completed.toLocaleString()}
           </p>
-          <p className="mt-1 text-[11px] text-[#436a89]/80">Closed on-site actions</p>
+          <p className="mt-1 text-[11px] text-[#436a89]/80 dark:text-[#8db2cf]/85">Closed on-site actions</p>
         </div>
 
         <div className="glass-surface rounded-[18px] p-4 sm:p-5">
-          <p className="text-xs font-medium text-[#436a89]">Pending / In Progress</p>
-          <p className="mt-1.5 text-2xl font-semibold text-amber-600 tabular-nums tracking-[-0.02em]">
+          <p className="text-xs font-medium text-[#436a89] dark:text-[#8db2cf]">Pending / In Progress</p>
+          <p className="mt-1.5 text-2xl font-semibold text-amber-600 dark:text-amber-400 tabular-nums tracking-[-0.02em]">
             {summary.open.toLocaleString()}
           </p>
-          <p className="mt-1 text-[11px] text-[#436a89]/80">Awaiting visit or completion</p>
+          <p className="mt-1 text-[11px] text-[#436a89]/80 dark:text-[#8db2cf]/85">Awaiting visit or completion</p>
         </div>
 
         <div className="glass-surface rounded-[18px] p-4 sm:p-5">
-          <p className="text-xs font-medium text-[#436a89]">This Month</p>
-          <p className="mt-1.5 text-2xl font-semibold text-[#12334f] tabular-nums tracking-[-0.02em]">
+          <p className="text-xs font-medium text-[#436a89] dark:text-[#8db2cf]">This Month</p>
+          <p className="mt-1.5 text-2xl font-semibold text-[#12334f] dark:text-[#e6f1fa] tabular-nums tracking-[-0.02em]">
             {summary.thisMonthCount.toLocaleString()}
           </p>
-          <p className="mt-1 text-[11px] text-[#436a89]/80">
+          <p className="mt-1 text-[11px] text-[#436a89]/80 dark:text-[#8db2cf]/85">
             Requests in {formatMonthKeyLabel(getTodayIsoDate().slice(0, 7))}
           </p>
         </div>
@@ -646,28 +646,28 @@ export function OnSiteActionView({
 
       {/* On-Site Action Table / Cards */}
       <div className="glass-surface rounded-[20px] overflow-hidden">
-        <div className="px-4 sm:px-5 py-3.5 bg-white/40 flex flex-wrap items-center justify-between gap-2">
+        <div className="px-4 sm:px-5 py-3.5 bg-white/40 dark:bg-white/[0.045] flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-xl bg-[#E2EFF6] text-[#2c6f9e] flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 rounded-xl bg-[#E2EFF6] dark:bg-[#143758] text-[#2c6f9e] dark:text-[#7bc0ed] flex items-center justify-center shrink-0">
               <Wrench className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[#12334f]">On-Site Action Log</h2>
-              <p className="text-[11px] text-[#436a89] tabular-nums">
+              <h2 className="text-sm font-semibold text-[#12334f] dark:text-[#e6f1fa]">On-Site Action Log</h2>
+              <p className="text-[11px] text-[#436a89] dark:text-[#8db2cf] tabular-nums">
                 {filteredRecords.length.toLocaleString()} record
                 {filteredRecords.length === 1 ? '' : 's'}
               </p>
             </div>
           </div>
 
-          <div className="md:hidden inline-flex items-center rounded-full bg-[#B7D7EA]/45 p-0.5">
+          <div className="md:hidden inline-flex items-center rounded-full bg-[#B7D7EA]/45 dark:bg-white/[0.07] p-0.5">
             <button
               type="button"
               onClick={() => setMobileView('cards')}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors ${
                 mobileView === 'cards'
                   ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white'
-                  : 'text-[#436a89]'
+                  : 'text-[#436a89] dark:text-[#8db2cf]'
               }`}
             >
               <LayoutGrid className="h-3 w-3" />
@@ -679,7 +679,7 @@ export function OnSiteActionView({
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors ${
                 mobileView === 'table'
                   ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white'
-                  : 'text-[#436a89]'
+                  : 'text-[#436a89] dark:text-[#8db2cf]'
               }`}
             >
               <Table2 className="h-3 w-3" />
@@ -690,17 +690,17 @@ export function OnSiteActionView({
 
         {/* Mobile Cards */}
         {mobileView === 'cards' && (
-          <div className="md:hidden divide-y divide-slate-900/[0.05]">
+          <div className="md:hidden divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
             {filteredRecords.map((r, idx) => {
               const isDeleting = confirmDeleteId === r.id;
               return (
-                <div key={`card-${r.id}`} className="p-4 space-y-2.5 bg-white/30">
+                <div key={`card-${r.id}`} className="p-4 space-y-2.5 bg-white/30 dark:bg-white/[0.03]">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="text-[11px] font-mono text-[#436a89]/80">
+                      <span className="text-[11px] font-mono text-[#436a89]/80 dark:text-[#8db2cf]/85">
                         #{r.no || idx + 1} · Req {r.requestDate || '—'}
                       </span>
-                      <h3 className="text-sm font-semibold text-[#12334f] break-words">
+                      <h3 className="text-sm font-semibold text-[#12334f] dark:text-[#e6f1fa] break-words">
                         {r.terminalName}
                       </h3>
                     </div>
@@ -709,33 +709,33 @@ export function OnSiteActionView({
 
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                     <div>
-                      <span className="text-[11px] text-[#436a89]/80 block">Serial Number</span>
-                      <span className="font-mono text-[#12334f]">{r.serialNumber || '—'}</span>
+                      <span className="text-[11px] text-[#436a89]/80 dark:text-[#8db2cf]/85 block">Serial Number</span>
+                      <span className="font-mono text-[#12334f] dark:text-[#e6f1fa]">{r.serialNumber || '—'}</span>
                     </div>
                     <div>
-                      <span className="text-[11px] text-[#436a89]/80 block">Location</span>
-                      <span className="text-[#12334f]">{r.location || '—'}</span>
+                      <span className="text-[11px] text-[#436a89]/80 dark:text-[#8db2cf]/85 block">Location</span>
+                      <span className="text-[#12334f] dark:text-[#e6f1fa]">{r.location || '—'}</span>
                     </div>
                     <div>
-                      <span className="text-[11px] text-[#436a89]/80 block">Issue / Request</span>
-                      <span className="text-[#12334f]">{r.issueRequestType || '—'}</span>
+                      <span className="text-[11px] text-[#436a89]/80 dark:text-[#8db2cf]/85 block">Issue / Request</span>
+                      <span className="text-[#12334f] dark:text-[#e6f1fa]">{r.issueRequestType || '—'}</span>
                     </div>
                     <div>
-                      <span className="text-[11px] text-[#436a89]/80 block">Action Date</span>
-                      <span className="font-mono text-[#12334f]">{r.actionDate || '—'}</span>
+                      <span className="text-[11px] text-[#436a89]/80 dark:text-[#8db2cf]/85 block">Action Date</span>
+                      <span className="font-mono text-[#12334f] dark:text-[#e6f1fa]">{r.actionDate || '—'}</span>
                     </div>
                     <div>
-                      <span className="text-[11px] text-[#436a89]/80 block">Action By</span>
-                      <span className="text-[#12334f]">{r.actionBy || '—'}</span>
+                      <span className="text-[11px] text-[#436a89]/80 dark:text-[#8db2cf]/85 block">Action By</span>
+                      <span className="text-[#12334f] dark:text-[#e6f1fa]">{r.actionBy || '—'}</span>
                     </div>
                     <div>
-                      <span className="text-[11px] text-[#436a89]/80 block">Branch Code</span>
-                      <span className="font-mono text-[#12334f]">{r.branchCode || '—'}</span>
+                      <span className="text-[11px] text-[#436a89]/80 dark:text-[#8db2cf]/85 block">Branch Code</span>
+                      <span className="font-mono text-[#12334f] dark:text-[#e6f1fa]">{r.branchCode || '—'}</span>
                     </div>
                     {r.remark && (
                       <div className="col-span-2">
-                        <span className="text-[11px] text-[#436a89]/80 block">Remark</span>
-                        <span className="text-[#436a89] break-words">{r.remark}</span>
+                        <span className="text-[11px] text-[#436a89]/80 dark:text-[#8db2cf]/85 block">Remark</span>
+                        <span className="text-[#436a89] dark:text-[#8db2cf] break-words">{r.remark}</span>
                       </div>
                     )}
                   </div>
@@ -745,7 +745,7 @@ export function OnSiteActionView({
                       type="button"
                       disabled={!canEdit}
                       onClick={() => onToggleStatus(r)}
-                      className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-[#2c6f9e] bg-[#E2EFF6] disabled:opacity-40"
+                      className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-[#2c6f9e] dark:text-[#7bc0ed] bg-[#E2EFF6] dark:bg-[#143758] disabled:opacity-40"
                     >
                       {r.status.toLowerCase() === 'completed' ? (
                         <CheckCircle2 className="h-3.5 w-3.5" />
@@ -758,7 +758,7 @@ export function OnSiteActionView({
                       type="button"
                       disabled={!canEdit}
                       onClick={() => openEditModal(r)}
-                      className="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium text-[#12334f] bg-white/85 disabled:opacity-40"
+                      className="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium text-[#12334f] dark:text-[#e6f1fa] bg-white/85 dark:bg-[#102d48]/82 disabled:opacity-40"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                       Edit
@@ -779,7 +779,7 @@ export function OnSiteActionView({
                         type="button"
                         disabled={!canEdit}
                         onClick={() => setConfirmDeleteId(r.id)}
-                        className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-full text-zinc-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-40"
+                        className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-full text-zinc-400 dark:text-[#6f96b6] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/18 disabled:opacity-40"
                         aria-label={`Delete ${r.terminalName}`}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -791,7 +791,7 @@ export function OnSiteActionView({
             })}
 
             {filteredRecords.length === 0 && (
-              <div className="py-12 px-4 text-center text-sm text-[#436a89]">
+              <div className="py-12 px-4 text-center text-sm text-[#436a89] dark:text-[#8db2cf]">
                 {records.length === 0
                   ? 'No On-Site Action records yet. Tap "Add On-Site Action" to log the first request.'
                   : 'No On-Site Action records match the current filters.'}
@@ -804,7 +804,7 @@ export function OnSiteActionView({
         <div className={`${mobileView === 'table' ? 'block' : 'hidden md:block'} overflow-x-auto`}>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-white/70 backdrop-blur-md border-b border-slate-900/[0.06] text-[#12334f] font-semibold">
+              <tr className="bg-white/70 dark:bg-[#102d48]/66 backdrop-blur-md border-b border-slate-900/[0.06] dark:border-white/[0.07] text-[#12334f] dark:text-[#e6f1fa] font-semibold">
                 {(
                   [
                     { key: 'no', label: 'No.', extraClass: 'w-[54px]' },
@@ -827,66 +827,66 @@ export function OnSiteActionView({
                     <button
                       type="button"
                       onClick={() => toggleSort(col.key)}
-                      className="inline-flex items-center gap-1 hover:text-[#2c6f9e] transition-colors font-semibold"
+                      className="inline-flex items-center gap-1 hover:text-[#2c6f9e] dark:hover:text-[#7bc0ed] transition-colors font-semibold"
                     >
                       <span>{col.label}</span>
                       {renderSortIcon(col.key)}
                     </button>
                   </th>
                 ))}
-                <th className="py-3 px-3 whitespace-nowrap text-right sticky right-0 z-10 bg-slate-50/90 backdrop-blur-md shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)]">
+                <th className="py-3 px-3 whitespace-nowrap text-right sticky right-0 z-10 bg-slate-50/90 dark:bg-[#0d243b]/95 backdrop-blur-md shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] dark:shadow-[-8px_0_16px_-10px_rgba(0,0,0,0.45)]">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-900/[0.05]">
+            <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
               {filteredRecords.map((r, idx) => {
                 const isDeleting = confirmDeleteId === r.id;
                 return (
-                  <tr key={r.id} className="group hover:bg-white/60 transition-colors">
-                    <td className="py-2.5 px-3 tabular-nums text-[#436a89] whitespace-nowrap">
+                  <tr key={r.id} className="group hover:bg-white/60 dark:hover:bg-white/[0.08] transition-colors">
+                    <td className="py-2.5 px-3 tabular-nums text-[#436a89] dark:text-[#8db2cf] whitespace-nowrap">
                       {r.no || idx + 1}
                     </td>
-                    <td className="py-2.5 px-3 font-mono tabular-nums text-[#12334f] whitespace-nowrap">
+                    <td className="py-2.5 px-3 font-mono tabular-nums text-[#12334f] dark:text-[#e6f1fa] whitespace-nowrap">
                       {r.requestDate || '—'}
                     </td>
                     <td
-                      className="py-2.5 px-3 font-semibold text-[#12334f] max-w-[220px] truncate"
+                      className="py-2.5 px-3 font-semibold text-[#12334f] dark:text-[#e6f1fa] max-w-[220px] truncate"
                       title={r.terminalName}
                     >
                       {r.terminalName || '—'}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">
+                    <td className="py-2.5 px-3 font-mono text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
                       {r.serialNumber || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-700 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
                       {r.location || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-[#12334f] whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-[#12334f] dark:text-[#e6f1fa] whitespace-nowrap">
                       {r.issueRequestType || '—'}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       <ActionStatusBadge status={r.status} />
                     </td>
-                    <td className="py-2.5 px-3 font-mono tabular-nums text-zinc-700 whitespace-nowrap">
+                    <td className="py-2.5 px-3 font-mono tabular-nums text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
                       {r.actionDate || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-[#12334f] whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-[#12334f] dark:text-[#e6f1fa] whitespace-nowrap">
                       {r.actionBy || '—'}
                     </td>
                     <td
-                      className="py-2.5 px-3 font-mono text-center text-zinc-700 whitespace-nowrap"
+                      className="py-2.5 px-3 font-mono text-center text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap"
                       title={r.branchName || branchLookup.get((r.branchCode || '').toLowerCase())}
                     >
                       {r.branchCode || '—'}
                     </td>
                     <td
-                      className="py-2.5 px-3 text-zinc-600 max-w-[220px] truncate"
+                      className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] max-w-[220px] truncate"
                       title={r.remark}
                     >
                       {r.remark || '—'}
                     </td>
-                    <td className="py-2 px-3 text-right whitespace-nowrap sticky right-0 z-10 bg-white/90 group-hover:bg-white shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] backdrop-blur-md">
+                    <td className="py-2 px-3 text-right whitespace-nowrap sticky right-0 z-10 bg-white/90 dark:bg-[#102b46]/90 group-hover:bg-white dark:group-hover:bg-[#163a5c] shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] backdrop-blur-md">
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
@@ -898,7 +898,7 @@ export function OnSiteActionView({
                               : 'View-only account — cannot edit records'
                           }
                           aria-label={`Cycle status for ${r.terminalName}`}
-                          className="p-1.5 rounded-full text-zinc-500 hover:text-emerald-700 hover:bg-emerald-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                          className="p-1.5 rounded-full text-zinc-500 dark:text-[#82a6c4] hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
                           {r.status.toLowerCase() === 'completed' ? (
                             <CheckCircle2 className="h-3.5 w-3.5" />
@@ -916,7 +916,7 @@ export function OnSiteActionView({
                               : 'View-only account — cannot edit records'
                           }
                           aria-label={`Edit ${r.terminalName}`}
-                          className="p-1.5 rounded-full text-zinc-500 hover:text-[#12334f] hover:bg-[#E2EFF6] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                          className="p-1.5 rounded-full text-zinc-500 dark:text-[#82a6c4] hover:text-[#12334f] dark:hover:text-white hover:bg-[#E2EFF6] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
@@ -942,7 +942,7 @@ export function OnSiteActionView({
                                 : 'View-only account — cannot edit records'
                             }
                             aria-label={`Delete ${r.terminalName}`}
-                            className="p-1.5 rounded-full text-zinc-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                            className="p-1.5 rounded-full text-zinc-400 dark:text-[#6f96b6] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/18 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -955,7 +955,7 @@ export function OnSiteActionView({
 
               {filteredRecords.length === 0 && (
                 <tr>
-                  <td colSpan={12} className="py-12 text-center text-sm text-[#436a89]">
+                  <td colSpan={12} className="py-12 text-center text-sm text-[#436a89] dark:text-[#8db2cf]">
                     {records.length === 0
                       ? 'No On-Site Action records yet. Click "Add On-Site Action" to log the first request.'
                       : 'No On-Site Action records match the current filters.'}
@@ -977,12 +977,12 @@ export function OnSiteActionView({
             className="w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-surface rounded-[24px] p-5 sm:p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-900/[0.06]">
+            <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-900/[0.06] dark:border-white/[0.07]">
               <div>
-                <h2 className="text-base font-semibold text-[#12334f]">
+                <h2 className="text-base font-semibold text-[#12334f] dark:text-[#e6f1fa]">
                   {editingRecord ? 'Edit On-Site Action' : 'Add On-Site Action'}
                 </h2>
-                <p className="text-xs text-[#436a89] mt-0.5">
+                <p className="text-xs text-[#436a89] dark:text-[#8db2cf] mt-0.5">
                   Log field support requests, terminal replacements, or merchant visits.
                 </p>
               </div>
@@ -990,7 +990,7 @@ export function OnSiteActionView({
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close modal"
-                className="p-1.5 rounded-full text-[#436a89] hover:text-[#12334f] hover:bg-white/70 transition-colors"
+                className="p-1.5 rounded-full text-[#436a89] dark:text-[#8db2cf] hover:text-[#12334f] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.09] transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -999,13 +999,13 @@ export function OnSiteActionView({
             <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-xs">
               {!editingRecord && (liveTerminals.length > 0 || uatTerminals.length > 0) && (
                 <div>
-                  <label className="block font-semibold text-[#12334f] mb-1">
+                  <label className="block font-semibold text-[#12334f] dark:text-[#e6f1fa] mb-1">
                     Quick Fill from Terminal (Optional)
                   </label>
                   <select
                     value={selectedSourceId}
                     onChange={(e) => handleQuickFill(e.target.value)}
-                    className="w-full rounded-xl px-3 py-2 bg-white/80 hover:bg-white text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-white/80 dark:bg-[#102d48]/78 hover:bg-white dark:hover:bg-[#163a5c] text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
                   >
                     <option value="">-- Select a Live or UAT terminal to auto-fill --</option>
                     {liveTerminals.length > 0 && (
@@ -1032,25 +1032,25 @@ export function OnSiteActionView({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block font-semibold text-[#12334f] mb-1">
-                    Request Date <span className="text-red-500">*</span>
+                  <label className="block font-semibold text-[#12334f] dark:text-[#e6f1fa] mb-1">
+                    Request Date <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="date"
                     value={form.requestDate}
                     onChange={(e) => setForm((p) => ({ ...p, requestDate: e.target.value }))}
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#12334f] mb-1">
+                  <label className="block font-semibold text-[#12334f] dark:text-[#e6f1fa] mb-1">
                     Status
                   </label>
                   <select
                     value={form.status}
                     onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45"
                   >
                     {ACTION_STATUSES.map((s) => (
                       <option key={s} value={s}>
@@ -1061,8 +1061,8 @@ export function OnSiteActionView({
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#12334f] mb-1">
-                    Terminal Name <span className="text-red-500">*</span>
+                  <label className="block font-semibold text-[#12334f] dark:text-[#e6f1fa] mb-1">
+                    Terminal Name <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -1070,12 +1070,12 @@ export function OnSiteActionView({
                     value={form.terminalName}
                     onChange={(e) => setForm((p) => ({ ...p, terminalName: e.target.value }))}
                     placeholder="Merchant / Terminal name"
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#12334f] mb-1">
+                  <label className="block font-semibold text-[#12334f] dark:text-[#e6f1fa] mb-1">
                     Serial Number
                   </label>
                   <input
@@ -1083,19 +1083,19 @@ export function OnSiteActionView({
                     value={form.serialNumber}
                     onChange={(e) => setForm((p) => ({ ...p, serialNumber: e.target.value }))}
                     placeholder="e.g. WPQ2P260101"
-                    className="w-full rounded-xl px-3 py-2 font-mono bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35"
+                    className="w-full rounded-xl px-3 py-2 font-mono bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#12334f] mb-1">Location</label>
+                  <label className="block font-semibold text-[#12334f] dark:text-[#e6f1fa] mb-1">Location</label>
                   <input
                     type="text"
                     list="onsite-locations"
                     value={form.location}
                     onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))}
                     placeholder="e.g. Phnom Penh"
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45"
                   />
                   <datalist id="onsite-locations">
                     {LOCATION_OPTIONS.map((loc) => (
@@ -1105,8 +1105,8 @@ export function OnSiteActionView({
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#12334f] mb-1">
-                    Issue/Request Type <span className="text-red-500">*</span>
+                  <label className="block font-semibold text-[#12334f] dark:text-[#e6f1fa] mb-1">
+                    Issue/Request Type <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -1117,7 +1117,7 @@ export function OnSiteActionView({
                       setForm((p) => ({ ...p, issueRequestType: e.target.value }))
                     }
                     placeholder="Select or type issue / request"
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45"
                   />
                   <datalist id="onsite-issue-types">
                     {ISSUE_REQUEST_TYPES.map((t) => (
@@ -1127,17 +1127,17 @@ export function OnSiteActionView({
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#12334f] mb-1">Action Date</label>
+                  <label className="block font-semibold text-[#12334f] dark:text-[#e6f1fa] mb-1">Action Date</label>
                   <input
                     type="date"
                     value={form.actionDate}
                     onChange={(e) => setForm((p) => ({ ...p, actionDate: e.target.value }))}
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#12334f] mb-1">Action By</label>
+                  <label className="block font-semibold text-[#12334f] dark:text-[#e6f1fa] mb-1">Action By</label>
                   <input
                     type="text"
                     list="onsite-staff-list"
@@ -1165,7 +1165,7 @@ export function OnSiteActionView({
                       }
                     }}
                     placeholder="Staff name"
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45"
                   />
                   <datalist id="onsite-staff-list">
                     {staffOptions.map((opt) => (
@@ -1175,11 +1175,11 @@ export function OnSiteActionView({
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-[#12334f] mb-1">
+                  <label className="block font-semibold text-[#12334f] dark:text-[#e6f1fa] mb-1">
                     Branch Code{' '}
                     {form.branchCode &&
                       (form.branchName || branchLookup.get(form.branchCode.toLowerCase())) && (
-                        <span className="font-normal text-[#436a89]">
+                        <span className="font-normal text-[#436a89] dark:text-[#8db2cf]">
                           — {form.branchName || branchLookup.get(form.branchCode.toLowerCase())}
                         </span>
                       )}
@@ -1194,7 +1194,7 @@ export function OnSiteActionView({
                       setForm((p) => ({ ...p, branchCode: code, branchName: name }));
                     }}
                     placeholder="e.g. 100"
-                    className="w-full rounded-xl px-3 py-2 font-mono bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35"
+                    className="w-full rounded-xl px-3 py-2 font-mono bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45"
                   />
                   <datalist id="onsite-branch-codes">
                     {branchOptions.map((b) => (
@@ -1206,13 +1206,13 @@ export function OnSiteActionView({
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-[#12334f] mb-1">Remark</label>
+                  <label className="block font-semibold text-[#12334f] dark:text-[#e6f1fa] mb-1">Remark</label>
                   <textarea
                     rows={2}
                     value={form.remark}
                     onChange={(e) => setForm((p) => ({ ...p, remark: e.target.value }))}
                     placeholder="Optional notes or follow-up details..."
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] hover:bg-slate-900/[0.07] focus:bg-white text-[#12334f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 resize-y"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#12334f] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/35 dark:focus-visible:ring-[#5ca8dc]/45 resize-y"
                   />
                 </div>
               </div>
@@ -1221,7 +1221,7 @@ export function OnSiteActionView({
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-full text-xs font-medium text-[#12334f] bg-white/85 shadow-xs hover:bg-white transition-colors"
+                  className="px-4 py-2 rounded-full text-xs font-medium text-[#12334f] dark:text-[#e6f1fa] bg-white/85 dark:bg-[#102d48]/82 shadow-xs hover:bg-white dark:hover:bg-[#163a5c] transition-colors"
                 >
                   Cancel
                 </button>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -7,6 +8,7 @@
 }
 
 :root {
+  color-scheme: light;
   --alice-blue: #e2eff6;
   --pale-sky: #b7d7ea;
   --sky-reflection: #8dbedc;
@@ -14,16 +16,27 @@
   --blue-bell-deep: #2c6f9e;
   --ink-navy: #12334f;
   --ink-muted: #436a89;
+  --canvas-bg: #e2eff6;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas-bg: #071523;
+  --ink-navy: #e6f1fa;
+  --ink-muted: #8db2cf;
+  --blue-bell: #5ca8dc;
+  --blue-bell-deep: #7bc0ed;
 }
 
 @layer base {
   html,
   body {
     font-family: var(--font-sans);
-    background-color: var(--alice-blue);
+    background-color: var(--canvas-bg);
     color: var(--ink-navy);
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
+    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   h1,
@@ -31,6 +44,11 @@
   h3,
   h4 {
     font-family: var(--font-display);
+  }
+
+  .dark select option {
+    background-color: #0d2236;
+    color: #e6f1fa;
   }
 }
 
@@ -49,6 +67,16 @@
     linear-gradient(148deg, #e2eff6 0%, #cfe4f1 44%, #b7d7ea 80%, #d6e9f4 100%);
 }
 
+.dark .shell-navy-mesh {
+  background-color: #071523;
+  background-image:
+    radial-gradient(ellipse 68% 60% at 8% 10%, rgba(28, 78, 120, 0.48) 0%, transparent 66%),
+    radial-gradient(ellipse 62% 58% at 92% 14%, rgba(20, 62, 102, 0.44) 0%, transparent 66%),
+    radial-gradient(ellipse 60% 56% at 76% 88%, rgba(72, 147, 198, 0.22) 0%, transparent 68%),
+    radial-gradient(ellipse 64% 58% at 14% 88%, rgba(14, 48, 82, 0.52) 0%, transparent 66%),
+    linear-gradient(148deg, #071523 0%, #0b2035 44%, #0f2c47 80%, #081828 100%);
+}
+
 /* Rich Blue Bell & Sky Reflection Frosted Hero Command Surface */
 .hero-mesh {
   background-color: rgba(48, 114, 162, 0.82);
@@ -63,6 +91,18 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
     0 24px 56px -18px rgba(24, 72, 108, 0.34);
+}
+
+.dark .hero-mesh {
+  background-color: rgba(14, 46, 76, 0.82);
+  background-image:
+    radial-gradient(ellipse 66% 78% at 10% 18%, rgba(72, 147, 198, 0.34) 0%, transparent 60%),
+    radial-gradient(ellipse 56% 68% at 90% 16%, rgba(92, 168, 220, 0.24) 0%, transparent 58%),
+    radial-gradient(ellipse 62% 60% at 62% 96%, rgba(36, 98, 148, 0.38) 0%, transparent 60%),
+    linear-gradient(132deg, rgba(11, 38, 64, 0.94) 0%, rgba(19, 60, 96, 0.88) 52%, rgba(28, 82, 126, 0.84) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(183, 215, 234, 0.14),
+    0 26px 60px -18px rgba(2, 10, 20, 0.62);
 }
 
 /* Main Workspace Canvas (transparent so the fixed blurred sky canvas flows seamlessly behind glass) */
@@ -85,6 +125,17 @@
     0 2px 8px rgba(34, 84, 122, 0.05);
 }
 
+.dark .glass-dark-shell {
+  background: linear-gradient(
+    165deg,
+    rgba(12, 31, 50, 0.8) 0%,
+    rgba(8, 22, 37, 0.72) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(183, 215, 234, 0.08),
+    0 20px 48px -16px rgba(1, 8, 16, 0.65);
+}
+
 /* Primary Alice Blue Crystal Frosted Glass Card / Toolbar / Table Shell */
 .glass-surface {
   background: linear-gradient(
@@ -98,6 +149,17 @@
   box-shadow:
     0 18px 42px -18px rgba(32, 79, 116, 0.2),
     0 2px 8px rgba(32, 79, 116, 0.05);
+}
+
+.dark .glass-surface {
+  background: linear-gradient(
+    165deg,
+    rgba(14, 35, 56, 0.72) 0%,
+    rgba(9, 25, 42, 0.62) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(183, 215, 234, 0.07),
+    0 18px 44px -18px rgba(1, 8, 16, 0.58);
 }
 
 /* Elevated Crystal Glass for Modals, Scope Controls & Popovers */
@@ -115,6 +177,17 @@
     0 4px 14px rgba(28, 74, 110, 0.08);
 }
 
+.dark .glass-surface-strong {
+  background: linear-gradient(
+    160deg,
+    rgba(14, 34, 54, 0.94) 0%,
+    rgba(9, 24, 39, 0.88) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(183, 215, 234, 0.1),
+    0 28px 60px -16px rgba(0, 6, 14, 0.72);
+}
+
 /* Subtle Recessed Pale Sky Glass for Nested Controls & Filter Strips */
 .glass-subpanel {
   background: linear-gradient(
@@ -126,6 +199,14 @@
   backdrop-filter: blur(18px) saturate(160%);
   border: none;
   box-shadow: none;
+}
+
+.dark .glass-subpanel {
+  background: linear-gradient(
+    180deg,
+    rgba(20, 48, 74, 0.5) 0%,
+    rgba(12, 31, 50, 0.38) 100%
+  );
 }
 
 /* Interactive Sky Glass KPI Tile Lift & Soft Depth */
@@ -152,6 +233,28 @@
     rgba(226, 239, 246, 0.88) 100%
   );
   box-shadow: 0 22px 44px -14px rgba(24, 72, 108, 0.3);
+}
+
+.dark .glass-kpi-tile {
+  background: linear-gradient(
+    155deg,
+    rgba(17, 42, 66, 0.78) 0%,
+    rgba(11, 29, 47, 0.68) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(183, 215, 234, 0.1),
+    0 14px 34px -14px rgba(1, 8, 16, 0.62);
+}
+
+.dark .glass-kpi-tile:hover {
+  background: linear-gradient(
+    155deg,
+    rgba(22, 54, 84, 0.88) 0%,
+    rgba(14, 36, 58, 0.78) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(183, 215, 234, 0.15),
+    0 22px 46px -14px rgba(1, 8, 16, 0.74);
 }
 
 /* Smooth Dark Moody Blue Flow Animations (Compositor-Only) */
@@ -238,6 +341,14 @@
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.dark .uiverse-icon-btn {
+  color: #b7d7ea;
+  background-color: rgba(20, 48, 74, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(183, 215, 234, 0.12),
+    0 6px 16px rgba(1, 8, 16, 0.42);
+}
+
 .uiverse-icon-btn svg {
   position: relative;
   z-index: 1;
@@ -259,6 +370,12 @@
   color: #ffffff;
   box-shadow: 0 8px 20px rgba(72, 147, 198, 0.3);
   outline: none;
+}
+
+.dark .uiverse-icon-item:hover .uiverse-icon-btn,
+.dark .uiverse-icon-btn:focus-visible {
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(72, 147, 198, 0.38);
 }
 
 .uiverse-icon-item:hover .uiverse-icon-btn .uiverse-filled,
@@ -291,6 +408,16 @@
   opacity: 1;
   visibility: visible;
   top: calc(100% + 8px);
+}
+
+.uiverse-icon-btn[data-action="theme"] .uiverse-filled,
+.uiverse-icon-btn[data-action="theme"] ~ .uiverse-icon-tooltip {
+  background-color: #1e3a5f;
+}
+
+.dark .uiverse-icon-btn[data-action="theme"] .uiverse-filled,
+.dark .uiverse-icon-btn[data-action="theme"] ~ .uiverse-icon-tooltip {
+  background-color: #d97706;
 }
 
 .uiverse-icon-btn[data-action="telegram"] .uiverse-filled,
@@ -338,6 +465,14 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.55);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(141, 190, 220, 0.25);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(141, 190, 220, 0.42);
 }
 
 /* Suppress floating hover tooltips on touch screens so taps don't leave stuck pills */

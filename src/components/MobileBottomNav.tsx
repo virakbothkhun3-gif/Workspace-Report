@@ -75,7 +75,9 @@ export function MobileBottomNav({
               onClick={() => onSelectSection(tab.id)}
               aria-current={active ? 'page' : undefined}
               className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] transition-colors ${
-                active ? 'text-[#2c6f9e]' : 'text-[#436a89] hover:text-[#12334f]'
+                active
+                  ? 'text-[#2c6f9e] dark:text-[#7bc0ed]'
+                  : 'text-[#436a89] hover:text-[#12334f] dark:text-[#8db2cf] dark:hover:text-[#e6f1fa]'
               }`}
             >
               <span className="relative inline-flex items-center justify-center">
@@ -94,7 +96,7 @@ export function MobileBottomNav({
               </span>
               <span
                 className={`text-[10px] leading-none tracking-tight ${
-                  active ? 'font-semibold text-[#1c4e75]' : 'font-medium'
+                  active ? 'font-semibold text-[#1c4e75] dark:text-[#a8d5f5]' : 'font-medium'
                 }`}
               >
                 {tab.label}
@@ -102,7 +104,7 @@ export function MobileBottomNav({
               {active && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-[#4893C6]"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-[#4893C6] dark:bg-[#5ca8dc]"
                 />
               )}
             </button>
@@ -114,13 +116,15 @@ export function MobileBottomNav({
           onClick={onOpenMoreMenu}
           aria-label="Open full workspace menu"
           className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] transition-colors ${
-            isMoreActive ? 'text-[#2c6f9e]' : 'text-[#436a89] hover:text-[#12334f]'
+            isMoreActive
+              ? 'text-[#2c6f9e] dark:text-[#7bc0ed]'
+              : 'text-[#436a89] hover:text-[#12334f] dark:text-[#8db2cf] dark:hover:text-[#e6f1fa]'
           }`}
         >
           <Menu className={`h-5 w-5 ${isMoreActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
           <span
             className={`text-[10px] leading-none tracking-tight ${
-              isMoreActive ? 'font-semibold text-[#1c4e75]' : 'font-medium'
+              isMoreActive ? 'font-semibold text-[#1c4e75] dark:text-[#a8d5f5]' : 'font-medium'
             }`}
           >
             Menu
@@ -128,7 +132,7 @@ export function MobileBottomNav({
           {isMoreActive && (
             <span
               aria-hidden="true"
-              className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-[#4893C6]"
+              className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-[#4893C6] dark:bg-[#5ca8dc]"
             />
           )}
         </button>
