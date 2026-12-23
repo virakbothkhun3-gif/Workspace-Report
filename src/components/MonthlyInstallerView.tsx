@@ -29,6 +29,7 @@ import {
 } from '../utils/excelSync';
 import {
   analyzeInstallerDuplicates,
+  isMidTidMismatch,
   normalizeInstallType,
   normalizeMerchantStatus,
 } from '../utils/installerHelpers';
@@ -299,6 +300,11 @@ export function MonthlyInstallerView({
 
   const duplicateAnalysis = useMemo(
     () => analyzeInstallerDuplicates(records),
+    [records]
+  );
+
+  const midTidMismatchCount = useMemo(
+    () => records.filter((r) => isMidTidMismatch(r.mid, r.tid).mismatch).length,
     [records]
   );
 
@@ -1161,15 +1167,16 @@ export function MonthlyInstallerView({
         </div>
       </div>
 
-      {/* Duplicate Detection & One-Click Fix Banner */}
-      {duplicateAnalysis.totalConflictingRows > 0 && (
+      {/* Duplicate & MID/TID Mismatch Detection Banner */}
+      {(duplicateAnalysis.totalConflictingRows > 0 || midTidMismatchCount > 0) && (
         <div className="rounded-[20px] bg-amber-50/90 dark:bg-amber-500/18 backdrop-blur-md shadow-xs px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
             <AlertCircle className="h-4 w-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold">
-                Duplicate information detected across {duplicateAnalysis.totalConflictingRows}{' '}
-                rows
+                {duplicateAnalysis.totalConflictingRows > 0
+                  ? `Duplicate information detected across ${duplicateAnalysis.totalConflictingRows} rows`
+                  : `${midTidMismatchCount.toLocaleString()} MID / TID mismatch${midTidMismatchCount === 1 ? '' : 'es'} detected`}
               </p>
               <p className="text-amber-800 dark:text-amber-300 mt-0.5">
                 {duplicateAnalysis.duplicateTidCount > 0 &&
@@ -1178,46 +1185,52 @@ export function MonthlyInstallerView({
                   `${duplicateAnalysis.duplicateSerialCount} duplicate Serial Number(s) · `}
                 {duplicateAnalysis.duplicateCompositeCount > 0 &&
                   `${duplicateAnalysis.duplicateCompositeCount} duplicate merchant entries · `}
-                Merge and clean redundant copies while preserving filled hardware fields.
+                {midTidMismatchCount > 0 &&
+                  `${midTidMismatchCount.toLocaleString()} record(s) where last 8 digits of MID ≠ TID · `}
+                {duplicateAnalysis.totalConflictingRows > 0
+                  ? 'Merge redundant copies or review mismatches in Duplicate Alerts.'
+                  : 'Flagged rows are marked with MID ≠ TID below and saved in Duplicate Alerts.'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setDuplicatesOnly((prev) => !prev);
-                setPage(1);
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                duplicatesOnly
-                  ? 'bg-amber-900 text-white shadow-xs'
-                  : 'bg-white/90 dark:bg-[#102b46]/90 text-amber-900 dark:text-amber-200 shadow-xs hover:bg-white dark:hover:bg-[#163a5c]'
-              }`}
-            >
-              {duplicatesOnly ? 'Showing Duplicates' : 'Show Duplicates Only'}
-            </button>
-            <button
-              type="button"
-              disabled={!canEdit}
-              onClick={() => {
-                if (!canEdit) return;
-                onDeduplicateRecords();
-                setDuplicatesOnly(false);
-                setPage(1);
-              }}
-              title={
-                canEdit
-                  ? 'Merge and remove duplicate records'
-                  : 'View-only account — cannot edit records'
-              }
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 transition-colors"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Fix All Duplicates
-            </button>
-          </div>
+          {duplicateAnalysis.totalConflictingRows > 0 && (
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setDuplicatesOnly((prev) => !prev);
+                  setPage(1);
+                }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  duplicatesOnly
+                    ? 'bg-amber-900 text-white shadow-xs'
+                    : 'bg-white/90 dark:bg-[#102b46]/90 text-amber-900 dark:text-amber-200 shadow-xs hover:bg-white dark:hover:bg-[#163a5c]'
+                }`}
+              >
+                {duplicatesOnly ? 'Showing Duplicates' : 'Show Duplicates Only'}
+              </button>
+              <button
+                type="button"
+                disabled={!canEdit}
+                onClick={() => {
+                  if (!canEdit) return;
+                  onDeduplicateRecords();
+                  setDuplicatesOnly(false);
+                  setPage(1);
+                }}
+                title={
+                  canEdit
+                    ? 'Merge and remove duplicate records'
+                    : 'View-only account — cannot edit records'
+                }
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 transition-colors"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Fix All Duplicates
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -1459,6 +1472,11 @@ export function MonthlyInstallerView({
                             <span>&middot;</span>
                             <span className="font-semibold text-[#111111] dark:text-[#e6f1fa]">TID {row.tid}</span>
                           </>
+                        )}
+                        {isMidTidMismatch(row.mid, row.tid).mismatch && (
+                          <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/22 text-amber-800 dark:text-amber-200 text-[9px] font-sans font-semibold leading-none">
+                            MID ≠ TID
+                          </span>
                         )}
                         {row.serialNumber && (
                           <>
@@ -2134,7 +2152,15 @@ export function MonthlyInstallerView({
                       )}
                     </td>
                     <td className="py-2 px-2.5 font-mono text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">
-                      {row.mid || '—'}
+                      <span>{row.mid || '—'}</span>
+                      {isMidTidMismatch(row.mid, row.tid).mismatch && (
+                        <span
+                          title={`Last 8 digits of MID (${isMidTidMismatch(row.mid, row.tid).midLast8}) do not match TID (${row.tid})`}
+                          className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/22 text-amber-800 dark:text-amber-200 text-[10px] font-sans font-semibold"
+                        >
+                          MID ≠ TID
+                        </span>
+                      )}
                     </td>
                     <td
                       className="py-2 px-2.5 font-semibold text-[#111111] dark:text-[#e6f1fa] whitespace-nowrap min-w-[160px] max-w-[210px]"

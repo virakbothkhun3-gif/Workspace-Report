@@ -8,7 +8,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { InstallerReportRecord, SavedDuplicateAlert } from '../types/pos';
+import { InstallerReportRecord, LiveTerminal, SavedDuplicateAlert } from '../types/pos';
 import {
   normalizeInstallType,
   normalizeMerchantStatus,
@@ -147,7 +147,19 @@ export function DuplicateAlertsView({
     );
     const diffItems = filtered
       .filter((g) => g.kind === 'mismatch' && g.mismatchType === 'different')
-      .flatMap((alert) => alert.records.map((row) => ({ alert, row })));
+      .flatMap((alert): Array<
+        | { alert: SavedDuplicateAlert; source: 'installer'; row: InstallerReportRecord }
+        | { alert: SavedDuplicateAlert; source: 'live'; live: LiveTerminal }
+      > => {
+        if (alert.records.length > 0) {
+          return alert.records.map((row) => ({ alert, source: 'installer' as const, row }));
+        }
+        return (alert.liveMatches ?? []).map((live) => ({
+          alert,
+          source: 'live' as const,
+          live,
+        }));
+      });
 
     return { visibleCardGroups: cardGroups, visibleDiffItems: diffItems };
   }, [report, filter, search]);
@@ -389,7 +401,7 @@ export function DuplicateAlertsView({
           </h2>
           <p className="mt-1 text-xs text-[#436a89] dark:text-[#8db2cf]">
             {report.totalGroups === 0
-              ? 'All Installation Log records have unique MID & Serial Number values, and the last 8 digits of every MID match its TID.'
+              ? 'All Installation Log and Live Terminal records have unique MID & Serial Number values, and the last 8 digits of every MID match its TID.'
               : 'Try switching tabs or clearing your search query.'}
           </p>
         </div>
@@ -745,24 +757,49 @@ export function DuplicateAlertsView({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
-                    {shownDiffItems.map(({ alert, row }) => {
-                      const installType = normalizeInstallType(row.installType);
-                      const isConfirmingRow = confirmDeleteId === `diff-row:${alert.key}:${row.id}`;
+                    {shownDiffItems.map((item) => {
+                      const { alert } = item;
+                      const isLive = item.source === 'live';
+                      const rowId = isLive ? item.live.id : item.row.id;
+                      const merchantName = isLive ? item.live.outletName : item.row.merchantName;
+                      const installType = isLive ? '' : normalizeInstallType(item.row.installType);
+                      const mid = isLive ? item.live.mid : item.row.mid;
+                      const tid = isLive ? item.live.tid : item.row.tid;
+                      const serialNumber = isLive ? '' : item.row.serialNumber;
+                      const status = isLive ? item.live.status || 'LIVE' : item.row.merchantStatus;
+                      const installDate = isLive ? item.live.integratedDate : item.row.installDate;
+                      const installBy = isLive ? item.live.installerName : item.row.installBy;
+                      const branch = isLive
+                        ? [item.live.branchCode, item.live.branchName].filter(Boolean).join(' ')
+                        : [item.row.branchCode, item.row.branchName].filter(Boolean).join(' ');
+                      const remark = isLive ? item.live.remark : item.row.remark;
+                      const isConfirmingRow =
+                        !isLive && confirmDeleteId === `diff-row:${alert.key}:${rowId}`;
                       const isConfirmingAlert = confirmRemoveAlertKey === alert.key;
-                      const isRowLive = liveRowIds.has(row.id);
+                      const isRowLive = !isLive && liveRowIds.has(rowId);
                       return (
                         <tr
-                          key={`diff-${alert.key}-${row.id}`}
-                          className="hover:bg-white/60 dark:hover:bg-white/[0.08] transition-colors"
+                          key={`diff-${alert.key}-${item.source}-${rowId}`}
+                          className={
+                            isLive
+                              ? 'bg-sky-50/40 dark:bg-sky-500/[0.06] hover:bg-sky-50/70 dark:hover:bg-sky-500/[0.12] transition-colors'
+                              : 'hover:bg-white/60 dark:hover:bg-white/[0.08] transition-colors'
+                          }
                         >
                           <td className="py-2.5 px-3 whitespace-nowrap">
                             <div className="inline-flex items-center gap-1.5">
-                              <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#E2EFF6] dark:bg-[#143758] text-[#1c4e75] dark:text-[#a8d5f5] text-[10px] font-semibold">
-                                Install #{row.no}
-                              </span>
+                              {isLive ? (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#4893C6]/15 dark:bg-[#5ca8dc]/20 text-[#1c4e75] dark:text-[#a8d5f5] text-[10px] font-semibold">
+                                  Live #{item.live.no}
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#E2EFF6] dark:bg-[#143758] text-[#1c4e75] dark:text-[#a8d5f5] text-[10px] font-semibold">
+                                  Install #{item.row.no}
+                                </span>
+                              )}
                               {!alert.isActive && (
                                 <span
-                                  title={`Source issue was fixed or removed from Installation Log. Detected ${alert.firstDetectedAt.slice(0, 10)} — kept until an Admin removes this alert.`}
+                                  title={`Source issue was fixed or removed. Detected ${alert.firstDetectedAt.slice(0, 10)} — kept until an Admin removes this alert.`}
                                   className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-sky-600/15 dark:bg-sky-400/20 text-sky-800 dark:text-sky-200 text-[10px] font-semibold"
                                 >
                                   <History className="h-2.5 w-2.5" />
@@ -773,7 +810,7 @@ export function DuplicateAlertsView({
                           </td>
                           <td className="py-2.5 px-3 whitespace-nowrap">
                             <div className="font-semibold text-[#12334f] dark:text-[#e6f1fa]">
-                              {row.merchantName || '—'}
+                              {merchantName || '—'}
                             </div>
                             {installType && (
                               <div
@@ -788,7 +825,7 @@ export function DuplicateAlertsView({
                             )}
                           </td>
                           <td className="py-2.5 px-3 font-mono whitespace-nowrap">
-                            {renderHighlightedMid(row.mid)}
+                            {renderHighlightedMid(mid)}
                           </td>
                           <td className="py-2.5 px-2 text-center whitespace-nowrap">
                             <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/22 text-amber-800 dark:text-amber-300 text-[10px] font-bold">
@@ -796,28 +833,34 @@ export function DuplicateAlertsView({
                             </span>
                           </td>
                           <td className="py-2.5 px-3 font-mono font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">
-                            {row.tid || '—'}
+                            {tid || '—'}
                           </td>
                           <td className="py-2.5 px-3 font-mono text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
-                            {row.serialNumber || '—'}
+                            {serialNumber || '—'}
                           </td>
                           <td className="py-2.5 px-3 whitespace-nowrap">
-                            <StatusBadge value={row.merchantStatus} />
+                            {isLive ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-50/90 dark:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium whitespace-nowrap">
+                                {status.toUpperCase()}
+                              </span>
+                            ) : (
+                              <StatusBadge value={status} />
+                            )}
                           </td>
                           <td className="py-2.5 px-3 text-zinc-700 dark:text-[#bdd5e7] tabular-nums whitespace-nowrap">
-                            {row.installDate || '—'}
+                            {installDate || '—'}
                           </td>
                           <td className="py-2.5 px-3 text-zinc-800 dark:text-[#d5e5f2] whitespace-nowrap">
-                            {row.installBy || '—'}
+                            {installBy || '—'}
                           </td>
                           <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">
-                            {[row.branchCode, row.branchName].filter(Boolean).join(' ') || '—'}
+                            {branch || '—'}
                           </td>
                           <td
                             className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] min-w-[140px] max-w-[220px] truncate"
-                            title={row.remark}
+                            title={remark}
                           >
-                            {row.remark || '—'}
+                            {remark || '—'}
                           </td>
                           {canDelete && (
                             <td className="py-2.5 px-3 text-right whitespace-nowrap">
@@ -846,7 +889,7 @@ export function DuplicateAlertsView({
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      onDeleteRecord(row.id);
+                                      onDeleteRecord(rowId);
                                       setConfirmDeleteId(null);
                                     }}
                                     className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-red-600 text-white hover:bg-red-700 transition-colors"
@@ -880,7 +923,7 @@ export function DuplicateAlertsView({
                                       type="button"
                                       onClick={() => {
                                         setConfirmRemoveAlertKey(null);
-                                        setConfirmDeleteId(`diff-row:${alert.key}:${row.id}`);
+                                        setConfirmDeleteId(`diff-row:${alert.key}:${rowId}`);
                                       }}
                                       title="Delete this row from Installation Log (alert stays kept until removed)"
                                       aria-label="Delete row from Installation Log"

@@ -22,6 +22,7 @@ import {
   matchesPeriodFilter,
 } from '../utils/dateFilter';
 import { exportLiveToFile } from '../utils/excelSync';
+import { isMidTidMismatch } from '../utils/installerHelpers';
 import {
   ParsedInstallByEntry,
   deriveBranchesFromInstallBy,
@@ -872,7 +873,16 @@ export function LiveTerminalsView({
                     </div>
                     {(row.mid || row.groupTelegram) && (
                       <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-zinc-500 dark:text-[#82a6c4]">
-                        {row.mid && <span className="font-mono">MID: {row.mid}</span>}
+                        {row.mid && (
+                          <span className="inline-flex items-center gap-1.5 font-mono">
+                            MID: {row.mid}
+                            {isMidTidMismatch(row.mid, row.tid).mismatch && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/22 text-amber-800 dark:text-amber-200 text-[9px] font-sans font-semibold leading-none">
+                                MID ≠ TID
+                              </span>
+                            )}
+                          </span>
+                        )}
                         {row.groupTelegram && <span className="truncate">TG: {row.groupTelegram}</span>}
                       </div>
                     )}
@@ -1252,7 +1262,15 @@ export function LiveTerminalsView({
                       {row.address || '—'}
                     </td>
                     <td className="py-2 px-2.5 font-mono tabular-nums text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">
-                      {row.mid || '—'}
+                      <span>{row.mid || '—'}</span>
+                      {isMidTidMismatch(row.mid, row.tid).mismatch && (
+                        <span
+                          title={`Last 8 digits of MID (${isMidTidMismatch(row.mid, row.tid).midLast8}) do not match TID (${row.tid})`}
+                          className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/22 text-amber-800 dark:text-amber-200 text-[10px] font-sans font-semibold"
+                        >
+                          MID ≠ TID
+                        </span>
+                      )}
                     </td>
                     <td className="py-2 px-1.5 font-mono tabular-nums font-medium text-[#111111] dark:text-[#e6f1fa] whitespace-nowrap w-[78px] max-w-[82px]">
                       {row.tid}

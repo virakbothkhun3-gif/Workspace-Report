@@ -450,33 +450,52 @@ export function analyzeMidAndSerialDuplicates(
   }
 
   // 3) Direct row check: compare the last 8 digits of MID against TID
-  const getIdDigits = (val: string | undefined) => {
-    const clean = normalizeId(val);
-    const digitsOnly = clean.replace(/\D/g, '');
-    return digitsOnly.length > 0 ? digitsOnly : clean;
+  const flaggedMidTidPairs = new Set<string>();
+  const makePairKey = (mid: string | undefined, tid: string | undefined) => {
+    const m = isMidTidMismatch(mid, tid);
+    return m.mismatch ? `${m.midLast8}|${m.tidDigits}` : '';
   };
 
   for (const r of sortRowsNewestFirst(records)) {
+    const pairKey = makePairKey(r.mid, r.tid);
+    if (pairKey) flaggedMidTidPairs.add(pairKey);
     if (flaggedMismatchRowIds.has(r.id)) continue;
     const rawTid = (r.tid || '').trim();
     const rawMid = (r.mid || '').trim();
-    if (!rawTid || !rawMid) continue;
+    const check = isMidTidMismatch(rawMid, rawTid);
 
-    const midDigits = getIdDigits(rawMid);
-    const midLast8 = midDigits.length > 8 ? midDigits.slice(-8) : midDigits;
-    const tidDigits = getIdDigits(rawTid);
-
-    if (midLast8 !== tidDigits) {
+    if (check.mismatch) {
       mismatchGroups.push({
         kind: 'mismatch',
         mismatchType: 'different',
         key: `mismatch:diff:${r.id}`,
-        label: `MID(...${midLast8}) ≠ TID ${rawTid}`,
-        reason: `Last 8 digits of MID (${midLast8}) do not match TID (${rawTid})`,
+        label: `MID(...${check.midLast8}) ≠ TID ${rawTid}`,
+        reason: `Last 8 digits of MID (${check.midLast8}) do not match TID (${rawTid})`,
         records: [r],
       });
       affectedIds.add(r.id);
     }
+  }
+
+  // 4) Direct check on Live Terminals for MID (last 8) ≠ TID not already flagged in Installation Log
+  for (const lt of liveTerminals) {
+    const rawTid = (lt.tid || '').trim();
+    const rawMid = (lt.mid || '').trim();
+    const check = isMidTidMismatch(rawMid, rawTid);
+    if (!check.mismatch) continue;
+    const pairKey = `${check.midLast8}|${check.tidDigits}`;
+    if (flaggedMidTidPairs.has(pairKey)) continue;
+    flaggedMidTidPairs.add(pairKey);
+    mismatchGroups.push({
+      kind: 'mismatch',
+      mismatchType: 'different',
+      key: `mismatch:live-diff:${lt.id}`,
+      label: `Live MID(...${check.midLast8}) ≠ TID ${rawTid}`,
+      reason: `Last 8 digits of Live Terminal MID (${check.midLast8}) do not match TID (${rawTid})`,
+      records: [],
+      liveMatches: [lt],
+    });
+    affectedIds.add(`live:${lt.id}`);
   }
 
   const sortGroups = (a: MidSerialDuplicateGroup, b: MidSerialDuplicateGroup) =>
@@ -715,8 +734,14 @@ export function summarizeSavedDuplicateAlerts(
     } else {
       keptCount += 1;
     }
-    for (const r of alert.records) {
-      affectedIds.add(r.id);
+    if (alert.records.length > 0) {
+      for (const r of alert.records) {
+        affectedIds.add(r.id);
+      }
+    } else if (alert.liveMatches && alert.liveMatches.length > 0) {
+      for (const lt of alert.liveMatches) {
+        affectedIds.add(`live:${lt.id}`);
+      }
     }
     if (alert.kind === 'mid') {
       midGroups.push(alert);
@@ -742,5 +767,37 @@ export function summarizeSavedDuplicateAlerts(
     activeCount,
     totalGroups: midGroups.length + serialGroups.length + mismatchGroups.length,
     totalAffectedRows: affectedIds.size,
+  };
+}
+
+/**
+ * Checks whether the last 8 digits of MID match TID.
+ * Returns { mismatch: false } if either value is blank.
+ */
+export function isMidTidMismatch(
+  mid: string | undefined,
+  tid: string | undefined
+): {
+  mismatch: boolean;
+  midLast8: string;
+  tidDigits: string;
+} {
+  const cleanId = (val: string | undefined) => {
+    const trimmed = (val || '').trim().replace(/\s+/g, '').toLowerCase();
+    const digitsOnly = trimmed.replace(/\D/g, '');
+    return digitsOnly.length > 0 ? digitsOnly : trimmed;
+  };
+  const rawMid = (mid || '').trim();
+  const rawTid = (tid || '').trim();
+  if (!rawMid || !rawTid) {
+    return { mismatch: false, midLast8: '', tidDigits: '' };
+  }
+  const midDigits = cleanId(rawMid);
+  const midLast8 = midDigits.length > 8 ? midDigits.slice(-8) : midDigits;
+  const tidDigits = cleanId(rawTid);
+  return {
+    mismatch: midLast8 !== tidDigits,
+    midLast8,
+    tidDigits,
   };
 }

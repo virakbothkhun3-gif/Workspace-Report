@@ -1391,7 +1391,13 @@ export default function App() {
       action: 'deleted',
       target: target ? target.label : alertKey,
       summary: target
-        ? `Removed ${target.isActive ? 'active' : 'kept'} ${target.kind} alert (${target.records.length} record${target.records.length === 1 ? '' : 's'}).`
+        ? (() => {
+            const count =
+              target.records.length > 0
+                ? target.records.length
+                : (target.liveMatches?.length ?? 0);
+            return `Removed ${target.isActive ? 'active' : 'kept'} ${target.kind} alert (${count} record${count === 1 ? '' : 's'}).`;
+          })()
         : 'Removed alert from Duplicate Alerts.',
     });
     setWorkspace((prev) => {
