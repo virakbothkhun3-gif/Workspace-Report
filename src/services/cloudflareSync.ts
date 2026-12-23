@@ -113,6 +113,14 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
         }))
       : [],
     installerReports,
+    savedDuplicateAlerts: Array.isArray(state.savedDuplicateAlerts)
+      ? state.savedDuplicateAlerts.filter(
+          (a) => a && typeof a.key === 'string' && Array.isArray(a.records)
+        )
+      : undefined,
+    dismissedDuplicateAlertKeys: Array.isArray(state.dismissedDuplicateAlertKeys)
+      ? state.dismissedDuplicateAlertKeys.filter((k) => typeof k === 'string')
+      : undefined,
     activityLogs: Array.isArray(state.activityLogs)
       ? state.activityLogs.slice(0, MAX_ACTIVITY_LOGS)
       : [],

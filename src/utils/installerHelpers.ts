@@ -1,4 +1,4 @@
-import { InstallerReportRecord, LiveTerminal } from '../types/pos';
+import { InstallerReportRecord, LiveTerminal, SavedDuplicateAlert } from '../types/pos';
 
 export interface InstallerDuplicateAnalysis {
   duplicateRowIds: Set<string>;
@@ -498,6 +498,248 @@ export function analyzeMidAndSerialDuplicates(
     duplicateMidCount: midGroups.length,
     duplicateSerialCount: serialGroups.length,
     mismatchCount: mismatchGroups.length,
+    totalGroups: midGroups.length + serialGroups.length + mismatchGroups.length,
+    totalAffectedRows: affectedIds.size,
+  };
+}
+
+function toSavedAlertSnapshot(
+  group: MidSerialDuplicateGroup,
+  firstDetectedAt: string,
+  lastDetectedAt: string,
+  isActive: boolean
+): SavedDuplicateAlert {
+  return {
+    key: group.key,
+    kind: group.kind,
+    ...(group.mismatchType ? { mismatchType: group.mismatchType } : {}),
+    label: group.label,
+    ...(group.reason ? { reason: group.reason } : {}),
+    records: group.records,
+    ...(group.liveMatches && group.liveMatches.length > 0
+      ? { liveMatches: group.liveMatches }
+      : {}),
+    firstDetectedAt,
+    lastDetectedAt,
+    isActive,
+  };
+}
+
+/**
+ * Merges persisted alerts with currently detected alerts for display without
+ * mutating workspace state (safe for initial loads without extra KV writes).
+ */
+export function buildEffectiveDuplicateAlerts(
+  savedAlerts: SavedDuplicateAlert[] | undefined,
+  dismissedKeys: string[] | undefined,
+  records: InstallerReportRecord[],
+  liveTerminals: LiveTerminal[] = []
+): SavedDuplicateAlert[] {
+  const report = analyzeMidAndSerialDuplicates(records, liveTerminals);
+  const currentGroups = [
+    ...report.mismatchGroups,
+    ...report.midGroups,
+    ...report.serialGroups,
+  ];
+  const currentByKey = new Map<string, MidSerialDuplicateGroup>();
+  for (const g of currentGroups) {
+    currentByKey.set(g.key, g);
+  }
+  const dismissedSet = new Set(dismissedKeys ?? []);
+  const result: SavedDuplicateAlert[] = [];
+  const seen = new Set<string>();
+  const fallbackNow = new Date().toISOString();
+
+  for (const alert of savedAlerts ?? []) {
+    if (!alert || !alert.key || seen.has(alert.key)) continue;
+    seen.add(alert.key);
+    const liveGroup = currentByKey.get(alert.key);
+    if (liveGroup) {
+      result.push(
+        toSavedAlertSnapshot(
+          liveGroup,
+          alert.firstDetectedAt || fallbackNow,
+          alert.lastDetectedAt || fallbackNow,
+          true
+        )
+      );
+    } else {
+      result.push({ ...alert, isActive: false });
+    }
+  }
+
+  for (const g of currentGroups) {
+    if (seen.has(g.key) || dismissedSet.has(g.key)) continue;
+    seen.add(g.key);
+    result.push(toSavedAlertSnapshot(g, fallbackNow, fallbackNow, true));
+  }
+
+  return result;
+}
+
+/**
+ * Snapshots previously detected alerts before applying a data mutation, then
+ * merges newly detected alerts after the mutation so resolved or edited alerts
+ * stay persisted and visible until an Admin explicitly removes them.
+ */
+export function syncSavedDuplicateAlerts(params: {
+  prevSaved: SavedDuplicateAlert[] | undefined;
+  prevDismissed: string[] | undefined;
+  prevRecords: InstallerReportRecord[];
+  prevLiveTerminals: LiveTerminal[];
+  nextRecords: InstallerReportRecord[];
+  nextLiveTerminals: LiveTerminal[];
+  nowIso?: string;
+}): {
+  savedDuplicateAlerts: SavedDuplicateAlert[];
+  dismissedDuplicateAlertKeys: string[];
+} {
+  const now = params.nowIso ?? new Date().toISOString();
+  const dismissedPrev = new Set(params.prevDismissed ?? []);
+  const byKey = new Map<string, SavedDuplicateAlert>();
+
+  // 1) Seed from existing saved alerts
+  for (const alert of params.prevSaved ?? []) {
+    if (!alert || !alert.key) continue;
+    byKey.set(alert.key, alert);
+  }
+
+  // 2) Ensure alerts active right before this mutation are captured so they stay kept
+  const prevReport = analyzeMidAndSerialDuplicates(
+    params.prevRecords,
+    params.prevLiveTerminals
+  );
+  for (const g of [
+    ...prevReport.mismatchGroups,
+    ...prevReport.midGroups,
+    ...prevReport.serialGroups,
+  ]) {
+    if (dismissedPrev.has(g.key)) continue;
+    const existing = byKey.get(g.key);
+    byKey.set(
+      g.key,
+      toSavedAlertSnapshot(
+        g,
+        existing?.firstDetectedAt || now,
+        existing?.lastDetectedAt || now,
+        true
+      )
+    );
+  }
+
+  // 3) Evaluate next state and update active flags without deleting kept alerts
+  const nextReport = analyzeMidAndSerialDuplicates(
+    params.nextRecords,
+    params.nextLiveTerminals
+  );
+  const nextGroups = [
+    ...nextReport.mismatchGroups,
+    ...nextReport.midGroups,
+    ...nextReport.serialGroups,
+  ];
+  const nextByKey = new Map<string, MidSerialDuplicateGroup>();
+  for (const g of nextGroups) {
+    nextByKey.set(g.key, g);
+  }
+
+  const savedDuplicateAlerts: SavedDuplicateAlert[] = [];
+  const added = new Set<string>();
+
+  for (const [key, alert] of byKey.entries()) {
+    added.add(key);
+    const liveGroup = nextByKey.get(key);
+    if (liveGroup) {
+      savedDuplicateAlerts.push(
+        toSavedAlertSnapshot(liveGroup, alert.firstDetectedAt || now, now, true)
+      );
+    } else {
+      savedDuplicateAlerts.push({
+        ...alert,
+        isActive: false,
+      });
+    }
+  }
+
+  for (const g of nextGroups) {
+    if (added.has(g.key) || dismissedPrev.has(g.key)) continue;
+    added.add(g.key);
+    savedDuplicateAlerts.push(toSavedAlertSnapshot(g, now, now, true));
+  }
+
+  // Only keep dismissed keys while the issue is still actively present
+  const dismissedDuplicateAlertKeys = Array.from(dismissedPrev).filter((k) =>
+    nextByKey.has(k)
+  );
+
+  return { savedDuplicateAlerts, dismissedDuplicateAlertKeys };
+}
+
+export interface SavedDuplicateAlertsSummary {
+  midGroups: SavedDuplicateAlert[];
+  serialGroups: SavedDuplicateAlert[];
+  mismatchGroups: SavedDuplicateAlert[];
+  duplicateMidCount: number;
+  duplicateSerialCount: number;
+  mismatchCount: number;
+  keptCount: number;
+  activeCount: number;
+  totalGroups: number;
+  totalAffectedRows: number;
+}
+
+export function summarizeSavedDuplicateAlerts(
+  alerts: SavedDuplicateAlert[]
+): SavedDuplicateAlertsSummary {
+  const sortAlerts = (a: SavedDuplicateAlert, b: SavedDuplicateAlert) => {
+    const aActive = a.isActive ? 0 : 1;
+    const bActive = b.isActive ? 0 : 1;
+    if (aActive !== bActive) return aActive - bActive;
+    if (a.kind === 'mismatch' && b.kind === 'mismatch') {
+      const aConflict = a.mismatchType === 'conflict' ? 0 : 1;
+      const bConflict = b.mismatchType === 'conflict' ? 0 : 1;
+      if (aConflict !== bConflict) return aConflict - bConflict;
+    }
+    return b.records.length - a.records.length || a.label.localeCompare(b.label);
+  };
+
+  const midGroups: SavedDuplicateAlert[] = [];
+  const serialGroups: SavedDuplicateAlert[] = [];
+  const mismatchGroups: SavedDuplicateAlert[] = [];
+  const affectedIds = new Set<string>();
+  let keptCount = 0;
+  let activeCount = 0;
+
+  for (const alert of alerts) {
+    if (alert.isActive) {
+      activeCount += 1;
+    } else {
+      keptCount += 1;
+    }
+    for (const r of alert.records) {
+      affectedIds.add(r.id);
+    }
+    if (alert.kind === 'mid') {
+      midGroups.push(alert);
+    } else if (alert.kind === 'serial') {
+      serialGroups.push(alert);
+    } else {
+      mismatchGroups.push(alert);
+    }
+  }
+
+  midGroups.sort(sortAlerts);
+  serialGroups.sort(sortAlerts);
+  mismatchGroups.sort(sortAlerts);
+
+  return {
+    midGroups,
+    serialGroups,
+    mismatchGroups,
+    duplicateMidCount: midGroups.length,
+    duplicateSerialCount: serialGroups.length,
+    mismatchCount: mismatchGroups.length,
+    keptCount,
+    activeCount,
     totalGroups: midGroups.length + serialGroups.length + mismatchGroups.length,
     totalAffectedRows: affectedIds.size,
   };

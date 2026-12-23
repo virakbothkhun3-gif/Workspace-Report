@@ -86,10 +86,11 @@ import {
 } from './utils/activityLog';
 import { exportFullWorkbook, parseWorkbookFile } from './utils/excelSync';
 import {
-  analyzeMidAndSerialDuplicates,
+  buildEffectiveDuplicateAlerts,
   deduplicateInstallerRecords,
   normalizeInstallType,
   normalizeMerchantStatus,
+  syncSavedDuplicateAlerts,
 } from './utils/installerHelpers';
 import { deriveBranchesFromInstallBy, parseInstallByEntry } from './utils/staffEntryHelpers';
 import { useTheme } from './utils/theme';
@@ -204,6 +205,14 @@ function loadInitialState(): PosWorkspaceState {
               ? generateSeedInstallerReports(parsed.liveTerminals)
               : deduplicateInstallerRecords(normalizedRows).cleaned;
           })(),
+          savedDuplicateAlerts: Array.isArray(parsed.savedDuplicateAlerts)
+            ? parsed.savedDuplicateAlerts.filter(
+                (a) => a && typeof a.key === 'string' && Array.isArray(a.records)
+              )
+            : undefined,
+          dismissedDuplicateAlertKeys: Array.isArray(parsed.dismissedDuplicateAlertKeys)
+            ? parsed.dismissedDuplicateAlertKeys.filter((k) => typeof k === 'string')
+            : undefined,
           activityLogs: Array.isArray(parsed.activityLogs)
             ? parsed.activityLogs.slice(0, MAX_ACTIVITY_LOGS)
             : [],
@@ -340,6 +349,22 @@ export default function App() {
     addToast('info', 'Signed out', 'Your workspace session has been closed.');
   }, [addToast]);
 
+  const effectiveDuplicateAlerts = useMemo(
+    () =>
+      buildEffectiveDuplicateAlerts(
+        workspace.savedDuplicateAlerts,
+        workspace.dismissedDuplicateAlertKeys,
+        workspace.installerReports ?? [],
+        workspace.liveTerminals ?? []
+      ),
+    [
+      workspace.savedDuplicateAlerts,
+      workspace.dismissedDuplicateAlertKeys,
+      workspace.installerReports,
+      workspace.liveTerminals,
+    ]
+  );
+
   const counts = useMemo(
     () => ({
       uatPending: workspace.uatTerminals.filter((u) => !u.returnDate?.trim()).length,
@@ -350,10 +375,7 @@ export default function App() {
       installerHold: (workspace.installerReports ?? []).filter(
         (r) => normalizeMerchantStatus(r.merchantStatus) === 'HOLD'
       ).length,
-      installerDuplicates: analyzeMidAndSerialDuplicates(
-        workspace.installerReports ?? [],
-        workspace.liveTerminals ?? []
-      ).totalGroups,
+      installerDuplicates: effectiveDuplicateAlerts.length,
     }),
     [
       workspace.uatTerminals,
@@ -362,6 +384,7 @@ export default function App() {
       workspace.merchantPinLogs,
       workspace.onSiteActions,
       workspace.installerReports,
+      effectiveDuplicateAlerts,
     ]
   );
 
@@ -698,16 +721,30 @@ export default function App() {
               changes,
             })
           : null;
-      setWorkspace((prev) => ({
-        ...prev,
-        liveTerminals: prev.liveTerminals.map((l) =>
+      setWorkspace((prev) => {
+        const nextLiveTerminals = prev.liveTerminals.map((l) =>
           l.id === options.editingId ? targetLive : l
-        ),
-        activityLogs: logEntry
-          ? appendActivityLog(prev.activityLogs, logEntry)
-          : prev.activityLogs,
-        lastUpdated: new Date().toISOString(),
-      }));
+        );
+        const nowIso = new Date().toISOString();
+        const alertSync = syncSavedDuplicateAlerts({
+          prevSaved: prev.savedDuplicateAlerts,
+          prevDismissed: prev.dismissedDuplicateAlertKeys,
+          prevRecords: prev.installerReports ?? [],
+          prevLiveTerminals: prev.liveTerminals,
+          nextRecords: prev.installerReports ?? [],
+          nextLiveTerminals,
+          nowIso,
+        });
+        return {
+          ...prev,
+          liveTerminals: nextLiveTerminals,
+          ...alertSync,
+          activityLogs: logEntry
+            ? appendActivityLog(prev.activityLogs, logEntry)
+            : prev.activityLogs,
+          lastUpdated: nowIso,
+        };
+      });
       addToast('success', 'Live terminal updated', `${data.outletName} (TID ${data.tid})`);
     } else {
       const nextNo =
@@ -728,28 +765,42 @@ export default function App() {
           : `MID ${data.mid || '—'} · Installer: ${data.installerName || 'Unassigned'}`,
       });
 
-      setWorkspace((prev) => ({
-        ...prev,
-        liveTerminals: [targetLive, ...prev.liveTerminals],
-        uatTerminals: options.promoteUatId
-          ? prev.uatTerminals.map((u) =>
-              u.id === options.promoteUatId
-                ? {
-                    ...u,
-                    returnDate: today,
-                    posTestStatus: 'Returned to Stock',
-                    remarks: u.remarks
-                      ? `${u.remarks} | Promoted to Live (TID ${data.tid})`
-                      : `Promoted to Live (TID ${data.tid})`,
-                  }
-                : u
-            )
-          : prev.uatTerminals,
-        activityLogs: logEntry
-          ? appendActivityLog(prev.activityLogs, logEntry)
-          : prev.activityLogs,
-        lastUpdated: new Date().toISOString(),
-      }));
+      setWorkspace((prev) => {
+        const nextLiveTerminals = [targetLive, ...prev.liveTerminals];
+        const nowIso = new Date().toISOString();
+        const alertSync = syncSavedDuplicateAlerts({
+          prevSaved: prev.savedDuplicateAlerts,
+          prevDismissed: prev.dismissedDuplicateAlertKeys,
+          prevRecords: prev.installerReports ?? [],
+          prevLiveTerminals: prev.liveTerminals,
+          nextRecords: prev.installerReports ?? [],
+          nextLiveTerminals,
+          nowIso,
+        });
+        return {
+          ...prev,
+          liveTerminals: nextLiveTerminals,
+          uatTerminals: options.promoteUatId
+            ? prev.uatTerminals.map((u) =>
+                u.id === options.promoteUatId
+                  ? {
+                      ...u,
+                      returnDate: today,
+                      posTestStatus: 'Returned to Stock',
+                      remarks: u.remarks
+                        ? `${u.remarks} | Promoted to Live (TID ${data.tid})`
+                        : `Promoted to Live (TID ${data.tid})`,
+                    }
+                  : u
+              )
+            : prev.uatTerminals,
+          ...alertSync,
+          activityLogs: logEntry
+            ? appendActivityLog(prev.activityLogs, logEntry)
+            : prev.activityLogs,
+          lastUpdated: nowIso,
+        };
+      });
 
       if (options.promoteUatId) {
         addToast(
@@ -1136,16 +1187,31 @@ export default function App() {
               changes,
             })
           : null;
-      setWorkspace((prev) => ({
-        ...prev,
-        installerReports: (prev.installerReports ?? []).map((item) =>
+      setWorkspace((prev) => {
+        const prevRecords = prev.installerReports ?? [];
+        const nextRecords = prevRecords.map((item) =>
           item.id === editingId ? { ...data, id: editingId, no: item.no } : item
-        ),
-        activityLogs: logEntry
-          ? appendActivityLog(prev.activityLogs, logEntry)
-          : prev.activityLogs,
-        lastUpdated: new Date().toISOString(),
-      }));
+        );
+        const nowIso = new Date().toISOString();
+        const alertSync = syncSavedDuplicateAlerts({
+          prevSaved: prev.savedDuplicateAlerts,
+          prevDismissed: prev.dismissedDuplicateAlertKeys,
+          prevRecords,
+          prevLiveTerminals: prev.liveTerminals,
+          nextRecords,
+          nextLiveTerminals: prev.liveTerminals,
+          nowIso,
+        });
+        return {
+          ...prev,
+          installerReports: nextRecords,
+          ...alertSync,
+          activityLogs: logEntry
+            ? appendActivityLog(prev.activityLogs, logEntry)
+            : prev.activityLogs,
+          lastUpdated: nowIso,
+        };
+      });
       addToast('success', 'Installation updated', `${data.merchantName} (${data.tid || data.serialNumber})`);
     } else {
       const logEntry = buildActivityEntry({
@@ -1162,13 +1228,25 @@ export default function App() {
           id: `inst-${Date.now()}`,
           no: nextNo,
         };
+        const nextRecords = [nextRecord, ...list];
+        const nowIso = new Date().toISOString();
+        const alertSync = syncSavedDuplicateAlerts({
+          prevSaved: prev.savedDuplicateAlerts,
+          prevDismissed: prev.dismissedDuplicateAlertKeys,
+          prevRecords: list,
+          prevLiveTerminals: prev.liveTerminals,
+          nextRecords,
+          nextLiveTerminals: prev.liveTerminals,
+          nowIso,
+        });
         return {
           ...prev,
-          installerReports: [nextRecord, ...list],
+          installerReports: nextRecords,
+          ...alertSync,
           activityLogs: logEntry
             ? appendActivityLog(prev.activityLogs, logEntry)
             : prev.activityLogs,
-          lastUpdated: new Date().toISOString(),
+          lastUpdated: nowIso,
         };
       });
       addToast('success', 'Installation added', `${data.merchantName} assigned to ${data.installBy || 'Unassigned'}`);
@@ -1189,15 +1267,30 @@ export default function App() {
         ? `MID ${existing.mid || '—'} · S/N ${existing.serialNumber || '—'} · Install by ${existing.installBy || 'Unassigned'}`
         : undefined,
     });
-    setWorkspace((prev) => ({
-      ...prev,
-      installerReports: (prev.installerReports ?? []).filter((item) => item.id !== id),
-      activityLogs: logEntry
-        ? appendActivityLog(prev.activityLogs, logEntry)
-        : prev.activityLogs,
-      lastUpdated: new Date().toISOString(),
-    }));
-    addToast('info', 'Installation removed', 'Deleted entry from Installation Log table.');
+    setWorkspace((prev) => {
+      const prevRecords = prev.installerReports ?? [];
+      const nextRecords = prevRecords.filter((item) => item.id !== id);
+      const nowIso = new Date().toISOString();
+      const alertSync = syncSavedDuplicateAlerts({
+        prevSaved: prev.savedDuplicateAlerts,
+        prevDismissed: prev.dismissedDuplicateAlertKeys,
+        prevRecords,
+        prevLiveTerminals: prev.liveTerminals,
+        nextRecords,
+        nextLiveTerminals: prev.liveTerminals,
+        nowIso,
+      });
+      return {
+        ...prev,
+        installerReports: nextRecords,
+        ...alertSync,
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
+        lastUpdated: nowIso,
+      };
+    });
+    addToast('info', 'Installation removed', 'Deleted entry from Installation Log table. Alert remains kept until removed.');
   };
 
   const handleImportInstallerReports = (imported: InstallerReportRecord[]) => {
@@ -1213,14 +1306,28 @@ export default function App() {
       target: `${cleaned.length.toLocaleString()} installation records`,
       summary: `Replaced previous ${(workspace.installerReports ?? []).length.toLocaleString()} rows via sheet import.`,
     });
-    setWorkspace((prev) => ({
-      ...prev,
-      installerReports: cleaned,
-      activityLogs: logEntry
-        ? appendActivityLog(prev.activityLogs, logEntry)
-        : prev.activityLogs,
-      lastUpdated: new Date().toISOString(),
-    }));
+    setWorkspace((prev) => {
+      const prevRecords = prev.installerReports ?? [];
+      const nowIso = new Date().toISOString();
+      const alertSync = syncSavedDuplicateAlerts({
+        prevSaved: prev.savedDuplicateAlerts,
+        prevDismissed: prev.dismissedDuplicateAlertKeys,
+        prevRecords,
+        prevLiveTerminals: prev.liveTerminals,
+        nextRecords: cleaned,
+        nextLiveTerminals: prev.liveTerminals,
+        nowIso,
+      });
+      return {
+        ...prev,
+        installerReports: cleaned,
+        ...alertSync,
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
+        lastUpdated: nowIso,
+      };
+    });
     addToast(
       'success',
       'Installation Log sheet imported',
@@ -1243,18 +1350,123 @@ export default function App() {
       target: `Auto-merged ${removedCount} duplicate record${removedCount === 1 ? '' : 's'}`,
       summary: `Reduced from ${current.length.toLocaleString()} to ${cleaned.length.toLocaleString()} rows.`,
     });
-    setWorkspace((prev) => ({
-      ...prev,
-      installerReports: cleaned,
-      activityLogs: logEntry
-        ? appendActivityLog(prev.activityLogs, logEntry)
-        : prev.activityLogs,
-      lastUpdated: new Date().toISOString(),
-    }));
+    setWorkspace((prev) => {
+      const prevRecords = prev.installerReports ?? [];
+      const nowIso = new Date().toISOString();
+      const alertSync = syncSavedDuplicateAlerts({
+        prevSaved: prev.savedDuplicateAlerts,
+        prevDismissed: prev.dismissedDuplicateAlertKeys,
+        prevRecords,
+        prevLiveTerminals: prev.liveTerminals,
+        nextRecords: cleaned,
+        nextLiveTerminals: prev.liveTerminals,
+        nowIso,
+      });
+      return {
+        ...prev,
+        installerReports: cleaned,
+        ...alertSync,
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
+        lastUpdated: nowIso,
+      };
+    });
     addToast(
       'success',
       'Duplicates fixed',
-      `Merged and removed ${removedCount} duplicate record${removedCount === 1 ? '' : 's'}.`
+      `Merged and removed ${removedCount} duplicate record${removedCount === 1 ? '' : 's'}. Previous alerts remain kept until removed.`
+    );
+  };
+
+  const handleRemoveDuplicateAlert = (alertKey: string) => {
+    if (authUser?.role !== 'admin') {
+      addToast('error', 'Permission denied', 'Only admins can remove duplicate alerts.');
+      return;
+    }
+    const target = effectiveDuplicateAlerts.find((a) => a.key === alertKey);
+    hasMutatedRef.current = true;
+    const logEntry = buildActivityEntry({
+      section: 'Duplicate Alerts',
+      action: 'deleted',
+      target: target ? target.label : alertKey,
+      summary: target
+        ? `Removed ${target.isActive ? 'active' : 'kept'} ${target.kind} alert (${target.records.length} record${target.records.length === 1 ? '' : 's'}).`
+        : 'Removed alert from Duplicate Alerts.',
+    });
+    setWorkspace((prev) => {
+      const nowIso = new Date().toISOString();
+      const synced = syncSavedDuplicateAlerts({
+        prevSaved: prev.savedDuplicateAlerts,
+        prevDismissed: prev.dismissedDuplicateAlertKeys,
+        prevRecords: prev.installerReports ?? [],
+        prevLiveTerminals: prev.liveTerminals,
+        nextRecords: prev.installerReports ?? [],
+        nextLiveTerminals: prev.liveTerminals,
+        nowIso,
+      });
+      const removedAlert = synced.savedDuplicateAlerts.find((a) => a.key === alertKey);
+      const nextSaved = synced.savedDuplicateAlerts.filter((a) => a.key !== alertKey);
+      const nextDismissed = new Set(synced.dismissedDuplicateAlertKeys);
+      if (removedAlert?.isActive) {
+        nextDismissed.add(alertKey);
+      }
+      return {
+        ...prev,
+        savedDuplicateAlerts: nextSaved,
+        dismissedDuplicateAlertKeys: Array.from(nextDismissed),
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
+        lastUpdated: nowIso,
+      };
+    });
+    addToast(
+      'info',
+      'Alert removed',
+      target ? `Removed "${target.label}" from Duplicate Alerts.` : 'Removed alert from Duplicate Alerts.'
+    );
+  };
+
+  const handleClearResolvedDuplicateAlerts = () => {
+    if (authUser?.role !== 'admin') {
+      addToast('error', 'Permission denied', 'Only admins can remove duplicate alerts.');
+      return;
+    }
+    const resolvedCount = effectiveDuplicateAlerts.filter((a) => !a.isActive).length;
+    if (resolvedCount === 0) return;
+    hasMutatedRef.current = true;
+    const logEntry = buildActivityEntry({
+      section: 'Duplicate Alerts',
+      action: 'deleted',
+      target: `Cleared ${resolvedCount} resolved alert${resolvedCount === 1 ? '' : 's'}`,
+      summary: 'Removed kept alerts whose source issue was already fixed or removed from Installation Log.',
+    });
+    setWorkspace((prev) => {
+      const nowIso = new Date().toISOString();
+      const synced = syncSavedDuplicateAlerts({
+        prevSaved: prev.savedDuplicateAlerts,
+        prevDismissed: prev.dismissedDuplicateAlertKeys,
+        prevRecords: prev.installerReports ?? [],
+        prevLiveTerminals: prev.liveTerminals,
+        nextRecords: prev.installerReports ?? [],
+        nextLiveTerminals: prev.liveTerminals,
+        nowIso,
+      });
+      return {
+        ...prev,
+        savedDuplicateAlerts: synced.savedDuplicateAlerts.filter((a) => a.isActive),
+        dismissedDuplicateAlertKeys: synced.dismissedDuplicateAlertKeys,
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
+        lastUpdated: nowIso,
+      };
+    });
+    addToast(
+      'info',
+      'Resolved alerts cleared',
+      `Removed ${resolvedCount} kept alert${resolvedCount === 1 ? '' : 's'} from Duplicate Alerts.`
     );
   };
 
@@ -1338,11 +1550,23 @@ export default function App() {
       target: file.name,
       summary: `Sheets loaded: ${importedSheets.join(', ')}`,
     });
+    const nowIso = new Date().toISOString();
+    const alertSync = syncSavedDuplicateAlerts({
+      prevSaved: workspace.savedDuplicateAlerts,
+      prevDismissed: workspace.dismissedDuplicateAlertKeys,
+      prevRecords: workspace.installerReports ?? [],
+      prevLiveTerminals: workspace.liveTerminals,
+      nextRecords: nextState.installerReports ?? [],
+      nextLiveTerminals: nextState.liveTerminals,
+      nowIso,
+    });
     setWorkspace({
       ...nextState,
+      ...alertSync,
       activityLogs: logEntry
         ? appendActivityLog(workspace.activityLogs, logEntry)
         : workspace.activityLogs ?? [],
+      lastUpdated: nowIso,
     });
     addToast(
       'success',
@@ -1776,10 +2000,12 @@ export default function App() {
 
           {effectiveSection === 'duplicateAlerts' && canViewAlerts && (
             <DuplicateAlertsView
+              alerts={effectiveDuplicateAlerts}
               records={workspace.installerReports ?? []}
-              liveTerminals={workspace.liveTerminals ?? []}
               canDelete={isAdmin}
               onDeleteRecord={handleDeleteInstallerReport}
+              onRemoveAlert={handleRemoveDuplicateAlert}
+              onClearResolvedAlerts={handleClearResolvedDuplicateAlerts}
               onOpenInstallerView={() => setActiveSection('monthlyInstaller')}
             />
           )}

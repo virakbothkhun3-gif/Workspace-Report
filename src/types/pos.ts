@@ -167,6 +167,19 @@ export interface ActivityLogEntry {
   changes?: ActivityFieldChange[];
 }
 
+export interface SavedDuplicateAlert {
+  key: string;
+  kind: 'mid' | 'serial' | 'mismatch';
+  mismatchType?: 'different' | 'conflict';
+  label: string;
+  reason?: string;
+  records: InstallerReportRecord[];
+  liveMatches?: LiveTerminal[];
+  firstDetectedAt: string; // ISO string
+  lastDetectedAt: string; // ISO string
+  isActive: boolean;
+}
+
 export interface PosWorkspaceState {
   uatTerminals: UatTerminal[];
   liveTerminals: LiveTerminal[];
@@ -175,6 +188,8 @@ export interface PosWorkspaceState {
   merchantPinLogs?: MerchantPinChangeRecord[];
   onSiteActions?: OnSiteActionRecord[];
   installerReports?: InstallerReportRecord[];
+  savedDuplicateAlerts?: SavedDuplicateAlert[];
+  dismissedDuplicateAlertKeys?: string[];
   activityLogs?: ActivityLogEntry[];
   lastUpdated: string;
 }
