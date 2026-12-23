@@ -13,6 +13,7 @@ interface MasterListsViewProps {
   onUpdateList: (key: MasterListKey, nextValues: string[]) => void;
   onNotifyError: (message: string) => void;
   canImportExport?: boolean;
+  canExport?: boolean;
   canEdit?: boolean;
 }
 
@@ -69,8 +70,10 @@ export function MasterListsView({
   onUpdateList,
   onNotifyError,
   canImportExport = true,
+  canExport,
   canEdit = true,
 }: MasterListsViewProps) {
+  const allowXlsxExport = canExport ?? canImportExport;
   const [activeKey, setActiveKey] = useState<MasterListKey>('installBy');
   const [listSearch, setListSearch] = useState('');
 
@@ -347,7 +350,7 @@ export function MasterListsView({
                 title={
                   canImportExport
                     ? 'Attach Staff File (.xlsx, .xls, .csv, .txt)'
-                    : 'Admin only — operators cannot import or export data'
+                    : 'Admin only — operators cannot import data'
                 }
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#2d5c86] dark:text-[#7bc0ed] bg-[#2d5c86]/10 dark:bg-[#4893C6]/18 rounded-full hover:bg-[#2d5c86]/15 dark:hover:bg-[#4893C6]/28 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#2d5c86]/10"
               >
@@ -364,7 +367,7 @@ export function MasterListsView({
                 title={
                   canImportExport
                     ? 'Paste staff list rows to import'
-                    : 'Admin only — operators cannot import or export data'
+                    : 'Admin only — operators cannot import data'
                 }
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
               >
@@ -373,15 +376,15 @@ export function MasterListsView({
               </button>
               <button
                 type="button"
-                disabled={!canImportExport}
+                disabled={!allowXlsxExport}
                 onClick={() => {
-                  if (!canImportExport) return;
+                  if (!allowXlsxExport) return;
                   exportStaffToFile(currentItems, 'xlsx');
                 }}
                 title={
-                  canImportExport
+                  allowXlsxExport
                     ? 'Export Install by directory to .xlsx'
-                    : 'Admin only — operators cannot import or export data'
+                    : 'View-only account — cannot export data'
                 }
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
               >

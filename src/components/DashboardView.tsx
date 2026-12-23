@@ -1191,7 +1191,7 @@ export function DashboardView({
                   onNotifyExport?.(`Exported ${monthlyRows.length} monthly summary rows to CSV.`);
                 }}
                 title={
-                  canExport ? 'Export summary to CSV' : 'Admin only — operators cannot export data'
+                  canExport ? 'Export summary to CSV' : 'View-only account — cannot export data'
                 }
                 className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
               >
@@ -1211,7 +1211,7 @@ export function DashboardView({
                 title={
                   canExport
                     ? 'Export summary to XLSX'
-                    : 'Admin only — operators cannot export data'
+                    : 'View-only account — cannot export data'
                 }
                 className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
               >

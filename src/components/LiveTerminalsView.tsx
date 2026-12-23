@@ -563,7 +563,7 @@ export function LiveTerminalsView({
                 onNotifyExport(`Exported ${filtered.length.toLocaleString()} live rows to CSV.`);
               }}
               title={
-                canExport ? 'Export Live rows to CSV' : 'Admin only — operators cannot export data'
+                canExport ? 'Export Live rows to CSV' : 'View-only account — cannot export data'
               }
               className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
             >
@@ -582,7 +582,7 @@ export function LiveTerminalsView({
                 );
               }}
               title={
-                canExport ? 'Export Live rows to XLSX' : 'Admin only — operators cannot export data'
+                canExport ? 'Export Live rows to XLSX' : 'View-only account — cannot export data'
               }
               className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
             >

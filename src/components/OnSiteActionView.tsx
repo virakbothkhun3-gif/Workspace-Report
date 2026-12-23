@@ -565,7 +565,7 @@ export function OnSiteActionView({
             title={
               canExport
                 ? 'Export On-Site Action logs to CSV'
-                : 'Admin only — operators cannot export data'
+                : 'View-only account — cannot export data'
             }
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#12334f] dark:text-[#e6f1fa] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
@@ -585,7 +585,7 @@ export function OnSiteActionView({
             title={
               canExport
                 ? 'Export On-Site Action logs to XLSX'
-                : 'Admin only — operators cannot export data'
+                : 'View-only account — cannot export data'
             }
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#12334f] dark:text-[#e6f1fa] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >

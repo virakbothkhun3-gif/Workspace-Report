@@ -1661,6 +1661,7 @@ export default function App() {
   }
 
   const canImportExport = authUser.role === 'admin';
+  const canExport = authUser.role === 'admin' || authUser.role === 'operator';
   const canEdit = authUser.role !== 'viewer';
 
   return (
@@ -1882,7 +1883,7 @@ export default function App() {
                 uatTerminals={workspace.uatTerminals}
                 liveTerminals={workspace.liveTerminals}
                 vendors={workspace.vendors}
-                canExport={canImportExport}
+                canExport={canExport}
                 onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
                 onNavigate={handleNavigate}
               />
@@ -1892,7 +1893,7 @@ export default function App() {
             <UatTrackerView
               terminals={workspace.uatTerminals}
               masterLists={workspace.masterLists}
-              canExport={canImportExport}
+              canExport={canExport}
               canEdit={canEdit}
               quickFilter={uatQuickFilter}
               onQuickFilterChange={setUatQuickFilter}
@@ -1923,7 +1924,7 @@ export default function App() {
             <LiveTerminalsView
               terminals={workspace.liveTerminals}
               masterLists={workspace.masterLists}
-              canExport={canImportExport}
+              canExport={canExport}
               canEdit={canEdit}
               initialLocationFilter={liveLocationFilter}
               initialPosTypeFilter={livePosTypeFilter}
@@ -1963,6 +1964,7 @@ export default function App() {
               liveTerminals={workspace.liveTerminals}
               masterLists={workspace.masterLists}
               canImportExport={canImportExport}
+              canExport={canExport}
               canEdit={canEdit}
               onSaveRecord={handleSaveInstallerReport}
               onDeleteRecord={handleDeleteInstallerReport}
@@ -1978,7 +1980,7 @@ export default function App() {
               records={workspace.merchantPinLogs ?? []}
               liveTerminals={workspace.liveTerminals}
               masterLists={workspace.masterLists}
-              canExport={canImportExport}
+              canExport={canExport}
               canEdit={canEdit}
               onSaveRecord={handleSaveMerchantPinLog}
               onToggleStatus={handleTogglePinLogStatus}
@@ -1994,7 +1996,7 @@ export default function App() {
               liveTerminals={workspace.liveTerminals}
               uatTerminals={workspace.uatTerminals}
               masterLists={workspace.masterLists}
-              canExport={canImportExport}
+              canExport={canExport}
               canEdit={canEdit}
               onSaveRecord={handleSaveOnSiteAction}
               onToggleStatus={handleToggleOnSiteActionStatus}
@@ -2033,6 +2035,7 @@ export default function App() {
             <MasterListsView
               masterLists={workspace.masterLists}
               canImportExport={canImportExport}
+              canExport={canExport}
               canEdit={canEdit}
               onUpdateList={handleUpdateMasterList}
               onNotifyError={(msg) => addToast('error', 'Validation error', msg)}

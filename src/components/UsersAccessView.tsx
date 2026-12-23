@@ -18,7 +18,7 @@ const ROLE_OPTIONS: Array<{ value: AuthRole; label: string; summary: string }> =
   {
     value: 'operator',
     label: 'Operator',
-    summary: 'Data entry access (add/edit records; blocked from import, export & reset)',
+    summary: 'Data entry & CSV/XLSX export (add/edit records, export CSV/XLSX; blocked from import, full workbook export & reset)',
   },
   {
     value: 'viewer',
@@ -279,7 +279,7 @@ export function UsersAccessView({
                     className="min-h-[36px] rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
                   >
                     <option value="viewer">viewer (Read-Only)</option>
-                    <option value="operator">operator (Edit Only)</option>
+                    <option value="operator">operator (Edit & CSV/XLSX)</option>
                     <option value="admin">admin (Full Access)</option>
                   </select>
                 </div>
@@ -358,7 +358,7 @@ export function UsersAccessView({
                         className="rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
                       >
                         <option value="viewer">viewer (Read-Only)</option>
-                        <option value="operator">operator (Edit Only)</option>
+                        <option value="operator">operator (Edit & CSV/XLSX)</option>
                         <option value="admin">admin (Full Access)</option>
                       </select>
                     </td>

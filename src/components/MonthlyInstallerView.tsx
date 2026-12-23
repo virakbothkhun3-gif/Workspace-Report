@@ -55,6 +55,7 @@ interface MonthlyInstallerViewProps {
   onNotifyExport: (message: string) => void;
   onValidationError: (message: string) => void;
   canImportExport?: boolean;
+  canExport?: boolean;
   canEdit?: boolean;
 }
 
@@ -231,8 +232,10 @@ export function MonthlyInstallerView({
   onNotifyExport,
   onValidationError,
   canImportExport = true,
+  canExport,
   canEdit = true,
 }: MonthlyInstallerViewProps) {
+  const allowCsvXlsxExport = canExport ?? canImportExport;
   const [search, setSearch] = useState('');
   const [installerFilter, setInstallerFilter] = useState('');
   const [zoneLeadFilter, setZoneLeadFilter] = useState('');
@@ -887,7 +890,7 @@ export function MonthlyInstallerView({
               title={
                 canImportExport
                   ? 'Import Installer Sheet (.xlsx, .xls, .csv)'
-                  : 'Admin only — operators cannot import or export data'
+                  : 'Admin only — operators cannot import data'
               }
               className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
             >
@@ -897,18 +900,18 @@ export function MonthlyInstallerView({
             </button>
             <button
               type="button"
-              disabled={!canImportExport}
+              disabled={!allowCsvXlsxExport}
               onClick={() => {
-                if (!canImportExport) return;
+                if (!allowCsvXlsxExport) return;
                 exportInstallerReportTableToFile(filteredRecords, 'csv');
                 onNotifyExport(
                   `Exported ${filteredRecords.length.toLocaleString()} Installation Log rows to CSV.`
                 );
               }}
               title={
-                canImportExport
+                allowCsvXlsxExport
                   ? 'Export Installation Log to CSV'
-                  : 'Admin only — operators cannot import or export data'
+                  : 'View-only account — cannot export data'
               }
               className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
             >
@@ -918,18 +921,18 @@ export function MonthlyInstallerView({
             </button>
             <button
               type="button"
-              disabled={!canImportExport}
+              disabled={!allowCsvXlsxExport}
               onClick={() => {
-                if (!canImportExport) return;
+                if (!allowCsvXlsxExport) return;
                 exportInstallerReportTableToFile(filteredRecords, 'xlsx');
                 onNotifyExport(
                   `Exported ${filteredRecords.length.toLocaleString()} Installation Log rows to Excel (.xlsx).`
                 );
               }}
               title={
-                canImportExport
+                allowCsvXlsxExport
                   ? 'Export Installation Log to XLSX'
-                  : 'Admin only — operators cannot import or export data'
+                  : 'View-only account — cannot export data'
               }
               className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
             >
