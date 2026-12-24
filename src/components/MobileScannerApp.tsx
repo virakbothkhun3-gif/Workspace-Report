@@ -158,6 +158,9 @@ export function MobileScannerApp({
   const [isExtracting, setIsExtracting] = useState(false);
   const [extractError, setExtractError] = useState('');
   const [showCropPanel, setShowCropPanel] = useState(false);
+  const [cropDraft, setCropDraft] = useState<CropInsets | null>(null);
+  const cropDebounceRef = useRef<number | null>(null);
+  const transformSeqRef = useRef(0);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
@@ -200,6 +203,23 @@ export function MobileScannerApp({
     () => (activePage ? pages.findIndex((p) => p.id === activePage.id) : -1),
     [pages, activePage]
   );
+
+  // Sync draft crop values whenever switching active page or closing crop panel
+  useEffect(() => {
+    if (cropDebounceRef.current !== null) {
+      window.clearTimeout(cropDebounceRef.current);
+      cropDebounceRef.current = null;
+    }
+    setCropDraft(null);
+  }, [activePage?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (cropDebounceRef.current !== null) {
+        window.clearTimeout(cropDebounceRef.current);
+      }
+    };
+  }, []);
 
   // Check if mobile Web Share supports files
   useEffect(() => {
@@ -380,43 +400,66 @@ export function MobileScannerApp({
     }
   };
 
-  const updatePageTransform = async (
-    pageId: string,
-    patch: { rotation?: number; crop?: CropInsets; filter?: ScanFilter }
-  ) => {
-    const target = pages.find((p) => p.id === pageId);
-    if (!target) return;
-    const nextRotation = patch.rotation ?? target.rotation;
-    const nextCrop = patch.crop ?? target.crop;
-    const nextFilter = patch.filter ?? target.filter;
-    setIsProcessing(true);
-    try {
-      const rendered = await renderProcessedPage(target.originalDataUrl, {
-        rotation: nextRotation,
-        crop: nextCrop,
-        filter: nextFilter,
-      });
-      setPages((prev) =>
-        prev.map((p) =>
-          p.id === pageId
-            ? {
-                ...p,
-                rotation: nextRotation,
-                crop: nextCrop,
-                filter: nextFilter,
-                processedDataUrl: rendered.dataUrl,
-                width: rendered.width,
-                height: rendered.height,
-              }
-            : p
-        )
-      );
-    } catch {
-      onNotify('error', 'Enhancement failed', 'Could not update this page.');
-    } finally {
-      setIsProcessing(false);
-    }
-  };
+  const updatePageTransform = useCallback(
+    async (
+      pageId: string,
+      patch: { rotation?: number; crop?: CropInsets; filter?: ScanFilter }
+    ) => {
+      const target = pages.find((p) => p.id === pageId);
+      if (!target) return;
+      const nextRotation = patch.rotation ?? target.rotation;
+      const nextCrop = patch.crop ?? target.crop;
+      const nextFilter = patch.filter ?? target.filter;
+      const seq = ++transformSeqRef.current;
+      setIsProcessing(true);
+      try {
+        const rendered = await renderProcessedPage(target.originalDataUrl, {
+          rotation: nextRotation,
+          crop: nextCrop,
+          filter: nextFilter,
+        });
+        if (seq !== transformSeqRef.current) return;
+        setPages((prev) =>
+          prev.map((p) =>
+            p.id === pageId
+              ? {
+                  ...p,
+                  rotation: nextRotation,
+                  crop: nextCrop,
+                  filter: nextFilter,
+                  processedDataUrl: rendered.dataUrl,
+                  width: rendered.width,
+                  height: rendered.height,
+                }
+              : p
+          )
+        );
+      } catch {
+        if (seq === transformSeqRef.current) {
+          onNotify('error', 'Enhancement failed', 'Could not update this page.');
+        }
+      } finally {
+        if (seq === transformSeqRef.current) {
+          setIsProcessing(false);
+        }
+      }
+    },
+    [pages, onNotify]
+  );
+
+  const scheduleCropUpdate = useCallback(
+    (pageId: string, nextCrop: CropInsets) => {
+      setCropDraft(nextCrop);
+      if (cropDebounceRef.current !== null) {
+        window.clearTimeout(cropDebounceRef.current);
+      }
+      cropDebounceRef.current = window.setTimeout(() => {
+        cropDebounceRef.current = null;
+        void updatePageTransform(pageId, { crop: nextCrop });
+      }, 140);
+    },
+    [updatePageTransform]
+  );
 
   const handleApplyFilterAll = async (filter: ScanFilter) => {
     if (pages.length === 0) return;
@@ -1238,37 +1281,46 @@ export function MobileScannerApp({
                         </h3>
                         <button
                           type="button"
-                          onClick={() =>
-                            void updatePageTransform(activePage.id, { crop: { ...DEFAULT_CROP } })
-                          }
+                          onClick={() => {
+                            if (cropDebounceRef.current !== null) {
+                              window.clearTimeout(cropDebounceRef.current);
+                              cropDebounceRef.current = null;
+                            }
+                            setCropDraft(null);
+                            void updatePageTransform(activePage.id, { crop: { ...DEFAULT_CROP } });
+                          }}
                           className="text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] hover:underline"
                         >
                           Reset
                         </button>
                       </div>
                       <div className="grid grid-cols-2 gap-3 text-xs">
-                        {(['top', 'bottom', 'left', 'right'] as const).map((edge) => (
-                          <label key={edge} className="space-y-1">
-                            <span className="flex items-center justify-between text-[#385360] dark:text-[#a4cad9] capitalize">
-                              <span>{edge}</span>
-                              <span className="tabular-nums font-medium">{activePage.crop[edge]}%</span>
-                            </span>
-                            <input
-                              type="range"
-                              min={0}
-                              max={35}
-                              step={1}
-                              value={activePage.crop[edge]}
-                              onChange={(e) => {
-                                const val = Number(e.target.value);
-                                void updatePageTransform(activePage.id, {
-                                  crop: { ...activePage.crop, [edge]: val },
-                                });
-                              }}
-                              className="w-full accent-[#005D7B]"
-                            />
-                          </label>
-                        ))}
+                        {(['top', 'bottom', 'left', 'right'] as const).map((edge) => {
+                          const currentCrop = cropDraft ?? activePage.crop;
+                          return (
+                            <label key={edge} className="space-y-1">
+                              <span className="flex items-center justify-between text-[#385360] dark:text-[#a4cad9] capitalize">
+                                <span>{edge}</span>
+                                <span className="tabular-nums font-medium">{currentCrop[edge]}%</span>
+                              </span>
+                              <input
+                                type="range"
+                                min={0}
+                                max={35}
+                                step={1}
+                                value={currentCrop[edge]}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value);
+                                  scheduleCropUpdate(activePage.id, {
+                                    ...currentCrop,
+                                    [edge]: val,
+                                  });
+                                }}
+                                className="w-full accent-[#005D7B]"
+                              />
+                            </label>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -1636,7 +1688,7 @@ export function MobileScannerApp({
       {/* Fixed Mobile Bottom Tab Bar (64px + safe-area inset) */}
       <nav
         aria-label="Scanner navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 pb-[env(safe-area-inset-bottom,0px)] bg-white/95 dark:bg-[#061822]/95 backdrop-blur-md border-t border-[#d8eaf0] dark:border-white/[0.1]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 pb-[env(safe-area-inset-bottom,0px)] bg-white/[0.97] dark:bg-[#061822]/[0.97] border-t border-[#d8eaf0] dark:border-white/[0.1]"
       >
         <div className="grid grid-cols-3 h-16 max-w-md mx-auto">
           {(

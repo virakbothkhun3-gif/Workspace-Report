@@ -55,7 +55,7 @@ export function PeriodFilterControl({
           value={dateFieldValue}
           onChange={(e) => onDateFieldChange(e.target.value)}
           aria-label="Date field to filter by"
-          className="min-h-[38px] rounded-full px-3.5 py-1.5 text-xs bg-white/85 hover:bg-white dark:bg-[#102d48]/85 dark:hover:bg-[#15395b] backdrop-blur-md text-zinc-700 dark:text-[#dcebf7] font-medium shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
+          className="min-h-[38px] rounded-full px-3.5 py-1.5 text-xs bg-white/85 hover:bg-white dark:bg-[#102d48]/85 dark:hover:bg-[#15395b] text-zinc-700 dark:text-[#dcebf7] font-medium shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
         >
           {dateFieldOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -66,7 +66,7 @@ export function PeriodFilterControl({
       )}
 
       <div
-        className="inline-flex items-center p-0.5 bg-[#e6f4f7] dark:bg-white/[0.07] backdrop-blur-md rounded-full max-w-full overflow-x-auto cards-scroller"
+        className="inline-flex items-center p-0.5 bg-[#e6f4f7] dark:bg-white/[0.07] rounded-full max-w-full overflow-x-auto cards-scroller"
         role="group"
         aria-label="Period granularity"
       >
@@ -78,7 +78,7 @@ export function PeriodFilterControl({
               key={m.id}
               type="button"
               onClick={() => handleModeChange(m.id)}
-              className={`min-h-[34px] px-3 py-1 text-xs font-medium rounded-full transition-all whitespace-nowrap shrink-0 ${
+              className={`min-h-[34px] px-3 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                 active
                   ? 'bg-[#005D7B] hover:bg-[#004a63] text-white shadow-[0_4px_12px_rgba(0,93,123,0.3)]'
                   : 'text-[#004c66] hover:text-[#002430] dark:text-[#9cbcd4] dark:hover:text-white'
@@ -96,7 +96,7 @@ export function PeriodFilterControl({
             value={value.year}
             onChange={(e) => onChange({ ...value, year: e.target.value })}
             aria-label="Select year"
-            className="rounded-full px-3.5 py-1.5 text-xs bg-white/85 hover:bg-white dark:bg-[#102d48]/85 dark:hover:bg-[#15395b] backdrop-blur-md text-[#111111] dark:text-[#e6f1fa] font-medium tabular-nums shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
+            className="rounded-full px-3.5 py-1.5 text-xs bg-white/85 hover:bg-white dark:bg-[#102d48]/85 dark:hover:bg-[#15395b] text-[#111111] dark:text-[#e6f1fa] font-medium tabular-nums shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
           >
             {yearOptions.map((y) => (
               <option key={y} value={y}>
@@ -127,7 +127,7 @@ export function PeriodFilterControl({
               }
             }}
             aria-label="Select month"
-            className="rounded-full px-3.5 py-1 text-xs bg-white/85 hover:bg-white dark:bg-[#102d48]/85 dark:hover:bg-[#15395b] backdrop-blur-md text-[#111111] dark:text-[#e6f1fa] font-medium tabular-nums shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
+            className="rounded-full px-3.5 py-1 text-xs bg-white/85 hover:bg-white dark:bg-[#102d48]/85 dark:hover:bg-[#15395b] text-[#111111] dark:text-[#e6f1fa] font-medium tabular-nums shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
           />
           {value.month !== currentMonth && (
             <button
@@ -152,7 +152,7 @@ export function PeriodFilterControl({
               }
             }}
             aria-label="Select day"
-            className="rounded-full px-3.5 py-1 text-xs bg-white/85 hover:bg-white dark:bg-[#102d48]/85 dark:hover:bg-[#15395b] backdrop-blur-md text-[#111111] dark:text-[#e6f1fa] font-medium tabular-nums shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
+            className="rounded-full px-3.5 py-1 text-xs bg-white/85 hover:bg-white dark:bg-[#102d48]/85 dark:hover:bg-[#15395b] text-[#111111] dark:text-[#e6f1fa] font-medium tabular-nums shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
           />
           {value.day !== today && (
             <button

@@ -240,7 +240,7 @@ export function DuplicateAlertsView({
           <button
             type="button"
             onClick={onOpenInstallerView}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-[#005D7B] hover:bg-[#004a63] text-white transition-all whitespace-nowrap shrink-0 shadow-[0_6px_16px_rgba(0,93,123,0.28)]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-[#005D7B] hover:bg-[#004a63] text-white transition-colors whitespace-nowrap shrink-0 shadow-[0_6px_16px_rgba(0,93,123,0.28)]"
           >
             Open Installation Log
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -962,7 +962,7 @@ export function DuplicateAlertsView({
                         <button
                           type="button"
                           onClick={() => setDiffLimit(visibleDiffItems.length)}
-                          className="px-3 py-1 rounded-full text-[11px] font-medium bg-[#005D7B] hover:bg-[#004a63] text-white transition-all"
+                          className="px-3 py-1 rounded-full text-[11px] font-medium bg-[#005D7B] hover:bg-[#004a63] text-white transition-colors"
                         >
                           Show all
                         </button>

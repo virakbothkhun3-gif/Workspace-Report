@@ -549,7 +549,7 @@ export function LiveTerminalsView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Fast search by TID, MID, Outlet, System Co., Group, Remark..."
-              className="w-full min-h-[40px] rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] focus:bg-white dark:focus:bg-[#133250] backdrop-blur-sm shadow-xs pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
+              className="w-full min-h-[40px] rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] focus:bg-white dark:focus:bg-[#133250] shadow-xs pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
             />
           </div>
 
@@ -565,7 +565,7 @@ export function LiveTerminalsView({
               title={
                 canExport ? 'Export Live rows to CSV' : 'View-only account — cannot export data'
               }
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               <span className="sm:hidden">CSV</span>
@@ -584,7 +584,7 @@ export function LiveTerminalsView({
               title={
                 canExport ? 'Export Live rows to XLSX' : 'View-only account — cannot export data'
               }
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               <span className="sm:hidden">XLSX</span>
@@ -613,7 +613,7 @@ export function LiveTerminalsView({
         {/* Status Quick Pills, Secondary Filters & Period Controls */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2 max-w-full">
-            <div className="inline-flex items-center rounded-full bg-slate-900/[0.06] dark:bg-white/[0.08] backdrop-blur-sm p-0.5 max-w-full overflow-x-auto cards-scroller">
+            <div className="inline-flex items-center rounded-full bg-slate-900/[0.06] dark:bg-white/[0.08] p-0.5 max-w-full overflow-x-auto cards-scroller">
               <button
                 type="button"
                 onClick={() => setStatusFilter('')}
@@ -685,7 +685,7 @@ export function LiveTerminalsView({
             <select
               value={installerFilter}
               onChange={(e) => setInstallerFilter(e.target.value)}
-              className="rounded-full px-3 py-1.5 text-xs bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
+              className="rounded-full px-3 py-1.5 text-xs bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
               aria-label="Filter by Installer Name"
             >
               <option value="">All Installers</option>
@@ -699,7 +699,7 @@ export function LiveTerminalsView({
             <select
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
-              className="rounded-full px-3 py-1.5 text-xs bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 max-w-[180px] transition-colors"
+              className="rounded-full px-3 py-1.5 text-xs bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 max-w-[180px] transition-colors"
               aria-label="Filter by Branch"
             >
               <option value="">All Branches</option>
@@ -1224,7 +1224,7 @@ export function LiveTerminalsView({
                       }`}
                     />
                   </th>
-                  <th className="sticky right-0 z-10 py-1 px-1.5 bg-slate-50/95 dark:bg-[#0d243b]/95 backdrop-blur-md shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)]" />
+                  <th className="sticky right-0 z-10 py-1 px-1.5 bg-slate-50 dark:bg-[#0d243b] shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)]" />
                 </tr>
               )}
             </thead>
@@ -1310,10 +1310,10 @@ export function LiveTerminalsView({
                       {row.remark || '—'}
                     </td>
                     <td
-                      className={`py-1.5 px-2.5 sticky right-0 z-10 shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] backdrop-blur-md text-right ${
+                      className={`py-1.5 px-2.5 sticky right-0 z-10 shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] text-right ${
                         missingSystem
-                          ? 'bg-amber-50/95 dark:bg-amber-500/20 group-hover:bg-amber-50'
-                          : 'bg-white/90 dark:bg-[#102b46]/90 group-hover:bg-white dark:group-hover:bg-[#163a5c]'
+                          ? 'bg-amber-50 dark:bg-[#2a2417] group-hover:bg-amber-100/90 dark:group-hover:bg-[#352c1b]'
+                          : 'bg-white dark:bg-[#0b2638] group-hover:bg-[#f2f9fb] dark:group-hover:bg-[#13354b]'
                       }`}
                     >
                       <button

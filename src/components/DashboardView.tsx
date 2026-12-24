@@ -924,17 +924,17 @@ export function DashboardView({
 
   const getSectionDragClass = (id: DashboardSectionId) =>
     draggingSectionId === id
-      ? 'pointer-events-none opacity-35 ring-2 ring-dashed ring-[#00A3C7] dark:ring-[#7bc0ed] scale-[0.99] transition-all duration-150'
+      ? 'pointer-events-none opacity-35 ring-2 ring-dashed ring-[#00A3C7] dark:ring-[#7bc0ed] scale-[0.99] transition-[transform,opacity] duration-150'
       : draggingSectionId
-        ? 'opacity-90 transition-all duration-200'
-        : 'transition-all duration-200';
+        ? 'opacity-90 transition-[transform,opacity] duration-200'
+        : 'transition-[transform,opacity] duration-200';
 
   const getTrendDragClass = (id: TrendCardId) =>
     draggingTrendId === id
-      ? 'pointer-events-none opacity-35 ring-2 ring-dashed ring-[#00A3C7] dark:ring-[#7bc0ed] scale-[0.98] transition-all duration-150'
+      ? 'pointer-events-none opacity-35 ring-2 ring-dashed ring-[#00A3C7] dark:ring-[#7bc0ed] scale-[0.98] transition-[transform,opacity] duration-150'
       : draggingTrendId
-        ? 'opacity-90 transition-all duration-200'
-        : 'transition-all duration-200';
+        ? 'opacity-90 transition-[transform,opacity] duration-200'
+        : 'transition-[transform,opacity] duration-200';
 
   const getKpiToneColor = (_tone: 'neutral' | 'steel' | 'red' | 'amber' | 'green') =>
     'text-[#002430] dark:text-[#e6f4f8]';
@@ -1017,14 +1017,14 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate('uat', { uatFilter: 'All' })}
-                className="min-h-[40px] px-5 py-2 rounded-full bg-[#005D7B] hover:bg-[#004a63] text-white text-xs sm:text-sm font-semibold shadow-[0_8px_20px_-8px_rgba(0,93,123,0.45)] hover:-translate-y-px transition-all whitespace-nowrap"
+                className="min-h-[40px] px-5 py-2 rounded-full bg-[#005D7B] hover:bg-[#004a63] text-white text-xs sm:text-sm font-semibold shadow-[0_8px_20px_-8px_rgba(0,93,123,0.45)] hover:-translate-y-px transition-[transform,background-color] whitespace-nowrap"
               >
                 Open UAT
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('live')}
-                className="min-h-[40px] px-5 py-2 rounded-full bg-[#eef8fb] hover:bg-[#ddf0f5] text-[#005D7B] border border-[#c7e3ea] dark:border-white/15 dark:bg-white/15 dark:hover:bg-white/25 dark:text-white text-xs sm:text-sm font-medium transition-all whitespace-nowrap"
+                className="min-h-[40px] px-5 py-2 rounded-full bg-[#eef8fb] hover:bg-[#ddf0f5] text-[#005D7B] border border-[#c7e3ea] dark:border-white/15 dark:bg-white/15 dark:hover:bg-white/25 dark:text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
               >
                 Inspect Live Terminals
               </button>
@@ -1086,7 +1086,7 @@ export function DashboardView({
                     moveKpiCard(card.id, kpiOrder[index + 1]);
                   }
                 }}
-                className={`group glass-kpi-tile relative flex-[0_0_68%] sm:flex-[0_0_44%] md:flex-initial min-h-[132px] sm:min-h-[146px] text-left text-[#002e3e] dark:text-[#e6f4f8] rounded-[20px] p-4 sm:p-5 flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005D7B] transition-all duration-150 ${
+                className={`group glass-kpi-tile relative flex-[0_0_68%] sm:flex-[0_0_44%] md:flex-initial min-h-[132px] sm:min-h-[146px] text-left text-[#002e3e] dark:text-[#e6f4f8] rounded-[20px] p-4 sm:p-5 flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005D7B] transition-[transform,opacity] duration-150 ${
                   isDragging
                     ? 'pointer-events-none opacity-30 border-2 border-dashed border-[#005D7B] dark:border-[#68C1D5] scale-[0.97]'
                     : draggingKpiId
@@ -1172,7 +1172,7 @@ export function DashboardView({
                 setSelectedMonthKey('');
               }}
               aria-label="Filter monthly summary by year"
-              className="min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-[#111111] dark:text-[#e6f1fa] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
+              className="min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs text-[#111111] dark:text-[#e6f1fa] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
             >
               <option value="">All Years</option>
               {monthlyAvailableYears.map((y) => (
@@ -1186,7 +1186,7 @@ export function DashboardView({
               value={monthlyLocationFilter}
               onChange={(e) => setMonthlyLocationFilter(e.target.value)}
               aria-label="Filter monthly summary by location"
-              className="min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
+              className="min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
             >
               <option value="">All Locations</option>
               {monthlyLocationOptions.map((loc) => (
@@ -1223,7 +1223,7 @@ export function DashboardView({
                 title={
                   canExport ? 'Export summary to CSV' : 'View-only account — cannot export data'
                 }
-                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
+                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
               >
                 <Download className="h-3.5 w-3.5" />
                 CSV
@@ -1243,7 +1243,7 @@ export function DashboardView({
                     ? 'Export summary to XLSX'
                     : 'View-only account — cannot export data'
                 }
-                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
+                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
               >
                 <Download className="h-3.5 w-3.5" />
                 XLSX
@@ -1355,7 +1355,7 @@ export function DashboardView({
                       </span>
                       <div className="w-full h-32 flex items-end justify-center">
                         <div
-                          className={`w-5 sm:w-6 rounded-t-lg transition-all ${
+                          className={`w-5 sm:w-6 rounded-t-lg transition-colors ${
                             isSelected
                               ? 'bg-[#005D7B] shadow-[0_6px_14px_rgba(0,93,123,0.3)]'
                               : 'bg-gradient-to-t from-[#00A3C7] to-[#68C1D5] group-hover:from-[#005D7B] group-hover:to-[#00A3C7]'
@@ -1723,7 +1723,7 @@ export function DashboardView({
                   <div className="w-full flex-1 flex items-end">
                     <div
                       style={{ height: `${heightPct}%` }}
-                      className={`w-full rounded-t-lg transition-all ${
+                      className={`w-full rounded-t-lg transition-colors ${
                         isHighlighted
                           ? 'bg-gradient-to-t from-[#005D7B] to-[#00A3C7] shadow-[0_6px_16px_rgba(0,93,123,0.28)]'
                           : 'bg-[#68C1D5]/55 group-hover:bg-gradient-to-t group-hover:from-[#005D7B] group-hover:to-[#00A3C7]'
@@ -1885,7 +1885,7 @@ export function DashboardView({
             </div>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-[#e6f4f7] dark:bg-white/[0.07] backdrop-blur-sm rounded-full max-w-full overflow-x-auto cards-scroller flex-nowrap">
+          <div className="flex items-center gap-1 p-1 bg-[#e6f4f7] dark:bg-white/[0.07] rounded-full max-w-full overflow-x-auto cards-scroller flex-nowrap">
             <button
               type="button"
               onClick={() => setActionTab('gt1y')}

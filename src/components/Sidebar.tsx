@@ -21,8 +21,7 @@ import {
 } from 'lucide-react';
 import type { AuthUser } from '../../shared/authCrypto';
 import { NavSection } from '../types/pos';
-
-const WEBAPP_LOGO_URL = '/assets/aistudio/Logo_eb34ec6f.jpg';
+import { BrandLogo } from './BrandLogo';
 
 type AccordionGroupId = 'operations' | 'monthlyReport' | 'report' | 'fleetSetup';
 
@@ -100,7 +99,6 @@ export function Sidebar({
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase() || '')
       .join('') || 'OP';
-  const [logoFailed, setLogoFailed] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
   const [openGroups, setOpenGroups] = useState<Record<AccordionGroupId, boolean>>({
@@ -275,19 +273,7 @@ export function Sidebar({
         >
           {!isCollapsedDesktop && (
             <div className="flex items-center gap-2.5 min-w-0">
-              {logoFailed ? (
-                <div className="h-8 w-8 rounded-lg bg-[#005D7B] text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0 shadow-sm">
-                  OW
-                </div>
-              ) : (
-                <img
-                  src={WEBAPP_LOGO_URL}
-                  alt="Operation Workspace logo"
-                  referrerPolicy="no-referrer"
-                  onError={() => setLogoFailed(true)}
-                  className="h-8 w-8 rounded-lg object-cover shrink-0 bg-[#005D7B] shadow-sm"
-                />
-              )}
+              <BrandLogo size="md" />
               <div className="min-w-0 leading-tight">
                 <div className="text-sm font-semibold text-[#005D7B] dark:text-[#e6f4f8] tracking-[-0.02em] whitespace-nowrap truncate">
                   Operation Workspace
@@ -299,20 +285,7 @@ export function Sidebar({
             </div>
           )}
 
-          {isCollapsedDesktop &&
-            (logoFailed ? (
-              <div className="h-8 w-8 rounded-lg bg-[#005D7B] text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0 shadow-sm">
-                OW
-              </div>
-            ) : (
-              <img
-                src={WEBAPP_LOGO_URL}
-                alt="Operation Workspace logo"
-                referrerPolicy="no-referrer"
-                onError={() => setLogoFailed(true)}
-                className="h-8 w-8 rounded-lg object-cover shrink-0 bg-[#005D7B] shadow-sm"
-              />
-            ))}
+          {isCollapsedDesktop && <BrandLogo size="md" />}
 
           {isMobile ? (
             <button
@@ -362,7 +335,7 @@ export function Sidebar({
                         ? `${item.label} — ${item.count.toLocaleString()} ${item.notificationLabel || 'HOLD'}`
                         : `${item.label} (${item.sheetHint})`
                     }
-                    className={`relative w-full flex items-center justify-center px-2 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    className={`relative w-full flex items-center justify-center px-2 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                       isActive
                         ? 'bg-[#005D7B] text-white shadow-[0_8px_18px_rgba(0,93,123,0.28),inset_0_1px_0_rgba(255,255,255,0.22)]'
                         : 'text-[#004c66] hover:bg-[#e6f4f7] hover:text-[#002430] dark:text-[#9ec2dd] dark:hover:bg-white/[0.08] dark:hover:text-white'
@@ -462,7 +435,7 @@ export function Sidebar({
                                     ? `${item.label} — ${item.count.toLocaleString()} ${item.notificationLabel || 'HOLD'}`
                                     : `${item.label} (${item.sheetHint})`
                                 }
-                                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition-all whitespace-nowrap ${
+                                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors whitespace-nowrap ${
                                   isActive
                                     ? 'bg-[#005D7B] text-white shadow-[0_6px_16px_-6px_rgba(0,93,123,0.45)]'
                                     : 'text-[#204554] hover:bg-[#e5f4f8] hover:text-[#005D7B] dark:text-[#b4d6e2] dark:hover:bg-white/[0.08] dark:hover:text-white'

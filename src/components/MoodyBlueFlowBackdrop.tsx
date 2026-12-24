@@ -13,36 +13,19 @@ export function MoodyBlueFlowBackdrop({ variant = 'workspace' }: MoodyBlueFlowBa
         isAuth ? '' : 'hidden dark:block'
       }`}
     >
-      {/* Deeply Defocused Teal-Blue Glass Light Pools (#e6f4f7 / #68C1D5 / #00A3C7 / #005D7B) */}
+      {/* Pure CSS radial-gradient light pools — same defocused teal-blue look with zero GPU blur filter cost */}
       <div
-        className={`moody-flow-orb moody-flow-orb-1 absolute -top-36 -left-28 rounded-full blur-[135px] ${
+        className={`absolute inset-0 ${
           isHero
-            ? 'h-80 w-80 sm:h-[26rem] sm:w-[26rem] bg-[#e6f4f7]/40 dark:bg-[#00A3C7]/28'
-            : 'h-[34rem] w-[34rem] sm:h-[48rem] sm:w-[48rem] bg-[#68C1D5]/38 dark:bg-[#005D7B]/45'
+            ? 'bg-[radial-gradient(ellipse_55%_65%_at_8%_12%,rgba(230,244,247,0.34)_0%,transparent_68%),radial-gradient(ellipse_50%_60%_at_92%_22%,rgba(104,193,213,0.28)_0%,transparent_68%),radial-gradient(ellipse_55%_55%_at_38%_100%,rgba(0,93,123,0.24)_0%,transparent_70%)] dark:bg-[radial-gradient(ellipse_55%_65%_at_8%_12%,rgba(0,163,199,0.24)_0%,transparent_68%),radial-gradient(ellipse_50%_60%_at_92%_22%,rgba(0,109,136,0.28)_0%,transparent_68%),radial-gradient(ellipse_55%_55%_at_38%_100%,rgba(0,127,160,0.24)_0%,transparent_70%)]'
+            : 'bg-[radial-gradient(ellipse_52%_58%_at_6%_8%,rgba(104,193,213,0.32)_0%,transparent_68%),radial-gradient(ellipse_48%_56%_at_94%_18%,rgba(104,193,213,0.28)_0%,transparent_68%),radial-gradient(ellipse_56%_52%_at_35%_96%,rgba(0,93,123,0.2)_0%,transparent_70%),radial-gradient(ellipse_42%_42%_at_52%_52%,rgba(230,244,247,0.4)_0%,transparent_70%)] dark:bg-[radial-gradient(ellipse_52%_58%_at_6%_8%,rgba(0,93,123,0.38)_0%,transparent_68%),radial-gradient(ellipse_48%_56%_at_94%_18%,rgba(0,76,102,0.4)_0%,transparent_68%),radial-gradient(ellipse_56%_52%_at_35%_96%,rgba(0,93,123,0.26)_0%,transparent_70%),radial-gradient(ellipse_42%_42%_at_52%_52%,rgba(11,52,68,0.34)_0%,transparent_70%)]'
         }`}
       />
-      <div
-        className={`moody-flow-orb moody-flow-orb-2 absolute top-[12%] -right-32 rounded-full blur-[145px] ${
-          isHero
-            ? 'h-72 w-72 sm:h-96 sm:w-96 bg-[#68C1D5]/34 dark:bg-[#006d88]/32'
-            : 'h-[32rem] w-[32rem] sm:h-[46rem] sm:w-[46rem] bg-[#68C1D5]/35 dark:bg-[#004c66]/48'
-        }`}
-      />
-      <div
-        className={`moody-flow-orb moody-flow-orb-3 absolute -bottom-40 left-[22%] rounded-full blur-[155px] ${
-          isHero
-            ? 'h-64 w-96 bg-[#005D7B]/28 dark:bg-[#007fa0]/28'
-            : 'h-[30rem] w-[40rem] sm:h-[40rem] sm:w-[54rem] bg-[#005D7B]/24 dark:bg-[#005D7B]/32'
-        }`}
-      />
-      {!isHero && (
-        <div className="moody-flow-orb moody-flow-orb-1 absolute top-[44%] left-[44%] h-[26rem] w-[26rem] sm:h-[38rem] sm:w-[38rem] rounded-full bg-[#e6f4f7]/55 dark:bg-[#0b3444]/42 blur-[140px]" />
-      )}
 
-      {/* Heavily Blurred Soft Sky Silk Waves */}
+      {/* Soft Sky Silk Waves (unblurred translucent gradients for silky scrolling) */}
       <div
-        className={`moody-flow-wave moody-flow-wave-slow absolute inset-y-0 -left-[14%] w-[128%] blur-[52px] ${
-          isHero ? 'opacity-45 dark:opacity-35' : 'opacity-60 dark:opacity-28'
+        className={`absolute inset-y-0 -left-[10%] w-[120%] ${
+          isHero ? 'opacity-35 dark:opacity-26' : 'opacity-45 dark:opacity-22'
         }`}
       >
         <svg
@@ -54,15 +37,15 @@ export function MoodyBlueFlowBackdrop({ variant = 'workspace' }: MoodyBlueFlowBa
           <defs>
             <linearGradient id={`skyRibbonA-${variant}`} x1="0%" y1="18%" x2="100%" y2="82%">
               <stop offset="0%" stopColor="#e6f4f7" stopOpacity="0" />
-              <stop offset="30%" stopColor="#68C1D5" stopOpacity="0.4" />
-              <stop offset="58%" stopColor="#00A3C7" stopOpacity="0.32" />
-              <stop offset="84%" stopColor="#005D7B" stopOpacity="0.22" />
+              <stop offset="30%" stopColor="#68C1D5" stopOpacity="0.28" />
+              <stop offset="58%" stopColor="#00A3C7" stopOpacity="0.2" />
+              <stop offset="84%" stopColor="#005D7B" stopOpacity="0.14" />
               <stop offset="100%" stopColor="#e6f4f7" stopOpacity="0" />
             </linearGradient>
             <linearGradient id={`skyRibbonB-${variant}`} x1="100%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#e6f4f7" stopOpacity="0" />
-              <stop offset="35%" stopColor="#68C1D5" stopOpacity="0.32" />
-              <stop offset="68%" stopColor="#00A3C7" stopOpacity="0.24" />
+              <stop offset="35%" stopColor="#68C1D5" stopOpacity="0.22" />
+              <stop offset="68%" stopColor="#00A3C7" stopOpacity="0.16" />
               <stop offset="100%" stopColor="#005D7B" stopOpacity="0" />
             </linearGradient>
           </defs>
@@ -82,8 +65,8 @@ export function MoodyBlueFlowBackdrop({ variant = 'workspace' }: MoodyBlueFlowBa
       <div
         className={`absolute inset-0 ${
           isHero
-            ? 'bg-[radial-gradient(ellipse_at_50%_30%,rgba(226,239,246,0.14)_0%,rgba(28,76,114,0.22)_100%)] dark:bg-[radial-gradient(ellipse_at_50%_30%,rgba(0,93,123,0.12)_0%,rgba(4,16,28,0.34)_100%)]'
-            : 'bg-[radial-gradient(ellipse_at_50%_38%,rgba(226,239,246,0.22)_0%,rgba(183,215,234,0.18)_100%)] dark:bg-[radial-gradient(ellipse_at_50%_38%,rgba(12,38,62,0.12)_0%,rgba(5,16,28,0.42)_100%)]'
+            ? 'bg-[radial-gradient(ellipse_at_50%_30%,rgba(226,239,246,0.12)_0%,rgba(28,76,114,0.18)_100%)] dark:bg-[radial-gradient(ellipse_at_50%_30%,rgba(0,93,123,0.1)_0%,rgba(4,16,28,0.3)_100%)]'
+            : 'bg-[radial-gradient(ellipse_at_50%_38%,rgba(226,239,246,0.18)_0%,rgba(183,215,234,0.14)_100%)] dark:bg-[radial-gradient(ellipse_at_50%_38%,rgba(12,38,62,0.1)_0%,rgba(5,16,28,0.38)_100%)]'
         }`}
       />
     </div>

@@ -53,7 +53,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
           <div
             key={t.id}
             role={t.type === 'error' ? 'alert' : 'status'}
-            className={`pointer-events-auto flex items-center gap-3 rounded-2xl bg-white dark:bg-[#0b2735] border border-l-4 px-3.5 py-3 shadow-[0_14px_34px_-10px_rgba(0,56,75,0.28)] dark:shadow-[0_18px_44px_-10px_rgba(0,6,14,0.72)] transition-all ${theme.card}`}
+            className={`pointer-events-auto flex items-center gap-3 rounded-2xl bg-white dark:bg-[#0b2735] border border-l-4 px-3.5 py-3 shadow-[0_14px_34px_-10px_rgba(0,56,75,0.28)] dark:shadow-[0_18px_44px_-10px_rgba(0,6,14,0.72)] transition-[transform,opacity] ${theme.card}`}
           >
             <span
               className={`h-9 w-9 rounded-xl inline-flex items-center justify-center shrink-0 ${theme.badge}`}

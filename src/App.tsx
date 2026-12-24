@@ -304,14 +304,53 @@ export default function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Persist local cache
-  useEffect(() => {
+  // Debounced local cache persistence so edits never stall the main thread
+  const latestWorkspaceRef = useRef(workspace);
+  const pendingPersistTimerRef = useRef<number | null>(null);
+  latestWorkspaceRef.current = workspace;
+
+  const flushLocalWorkspaceCache = useCallback(() => {
+    if (pendingPersistTimerRef.current !== null) {
+      window.clearTimeout(pendingPersistTimerRef.current);
+      pendingPersistTimerRef.current = null;
+    }
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(latestWorkspaceRef.current));
     } catch {
       // Ignore quota errors gracefully
     }
+  }, []);
+
+  useEffect(() => {
+    if (pendingPersistTimerRef.current !== null) {
+      window.clearTimeout(pendingPersistTimerRef.current);
+    }
+    pendingPersistTimerRef.current = window.setTimeout(() => {
+      pendingPersistTimerRef.current = null;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(latestWorkspaceRef.current));
+      } catch {
+        // Ignore quota errors gracefully
+      }
+    }, 400);
+    return () => {
+      if (pendingPersistTimerRef.current !== null) {
+        window.clearTimeout(pendingPersistTimerRef.current);
+        pendingPersistTimerRef.current = null;
+      }
+    };
   }, [workspace]);
+
+  useEffect(() => {
+    const handlePageHide = () => flushLocalWorkspaceCache();
+    window.addEventListener('beforeunload', handlePageHide);
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      window.removeEventListener('beforeunload', handlePageHide);
+      window.removeEventListener('pagehide', handlePageHide);
+      flushLocalWorkspaceCache();
+    };
+  }, [flushLocalWorkspaceCache]);
 
   // Check Cloudflare / server authentication session on initial load
   useEffect(() => {

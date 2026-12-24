@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { AtSign, Cloud, Eye, EyeOff, Lock, LogIn, Moon, Snowflake, Sun, User, UserPlus } from 'lucide-react';
+import { AtSign, Cloud, Eye, EyeOff, Lock, LogIn, Moon, Sun, User, UserPlus } from 'lucide-react';
 import type { AuthUser } from '../../shared/authCrypto';
 import {
   AuthProviderKind,
@@ -7,9 +7,9 @@ import {
   signInAccount,
 } from '../services/authService';
 import { useTheme } from '../utils/theme';
+import { BrandLogo } from './BrandLogo';
 import { MoodyBlueFlowBackdrop } from './MoodyBlueFlowBackdrop';
 
-const WEBAPP_LOGO_URL = '/assets/aistudio/Logo_eb34ec6f.jpg';
 const USERNAME_PATTERN = /^[a-z0-9._-]{3,32}$/;
 
 interface AuthScreenProps {
@@ -32,7 +32,6 @@ export function AuthScreen({
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [logoFailed, setLogoFailed] = useState(false);
 
   const switchMode = (next: 'signin' | 'register') => {
     setMode(next);
@@ -85,145 +84,24 @@ export function AuthScreen({
 
   return (
     <div className="relative min-h-screen overflow-hidden shell-navy-mesh flex items-center justify-center p-4 sm:p-6">
-      {/* Interactive Glowing Winter Moon / Sun Theme Toggle */}
+      {/* Clean Compact Theme Toggle */}
       <button
         type="button"
         onClick={toggleTheme}
         aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
         aria-pressed={isDark}
         title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-        className={`group absolute top-9 right-6 sm:top-11 sm:right-14 z-20 h-14 w-14 sm:h-16 sm:w-16 rounded-full flex items-center justify-center cursor-pointer transition-all duration-500 ease-out hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/80 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
-          isDark
-            ? 'bg-gradient-to-br from-amber-50/90 via-amber-100/75 to-sky-100/50 border border-amber-100/60 shadow-[0_0_52px_rgba(254,243,199,0.55),inset_-6px_-4px_14px_rgba(148,186,216,0.45)]'
-            : 'bg-gradient-to-br from-amber-200 via-amber-300/95 to-orange-300/85 border border-amber-100/90 shadow-[0_0_56px_rgba(251,191,36,0.65),0_0_18px_rgba(253,230,138,0.85),inset_0_2px_8px_rgba(255,255,255,0.7)]'
-        }`}
+        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 h-10 w-10 rounded-full inline-flex items-center justify-center bg-[#f0f8fa] hover:bg-[#e1f2f6] text-[#005D7B] border border-[#cde4ec] dark:bg-white/10 dark:hover:bg-white/18 dark:text-[#e6f4f8] dark:border-white/15 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/50"
       >
-        <span className="sr-only">{isDark ? 'Light mode' : 'Dark mode'}</span>
-        {isDark ? (
-          <span
-            aria-hidden="true"
-            className="relative flex items-center justify-center h-full w-full rounded-full overflow-hidden"
-          >
-            {/* Subtle moon craters */}
-            <span className="absolute top-3 left-3.5 h-2.5 w-2.5 rounded-full bg-amber-900/10" />
-            <span className="absolute bottom-3.5 right-3.5 h-3.5 w-3.5 rounded-full bg-amber-900/10" />
-            <span className="absolute top-6 right-4 h-1.5 w-1.5 rounded-full bg-amber-900/10" />
-            <Moon className="h-5 w-5 sm:h-6 sm:w-6 text-[#005D7B]/85 transition-transform duration-300 group-hover:-rotate-12" />
-          </span>
-        ) : (
-          <span
-            aria-hidden="true"
-            className="relative flex items-center justify-center h-full w-full rounded-full"
-          >
-            <span className="absolute -inset-2 rounded-full bg-amber-300/25 blur-md opacity-80 group-hover:opacity-100 transition-opacity" />
-            <Sun className="relative h-6 w-6 sm:h-7 sm:w-7 text-amber-800/85 transition-transform duration-500 group-hover:rotate-45" />
-          </span>
-        )}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-[calc(100%+10px)] right-1/2 translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium bg-[#005D7B] text-white dark:bg-slate-950/90 dark:text-amber-100 shadow-lg opacity-0 translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0"
-        >
-          {isDark ? 'Light Mode' : 'Dark Mode'}
-        </span>
+        {isDark ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
       </button>
       <MoodyBlueFlowBackdrop variant="auth" />
-      {/* Animated Christmas Season Backdrop */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        {/* Soft Festive Winter Aurora Glows */}
-        <div className="christmas-aurora absolute -top-24 -left-20 h-72 w-72 sm:h-96 sm:w-96 rounded-full bg-emerald-400/15 blur-3xl" />
-        <div className="christmas-aurora absolute -bottom-24 -right-16 h-72 w-72 sm:h-96 sm:w-96 rounded-full bg-rose-400/15 blur-3xl" />
-        <div className="christmas-aurora absolute top-1/4 right-1/4 h-52 w-52 rounded-full bg-amber-300/10 blur-3xl" />
-
-        {/* Subtle Twinkling Holiday String Lights Across Top Edge */}
-        <div className="absolute top-0 inset-x-0 flex items-start justify-around px-3 sm:px-8 pt-1.5 sm:pt-2 opacity-85">
-          <span className="christmas-twinkle h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_10px_rgba(252,211,77,0.95)]" />
-          <span className="christmas-twinkle mt-1.5 h-2 w-2 rounded-full bg-rose-400 shadow-[0_0_10px_rgba(251,113,133,0.95)]" />
-          <span className="christmas-twinkle mt-2.5 h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.95)]" />
-          <span className="christmas-twinkle mt-1 h-2 w-2 rounded-full bg-amber-200 shadow-[0_0_10px_rgba(253,230,138,0.95)]" />
-          <span className="christmas-twinkle mt-2 h-2 w-2 rounded-full bg-sky-200 shadow-[0_0_10px_rgba(186,230,253,0.95)]" />
-          <span className="christmas-twinkle mt-0.5 h-2 w-2 rounded-full bg-rose-400 shadow-[0_0_10px_rgba(251,113,133,0.95)]" />
-          <span className="christmas-twinkle mt-2.5 h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.95)]" />
-          <span className="christmas-twinkle mt-1 h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_10px_rgba(252,211,77,0.95)]" />
-          <span className="christmas-twinkle mt-2 h-2 w-2 rounded-full bg-rose-300 shadow-[0_0_10px_rgba(253,164,175,0.95)] hidden sm:inline-block" />
-          <span className="christmas-twinkle mt-1 h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.95)] hidden sm:inline-block" />
-          <span className="christmas-twinkle mt-2 h-2 w-2 rounded-full bg-amber-200 shadow-[0_0_10px_rgba(253,230,138,0.95)] hidden sm:inline-block" />
-          <span className="christmas-twinkle mt-0.5 h-2 w-2 rounded-full bg-sky-200 shadow-[0_0_10px_rgba(186,230,253,0.95)] hidden sm:inline-block" />
-        </div>
-
-        {/* Gentle Falling Snowflakes & Winter Bokeh */}
-        <div className="absolute inset-0">
-          <span className="christmas-snow-particle christmas-snow-dot" />
-          <span className="christmas-snow-particle">
-            <Snowflake className="w-full h-full opacity-75" />
-          </span>
-          <span className="christmas-snow-particle christmas-snow-dot" />
-          <span className="christmas-snow-particle">
-            <Snowflake className="w-full h-full opacity-70" />
-          </span>
-          <span className="christmas-snow-particle christmas-snow-dot" />
-          <span className="christmas-snow-particle">
-            <Snowflake className="w-full h-full opacity-65" />
-          </span>
-          <span className="christmas-snow-particle christmas-snow-dot" />
-          <span className="christmas-snow-particle">
-            <Snowflake className="w-full h-full opacity-75" />
-          </span>
-          <span className="christmas-snow-particle christmas-snow-dot" />
-          <span className="christmas-snow-particle">
-            <Snowflake className="w-full h-full opacity-70" />
-          </span>
-          <span className="christmas-snow-particle christmas-snow-dot" />
-          <span className="christmas-snow-particle">
-            <Snowflake className="w-full h-full opacity-65" />
-          </span>
-          <span className="christmas-snow-particle christmas-snow-dot" />
-          <span className="christmas-snow-particle">
-            <Snowflake className="w-full h-full opacity-75" />
-          </span>
-          <span className="christmas-snow-particle christmas-snow-dot" />
-          <span className="christmas-snow-particle">
-            <Snowflake className="w-full h-full opacity-70" />
-          </span>
-          <span className="christmas-snow-particle christmas-snow-dot" />
-          <span className="christmas-snow-particle">
-            <Snowflake className="w-full h-full opacity-65" />
-          </span>
-          <span className="christmas-snow-particle christmas-snow-dot" />
-          <span className="christmas-snow-particle christmas-snow-dot" />
-          <span className="christmas-snow-particle christmas-snow-dot" />
-          <span className="christmas-snow-particle christmas-snow-dot" />
-        </div>
-
-        {/* Soft Frosted Snowy Horizon Silhouette */}
-        <svg
-          viewBox="0 0 1440 160"
-          preserveAspectRatio="none"
-          className="absolute bottom-0 inset-x-0 w-full h-16 sm:h-24 text-white/10"
-        >
-          <path
-            fill="currentColor"
-            d="M0,120 C240,70 420,145 720,105 C1020,65 1230,135 1440,95 L1440,160 L0,160 Z"
-          />
-        </svg>
-      </div>
 
       <div className="relative z-10 w-full max-w-[288px] sm:max-w-[348px] glass-surface-strong rounded-[20px] sm:rounded-[22px] overflow-hidden">
         {/* Card Header */}
         <div className="relative overflow-hidden rounded-t-[19px] sm:rounded-t-[21px] bg-[linear-gradient(135deg,#005D7B_0%,#067498_56%,#004d67_100%)] dark:bg-[linear-gradient(135deg,#062a3a_0%,#004d68_56%,#005D7B_100%)] border-b border-[#00445b]/30 dark:border-[#68C1D5]/20 px-3.5 py-3 sm:px-4 sm:py-3.5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
           <div className="flex items-center gap-2.5">
-            {logoFailed ? (
-              <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-white text-[#005D7B] flex items-center justify-center font-bold text-[10.5px] sm:text-[11px] tracking-tight shrink-0 shadow-sm">
-                OW
-              </div>
-            ) : (
-              <img
-                src={WEBAPP_LOGO_URL}
-                alt="Operation Workspace logo"
-                referrerPolicy="no-referrer"
-                onError={() => setLogoFailed(true)}
-                className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg object-cover shrink-0 bg-[#005D7B] ring-1 ring-white/25 shadow-sm"
-              />
-            )}
+            <BrandLogo size="sm" />
             <div className="min-w-0">
               <h1 className="text-[13px] sm:text-[14.5px] font-semibold text-white tracking-[-0.02em] leading-tight">
                 Operation Workspace
@@ -406,7 +284,7 @@ export function AuthScreen({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-1.5 px-3 rounded-full bg-[#005D7B] hover:bg-[#004a63] disabled:opacity-60 text-white text-xs font-semibold shadow-[0_8px_22px_rgba(0,93,123,0.34)] transition-all inline-flex items-center justify-center gap-1.5"
+            className="w-full py-1.5 px-3 rounded-full bg-[#005D7B] hover:bg-[#004a63] disabled:opacity-60 text-white text-xs font-semibold shadow-[0_8px_22px_rgba(0,93,123,0.34)] transition-colors inline-flex items-center justify-center gap-1.5"
           >
             {mode === 'signin' ? (
               <>

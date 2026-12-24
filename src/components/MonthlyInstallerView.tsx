@@ -866,7 +866,7 @@ export function MonthlyInstallerView({
                 setPage(1);
               }}
               placeholder="Search Merchant, Serial No., TID, MID, Install by, Zone Lead, Branch..."
-              className="w-full min-h-[40px] rounded-full bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
+              className="w-full min-h-[40px] rounded-full bg-white/85 dark:bg-[#102d48]/82 shadow-xs pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
             />
           </div>
 
@@ -892,7 +892,7 @@ export function MonthlyInstallerView({
                   ? 'Import Installer Sheet (.xlsx, .xls, .csv)'
                   : 'Admin only — operators cannot import data'
               }
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
             >
               <Upload className="h-3.5 w-3.5" />
               <span className="sm:hidden">Import</span>
@@ -913,7 +913,7 @@ export function MonthlyInstallerView({
                   ? 'Export Installation Log to CSV'
                   : 'View-only account — cannot export data'
               }
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
             >
               <Download className="h-3.5 w-3.5" />
               <span className="sm:hidden">CSV</span>
@@ -934,7 +934,7 @@ export function MonthlyInstallerView({
                   ? 'Export Installation Log to XLSX'
                   : 'View-only account — cannot export data'
               }
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
             >
               <Download className="h-3.5 w-3.5" />
               <span className="sm:hidden">XLSX</span>
@@ -959,7 +959,7 @@ export function MonthlyInstallerView({
 
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           {/* Primary MERCHANT STATUS filter (NEW / REPLACE / HOLD) */}
-          <div className="inline-flex items-center rounded-full bg-slate-900/[0.06] dark:bg-white/[0.08] backdrop-blur-sm p-0.5 max-w-full overflow-x-auto cards-scroller">
+          <div className="inline-flex items-center rounded-full bg-slate-900/[0.06] dark:bg-white/[0.08] p-0.5 max-w-full overflow-x-auto cards-scroller">
             <button
               type="button"
               onClick={() => {
@@ -1041,7 +1041,7 @@ export function MonthlyInstallerView({
               setPage(1);
             }}
             aria-label="Filter by Install Type"
-            className={`rounded-full px-3 py-1.5 text-xs font-medium backdrop-blur-sm shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 transition-colors ${
+            className={`rounded-full px-3 py-1.5 text-xs font-medium shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 transition-colors ${
               installTypeFilter === 'New Install'
                 ? 'bg-emerald-50 dark:bg-emerald-500/18 text-emerald-800 dark:text-emerald-300'
                 : installTypeFilter === 'Replace'
@@ -1066,7 +1066,7 @@ export function MonthlyInstallerView({
               setPage(1);
             }}
             aria-label="Filter by Install by"
-            className="rounded-full px-3 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs text-[#111111] dark:text-[#e6f1fa] hover:bg-white dark:hover:bg-[#163a5c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
+            className="rounded-full px-3 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 shadow-xs text-[#111111] dark:text-[#e6f1fa] hover:bg-white dark:hover:bg-[#163a5c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
           >
             <option value="">All Installers</option>
             {installerSummaryChips.map((c) => (
@@ -1083,7 +1083,7 @@ export function MonthlyInstallerView({
               setPage(1);
             }}
             aria-label="Filter by Zone Lead"
-            className="rounded-full px-3 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs text-[#111111] dark:text-[#e6f1fa] hover:bg-white dark:hover:bg-[#163a5c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
+            className="rounded-full px-3 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 shadow-xs text-[#111111] dark:text-[#e6f1fa] hover:bg-white dark:hover:bg-[#163a5c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
           >
             <option value="">All Zone Leads</option>
             {zoneLeadOptions.map((lead) => (
@@ -1101,7 +1101,7 @@ export function MonthlyInstallerView({
               setPage(1);
             }}
             aria-label="Filter by Install year"
-            className="rounded-full px-3 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs text-[#111111] dark:text-[#e6f1fa] tabular-nums hover:bg-white dark:hover:bg-[#163a5c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
+            className="rounded-full px-3 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 shadow-xs text-[#111111] dark:text-[#e6f1fa] tabular-nums hover:bg-white dark:hover:bg-[#163a5c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
           >
             <option value="">All Years</option>
             {availableYears.map((y) => (
@@ -1118,7 +1118,7 @@ export function MonthlyInstallerView({
               setPage(1);
             }}
             aria-label="Filter by Install month"
-            className="rounded-full px-3 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs text-[#111111] dark:text-[#e6f1fa] tabular-nums hover:bg-white dark:hover:bg-[#163a5c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
+            className="rounded-full px-3 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 shadow-xs text-[#111111] dark:text-[#e6f1fa] tabular-nums hover:bg-white dark:hover:bg-[#163a5c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
           >
             <option value="">All Months</option>
             {availableMonths.map((mk) => (
@@ -1135,7 +1135,7 @@ export function MonthlyInstallerView({
               setPage(1);
             }}
             aria-label="Filter by hardware accessories"
-            className="rounded-full px-3 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs text-zinc-700 dark:text-[#bdd5e7] hover:bg-white dark:hover:bg-[#163a5c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
+            className="rounded-full px-3 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 shadow-xs text-zinc-700 dark:text-[#bdd5e7] hover:bg-white dark:hover:bg-[#163a5c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
           >
             <option value="">All Accessories &amp; SIM</option>
             <option value="stand_yes">POS Stand: Yes</option>
@@ -1172,7 +1172,7 @@ export function MonthlyInstallerView({
 
       {/* Duplicate & MID/TID Mismatch Detection Banner */}
       {(duplicateAnalysis.totalConflictingRows > 0 || midTidMismatchCount > 0) && (
-        <div className="rounded-[20px] bg-amber-50/90 dark:bg-amber-500/18 backdrop-blur-md shadow-xs px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-[20px] bg-amber-50/90 dark:bg-amber-500/18 shadow-xs px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
             <AlertCircle className="h-4 w-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
             <div>
@@ -2130,7 +2130,7 @@ export function MonthlyInstallerView({
                       }`}
                     />
                   </th>
-                  <th className="sticky right-0 z-10 py-1 px-1.5 bg-slate-50/95 dark:bg-[#0d243b]/95 backdrop-blur-md font-normal text-right shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)]">
+                  <th className="sticky right-0 z-10 py-1 px-1.5 bg-slate-50 dark:bg-[#0d243b] font-normal text-right shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)]">
                     {activeTableFilterCount > 0 && (
                       <button
                         type="button"
@@ -2293,10 +2293,10 @@ export function MonthlyInstallerView({
                       {row.remark || '—'}
                     </td>
                     <td
-                      className={`sticky right-0 z-10 py-2 px-2.5 text-right whitespace-nowrap shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] backdrop-blur-md transition-colors ${
+                      className={`sticky right-0 z-10 py-2 px-2.5 text-right whitespace-nowrap shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] transition-colors ${
                         isDuplicate
-                          ? 'bg-amber-50/95 dark:bg-amber-500/20 group-hover:bg-amber-50'
-                          : 'bg-white/90 dark:bg-[#102b46]/90 group-hover:bg-white dark:group-hover:bg-[#163a5c]'
+                          ? 'bg-amber-50 dark:bg-[#2a2417] group-hover:bg-amber-100/90 dark:group-hover:bg-[#352c1b]'
+                          : 'bg-white dark:bg-[#0b2638] group-hover:bg-[#f2f9fb] dark:group-hover:bg-[#13354b]'
                       }`}
                     >
                       <div className="inline-flex items-center gap-1">

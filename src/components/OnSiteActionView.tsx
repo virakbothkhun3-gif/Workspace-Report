@@ -599,7 +599,7 @@ export function OnSiteActionView({
             title={
               canEdit ? 'Add On-Site Action' : 'View-only account — cannot edit records'
             }
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#005D7B] hover:bg-[#004a63] rounded-full shadow-[0_6px_16px_rgba(0,93,123,0.28)] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-all"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#005D7B] hover:bg-[#004a63] rounded-full shadow-[0_6px_16px_rgba(0,93,123,0.28)] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             Add On-Site Action
@@ -898,7 +898,7 @@ export function OnSiteActionView({
                     >
                       {r.remark || '—'}
                     </td>
-                    <td className="py-2 px-3 text-right whitespace-nowrap sticky right-0 z-10 bg-white/90 dark:bg-[#102b46]/90 group-hover:bg-white dark:group-hover:bg-[#163a5c] shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] backdrop-blur-md">
+                    <td className="py-2 px-3 text-right whitespace-nowrap sticky right-0 z-10 bg-white dark:bg-[#0b2638] group-hover:bg-[#f2f9fb] dark:group-hover:bg-[#13354b] shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)]">
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
@@ -1239,7 +1239,7 @@ export function OnSiteActionView({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full text-xs font-medium text-white bg-[#005D7B] hover:bg-[#004a63] shadow-[0_6px_16px_rgba(0,93,123,0.28)] transition-all"
+                  className="px-5 py-2 rounded-full text-xs font-medium text-white bg-[#005D7B] hover:bg-[#004a63] shadow-[0_6px_16px_rgba(0,93,123,0.28)] transition-colors"
                 >
                   {editingRecord ? 'Save Changes' : 'Add Record'}
                 </button>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Operation Workspace">
+  <defs>
+    <linearGradient id="ow-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#005D7B" />
+      <stop offset="55%" stop-color="#0083A3" />
+      <stop offset="100%" stop-color="#00A3C7" />
+    </linearGradient>
+    <linearGradient id="ow-screen" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#DFF4F9" stop-opacity="0.92" />
+    </linearGradient>
+    <style>
+      @keyframes ow-pulse {
+        0%, 100% { transform: scale(1); opacity: 0.72; }
+        50% { transform: scale(1.65); opacity: 0; }
+      }
+      @keyframes ow-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.72; }
+      }
+      .ow-ring {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: ow-pulse 2.4s ease-out infinite;
+      }
+      .ow-dot {
+        animation: ow-dot 2.4s ease-in-out infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ow-ring, .ow-dot { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <!-- Rounded squircle badge -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ow-bg)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5" />
+
+  <!-- Subtle top gloss arc -->
+  <path d="M18 4H46C53.732 4 60 10.268 60 18V22C49 16 15 16 4 22V18C4 10.268 10.268 4 18 4Z" fill="#FFFFFF" fill-opacity="0.1" />
+
+  <!-- Geometric POS command frame -->
+  <rect x="15" y="16" width="34" height="32" rx="9" fill="none" stroke="url(#ow-screen)" stroke-width="3.6" />
+
+  <!-- Screen divider / data bars -->
+  <rect x="22" y="25" width="13" height="3.6" rx="1.8" fill="#FFFFFF" />
+  <rect x="22" y="33" width="20" height="3.6" rx="1.8" fill="#9EE2F0" />
+
+  <!-- Contactless arc sweep -->
+  <path d="M40.5 22.5C42.2 23.6 43.2 25.3 43.4 27.2" fill="none" stroke="#68C1D5" stroke-width="2.4" stroke-linecap="round" />
+
+  <!-- Live operational status pulse beacon -->
+  <circle class="ow-ring" cx="39.5" cy="26.8" r="3.4" fill="none" stroke="#68C1D5" stroke-width="1.8" />
+  <circle class="ow-dot" cx="39.5" cy="26.8" r="3.1" fill="#68C1D5" />
+  <circle cx="39.5" cy="26.8" r="1.4" fill="#FFFFFF" />
+</svg>

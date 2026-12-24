@@ -7,8 +7,9 @@ import {
   isValidTelegramChatId,
   sendTelegramTestAlert,
 } from '../services/telegramAlerts';
+import { BrandLogo } from './BrandLogo';
 
-const WEBAPP_LOGO_URL = '/assets/aistudio/Logo_eb34ec6f.jpg';
+const WEBAPP_LOGO_URL = '/logo.svg';
 const TELEGRAM_BOT_LOGO_URL = '/src/assets/images/telegram_bot_logo_1797236099770.jpg';
 
 interface TelegramAlertsModalProps {
@@ -36,7 +37,6 @@ export function TelegramAlertsModal({
   const [newGroupName, setNewGroupName] = useState('');
   const [newGroupChatId, setNewGroupChatId] = useState('');
   const [routeError, setRouteError] = useState('');
-  const [webLogoFailed, setWebLogoFailed] = useState(false);
   const [botLogoFailed, setBotLogoFailed] = useState(false);
 
   useEffect(() => {
@@ -189,27 +189,15 @@ export function TelegramAlertsModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-2xl bg-white/75 dark:bg-[#102d48]/72 shadow-xs p-3.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                {webLogoFailed ? (
-                  <div className="h-12 w-12 rounded-xl bg-[#0b0d10] text-white flex items-center justify-center text-xs font-bold shrink-0">
-                    OW
-                  </div>
-                ) : (
-                  <img
-                    src={WEBAPP_LOGO_URL}
-                    alt="Operation Workspace web app logo"
-                    referrerPolicy="no-referrer"
-                    onError={() => setWebLogoFailed(true)}
-                    className="h-12 w-12 rounded-xl object-cover shrink-0 bg-[#0b0d10]"
-                  />
-                )}
+                <BrandLogo size="lg" />
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-[#111111] dark:text-[#e6f1fa] truncate">Web App Logo</p>
-                  <p className="text-[11px] text-[#52525b] dark:text-[#9cbcd4] truncate">Sidebar &amp; App Icon</p>
+                  <p className="text-[11px] text-[#52525b] dark:text-[#9cbcd4] truncate">Animated SVG &amp; App Icon</p>
                 </div>
               </div>
               <a
                 href={WEBAPP_LOGO_URL}
-                download="operation-workspace-logo.jpg"
+                download="operation-workspace-logo.svg"
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-slate-900/[0.06] dark:bg-white/[0.08] hover:bg-slate-900/[0.1] whitespace-nowrap shrink-0 transition-colors"
               >
                 <Download className="h-3.5 w-3.5" />

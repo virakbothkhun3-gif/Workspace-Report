@@ -369,7 +369,7 @@ export function MasterListsView({
                     ? 'Paste staff list rows to import'
                     : 'Admin only — operators cannot import data'
                 }
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
               >
                 <FileSpreadsheet className="h-3.5 w-3.5" />
                 {canImportExport && importOpen ? 'Close Import' : 'Paste List'}
@@ -386,7 +386,7 @@ export function MasterListsView({
                     ? 'Export Install by directory to .xlsx'
                     : 'View-only account — cannot export data'
                 }
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82"
               >
                 <Download className="h-3.5 w-3.5" />
                 Export .xlsx
@@ -397,7 +397,7 @@ export function MasterListsView({
 
         {/* Staff & Branch Bulk Attach & Sync Panel */}
         {canImportExport && isInstallByTab && importOpen && (
-          <div className="p-5 bg-white/55 dark:bg-[#102d48]/50 backdrop-blur-sm space-y-3">
+          <div className="p-5 bg-white/55 dark:bg-[#102d48]/50 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-semibold text-[#111111] dark:text-[#e6f1fa]">
