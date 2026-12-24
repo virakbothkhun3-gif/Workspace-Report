@@ -717,14 +717,78 @@ svg.lucide {
 }
 
 /* Animated Operation Workspace Brand Logo (compositor-only, respects reduced motion) */
-@keyframes brand-logo-pulse {
+@keyframes brand-logo-float {
   0%,
   100% {
-    transform: scale(1);
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes brand-logo-sheen-sweep {
+  0% {
+    transform: translateX(-34px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  42% {
+    transform: translateX(104px);
+    opacity: 0.9;
+  }
+  55%,
+  100% {
+    transform: translateX(104px);
+    opacity: 0;
+  }
+}
+
+@keyframes brand-logo-halo-pulse {
+  0% {
+    transform: scale(0.96);
     opacity: 0.72;
   }
-  55% {
-    transform: scale(1.75);
+  70% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+@keyframes brand-logo-tile-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes brand-logo-border-glow {
+  0%,
+  100% {
+    stroke-opacity: 0.35;
+  }
+  50% {
+    stroke-opacity: 0.95;
+  }
+}
+
+@keyframes brand-logo-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.95;
+  }
+  80%,
+  100% {
+    transform: scale(2.55);
     opacity: 0;
   }
 }
@@ -733,19 +797,31 @@ svg.lucide {
   0%,
   100% {
     opacity: 1;
+    transform: scale(1);
   }
   50% {
-    opacity: 0.68;
+    opacity: 0.72;
+    transform: scale(1.16);
   }
 }
 
 @keyframes brand-logo-arc-sweep {
   0%,
   100% {
-    opacity: 0.45;
+    opacity: 0.25;
   }
   50% {
     opacity: 1;
+  }
+}
+
+@keyframes brand-logo-bar-shift {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.76);
   }
 }
 
@@ -754,21 +830,59 @@ svg.lucide {
 }
 
 .brand-logo-wrap:hover {
-  transform: scale(1.06);
+  transform: scale(1.08);
+}
+
+.brand-logo-svg {
+  animation: brand-logo-float 3s ease-in-out infinite;
+}
+
+.brand-logo-halo {
+  animation: brand-logo-halo-pulse 2.6s ease-out infinite;
+}
+
+.brand-logo-tile {
+  animation: brand-logo-tile-breathe 2.8s ease-in-out infinite;
+}
+
+.brand-logo-sheen {
+  animation: brand-logo-sheen-sweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.brand-logo-border {
+  animation: brand-logo-border-glow 2.6s ease-in-out infinite;
 }
 
 .brand-logo-ring {
   transform-box: fill-box;
   transform-origin: center;
-  animation: brand-logo-pulse 2.4s ease-out infinite;
+  animation: brand-logo-pulse 2s ease-out infinite;
+}
+
+.brand-logo-ring-delay {
+  animation-delay: 1s;
 }
 
 .brand-logo-dot {
-  animation: brand-logo-dot-glow 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brand-logo-dot-glow 2s ease-in-out infinite;
 }
 
 .brand-logo-arc {
-  animation: brand-logo-arc-sweep 2.4s ease-in-out infinite;
+  animation: brand-logo-arc-sweep 1.8s ease-in-out infinite;
+}
+
+.brand-logo-bar-1 {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: brand-logo-bar-shift 2.4s ease-in-out infinite;
+}
+
+.brand-logo-bar-2 {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: brand-logo-bar-shift 2.4s ease-in-out -0.6s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

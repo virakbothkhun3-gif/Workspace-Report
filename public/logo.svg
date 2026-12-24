@@ -9,48 +9,78 @@
       <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98" />
       <stop offset="100%" stop-color="#DFF4F9" stop-opacity="0.92" />
     </linearGradient>
+    <linearGradient id="ow-sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <clipPath id="ow-clip">
+      <rect x="2" y="2" width="60" height="60" rx="16" />
+    </clipPath>
     <style>
+      @keyframes ow-sheen-move {
+        0% { transform: translateX(-34px); opacity: 0; }
+        12% { opacity: 1; }
+        42% { transform: translateX(104px); opacity: 0.9; }
+        55%, 100% { transform: translateX(104px); opacity: 0; }
+      }
+      @keyframes ow-border {
+        0%, 100% { stroke-opacity: 0.35; }
+        50% { stroke-opacity: 0.95; }
+      }
       @keyframes ow-pulse {
-        0%, 100% { transform: scale(1); opacity: 0.72; }
-        50% { transform: scale(1.65); opacity: 0; }
+        0% { transform: scale(0.9); opacity: 0.95; }
+        80%, 100% { transform: scale(2.55); opacity: 0; }
       }
       @keyframes ow-dot {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.72; }
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.72; transform: scale(1.16); }
       }
-      .ow-ring {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: ow-pulse 2.4s ease-out infinite;
+      @keyframes ow-bar {
+        0%, 100% { transform: scaleX(1); }
+        50% { transform: scaleX(0.76); }
       }
-      .ow-dot {
-        animation: ow-dot 2.4s ease-in-out infinite;
-      }
+      .ow-sheen { animation: ow-sheen-move 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .ow-border { animation: ow-border 2.6s ease-in-out infinite; }
+      .ow-ring { transform-box: fill-box; transform-origin: center; animation: ow-pulse 2s ease-out infinite; }
+      .ow-ring-delay { animation-delay: 1s; }
+      .ow-dot { transform-box: fill-box; transform-origin: center; animation: ow-dot 2s ease-in-out infinite; }
+      .ow-bar-1 { transform-box: fill-box; transform-origin: left center; animation: ow-bar 2.4s ease-in-out infinite; }
+      .ow-bar-2 { transform-box: fill-box; transform-origin: left center; animation: ow-bar 2.4s ease-in-out -0.6s infinite; }
       @media (prefers-reduced-motion: reduce) {
-        .ow-ring, .ow-dot { animation: none; }
+        .ow-sheen, .ow-border, .ow-ring, .ow-dot, .ow-bar-1, .ow-bar-2 { animation: none; }
       }
     </style>
   </defs>
 
   <!-- Rounded squircle badge -->
   <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ow-bg)" />
-  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5" />
+
+  <!-- Animated diagonal light-sweep sheen -->
+  <g clip-path="url(#ow-clip)">
+    <g class="ow-sheen">
+      <rect x="-28" y="-12" width="22" height="88" fill="url(#ow-sheen)" transform="rotate(24 32 32)" />
+    </g>
+  </g>
+
+  <rect class="ow-border" x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" fill="none" stroke="#9EE2F0" stroke-opacity="0.55" stroke-width="1.6" />
 
   <!-- Subtle top gloss arc -->
-  <path d="M18 4H46C53.732 4 60 10.268 60 18V22C49 16 15 16 4 22V18C4 10.268 10.268 4 18 4Z" fill="#FFFFFF" fill-opacity="0.1" />
+  <path d="M18 4H46C53.732 4 60 10.268 60 18V22C49 16 15 16 4 22V18C4 10.268 10.268 4 18 4Z" fill="#FFFFFF" fill-opacity="0.12" />
 
   <!-- Geometric POS command frame -->
   <rect x="15" y="16" width="34" height="32" rx="9" fill="none" stroke="url(#ow-screen)" stroke-width="3.6" />
 
-  <!-- Screen divider / data bars -->
-  <rect x="22" y="25" width="13" height="3.6" rx="1.8" fill="#FFFFFF" />
-  <rect x="22" y="33" width="20" height="3.6" rx="1.8" fill="#9EE2F0" />
+  <!-- Screen live bars -->
+  <rect class="ow-bar-1" x="22" y="25" width="13" height="3.6" rx="1.8" fill="#FFFFFF" />
+  <rect class="ow-bar-2" x="22" y="33" width="20" height="3.6" rx="1.8" fill="#9EE2F0" />
 
   <!-- Contactless arc sweep -->
-  <path d="M40.5 22.5C42.2 23.6 43.2 25.3 43.4 27.2" fill="none" stroke="#68C1D5" stroke-width="2.4" stroke-linecap="round" />
+  <path d="M40.5 22.5C42.2 23.6 43.2 25.3 43.4 27.2" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
 
-  <!-- Live operational status pulse beacon -->
-  <circle class="ow-ring" cx="39.5" cy="26.8" r="3.4" fill="none" stroke="#68C1D5" stroke-width="1.8" />
-  <circle class="ow-dot" cx="39.5" cy="26.8" r="3.1" fill="#68C1D5" />
-  <circle cx="39.5" cy="26.8" r="1.4" fill="#FFFFFF" />
+  <!-- Dual live status pulse rings -->
+  <circle class="ow-ring" cx="39.5" cy="26.8" r="3.8" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+  <circle class="ow-ring ow-ring-delay" cx="39.5" cy="26.8" r="3.8" fill="none" stroke="#9EE2F0" stroke-width="1.4" />
+  <circle class="ow-dot" cx="39.5" cy="26.8" r="3.4" fill="#68C1D5" />
+  <circle cx="39.5" cy="26.8" r="1.5" fill="#FFFFFF" />
 </svg>
