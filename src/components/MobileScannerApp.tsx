@@ -838,120 +838,129 @@ export function MobileScannerApp({
       </header>
 
       {/* Main Content Area — Full thumb-friendly canvas on mobile, balanced 2-column studio on desktop */}
-      <main className="flex-1 w-full max-w-6xl mx-auto flex flex-col lg:grid lg:grid-cols-12 lg:gap-6 lg:p-6 pb-[84px] lg:pb-8">
+      <main
+        className={`flex-1 w-full max-w-6xl mx-auto flex flex-col lg:grid lg:grid-cols-12 lg:gap-6 lg:p-6 ${
+          activeTab === 'camera'
+            ? 'pb-[calc(4rem+env(safe-area-inset-bottom,0px))] lg:pb-8'
+            : 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-8'
+        }`}
+      >
         {/* Left column on desktop / Active Camera view on mobile */}
         <section
           className={`${
             activeTab === 'camera' ? 'flex' : 'hidden lg:flex'
-          } lg:col-span-6 flex-col min-h-[calc(100dvh-136px)] lg:min-h-[640px]`}
+          } lg:col-span-6 flex-col h-[calc(100dvh-52px-4rem-env(safe-area-inset-bottom,0px))] lg:h-[calc(100dvh-100px)] lg:min-h-[560px] lg:max-h-[780px] lg:sticky lg:top-[76px] min-h-0`}
         >
-          <div className="relative flex-1 flex flex-col bg-[#061822] lg:rounded-3xl overflow-hidden lg:border lg:border-[#cde3ea] lg:dark:border-white/[0.1]">
-            {/* Live Video Viewfinder */}
-            <video
-              ref={videoRef}
-              playsInline
-              muted
-              autoPlay
-              className={`w-full flex-1 object-cover ${
-                cameraState === 'active' ? 'block' : 'hidden'
-              }`}
-            />
-
-            {/* Shutter flash feedback */}
-            {shutterFlash && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-white/70 z-20"
+          <div className="relative flex-1 min-h-0 flex flex-col bg-[#061822] lg:rounded-3xl overflow-hidden lg:border lg:border-[#cde3ea] lg:dark:border-white/[0.1]">
+            {/* Viewfinder viewport (strictly constrained so shutter bar is always visible) */}
+            <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-[#061822] flex flex-col">
+              {/* Live Video Viewfinder */}
+              <video
+                ref={videoRef}
+                playsInline
+                muted
+                autoPlay
+                className={`absolute inset-0 w-full h-full object-cover ${
+                  cameraState === 'active' ? 'block' : 'hidden'
+                }`}
               />
-            )}
 
-            {/* Document corner alignment guides when live */}
-            {cameraState === 'active' && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-7 sm:inset-10 z-10"
-              >
-                <span className="absolute top-0 left-0 h-8 w-8 border-t-[3px] border-l-[3px] border-[#68C1D5] rounded-tl-xl" />
-                <span className="absolute top-0 right-0 h-8 w-8 border-t-[3px] border-r-[3px] border-[#68C1D5] rounded-tr-xl" />
-                <span className="absolute bottom-0 left-0 h-8 w-8 border-b-[3px] border-l-[3px] border-[#68C1D5] rounded-bl-xl" />
-                <span className="absolute bottom-0 right-0 h-8 w-8 border-b-[3px] border-r-[3px] border-[#68C1D5] rounded-br-xl" />
-              </div>
-            )}
+              {/* Shutter flash feedback */}
+              {shutterFlash && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-white/70 z-20"
+                />
+              )}
 
-            {/* Camera top overlay control (switch camera) */}
-            {cameraState === 'active' && (
-              <div className="absolute top-3 inset-x-3 z-20 flex items-center justify-between gap-2">
-                <p className="text-xs font-medium text-white bg-black/45 backdrop-blur-sm px-3 py-1.5 rounded-lg">
-                  Align document inside frame
-                </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'))
-                  }
-                  aria-label="Switch camera"
-                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-black/45 backdrop-blur-sm text-white hover:bg-black/65 transition-colors"
+              {/* Document corner alignment guides when live */}
+              {cameraState === 'active' && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-6 sm:inset-10 z-10"
                 >
-                  <SwitchCamera className="h-5 w-5" />
-                </button>
-              </div>
-            )}
-
-            {/* Fallback capture launchpad if camera is idle/starting/unavailable */}
-            {cameraState !== 'active' && (
-              <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 text-center text-white bg-[linear-gradient(160deg,#062230_0%,#00445b_60%,#002d3d_100%)]">
-                <div className="h-16 w-16 rounded-2xl bg-white/10 border border-[#68C1D5]/30 flex items-center justify-center mb-4">
-                  <ScanLine className="h-8 w-8 text-[#68C1D5]" />
+                  <span className="absolute top-0 left-0 h-8 w-8 border-t-[3px] border-l-[3px] border-[#68C1D5] rounded-tl-xl" />
+                  <span className="absolute top-0 right-0 h-8 w-8 border-t-[3px] border-r-[3px] border-[#68C1D5] rounded-tr-xl" />
+                  <span className="absolute bottom-0 left-0 h-8 w-8 border-b-[3px] border-l-[3px] border-[#68C1D5] rounded-bl-xl" />
+                  <span className="absolute bottom-0 right-0 h-8 w-8 border-b-[3px] border-r-[3px] border-[#68C1D5] rounded-br-xl" />
                 </div>
-                <h2 className="text-lg font-semibold text-white tracking-[-0.01em]">
-                  {cameraState === 'starting' ? 'Starting camera...' : 'Ready to scan'}
-                </h2>
-                <p className="mt-1.5 text-sm text-[#c7e6f0] max-w-xs leading-relaxed">
-                  {cameraState === 'error'
-                    ? cameraError
-                    : 'Capture receipts, POS install forms, or agreements in crisp PDF format.'}
-                </p>
+              )}
 
-                <div className="mt-6 w-full max-w-xs flex flex-col gap-2.5">
+              {/* Camera top overlay control (switch camera) */}
+              {cameraState === 'active' && (
+                <div className="relative z-20 p-3 flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-white bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-lg">
+                    Align document inside frame
+                  </p>
                   <button
                     type="button"
-                    onClick={() => nativeCameraInputRef.current?.click()}
-                    disabled={isProcessing}
-                    className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#00A3C7] hover:bg-[#008fad] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                    onClick={() =>
+                      setFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'))
+                    }
+                    aria-label="Switch camera"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 transition-colors"
                   >
-                    <Camera className="h-4 w-4" />
-                    Take Photo
+                    <SwitchCamera className="h-5 w-5" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => galleryInputRef.current?.click()}
-                    disabled={isProcessing}
-                    className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-white/12 hover:bg-white/20 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
-                  >
-                    <ImagePlus className="h-4 w-4" />
-                    Upload from Gallery
-                  </button>
-                  {cameraState === 'error' && (
+                </div>
+              )}
+
+              {/* Fallback capture launchpad if camera is idle/starting/unavailable */}
+              {cameraState !== 'active' && (
+                <div className="relative z-10 flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center px-6 py-6 text-center text-white bg-[linear-gradient(160deg,#062230_0%,#00445b_60%,#002d3d_100%)]">
+                  <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-white/10 border border-[#68C1D5]/30 flex items-center justify-center mb-3.5 shrink-0">
+                    <ScanLine className="h-7 w-7 sm:h-8 sm:w-8 text-[#68C1D5]" />
+                  </div>
+                  <h2 className="text-lg font-semibold text-white tracking-[-0.01em]">
+                    {cameraState === 'starting' ? 'Starting camera...' : 'Ready to scan'}
+                  </h2>
+                  <p className="mt-1.5 text-sm text-[#c7e6f0] max-w-xs leading-relaxed">
+                    {cameraState === 'error'
+                      ? cameraError
+                      : 'Capture receipts, POS install forms, or agreements in crisp PDF format.'}
+                  </p>
+
+                  <div className="mt-5 w-full max-w-xs flex flex-col gap-2.5">
                     <button
                       type="button"
-                      onClick={() => void startCamera(facingMode)}
-                      className="min-h-[44px] text-xs font-medium text-[#8fd9e8] hover:text-white underline underline-offset-4"
+                      onClick={() => nativeCameraInputRef.current?.click()}
+                      disabled={isProcessing}
+                      className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#00A3C7] hover:bg-[#008fad] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
                     >
-                      Retry live camera
+                      <Camera className="h-4 w-4" />
+                      Take Photo
                     </button>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => galleryInputRef.current?.click()}
+                      disabled={isProcessing}
+                      className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-white/12 hover:bg-white/20 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                    >
+                      <ImagePlus className="h-4 w-4" />
+                      Upload from Gallery
+                    </button>
+                    {cameraState === 'error' && (
+                      <button
+                        type="button"
+                        onClick={() => void startCamera(facingMode)}
+                        className="min-h-[44px] text-xs font-medium text-[#8fd9e8] hover:text-white underline underline-offset-4"
+                      >
+                        Retry live camera
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
-            {/* Bottom Camera Thumb-Zone Controls */}
-            <div className="shrink-0 bg-[#041219]/95 px-5 py-4 flex items-center justify-between gap-4 border-t border-white/10">
+            {/* Pinned Bottom Camera Thumb-Zone Controls — ALWAYS visible above bottom nav */}
+            <div className="shrink-0 z-20 bg-[#041219] px-5 py-3 flex items-center justify-between gap-4 border-t border-white/15">
               <button
                 type="button"
                 onClick={() => galleryInputRef.current?.click()}
                 disabled={isProcessing}
                 aria-label="Import photos from gallery"
-                className="min-h-[48px] min-w-[48px] flex flex-col items-center justify-center gap-1 rounded-xl text-[#d6edf4] hover:bg-white/10 transition-colors disabled:opacity-45"
+                className="min-h-[48px] min-w-[60px] flex flex-col items-center justify-center gap-1 rounded-xl text-[#d6edf4] hover:bg-white/10 active:bg-white/15 transition-colors disabled:opacity-45"
               >
                 <ImagePlus className="h-5 w-5" />
                 <span className="text-[11px] font-medium">Gallery</span>
@@ -966,12 +975,19 @@ export function MobileScannerApp({
                 }
                 disabled={isProcessing}
                 aria-label={cameraState === 'active' ? 'Capture page' : 'Open camera to capture'}
-                className="h-[68px] w-[68px] rounded-full border-4 border-white/90 bg-transparent p-1.5 flex items-center justify-center active:scale-95 transition-transform disabled:opacity-50"
+                className="flex flex-col items-center gap-1 active:scale-95 transition-transform disabled:opacity-50"
               >
-                <span className="h-full w-full rounded-full bg-white flex items-center justify-center">
-                  {isProcessing ? (
-                    <Loader2 className="h-5 w-5 text-[#005D7B] animate-spin" />
-                  ) : null}
+                <span className="h-[64px] w-[64px] rounded-full border-[4px] border-[#68C1D5] bg-transparent p-1 flex items-center justify-center shadow-[0_0_20px_rgba(0,163,199,0.45)]">
+                  <span className="h-full w-full rounded-full bg-white flex items-center justify-center">
+                    {isProcessing ? (
+                      <Loader2 className="h-6 w-6 text-[#005D7B] animate-spin" />
+                    ) : (
+                      <Camera className="h-6 w-6 text-[#005D7B]" />
+                    )}
+                  </span>
+                </span>
+                <span className="text-[10px] font-semibold tracking-wide text-white">
+                  {cameraState === 'active' ? 'Capture' : 'Take Photo'}
                 </span>
               </button>
 
@@ -979,7 +995,7 @@ export function MobileScannerApp({
                 type="button"
                 onClick={() => setActiveTab('pages')}
                 aria-label={`Review ${pages.length} scanned pages`}
-                className="min-h-[48px] min-w-[48px] flex flex-col items-center justify-center gap-1 rounded-xl text-[#d6edf4] hover:bg-white/10 transition-colors"
+                className="min-h-[48px] min-w-[60px] flex flex-col items-center justify-center gap-1 rounded-xl text-[#d6edf4] hover:bg-white/10 active:bg-white/15 transition-colors"
               >
                 {pages.length > 0 ? (
                   <img
@@ -1617,10 +1633,10 @@ export function MobileScannerApp({
         </section>
       </main>
 
-      {/* Fixed Mobile Bottom Tab Bar (64px) — combined sticky height 116px (< 15% of mobile viewport) */}
+      {/* Fixed Mobile Bottom Tab Bar (64px + safe-area inset) */}
       <nav
         aria-label="Scanner navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 pb-[env(safe-area-inset-bottom,0px)] bg-white/95 dark:bg-[#061822]/95 backdrop-blur-md border-t border-[#d8eaf0] dark:border-white/[0.1]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 pb-[env(safe-area-inset-bottom,0px)] bg-white/95 dark:bg-[#061822]/95 backdrop-blur-md border-t border-[#d8eaf0] dark:border-white/[0.1]"
       >
         <div className="grid grid-cols-3 h-16 max-w-md mx-auto">
           {(
