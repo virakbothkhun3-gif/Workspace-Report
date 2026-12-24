@@ -30,9 +30,9 @@ const ROLE_OPTIONS: Array<{ value: AuthRole; label: string; summary: string }> =
 function RoleBadge({ role }: { role: AuthRole }) {
   const styles =
     role === 'admin'
-      ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white'
+      ? 'bg-[#005D7B] hover:bg-[#004a63] text-white'
       : role === 'operator'
-        ? 'bg-sky-50 dark:bg-sky-500/15 text-[#2d5c86] dark:text-[#7bc0ed]'
+        ? 'bg-sky-50 dark:bg-sky-500/15 text-[#005D7B] dark:text-[#68C1D5]'
         : 'bg-zinc-100 dark:bg-white/[0.08] text-zinc-700 dark:text-[#bdd5e7]';
   return (
     <span
@@ -125,25 +125,25 @@ export function UsersAccessView({
       {/* KPI Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="glass-surface rounded-[18px] p-4">
-          <div className="text-xs font-medium text-zinc-500 dark:text-[#82a6c4]">Total Accounts</div>
+          <div className="text-xs font-medium text-zinc-600 dark:text-[#9ec3d9]">Total Accounts</div>
           <div className="mt-1.5 text-2xl font-semibold text-[#111111] dark:text-[#e6f1fa] tabular-nums">
             {counts.total}
           </div>
         </div>
         <div className="glass-surface rounded-[18px] p-4">
-          <div className="text-xs font-medium text-zinc-500 dark:text-[#82a6c4]">Admins</div>
+          <div className="text-xs font-medium text-zinc-600 dark:text-[#9ec3d9]">Admins</div>
           <div className="mt-1.5 text-2xl font-semibold text-[#10243a] dark:text-[#e6f1fa] tabular-nums">
             {counts.admin}
           </div>
         </div>
         <div className="glass-surface rounded-[18px] p-4">
-          <div className="text-xs font-medium text-zinc-500 dark:text-[#82a6c4]">Operators</div>
-          <div className="mt-1.5 text-2xl font-semibold text-[#2d5c86] dark:text-[#7bc0ed] tabular-nums">
+          <div className="text-xs font-medium text-zinc-600 dark:text-[#9ec3d9]">Operators</div>
+          <div className="mt-1.5 text-2xl font-semibold text-[#005D7B] dark:text-[#68C1D5] tabular-nums">
             {counts.operator}
           </div>
         </div>
         <div className="glass-surface rounded-[18px] p-4">
-          <div className="text-xs font-medium text-zinc-500 dark:text-[#82a6c4]">Viewers (Read-Only)</div>
+          <div className="text-xs font-medium text-zinc-600 dark:text-[#9ec3d9]">Viewers (Read-Only)</div>
           <div className="mt-1.5 text-2xl font-semibold text-zinc-700 dark:text-[#bdd5e7] tabular-nums">
             {counts.viewer}
           </div>
@@ -154,7 +154,7 @@ export function UsersAccessView({
       <div className="glass-surface rounded-[20px] p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-full bg-[#4893C6]/15 dark:bg-[#5ca8dc]/20 text-[#2c6f9e] dark:text-[#7bc0ed] flex items-center justify-center">
+            <div className="h-9 w-9 rounded-full bg-[#005D7B]/15 dark:bg-[#5ca8dc]/20 text-[#005D7B] dark:text-[#68C1D5] flex items-center justify-center">
               <Shield className="h-4 w-4" />
             </div>
             <div>
@@ -172,7 +172,7 @@ export function UsersAccessView({
             type="button"
             onClick={() => void loadUsers()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-sm shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -196,13 +196,13 @@ export function UsersAccessView({
 
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3 pt-1">
           <div className="relative w-full sm:flex-1 sm:min-w-[220px] sm:max-w-sm">
-            <Search className="h-4 w-4 text-zinc-400 dark:text-[#6f96b6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-4 w-4 text-zinc-600 dark:text-[#96bdd4] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name or @username..."
-              className="w-full min-h-[40px] rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] focus:bg-white dark:focus:bg-[#133250] backdrop-blur-sm shadow-xs pl-10 pr-4 py-1.5 text-xs sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+              className="w-full min-h-[40px] rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] focus:bg-white dark:focus:bg-[#133250] backdrop-blur-sm shadow-xs pl-10 pr-4 py-1.5 text-xs sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
             />
           </div>
 
@@ -223,7 +223,7 @@ export function UsersAccessView({
                   onClick={() => setRoleFilter(tab.id)}
                   className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
+                      ? 'bg-[#005D7B] hover:bg-[#004a63] text-white shadow-sm'
                       : 'text-zinc-600 dark:text-[#9cbcd4] hover:text-[#111111] dark:hover:text-white'
                   }`}
                 >
@@ -258,17 +258,17 @@ export function UsersAccessView({
                         {user.name}
                       </span>
                       {isSelf && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 dark:bg-sky-500/15 text-[#2d5c86] dark:text-[#7bc0ed]">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 dark:bg-sky-500/15 text-[#005D7B] dark:text-[#68C1D5]">
                           You
                         </span>
                       )}
                     </div>
-                    <div className="text-xs font-mono text-zinc-500 dark:text-[#82a6c4] mt-0.5">@{user.username}</div>
+                    <div className="text-xs font-mono text-zinc-600 dark:text-[#9ec3d9] mt-0.5">@{user.username}</div>
                   </div>
                   <RoleBadge role={user.role} />
                 </div>
                 <div className="flex items-center justify-between gap-3 pt-1">
-                  <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] tabular-nums">
+                  <span className="text-[11px] text-zinc-600 dark:text-[#96bdd4] tabular-nums">
                     Joined {createdLabel}
                   </span>
                   <select
@@ -276,7 +276,7 @@ export function UsersAccessView({
                     disabled={isSelf || isUpdating}
                     onChange={(e) => void handleRoleChange(user, e.target.value as AuthRole)}
                     aria-label={`Role for ${user.username}`}
-                    className="min-h-[36px] rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+                    className="min-h-[36px] rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
                   >
                     <option value="viewer">viewer (Read-Only)</option>
                     <option value="operator">operator (Edit & CSV/XLSX)</option>
@@ -301,7 +301,7 @@ export function UsersAccessView({
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-white/75 dark:bg-[#102d48]/72 backdrop-blur-md border-b border-slate-900/[0.06] dark:border-white/[0.07] text-zinc-700 dark:text-[#bdd5e7] font-semibold">
+              <tr className="bg-[#dff2f7] dark:bg-[#006d88] border-b-2 border-[#00A3C7] dark:border-b dark:border-white/[0.1] text-[#00384b] dark:text-white font-semibold">
                 <th className="py-3 px-4 whitespace-nowrap">#</th>
                 <th className="py-3 px-4 whitespace-nowrap">Display Name</th>
                 <th className="py-3 px-4 whitespace-nowrap">Username</th>
@@ -324,12 +324,12 @@ export function UsersAccessView({
 
                 return (
                   <tr key={user.id} className="hover:bg-white/60 dark:hover:bg-white/[0.08] transition-colors">
-                    <td className="py-3 px-4 tabular-nums text-zinc-500 dark:text-[#82a6c4]">{idx + 1}</td>
+                    <td className="py-3 px-4 tabular-nums text-zinc-600 dark:text-[#9ec3d9]">{idx + 1}</td>
                     <td className="py-3 px-4 font-semibold text-[#111111] dark:text-[#e6f1fa] whitespace-nowrap">
                       <span className="inline-flex items-center gap-2">
                         <span>{user.name}</span>
                         {isSelf && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 dark:bg-sky-500/15 text-[#2d5c86] dark:text-[#7bc0ed]">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 dark:bg-sky-500/15 text-[#005D7B] dark:text-[#68C1D5]">
                             You
                           </span>
                         )}
@@ -355,7 +355,7 @@ export function UsersAccessView({
                             ? 'You cannot change your own admin role'
                             : `Change role for @${user.username}`
                         }
-                        className="rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+                        className="rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
                       >
                         <option value="viewer">viewer (Read-Only)</option>
                         <option value="operator">operator (Edit & CSV/XLSX)</option>
@@ -370,7 +370,7 @@ export function UsersAccessView({
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-sm text-[#52525b] dark:text-[#9cbcd4]">
                     <div className="inline-flex flex-col items-center gap-2">
-                      <Users className="h-5 w-5 text-zinc-400 dark:text-[#6f96b6]" />
+                      <Users className="h-5 w-5 text-zinc-600 dark:text-[#96bdd4]" />
                       <span>No user accounts match the current filter.</span>
                     </div>
                   </td>

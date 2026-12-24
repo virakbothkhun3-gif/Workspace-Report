@@ -177,7 +177,7 @@ export function TelegramAlertsModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 dark:text-[#82a6c4] hover:bg-white/70 dark:hover:bg-white/[0.09] hover:text-zinc-900 dark:hover:text-white shrink-0"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-600 dark:text-[#9ec3d9] hover:bg-white/70 dark:hover:bg-white/[0.09] hover:text-zinc-900 dark:hover:text-white shrink-0"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
@@ -255,7 +255,7 @@ export function TelegramAlertsModal({
                 Telegram Bot Connection
               </span>
               {loadingStatus ? (
-                <span className="text-xs text-zinc-500 dark:text-[#82a6c4]">Checking...</span>
+                <span className="text-xs text-zinc-600 dark:text-[#9ec3d9]">Checking...</span>
               ) : serverStatus?.configured ? (
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 className="h-3.5 w-3.5" />
@@ -359,7 +359,7 @@ export function TelegramAlertsModal({
                   ? 'Using server TELEGRAM_CHAT_ID — enter to override'
                   : 'e.g. -1001234567890 or @your_channel'
               }
-              className={`w-full rounded-xl px-3.5 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors ${
+              className={`w-full rounded-xl px-3.5 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors ${
                 chatIdInvalid
                   ? 'bg-red-50/85 dark:bg-red-500/16 text-red-900 dark:text-red-200 focus:bg-white dark:focus:bg-[#133250]'
                   : 'bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250]'
@@ -398,7 +398,7 @@ export function TelegramAlertsModal({
                   if (routeError) setRouteError('');
                 }}
                 placeholder="Group name (e.g. Live-Odoo)"
-                className="rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-xs focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                className="rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-xs focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
               />
               <datalist id="known-telegram-groups">
                 {unmappedKnownGroups.map((g) => (
@@ -413,12 +413,12 @@ export function TelegramAlertsModal({
                   if (routeError) setRouteError('');
                 }}
                 placeholder="Chat ID (e.g. -1001234567890)"
-                className="rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-xs font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                className="rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-xs font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
               />
               <button
                 type="button"
                 onClick={handleAddRoute}
-                className="inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-xl text-xs font-medium bg-zinc-900 dark:bg-[#4893C6] text-white hover:bg-zinc-800 dark:hover:bg-[#5ca8dc] whitespace-nowrap transition-colors"
+                className="inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-xl text-xs font-medium bg-[#005D7B] hover:bg-[#004a63] dark:bg-[#68C1D5] text-white dark:text-[#002430] dark:hover:bg-[#80cde0] whitespace-nowrap transition-colors"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Route
@@ -435,13 +435,13 @@ export function TelegramAlertsModal({
                   >
                     <div className="min-w-0 flex items-center gap-2">
                       <span className="font-medium text-[#111111] dark:text-[#e6f1fa] truncate">{group}</span>
-                      <span className="text-zinc-400 dark:text-[#6f96b6]">→</span>
+                      <span className="text-zinc-600 dark:text-[#96bdd4]">→</span>
                       <span className="font-mono text-zinc-700 dark:text-[#bdd5e7] truncate">{chatId}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleRemoveRoute(group)}
-                      className="p-1 rounded-full text-zinc-400 dark:text-[#6f96b6] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/18"
+                      className="p-1 rounded-full text-zinc-600 dark:text-[#96bdd4] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/18"
                       aria-label={`Remove route for ${group}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -459,7 +459,7 @@ export function TelegramAlertsModal({
             type="button"
             disabled={sendingTest || !serverStatus?.configured}
             onClick={handleTest}
-            className="min-h-[38px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium text-[#2d5c86] dark:text-[#7bc0ed] bg-[#2d5c86]/10 dark:bg-[#4893C6]/18 hover:bg-[#2d5c86]/15 dark:hover:bg-[#4893C6]/28 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
+            className="min-h-[38px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] bg-[#005D7B]/10 dark:bg-[#00A3C7]/18 hover:bg-[#005D7B]/15 dark:hover:bg-[#00A3C7]/28 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
           >
             <Send className="h-3.5 w-3.5" />
             {sendingTest ? 'Sending Test...' : 'Send Test Alert'}
@@ -476,7 +476,7 @@ export function TelegramAlertsModal({
             <button
               type="button"
               onClick={handleSave}
-              className="min-h-[38px] px-5 py-2 rounded-full text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] hover:brightness-105 shadow-sm"
+              className="min-h-[38px] px-5 py-2 rounded-full text-xs font-medium text-white bg-[#005D7B] hover:bg-[#004a63] shadow-sm"
             >
               Save Settings
             </button>

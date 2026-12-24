@@ -385,7 +385,7 @@ export function exportInstallerReportTableToFile(
     'Serial Number': r.serialNumber,
     TID: r.tid,
     MID: r.mid,
-    'Merchant Name': r.merchantName,
+    'Merchant Outlet': r.merchantName,
     'Install Type': normalizeInstallType(r.installType),
     Location: r.location,
     Status: r.status,
@@ -636,7 +636,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
     'Serial Number': r.serialNumber,
     TID: r.tid,
     MID: r.mid,
-    'Merchant Name': r.merchantName,
+    'Merchant Outlet': r.merchantName,
     'Install Type': normalizeInstallType(r.installType),
     Location: r.location,
     Status: r.status,
@@ -1111,6 +1111,7 @@ export async function parseWorkbookFile(
   let vendors = fallback.vendors;
   let installerReports = fallback.installerReports ?? [];
   let onSiteActions = fallback.onSiteActions ?? [];
+  let merchantPinLogs = fallback.merchantPinLogs ?? [];
   const masterLists: MasterLists = {
     ...fallback.masterLists,
     branches: [...(fallback.masterLists.branches ?? [])],
@@ -1222,6 +1223,7 @@ export async function parseWorkbookFile(
             'S/N',
             'Terminal Name',
             'Outlet Name',
+            'Merchant Outlet',
             'Merchant Name',
             'MID',
             'Merchant ID',
@@ -1241,6 +1243,7 @@ export async function parseWorkbookFile(
           terminalType: getField(r, ['Terminal Type', 'Device Type']),
           terminalName: getField(r, [
             'Terminal Name',
+            'Merchant Outlet',
             'Merchant Name',
             'Outlet Name',
             'Outlet',
@@ -1271,7 +1274,12 @@ export async function parseWorkbookFile(
     }
   }
 
-  const liveSheetName = findSheet(['Integration', 'Live Terminals', 'Live']);
+  const liveSheetName = findSheet([
+    'Integration',
+    'Integrations Live',
+    'Live Terminals',
+    'Live',
+  ]);
   if (liveSheetName) {
     const raw = sheetToSmartObjects(wb.Sheets[liveSheetName], [
       'TID',
@@ -1306,7 +1314,7 @@ export async function parseWorkbookFile(
             integratedDate
           ),
           posType: getField(r, ['POS Type', 'Model', 'Terminal Model']),
-          outletName: getField(r, ['Outlet Name', 'Outlet', 'Merchant Name', 'Terminal Name']),
+          outletName: getField(r, ['Outlet Name', 'Outlet', 'Merchant Outlet', 'Merchant Name', 'Terminal Name']),
           address: getField(r, ['Address']),
           mid: getField(r, ['MID', 'Merchant ID']),
           tid: getField(r, ['TID', 'Terminal ID']),
@@ -1384,6 +1392,8 @@ export async function parseWorkbookFile(
     'Installer Name',
     'Installer Report',
     'Install Log',
+    'Installation Log',
+    'Monthly by Installer',
     'POS Installation',
     'Installation',
   ]);
@@ -1395,6 +1405,59 @@ export async function parseWorkbookFile(
     if (parsedInstaller.length > 0) {
       installerReports = parsedInstaller;
       importedSheets.push(`${installerSheetName} (${parsedInstaller.length})`);
+    }
+  }
+
+  const merchantPinSheetName = findSheet([
+    'Merchant change PIN',
+    'Merchant PIN',
+    'Monthly PIN Requests',
+    'PIN Change',
+    'PIN Log',
+  ]);
+  if (merchantPinSheetName) {
+    const rawPin = sheetToSmartObjects(wb.Sheets[merchantPinSheetName], [
+      'Change Date',
+      'Outlet Name',
+      'MID',
+      'TID',
+      'PIN Action',
+      'Handled By',
+      'Branch Code',
+    ]);
+    const parsedPin: MerchantPinChangeRecord[] = rawPin
+      .filter(
+        (r) =>
+          getField(r, ['Outlet Name', 'Merchant Outlet', 'Merchant Name', 'MID', 'TID']) !== ''
+      )
+      .map((r, i) => {
+        const changeDate = normalizeExcelDate(
+          getRawField(r, ['Change Date', 'Date', 'Request Date'])
+        );
+        const branchCode = getField(r, ['Branch Code', 'BRANCH CODE', 'Branch ID', 'Br Code']);
+        let branchName = getField(r, ['Branch Name', 'BRANCHES NAME', 'Branches Name', 'Branch']);
+        if (branchCode && !branchName) {
+          branchName = findBranchByCode(masterLists.branches, branchCode)?.name ?? '';
+        }
+        return {
+          id: `pin-imp-${i + 1}`,
+          month: normalizeLiveMonthLabel(getRawField(r, ['Month']), changeDate),
+          changeDate,
+          outletName: getField(r, ['Outlet Name', 'Merchant Outlet', 'Merchant Name', 'Outlet']),
+          mid: getField(r, ['MID', 'Merchant ID']),
+          tid: getField(r, ['TID', 'Terminal ID']),
+          posType: getField(r, ['POS Type', 'Model']),
+          branchCode,
+          branchName,
+          handledBy: getField(r, ['Handled By', 'Install By', 'Action By']),
+          pinAction: getField(r, ['PIN Action', 'Action']) || 'Change Merchant PIN',
+          status: getField(r, ['Status']) || 'Completed',
+          remark: getField(r, ['Remark', 'Remarks', 'Note', 'Notes']),
+        };
+      });
+    if (parsedPin.length > 0) {
+      merchantPinLogs = parsedPin;
+      importedSheets.push(`${merchantPinSheetName} (${parsedPin.length})`);
     }
   }
 
@@ -1428,10 +1491,10 @@ export async function parseWorkbookFile(
           }
         }
         return {
-          id: `osa-imp-${Date.now()}-${i + 1}`,
+          id: `osa-imp-${i + 1}`,
           no: Number(getField(r, ['No.', 'No'])) || i + 1,
           requestDate: normalizeExcelDate(getRawField(r, ['Request Date', 'Req Date'])),
-          terminalName: getField(r, ['Terminal Name', 'Merchant Name', 'Outlet Name']),
+          terminalName: getField(r, ['Terminal Name', 'Merchant Outlet', 'Merchant Name', 'Outlet Name']),
           serialNumber: getField(r, ['Serial Number', 'Serial', 'S/N']),
           location: getField(r, ['Location', 'Province', 'City']),
           issueRequestType: getField(r, ['Issue/Request Type', 'Issue Type', 'Request Type']),
@@ -1449,14 +1512,21 @@ export async function parseWorkbookFile(
     }
   }
 
-  // Fallback for single-sheet standalone files uploaded via header "Import .xlsx"
+  // Fallback for standalone/renamed workbooks uploaded via header "Import .xlsx"
   if (importedSheets.length === 0 && wb.SheetNames.length > 0) {
-    const firstSheet = wb.Sheets[wb.SheetNames[0]];
-    const parsedInstaller = extractInstallerReportsFromSheet(firstSheet, masterLists.branches, true);
-    if (parsedInstaller.length > 0) {
-      installerReports = parsedInstaller;
-      importedSheets.push(`Installer Name (${parsedInstaller.length})`);
-    } else {
+    for (const name of wb.SheetNames) {
+      const parsedInstaller = extractInstallerReportsFromSheet(
+        wb.Sheets[name],
+        masterLists.branches,
+        true
+      );
+      if (parsedInstaller.length > 0) {
+        installerReports = parsedInstaller;
+        importedSheets.push(`${name} (${parsedInstaller.length})`);
+        break;
+      }
+    }
+    if (importedSheets.length === 0) {
       const extracted = extractStaffNamesFromWorkbook(wb);
       if (extracted.length > 0) {
         masterLists.installBy = extracted;
@@ -1566,7 +1636,7 @@ export async function parseWorkbookFile(
       liveTerminals,
       vendors,
       masterLists,
-      merchantPinLogs: fallback.merchantPinLogs ?? [],
+      merchantPinLogs,
       onSiteActions,
       installerReports,
       lastUpdated: new Date().toISOString(),
@@ -1586,6 +1656,7 @@ function extractInstallerReportsFromSheet(
     'Serial Number',
     'TID',
     'MID',
+    'Merchant Outlet',
     'Merchant Name',
     'Location',
     'Status',
@@ -1615,6 +1686,7 @@ function extractInstallerReportsFromSheet(
     .filter(
       (r) =>
         getField(r, [
+          'Merchant Outlet',
           'Merchant Name',
           'Outlet Name',
           'TID',
@@ -1630,11 +1702,11 @@ function extractInstallerReportsFromSheet(
         branchName = findBranchByCode(branches, branchCode)?.name ?? '';
       }
       const { merchantName, installType } = parseImportedMerchantName(
-        getField(r, ['Merchant Name', 'Outlet Name', 'Terminal Name', 'Merchant']),
+        getField(r, ['Merchant Outlet', 'Merchant Name', 'Outlet Name', 'Terminal Name', 'Merchant']),
         getField(r, ['Install Type', 'Install type', 'Merchant Tag'])
       );
       return {
-        id: `inst-imp-${Date.now()}-${i + 1}`,
+        id: `inst-imp-${i + 1}`,
         no: Number(getField(r, ['No.', 'No'])) || i + 1,
         types: getField(r, ['TYPES', 'POS Type', 'Type', 'Terminal Type', 'Model']),
         serialNumber: getField(r, ['Serial Number', 'Serial', 'S/N']),
@@ -1675,9 +1747,15 @@ export async function parseInstallerReportFile(
   const buf = await file.arrayBuffer();
   const wb = XLSX.read(buf, { type: 'array', cellDates: false });
   const preferred = wb.SheetNames.find((name) =>
-    ['installer name', 'installer report', 'install log', 'pos installation', 'installation'].some(
-      (candidate) => normHeader(name) === candidate
-    )
+    [
+      'installer name',
+      'installer report',
+      'install log',
+      'installation log',
+      'monthly by installer',
+      'pos installation',
+      'installation',
+    ].some((candidate) => normHeader(name) === candidate)
   );
   const sheetOrder = preferred ? [preferred, ...wb.SheetNames.filter((n) => n !== preferred)] : wb.SheetNames;
   for (const name of sheetOrder) {

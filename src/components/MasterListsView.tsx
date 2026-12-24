@@ -280,7 +280,7 @@ export function MasterListsView({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
       {/* Left List Categories (horizontal pill strip on < lg, vertical list on desktop) */}
       <div className="lg:col-span-4 glass-surface rounded-[20px] p-3 lg:p-4 h-fit">
-        <div className="px-2 pb-2 text-xs font-semibold text-zinc-500 dark:text-[#82a6c4]">
+        <div className="px-2 pb-2 text-xs font-semibold text-zinc-600 dark:text-[#9ec3d9]">
           Dropdown Categories
         </div>
         <div className="flex lg:flex-col gap-1.5 overflow-x-auto cards-scroller lg:overflow-visible pb-0.5 lg:pb-0">
@@ -303,14 +303,14 @@ export function MasterListsView({
                 }}
                 className={`shrink-0 lg:w-full flex items-center justify-between gap-2 px-3.5 lg:px-4 py-2 lg:py-2.5 min-h-[38px] rounded-full text-xs lg:text-sm font-medium transition-colors text-left whitespace-nowrap ${
                   active
-                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
+                    ? 'bg-[#005D7B] hover:bg-[#004a63] text-white shadow-sm'
                     : 'bg-white/70 dark:bg-[#102d48]/66 lg:bg-transparent text-zinc-700 dark:text-[#bdd5e7] hover:bg-white/80'
                 }`}
               >
                 <span>{def.label}</span>
                 <span
                   className={`text-xs tabular-nums ${
-                    active ? 'text-slate-300' : 'text-zinc-500 dark:text-[#82a6c4]'
+                    active ? 'text-white/90' : 'text-zinc-600 dark:text-[#9ec3d9]'
                   }`}
                 >
                   {(masterLists[def.key] ?? []).length}
@@ -352,7 +352,7 @@ export function MasterListsView({
                     ? 'Attach Staff File (.xlsx, .xls, .csv, .txt)'
                     : 'Admin only — operators cannot import data'
                 }
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#2d5c86] dark:text-[#7bc0ed] bg-[#2d5c86]/10 dark:bg-[#4893C6]/18 rounded-full hover:bg-[#2d5c86]/15 dark:hover:bg-[#4893C6]/28 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#2d5c86]/10"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] bg-[#005D7B]/10 dark:bg-[#00A3C7]/18 rounded-full hover:bg-[#005D7B]/15 dark:hover:bg-[#00A3C7]/28 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#005D7B]/10"
               >
                 <Upload className="h-3.5 w-3.5" />
                 Attach Staff File
@@ -409,7 +409,7 @@ export function MasterListsView({
               </div>
               {attachedFileName && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/85 dark:bg-[#102d48]/82 shadow-xs text-xs font-medium text-zinc-800 dark:text-[#d5e5f2]">
-                  <FileSpreadsheet className="h-3.5 w-3.5 text-[#2d5c86] dark:text-[#7bc0ed]" />
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-[#005D7B] dark:text-[#68C1D5]" />
                   {attachedFileName}
                 </span>
               )}
@@ -420,7 +420,7 @@ export function MasterListsView({
               value={bulkText}
               onChange={(e) => setBulkText(e.target.value)}
               placeholder={'27082\tNEANG Chungheang\t123\tBoeng Trabaek Branch\n23283\tKHORN Lakenathavreak\t123\tBoeng Trabaek Branch'}
-              className="w-full rounded-xl bg-white/85 dark:bg-[#102d48]/82 focus:bg-white dark:focus:bg-[#133250] px-3.5 py-2.5 text-sm shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+              className="w-full rounded-xl bg-white/85 dark:bg-[#102d48]/82 focus:bg-white dark:focus:bg-[#133250] px-3.5 py-2.5 text-sm shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -450,7 +450,7 @@ export function MasterListsView({
                   type="button"
                   disabled={parsedStaffCandidates.length === 0}
                   onClick={() => applyStaffImport('replace')}
-                  className="px-4 py-2 text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="px-4 py-2 text-xs font-medium text-white bg-[#005D7B] hover:bg-[#004a63] rounded-full shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   Sync Exact List ({parsedStaffCandidates.length})
                 </button>
@@ -476,7 +476,7 @@ export function MasterListsView({
                   value={newStaffId}
                   onChange={(e) => setNewStaffId(e.target.value)}
                   placeholder="e.g. 27082"
-                  className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] px-3 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 disabled:bg-slate-900/[0.025] disabled:text-zinc-400 disabled:cursor-not-allowed transition-colors"
+                  className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] px-3 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 disabled:bg-slate-900/[0.025] disabled:text-zinc-400 disabled:cursor-not-allowed transition-colors"
                 />
               </div>
               <div className="flex-1 min-w-[160px]">
@@ -489,7 +489,7 @@ export function MasterListsView({
                   value={newStaffName}
                   onChange={(e) => setNewStaffName(e.target.value)}
                   placeholder="Staff Name"
-                  className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 disabled:bg-slate-900/[0.025] disabled:text-zinc-400 disabled:cursor-not-allowed transition-colors"
+                  className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 disabled:bg-slate-900/[0.025] disabled:text-zinc-400 disabled:cursor-not-allowed transition-colors"
                 />
               </div>
               <div className="w-28">
@@ -502,7 +502,7 @@ export function MasterListsView({
                   value={newBranchCode}
                   onChange={(e) => setNewBranchCode(e.target.value)}
                   placeholder="e.g. 123"
-                  className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] px-3 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 disabled:bg-slate-900/[0.025] disabled:text-zinc-400 disabled:cursor-not-allowed transition-colors"
+                  className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] px-3 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 disabled:bg-slate-900/[0.025] disabled:text-zinc-400 disabled:cursor-not-allowed transition-colors"
                 />
               </div>
               <div className="flex-1 min-w-[160px]">
@@ -515,7 +515,7 @@ export function MasterListsView({
                   value={newBranchName}
                   onChange={(e) => setNewBranchName(e.target.value)}
                   placeholder="Branch Name"
-                  className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 disabled:bg-slate-900/[0.025] disabled:text-zinc-400 disabled:cursor-not-allowed transition-colors"
+                  className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 disabled:bg-slate-900/[0.025] disabled:text-zinc-400 disabled:cursor-not-allowed transition-colors"
                 />
               </div>
             </>
@@ -537,7 +537,7 @@ export function MasterListsView({
                     ? 'Enter Zone Lead name (or select staff name)...'
                     : `Add new ${activeDef.label} option...`
                 }
-                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 disabled:bg-slate-900/[0.025] disabled:text-zinc-400 disabled:cursor-not-allowed transition-colors"
+                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 disabled:bg-slate-900/[0.025] disabled:text-zinc-400 disabled:cursor-not-allowed transition-colors"
               />
               {isZoneLeadTab && (
                 <datalist id="zone-lead-name-suggestions">
@@ -556,7 +556,7 @@ export function MasterListsView({
                 ? `Add ${isInstallByTab ? 'Entry' : isZoneLeadTab ? 'Name' : 'Item'}`
                 : 'View-only account — cannot edit records'
             }
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 whitespace-nowrap transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-[#005D7B] hover:bg-[#004a63] rounded-full shadow-sm disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             Add {isInstallByTab ? 'Entry' : isZoneLeadTab ? 'Name' : 'Item'}
@@ -567,7 +567,7 @@ export function MasterListsView({
         {currentItems.length > 15 && (
           <div className="px-4 sm:px-6 py-2.5 border-b border-slate-900/[0.06] dark:border-white/[0.07] bg-white/35 dark:bg-white/[0.035] flex flex-wrap items-center justify-between gap-2 sm:gap-3">
             <div className="relative flex-1 min-w-[200px] sm:max-w-sm">
-              <Search className="h-3.5 w-3.5 text-zinc-400 dark:text-[#6f96b6] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-3.5 w-3.5 text-zinc-600 dark:text-[#96bdd4] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={listSearch}
@@ -577,7 +577,7 @@ export function MasterListsView({
                     ? 'Filter by Staff ID, Name, BRANCH CODE, BRANCHES NAME...'
                     : `Filter ${activeDef.label}...`
                 }
-                className="w-full pl-8 pr-3 py-2 text-xs rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] focus:bg-white dark:focus:bg-[#133250] shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                className="w-full pl-8 pr-3 py-2 text-xs rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] focus:bg-white dark:focus:bg-[#133250] shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
               />
             </div>
             <span className="text-xs text-[#52525b] dark:text-[#9cbcd4] tabular-nums">
@@ -603,14 +603,14 @@ export function MasterListsView({
                             value={editStaffId}
                             onChange={(e) => setEditStaffId(e.target.value)}
                             placeholder="Staff ID"
-                            className="rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-2 text-xs font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                            className="rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-2 text-xs font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                           />
                           <input
                             type="text"
                             value={editBranchCode}
                             onChange={(e) => setEditBranchCode(e.target.value)}
                             placeholder="BRANCH CODE"
-                            className="rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-2 text-xs font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                            className="rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-2 text-xs font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                           />
                         </div>
                         <input
@@ -618,7 +618,7 @@ export function MasterListsView({
                           value={editStaffName}
                           onChange={(e) => setEditStaffName(e.target.value)}
                           placeholder="Name"
-                          className="w-full rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                          className="w-full rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                           autoFocus
                         />
                         <input
@@ -626,7 +626,7 @@ export function MasterListsView({
                           value={editBranchName}
                           onChange={(e) => setEditBranchName(e.target.value)}
                           placeholder="BRANCHES NAME"
-                          className="w-full rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                          className="w-full rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                         />
                         <div className="flex justify-end gap-2">
                           <button
@@ -649,12 +649,12 @@ export function MasterListsView({
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="text-sm font-medium text-[#111111] dark:text-[#e6f1fa]">
-                            <span className="text-xs text-zinc-400 dark:text-[#6f96b6] tabular-nums mr-1.5">
+                            <span className="text-xs text-zinc-600 dark:text-[#96bdd4] tabular-nums mr-1.5">
                               {idx + 1}.
                             </span>
                             {parsedStaff.name}
                           </div>
-                          <div className="mt-0.5 text-xs text-zinc-500 dark:text-[#82a6c4] flex flex-wrap gap-x-2 gap-y-0.5">
+                          <div className="mt-0.5 text-xs text-zinc-600 dark:text-[#9ec3d9] flex flex-wrap gap-x-2 gap-y-0.5">
                             {parsedStaff.staffId && (
                               <span className="font-mono text-zinc-700 dark:text-[#bdd5e7]">
                                 ID: {parsedStaff.staffId}
@@ -680,7 +680,7 @@ export function MasterListsView({
                               setEditBranchCode(parsedStaff.branchCode);
                               setEditBranchName(parsedStaff.branchName);
                             }}
-                            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 dark:text-[#82a6c4] hover:bg-zinc-100 dark:hover:bg-white/[0.09] disabled:opacity-40"
+                            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-600 dark:text-[#9ec3d9] hover:bg-zinc-100 dark:hover:bg-white/[0.09] disabled:opacity-40"
                             aria-label={`Edit ${parsedStaff.name}`}
                           >
                             <Pencil className="h-4 w-4" />
@@ -689,7 +689,7 @@ export function MasterListsView({
                             type="button"
                             disabled={!canEdit}
                             onClick={() => handleRemove(idx)}
-                            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 dark:text-[#82a6c4] hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/18 disabled:opacity-40"
+                            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-600 dark:text-[#9ec3d9] hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/18 disabled:opacity-40"
                             aria-label={`Remove ${parsedStaff.name}`}
                           >
                             <Trash2 className="h-4 w-4" />
@@ -704,7 +704,7 @@ export function MasterListsView({
 
             <div className="hidden md:block overflow-x-auto max-h-[600px] overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead className="sticky top-0 bg-white/85 dark:bg-[#102d48]/82 backdrop-blur-md border-b border-slate-900/[0.06] dark:border-white/[0.07] text-zinc-700 dark:text-[#bdd5e7] font-semibold z-10">
+              <thead className="sticky top-0 bg-[#dff2f7] dark:bg-[#006d88] border-b-2 border-[#00A3C7] dark:border-b dark:border-white/[0.1] text-[#00384b] dark:text-white font-semibold z-10">
                 <tr>
                   <th className="py-2.5 px-4 w-12">No.</th>
                   <th className="py-2.5 px-3 whitespace-nowrap">Staff ID</th>
@@ -723,7 +723,7 @@ export function MasterListsView({
                       key={`${activeKey}-${idx}-${item}`}
                       className="hover:bg-white/60 dark:hover:bg-white/[0.08] transition-colors"
                     >
-                      <td className="py-2.5 px-4 tabular-nums text-zinc-400 dark:text-[#6f96b6]">{idx + 1}.</td>
+                      <td className="py-2.5 px-4 tabular-nums text-zinc-600 dark:text-[#96bdd4]">{idx + 1}.</td>
                       {isEditing ? (
                         <>
                           <td className="py-2 px-3">
@@ -732,7 +732,7 @@ export function MasterListsView({
                               value={editStaffId}
                               onChange={(e) => setEditStaffId(e.target.value)}
                               placeholder="Staff ID"
-                              className="w-24 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-1 text-xs font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                              className="w-24 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-1 text-xs font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                             />
                           </td>
                           <td className="py-2 px-3">
@@ -741,7 +741,7 @@ export function MasterListsView({
                               value={editStaffName}
                               onChange={(e) => setEditStaffName(e.target.value)}
                               placeholder="Name"
-                              className="w-full min-w-[140px] rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                              className="w-full min-w-[140px] rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                               autoFocus
                             />
                           </td>
@@ -751,7 +751,7 @@ export function MasterListsView({
                               value={editBranchCode}
                               onChange={(e) => setEditBranchCode(e.target.value)}
                               placeholder="Code"
-                              className="w-16 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2 py-1 text-xs font-mono text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                              className="w-16 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2 py-1 text-xs font-mono text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                             />
                           </td>
                           <td className="py-2 px-3">
@@ -760,7 +760,7 @@ export function MasterListsView({
                               value={editBranchName}
                               onChange={(e) => setEditBranchName(e.target.value)}
                               placeholder="BRANCHES NAME"
-                              className="w-full min-w-[150px] rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                              className="w-full min-w-[150px] rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-2.5 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                             />
                           </td>
                           <td className="py-2 px-4 text-right whitespace-nowrap">
@@ -811,7 +811,7 @@ export function MasterListsView({
                                   setEditBranchCode(parsedStaff.branchCode);
                                   setEditBranchName(parsedStaff.branchName);
                                 }}
-                                className="p-1.5 rounded-full text-zinc-500 dark:text-[#82a6c4] hover:text-[#111111] dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.09] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                                className="p-1.5 rounded-full text-zinc-600 dark:text-[#9ec3d9] hover:text-[#111111] dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.09] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                                 title={
                                   canEdit
                                     ? 'Edit item'
@@ -825,7 +825,7 @@ export function MasterListsView({
                                 type="button"
                                 disabled={!canEdit}
                                 onClick={() => handleRemove(idx)}
-                                className="p-1.5 rounded-full text-zinc-500 dark:text-[#82a6c4] hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/18 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                                className="p-1.5 rounded-full text-zinc-600 dark:text-[#9ec3d9] hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/18 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                                 title={
                                   canEdit
                                     ? 'Remove item'
@@ -861,7 +861,7 @@ export function MasterListsView({
                         type="text"
                         value={editingValue}
                         onChange={(e) => setEditingValue(e.target.value)}
-                        className="flex-1 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-3 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                        className="flex-1 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.065] hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] focus:bg-white dark:focus:bg-[#133250] px-3 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                         autoFocus
                       />
                       <button
@@ -884,7 +884,7 @@ export function MasterListsView({
                   ) : (
                     <>
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="text-xs tabular-nums text-zinc-400 dark:text-[#6f96b6] w-7 shrink-0">
+                        <span className="text-xs tabular-nums text-zinc-600 dark:text-[#96bdd4] w-7 shrink-0">
                           {idx + 1}.
                         </span>
                         <span className="text-sm font-medium text-[#111111] dark:text-[#e6f1fa] truncate">
@@ -900,7 +900,7 @@ export function MasterListsView({
                             setEditingIndex(idx);
                             setEditingValue(item);
                           }}
-                          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 dark:text-[#82a6c4] hover:text-[#111111] dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.09] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-600 dark:text-[#9ec3d9] hover:text-[#111111] dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.09] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                           title={
                             canEdit
                               ? 'Edit item'
@@ -914,7 +914,7 @@ export function MasterListsView({
                           type="button"
                           disabled={!canEdit}
                           onClick={() => handleRemove(idx)}
-                          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 dark:text-[#82a6c4] hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/18 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-600 dark:text-[#9ec3d9] hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/18 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                           title={
                             canEdit
                               ? 'Remove item'

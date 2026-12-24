@@ -262,6 +262,7 @@ export default function App() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const hasMutatedRef = useRef(false);
+  const skipNextAutoSyncRef = useRef(false);
 
   const addToast = useCallback(
     (type: ToastMessage['type'], title: string, description?: string) => {
@@ -326,6 +327,10 @@ export default function App() {
       !cloudflareSyncEnabled ||
       !hasMutatedRef.current
     ) {
+      return;
+    }
+    if (skipNextAutoSyncRef.current) {
+      skipNextAutoSyncRef.current = false;
       return;
     }
     const timer = setTimeout(() => {
@@ -1530,11 +1535,13 @@ export default function App() {
     let parsedResult: Awaited<ReturnType<typeof parseWorkbookFile>>;
     try {
       parsedResult = await parseWorkbookFile(file, workspace);
-    } catch {
+    } catch (err) {
       addToast(
         'error',
         'Failed to parse file',
-        'Ensure the file is a valid .xlsx, .xls, .csv, or .txt workbook.'
+        err instanceof Error && err.message
+          ? err.message
+          : 'Ensure the file is a valid .xlsx, .xls, .csv, or .txt workbook.'
       );
       return;
     }
@@ -1544,7 +1551,7 @@ export default function App() {
       addToast(
         'warning',
         'No matching workbook sheets found',
-        `Found sheets: ${availableSheets.join(', ') || 'None'}. Expected POS UAT, Integration, Vendor Information, Staff, or List.`
+        `Found sheets: ${availableSheets.join(', ') || 'None'}. Expected POS UAT, Integration, Installation Log / Installer Name, On-Site Action, Merchant change PIN, Vendor Information, Staff, or List.`
       );
       return;
     }
@@ -1566,19 +1573,42 @@ export default function App() {
       nextLiveTerminals: nextState.liveTerminals,
       nowIso,
     });
-    setWorkspace({
+    const nextWorkspace: PosWorkspaceState = {
       ...nextState,
       ...alertSync,
       activityLogs: logEntry
         ? appendActivityLog(workspace.activityLogs, logEntry)
         : workspace.activityLogs ?? [],
       lastUpdated: nowIso,
-    });
-    addToast(
-      'success',
-      'Excel workbook imported',
-      `Loaded: ${importedSheets.join(', ')}${cloudflareSyncEnabled ? ' and synced to Cloudflare.' : '.'}`
-    );
+    };
+
+    if (cloudflareSyncEnabled) {
+      skipNextAutoSyncRef.current = true;
+      setWorkspace(nextWorkspace);
+      try {
+        await saveCloudflareWorkspace(nextWorkspace);
+        addToast(
+          'success',
+          'Excel workbook imported & synced',
+          `Loaded and saved to Cloudflare: ${importedSheets.join(', ')}.`
+        );
+      } catch (error) {
+        addToast(
+          'error',
+          'Imported locally — Cloudflare sync failed',
+          error instanceof Error
+            ? error.message
+            : 'Saved in this browser, but failed to save to Cloudflare storage.'
+        );
+      }
+    } else {
+      setWorkspace(nextWorkspace);
+      addToast(
+        'success',
+        'Excel workbook imported',
+        `Loaded: ${importedSheets.join(', ')}.`
+      );
+    }
   };
 
   const handleResetSeed = async () => {
@@ -1633,9 +1663,9 @@ export default function App() {
 
   if (!authChecked) {
     return (
-      <div className="relative min-h-screen overflow-hidden shell-navy-mesh flex items-center justify-center p-6 text-[#12334f] dark:text-[#e6f1fa]">
+      <div className="relative min-h-screen overflow-hidden shell-navy-mesh flex items-center justify-center p-6 text-[#002430] dark:text-[#e6f1fa]">
         <MoodyBlueFlowBackdrop variant="auth" />
-        <div className="relative z-10 px-5 py-2.5 rounded-full glass-surface-strong text-sm font-medium text-[#12334f] dark:text-[#e6f1fa]">
+        <div className="relative z-10 px-5 py-2.5 rounded-full glass-surface-strong text-sm font-medium text-[#002430] dark:text-[#e6f1fa]">
           Checking workspace session...
         </div>
       </div>
@@ -1665,7 +1695,7 @@ export default function App() {
   const canEdit = authUser.role !== 'viewer';
 
   return (
-    <div className="relative min-h-screen flex shell-navy-mesh text-[#12334f] dark:text-[#e6f1fa] overflow-x-clip">
+    <div className="relative min-h-screen flex shell-navy-mesh text-[#002430] dark:text-[#e6f1fa] overflow-x-clip">
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <MoodyBlueFlowBackdrop variant="workspace" />
       </div>
@@ -1702,25 +1732,25 @@ export default function App() {
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         {/* Seamless Glass Workspace Area */}
         <div className="flex-1 flex flex-col relative glass-canvas overflow-x-clip">
-          {/* Single Floating Frosted Glass Header */}
-          <header className="sticky top-2.5 sm:top-3 z-20 mx-2.5 sm:mx-3 lg:mx-4 mt-2.5 sm:mt-3 h-[54px] sm:h-14 glass-dark-shell rounded-[18px] px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 text-[#12334f] dark:text-[#e6f1fa]">
+          {/* Main Header: Dark Blue #005D7B */}
+          <header className="sticky top-2.5 sm:top-3 z-20 mx-2.5 sm:mx-3 lg:mx-4 mt-2.5 sm:mt-3 h-[54px] sm:h-14 bg-[linear-gradient(135deg,#005D7B_0%,#066e90_58%,#00526d_100%)] dark:bg-none dark:bg-[#00445b] border border-[#00465e]/35 dark:border-[#68C1D5]/18 rounded-[18px] px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_10px_28px_-14px_rgba(0,68,92,0.4)] dark:shadow-[0_12px_28px_-14px_rgba(0,93,123,0.48)]">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-[#315978] hover:text-[#12334f] hover:bg-white/65 dark:text-[#9ec2dd] dark:hover:text-white dark:hover:bg-white/10 shrink-0 transition-colors"
+                className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-white/90 hover:text-white hover:bg-white/15 shrink-0 transition-colors"
                 aria-label="Open navigation menu"
               >
                 <Menu className="h-5 w-5" />
               </button>
               <div className="flex items-center gap-2 min-w-0 text-sm">
-                <span className="font-semibold text-[#12334f] dark:text-[#e6f1fa] truncate whitespace-nowrap tracking-[-0.01em]">
+                <span className="font-semibold text-white truncate whitespace-nowrap tracking-[-0.01em]">
                   {sectionMeta.title}
                 </span>
-                <span className="text-[#8DBEDC] dark:text-[#4893C6]/60 hidden sm:inline" aria-hidden="true">
+                <span className="text-[#9edae8]/85 dark:text-[#68C1D5]/80 hidden sm:inline" aria-hidden="true">
                   /
                 </span>
-                <span className="text-xs text-[#436a89] dark:text-[#8db2cf] hidden sm:inline truncate">
+                <span className="text-xs text-[#e3f6fa]/90 dark:text-[#d6f1f7] hidden sm:inline truncate">
                   {sectionMeta.sourceSheet}
                 </span>
               </div>
@@ -1728,11 +1758,11 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleNavigate('uat', { uatFilter: 'Pending > 1 Year' })}
-                  className="hidden xl:inline-flex items-center gap-1.5 ml-2 px-3 py-1 rounded-full bg-[#B7D7EA]/48 hover:bg-[#B7D7EA]/68 dark:bg-[#4893C6]/22 dark:hover:bg-[#4893C6]/35 text-[11px] font-semibold text-[#1c4e75] dark:text-[#a8d5f5] transition-colors whitespace-nowrap shrink-0"
+                  className="hidden xl:inline-flex items-center gap-1.5 ml-2 px-3 py-1 rounded-full bg-red-500/95 hover:bg-red-500 ring-1 ring-white/25 text-[11px] font-semibold text-white transition-colors whitespace-nowrap shrink-0"
                   title="Inspect overdue UAT units"
                 >
                   <span className="tabular-nums">{uatOverdueCount} UAT &gt; 1Y</span>
-                  <ArrowRight className="h-3 w-3 opacity-80" />
+                  <ArrowRight className="h-3 w-3 opacity-90" />
                 </button>
               )}
             </div>
@@ -1852,7 +1882,7 @@ export default function App() {
                     ? 'Export full Excel workbook'
                     : 'Admin only — operators cannot export workbook'
                 }
-                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 md:px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] hover:brightness-105 shadow-[0_8px_20px_rgba(72,147,198,0.34)] rounded-full disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4893C6]/50"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 md:px-4 py-2 text-xs font-semibold text-[#005D7B] bg-white hover:bg-[#eaf6fa] dark:text-[#002430] dark:bg-[#68C1D5] dark:hover:bg-[#80cde0] shadow-[0_3px_10px_rgba(0,30,42,0.18)] rounded-full disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden md:inline">Export Workbook</span>

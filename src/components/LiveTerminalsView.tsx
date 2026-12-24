@@ -528,12 +528,12 @@ export function LiveTerminalsView({
 
   const renderSortIcon = (key: SortKey) => {
     if (sortConfig.key !== key) {
-      return <ArrowUpDown className="h-3 w-3 text-zinc-300 dark:text-[#587e9e] group-hover:text-zinc-500 dark:group-hover:text-[#9cbcd4] shrink-0" />;
+      return <ArrowUpDown className="h-3 w-3 text-[#006f8c]/60 group-hover:text-[#00384b] dark:text-white/70 dark:group-hover:text-white shrink-0" />;
     }
     return sortConfig.direction === 'asc' ? (
-      <ArrowUp className="h-3 w-3 text-[#2d5c86] dark:text-[#7bc0ed] shrink-0" />
+      <ArrowUp className="h-3 w-3 text-[#005D7B] dark:text-white shrink-0" />
     ) : (
-      <ArrowDown className="h-3 w-3 text-[#2d5c86] dark:text-[#7bc0ed] shrink-0" />
+      <ArrowDown className="h-3 w-3 text-[#005D7B] dark:text-white shrink-0" />
     );
   };
 
@@ -543,13 +543,13 @@ export function LiveTerminalsView({
       <div className="glass-surface rounded-[18px] p-3.5 sm:p-4 space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5">
           <div className="relative w-full sm:flex-1 sm:min-w-[240px] sm:max-w-md">
-            <Search className="h-4 w-4 text-zinc-400 dark:text-[#6f96b6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-4 w-4 text-zinc-600 dark:text-[#96bdd4] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Fast search by TID, MID, Outlet, System Co., Group, Remark..."
-              className="w-full min-h-[40px] rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] focus:bg-white dark:focus:bg-[#133250] backdrop-blur-sm shadow-xs pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+              className="w-full min-h-[40px] rounded-full bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] focus:bg-white dark:focus:bg-[#133250] backdrop-blur-sm shadow-xs pl-10 pr-4 py-2 text-xs sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
             />
           </div>
 
@@ -602,7 +602,7 @@ export function LiveTerminalsView({
                   ? 'Add Live Terminal'
                   : 'View-only account — cannot edit records'
               }
-              className="min-h-[38px] ml-auto sm:ml-0 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 whitespace-nowrap transition-colors"
+              className="min-h-[38px] ml-auto sm:ml-0 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#005D7B] hover:bg-[#004a63] rounded-full shadow-sm disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Live Terminal
@@ -619,7 +619,7 @@ export function LiveTerminalsView({
                 onClick={() => setStatusFilter('')}
                 className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   statusFilter === ''
-                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white'
+                    ? 'bg-[#005D7B] hover:bg-[#004a63] text-white'
                     : 'text-zinc-700 dark:text-[#bdd5e7] hover:text-[#111111] dark:hover:text-white'
                 }`}
               >
@@ -685,7 +685,7 @@ export function LiveTerminalsView({
             <select
               value={installerFilter}
               onChange={(e) => setInstallerFilter(e.target.value)}
-              className="rounded-full px-3 py-1.5 text-xs bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+              className="rounded-full px-3 py-1.5 text-xs bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
               aria-label="Filter by Installer Name"
             >
               <option value="">All Installers</option>
@@ -699,7 +699,7 @@ export function LiveTerminalsView({
             <select
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
-              className="rounded-full px-3 py-1.5 text-xs bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 max-w-[180px] transition-colors"
+              className="rounded-full px-3 py-1.5 text-xs bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 max-w-[180px] transition-colors"
               aria-label="Filter by Branch"
             >
               <option value="">All Branches</option>
@@ -760,7 +760,7 @@ export function LiveTerminalsView({
                 onClick={() => setMobileView('cards')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   mobileView === 'cards'
-                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
+                    ? 'bg-[#005D7B] hover:bg-[#004a63] text-white shadow-sm'
                     : 'text-zinc-600 dark:text-[#9cbcd4]'
                 }`}
               >
@@ -772,7 +772,7 @@ export function LiveTerminalsView({
                 onClick={() => setMobileView('table')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   mobileView === 'table'
-                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
+                    ? 'bg-[#005D7B] hover:bg-[#004a63] text-white shadow-sm'
                     : 'text-zinc-600 dark:text-[#9cbcd4]'
                 }`}
               >
@@ -784,7 +784,7 @@ export function LiveTerminalsView({
               <button
                 type="button"
                 onClick={clearTableFilters}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-sky-100/80 dark:bg-[#133352]/82 text-[#2d5c86] dark:text-[#7bc0ed] hover:bg-sky-100 dark:hover:bg-sky-500/22 transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-sky-100/80 dark:bg-[#133352]/82 text-[#005D7B] dark:text-[#68C1D5] hover:bg-sky-100 dark:hover:bg-sky-500/22 transition-colors"
               >
                 <X className="h-3 w-3" />
                 Clear Column Filters ({activeTableFilterCount})
@@ -795,14 +795,14 @@ export function LiveTerminalsView({
               onClick={() => setShowTableFilters((prev) => !prev)}
               className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                 showTableFilters
-                  ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-xs'
+                  ? 'bg-[#005D7B] hover:bg-[#004a63] text-white shadow-xs'
                   : 'bg-white/85 dark:bg-[#102d48]/82 text-zinc-700 dark:text-[#bdd5e7] shadow-xs hover:bg-white dark:hover:bg-[#163a5c]'
               }`}
             >
               <Filter className="h-3 w-3" />
               {showTableFilters ? 'Column Filters On' : 'Column Filters Off'}
             </button>
-            <span className="text-xs text-zinc-500 dark:text-[#82a6c4] tabular-nums ml-1">
+            <span className="text-xs text-zinc-600 dark:text-[#9ec3d9] tabular-nums ml-1">
               Showing {pageRows.length} of {filtered.length.toLocaleString()} record
               {filtered.length === 1 ? '' : 's'}
             </span>
@@ -822,7 +822,7 @@ export function LiveTerminalsView({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-zinc-500 dark:text-[#82a6c4] tabular-nums">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-zinc-600 dark:text-[#9ec3d9] tabular-nums">
                         <span>#{row.no}</span>
                         <span>&middot;</span>
                         <span className="font-semibold text-[#111111] dark:text-[#e6f1fa]">TID {row.tid}</span>
@@ -842,7 +842,7 @@ export function LiveTerminalsView({
 
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                     <div className="min-w-0">
-                      <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">System Company</span>
+                      <span className="text-[11px] text-zinc-600 dark:text-[#96bdd4] block">System Company</span>
                       <span
                         className={`truncate block ${
                           row.systemCompany ? 'font-medium text-zinc-800 dark:text-[#d5e5f2]' : 'text-amber-800 dark:text-amber-300 font-medium'
@@ -852,27 +852,27 @@ export function LiveTerminalsView({
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">POS Type</span>
+                      <span className="text-[11px] text-zinc-600 dark:text-[#96bdd4] block">POS Type</span>
                       <span className="text-zinc-700 dark:text-[#bdd5e7] truncate block">{row.posType || '—'}</span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">Location</span>
+                      <span className="text-[11px] text-zinc-600 dark:text-[#96bdd4] block">Location</span>
                       <span className="text-zinc-700 dark:text-[#bdd5e7] truncate block">{row.location || '—'}</span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">Integrated Date</span>
+                      <span className="text-[11px] text-zinc-600 dark:text-[#96bdd4] block">Integrated Date</span>
                       <span className="tabular-nums text-zinc-700 dark:text-[#bdd5e7] block">
                         {row.integratedDate || '—'}
                       </span>
                     </div>
                     <div className="col-span-2 min-w-0">
-                      <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">Address</span>
+                      <span className="text-[11px] text-zinc-600 dark:text-[#96bdd4] block">Address</span>
                       <span className="text-zinc-700 dark:text-[#bdd5e7] whitespace-normal break-words leading-snug block">
                         {row.address || '—'}
                       </span>
                     </div>
                     {(row.mid || row.groupTelegram) && (
-                      <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-zinc-500 dark:text-[#82a6c4]">
+                      <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-zinc-600 dark:text-[#9ec3d9]">
                         {row.mid && (
                           <span className="inline-flex items-center gap-1.5 font-mono">
                             MID: {row.mid}
@@ -888,7 +888,7 @@ export function LiveTerminalsView({
                     )}
                     {row.remark && (
                       <div className="col-span-2 min-w-0">
-                        <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">Remark</span>
+                        <span className="text-[11px] text-zinc-600 dark:text-[#96bdd4] block">Remark</span>
                         <span className="text-zinc-600 dark:text-[#9cbcd4] whitespace-normal break-words leading-snug block">
                           {row.remark}
                         </span>
@@ -897,7 +897,7 @@ export function LiveTerminalsView({
                   </div>
 
                   <div className="pt-2 flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-zinc-500 dark:text-[#82a6c4] truncate">
+                    <span className="text-[11px] text-zinc-600 dark:text-[#9ec3d9] truncate">
                       {[row.serviceType, row.merchantType].filter(Boolean).join(' · ') || 'Live POS'}
                     </span>
                     <button
@@ -928,7 +928,7 @@ export function LiveTerminalsView({
         <div className={`${mobileView === 'table' ? 'block' : 'hidden md:block'} overflow-x-auto`}>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-white/75 dark:bg-[#102d48]/72 backdrop-blur-md border-b border-slate-900/[0.06] dark:border-white/[0.07] text-zinc-700 dark:text-[#bdd5e7] font-semibold">
+              <tr className="bg-[#dff2f7] dark:bg-[#006d88] border-b-2 border-[#00A3C7] dark:border-b dark:border-white/[0.1] text-[#00384b] dark:text-white font-semibold">
                 {(
                   [
                     { key: 'no', label: 'No.', extraClass: '' },
@@ -955,12 +955,12 @@ export function LiveTerminalsView({
                     <button
                       type="button"
                       onClick={() => toggleSort(col.key)}
-                      className="group inline-flex items-center gap-1 hover:text-[#10243a] dark:hover:text-white transition-colors text-left font-semibold"
+                      className="group inline-flex items-center gap-1 hover:text-[#001d28] dark:hover:text-white/90 transition-colors text-left font-semibold"
                       title={`Sort by ${col.label}`}
                     >
                       <span>{col.label}</span>
                       {col.key === 'month' && columnFilters.month && (
-                        <span className="px-1.5 py-0.5 rounded bg-[#2d5c86] text-white text-[10px] font-semibold">
+                        <span className="px-1.5 py-0.5 rounded bg-[#005D7B] text-white text-[10px] font-semibold">
                           {columnFilters.month}
                         </span>
                       )}
@@ -968,7 +968,7 @@ export function LiveTerminalsView({
                     </button>
                   </th>
                 ))}
-                <th className="py-2 px-2.5 whitespace-nowrap sticky right-0 z-10 bg-slate-50/95 dark:bg-[#0d243b]/95 backdrop-blur-md shadow-[-8px_0_16px_-10px_rgba(15,23,42,0.12)] text-right">
+                <th className="py-2 px-2.5 whitespace-nowrap sticky right-0 z-10 bg-[#dff2f7] dark:bg-[#006d88] text-[#00384b] dark:text-white shadow-[-8px_0_16px_-10px_rgba(0,93,123,0.14)] dark:shadow-[-8px_0_16px_-10px_rgba(0,0,0,0.2)] text-right">
                   Edit
                 </th>
               </tr>
@@ -983,7 +983,7 @@ export function LiveTerminalsView({
                       onChange={(e) => updateColumnFilter('no', e.target.value)}
                       placeholder="#"
                       aria-label="Filter No."
-                      className={`w-10 h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-10 h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         columnFilters.no
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -995,7 +995,7 @@ export function LiveTerminalsView({
                       value={columnFilters.month}
                       onChange={(e) => updateColumnFilter('month', e.target.value)}
                       aria-label="Filter Month column"
-                      className={`w-full min-w-[92px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full min-w-[92px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         columnFilters.month
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1014,7 +1014,7 @@ export function LiveTerminalsView({
                       value={posTypeFilter}
                       onChange={(e) => setPosTypeFilter(e.target.value)}
                       aria-label="Filter POS Type column"
-                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         posTypeFilter
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1035,7 +1035,7 @@ export function LiveTerminalsView({
                       onChange={(e) => updateColumnFilter('outletName', e.target.value)}
                       placeholder="Outlet..."
                       aria-label="Filter Outlet Name column"
-                      className={`w-full min-w-[110px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full min-w-[110px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         columnFilters.outletName
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1049,7 +1049,7 @@ export function LiveTerminalsView({
                       onChange={(e) => updateColumnFilter('address', e.target.value)}
                       placeholder="Address..."
                       aria-label="Filter Address column"
-                      className={`w-full min-w-[240px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full min-w-[240px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         columnFilters.address
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1063,7 +1063,7 @@ export function LiveTerminalsView({
                       onChange={(e) => updateColumnFilter('mid', e.target.value)}
                       placeholder="MID..."
                       aria-label="Filter MID column"
-                      className={`w-full min-w-[85px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full min-w-[85px] h-6.5 px-1.5 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         columnFilters.mid
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1077,7 +1077,7 @@ export function LiveTerminalsView({
                       onChange={(e) => updateColumnFilter('tid', e.target.value)}
                       placeholder="TID"
                       aria-label="Filter TID column"
-                      className={`w-full max-w-[70px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full max-w-[70px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         columnFilters.tid
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1089,7 +1089,7 @@ export function LiveTerminalsView({
                       value={locationFilter}
                       onChange={(e) => setLocationFilter(e.target.value)}
                       aria-label="Filter Location column"
-                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full min-w-[95px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         locationFilter
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1108,7 +1108,7 @@ export function LiveTerminalsView({
                       value={columnFilters.serviceType}
                       onChange={(e) => updateColumnFilter('serviceType', e.target.value)}
                       aria-label="Filter Service Type column"
-                      className={`w-full min-w-[92px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full min-w-[92px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         columnFilters.serviceType
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1127,7 +1127,7 @@ export function LiveTerminalsView({
                       value={columnFilters.merchantType}
                       onChange={(e) => updateColumnFilter('merchantType', e.target.value)}
                       aria-label="Filter Merchant Type column"
-                      className={`w-full min-w-[96px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full min-w-[96px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         columnFilters.merchantType
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1146,7 +1146,7 @@ export function LiveTerminalsView({
                       value={systemFilter}
                       onChange={(e) => setSystemFilter(e.target.value)}
                       aria-label="Filter System Company column"
-                      className={`w-full min-w-[115px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full min-w-[115px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         systemFilter
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1168,7 +1168,7 @@ export function LiveTerminalsView({
                       value={statusFilter}
                       onChange={(e) => setStatusFilter(e.target.value)}
                       aria-label="Filter Status column"
-                      className={`w-full min-w-[82px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full min-w-[82px] h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         statusFilter
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1189,7 +1189,7 @@ export function LiveTerminalsView({
                       onChange={(e) => updateColumnFilter('integratedDate', e.target.value)}
                       placeholder="YYYY-MM-DD"
                       aria-label="Filter Integrated Date column"
-                      className={`w-full min-w-[92px] h-6.5 px-1.5 rounded-md text-[11px] tabular-nums focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full min-w-[92px] h-6.5 px-1.5 rounded-md text-[11px] tabular-nums focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         columnFilters.integratedDate
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1203,7 +1203,7 @@ export function LiveTerminalsView({
                       onChange={(e) => updateColumnFilter('groupTelegram', e.target.value)}
                       placeholder="Group..."
                       aria-label="Filter Group Telegram column"
-                      className={`w-full min-w-[95px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full min-w-[95px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         columnFilters.groupTelegram
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1217,7 +1217,7 @@ export function LiveTerminalsView({
                       onChange={(e) => updateColumnFilter('remark', e.target.value)}
                       placeholder="Remark..."
                       aria-label="Filter Remark column"
-                      className={`w-full min-w-[130px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#2d5c86]/40 dark:focus-visible:ring-[#5ca8dc]/45 ${
+                      className={`w-full min-w-[130px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
                         columnFilters.remark
                           ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -1241,7 +1241,7 @@ export function LiveTerminalsView({
                         : 'hover:bg-white/60 dark:hover:bg-white/[0.08]'
                     }`}
                   >
-                    <td className="py-2 px-2.5 tabular-nums text-zinc-500 dark:text-[#82a6c4] whitespace-nowrap">
+                    <td className="py-2 px-2.5 tabular-nums text-zinc-600 dark:text-[#9ec3d9] whitespace-nowrap">
                       {row.no}
                     </td>
                     <td className="py-2 px-2.5 whitespace-nowrap text-zinc-600 dark:text-[#9cbcd4]">

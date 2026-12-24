@@ -150,7 +150,7 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
       {/* Header */}
       <div className="glass-surface rounded-[18px] p-4 sm:p-5 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
-          <div className="h-10 w-10 rounded-xl bg-[#4893C6]/15 dark:bg-[#5ca8dc]/20 text-[#2c6f9e] dark:text-[#7bc0ed] flex items-center justify-center shrink-0">
+          <div className="h-10 w-10 rounded-xl bg-[#005D7B]/15 dark:bg-[#5ca8dc]/20 text-[#005D7B] dark:text-[#68C1D5] flex items-center justify-center shrink-0">
             <History className="h-5 w-5" />
           </div>
           <div className="min-w-0">
@@ -210,17 +210,17 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
           <p className="mt-1 text-2xl font-semibold text-[#111111] dark:text-[#e6f1fa] tabular-nums tracking-[-0.02em]">
             {stats.total.toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-[#82a6c4]">
+          <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-[#9ec3d9]">
             Rolling history of up to {MAX_ACTIVITY_LOGS} events
           </p>
         </div>
 
         <div className="glass-surface rounded-[18px] p-4">
           <p className="text-[11px] font-medium text-[#52525b] dark:text-[#9cbcd4]">Updates Today</p>
-          <p className="mt-1 text-2xl font-semibold text-[#2d5c86] dark:text-[#7bc0ed] tabular-nums tracking-[-0.02em]">
+          <p className="mt-1 text-2xl font-semibold text-[#005D7B] dark:text-[#68C1D5] tabular-nums tracking-[-0.02em]">
             {stats.todayCount.toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-[#82a6c4]">
+          <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-[#9ec3d9]">
             Changes recorded since midnight
           </p>
         </div>
@@ -234,7 +234,7 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
           >
             {stats.criticalCount.toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-[#82a6c4]">
+          <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-[#9ec3d9]">
             High-impact actions to review
           </p>
         </div>
@@ -260,8 +260,8 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
                 onClick={() => setActionFilter(key)}
                 className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
                   actionFilter === key
-                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-[0_4px_12px_rgba(72,147,198,0.28)]'
-                    : 'text-[#436a89] dark:text-[#8db2cf] hover:text-[#12334f] dark:hover:text-white'
+                    ? 'bg-[#005D7B] hover:bg-[#004a63] text-white shadow-[0_4px_12px_rgba(0,93,123,0.28)]'
+                    : 'text-[#004c66] dark:text-[#8db2cf] hover:text-[#002430] dark:hover:text-white'
                 }`}
               >
                 {label}
@@ -270,20 +270,20 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
           </div>
 
           <div className="relative w-full sm:w-72">
-            <Search className="h-4 w-4 text-zinc-400 dark:text-[#6f96b6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-4 w-4 text-zinc-600 dark:text-[#96bdd4] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search user, merchant, TID, MID, field..."
-              className="w-full min-h-[38px] rounded-full bg-white/85 dark:bg-[#102d48]/82 pl-10 pr-8 py-1.5 text-xs focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45"
+              className="w-full min-h-[38px] rounded-full bg-white/85 dark:bg-[#102d48]/82 pl-10 pr-8 py-1.5 text-xs focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-zinc-400 dark:text-[#6f96b6] hover:text-zinc-700 dark:hover:text-[#e6f1fa]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-zinc-600 dark:text-[#96bdd4] hover:text-zinc-700 dark:hover:text-[#e6f1fa]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -296,7 +296,7 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
             value={sectionFilter}
             onChange={(e) => setSectionFilter(e.target.value)}
             aria-label="Filter by section"
-            className="min-h-[34px] rounded-full bg-white/85 dark:bg-[#102d48]/82 px-3 py-1 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45"
+            className="min-h-[34px] rounded-full bg-white/85 dark:bg-[#102d48]/82 px-3 py-1 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
           >
             <option value="all">All Sections</option>
             {sections.map((sec) => (
@@ -310,7 +310,7 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
             value={userFilter}
             onChange={(e) => setUserFilter(e.target.value)}
             aria-label="Filter by user"
-            className="min-h-[34px] rounded-full bg-white/85 dark:bg-[#102d48]/82 px-3 py-1 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45"
+            className="min-h-[34px] rounded-full bg-white/85 dark:bg-[#102d48]/82 px-3 py-1 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
           >
             <option value="all">All Users</option>
             {users.map(([username, label]) => (
@@ -320,7 +320,7 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
             ))}
           </select>
 
-          <span className="ml-auto text-[11px] font-medium text-zinc-500 dark:text-[#82a6c4] tabular-nums">
+          <span className="ml-auto text-[11px] font-medium text-zinc-600 dark:text-[#9ec3d9] tabular-nums">
             Showing {filteredLogs.length.toLocaleString()} of {logs.length.toLocaleString()}
           </span>
         </div>
@@ -329,13 +329,13 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
       {/* Activity Table */}
       {filteredLogs.length === 0 ? (
         <div className="glass-surface rounded-[18px] py-12 px-5 text-center">
-          <History className="h-9 w-9 text-zinc-400 dark:text-[#6f96b6] mx-auto" />
+          <History className="h-9 w-9 text-zinc-600 dark:text-[#96bdd4] mx-auto" />
           <h2 className="mt-2.5 text-sm font-semibold text-[#111111] dark:text-[#e6f1fa]">
             {logs.length === 0
               ? 'No edits recorded yet'
               : 'No activity matches your filters'}
           </h2>
-          <p className="mt-1 text-xs text-zinc-500 dark:text-[#82a6c4]">
+          <p className="mt-1 text-xs text-zinc-600 dark:text-[#9ec3d9]">
             {logs.length === 0
               ? 'Whenever an operator or admin adds, updates, deletes, imports, or resets data, it will appear here automatically.'
               : 'Try changing the action, section, or user filter.'}
@@ -346,7 +346,7 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-white/45 dark:bg-white/[0.05] border-b border-slate-900/[0.06] dark:border-white/[0.07] text-[11px] font-semibold text-zinc-600 dark:text-[#9cbcd4]">
+                <tr className="bg-[#dff2f7] dark:bg-[#006d88] border-b-2 border-[#00A3C7] dark:border-b dark:border-white/[0.1] text-[11px] font-semibold text-[#00384b] dark:text-white">
                   <th className="py-2.5 px-3 w-8" />
                   <th className="py-2.5 px-3 whitespace-nowrap">When</th>
                   <th className="py-2.5 px-3 whitespace-nowrap">User</th>
@@ -372,7 +372,7 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
                             : 'hover:bg-white/50 dark:hover:bg-white/[0.04]'
                         }`}
                       >
-                        <td className="py-2.5 px-3 text-zinc-400 dark:text-[#6f96b6] align-top">
+                        <td className="py-2.5 px-3 text-zinc-600 dark:text-[#96bdd4] align-top">
                           {hasChanges ? (
                             isExpanded ? (
                               <ChevronDown className="h-4 w-4 text-[#10243a] dark:text-[#e6f1fa]" />
@@ -384,14 +384,14 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
                         <td className="py-2.5 px-3 whitespace-nowrap align-top">
                           <div className="font-medium text-[#111111] dark:text-[#e6f1fa] tabular-nums">{date}</div>
                           {time && (
-                            <div className="text-[10px] text-zinc-500 dark:text-[#82a6c4] tabular-nums mt-0.5">
+                            <div className="text-[10px] text-zinc-600 dark:text-[#9ec3d9] tabular-nums mt-0.5">
                               {time}
                             </div>
                           )}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap align-top">
                           <div className="font-semibold text-[#111111] dark:text-[#e6f1fa]">{entry.userName}</div>
-                          <div className="text-[10px] text-zinc-500 dark:text-[#82a6c4] mt-0.5">
+                          <div className="text-[10px] text-zinc-600 dark:text-[#9ec3d9] mt-0.5">
                             @{entry.username} · {entry.userRole}
                           </div>
                         </td>
@@ -415,21 +415,21 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
                             </div>
                           )}
                           {hasChanges && !isExpanded && (
-                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-500 dark:text-[#82a6c4]">
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-600 dark:text-[#9ec3d9]">
                               {entry.changes!.slice(0, 2).map((c, idx) => (
                                 <span key={`${entry.id}-preview-${idx}`} className="inline-flex items-center gap-1">
                                   <span className="font-medium text-zinc-700 dark:text-[#bdd5e7]">{c.field}:</span>
                                   <span className="line-through text-red-600/80 max-w-[120px] truncate">
                                     {c.before}
                                   </span>
-                                  <ArrowRight className="h-2.5 w-2.5 text-zinc-400 dark:text-[#6f96b6] shrink-0" />
+                                  <ArrowRight className="h-2.5 w-2.5 text-zinc-600 dark:text-[#96bdd4] shrink-0" />
                                   <span className="text-emerald-700 dark:text-emerald-300 font-medium max-w-[120px] truncate">
                                     {c.after}
                                   </span>
                                 </span>
                               ))}
                               {entry.changes!.length > 2 && (
-                                <span className="text-[10px] font-medium text-[#2d5c86] dark:text-[#7bc0ed]">
+                                <span className="text-[10px] font-medium text-[#005D7B] dark:text-[#68C1D5]">
                                   +{entry.changes!.length - 2} more
                                 </span>
                               )}
@@ -460,7 +460,7 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
                                       <td className="py-1.5 px-3 text-red-700 dark:text-red-300 break-words">
                                         {c.before}
                                       </td>
-                                      <td className="py-1.5 px-2 text-zinc-400 dark:text-[#6f96b6] text-center">
+                                      <td className="py-1.5 px-2 text-zinc-600 dark:text-[#96bdd4] text-center">
                                         <ArrowRight className="h-3 w-3 inline" />
                                       </td>
                                       <td className="py-1.5 px-3 text-emerald-700 dark:text-emerald-300 font-medium break-words">

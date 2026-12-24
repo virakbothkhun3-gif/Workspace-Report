@@ -334,13 +334,13 @@ export function MerchantPinChangeView({
       <div className="glass-surface rounded-[20px] p-3.5 sm:p-5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
         <div className="flex flex-wrap items-center gap-2 w-full lg:flex-1 lg:min-w-[260px]">
           <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-xs">
-            <Search className="h-4 w-4 text-zinc-400 dark:text-[#6f96b6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-4 w-4 text-zinc-600 dark:text-[#96bdd4] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search outlet, MID, TID, installer..."
-              className="w-full min-h-[40px] rounded-full pl-9 pr-3.5 py-1.5 text-xs bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] focus:bg-white dark:focus:bg-[#133250] backdrop-blur-sm shadow-xs text-[#111111] dark:text-[#e6f1fa] placeholder:text-zinc-400 dark:placeholder:text-[#6f96b6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+              className="w-full min-h-[40px] rounded-full pl-9 pr-3.5 py-1.5 text-xs bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] focus:bg-white dark:focus:bg-[#133250] backdrop-blur-sm shadow-xs text-[#111111] dark:text-[#e6f1fa] placeholder:text-zinc-500 dark:placeholder:text-[#89b1c9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
             />
           </div>
 
@@ -351,7 +351,7 @@ export function MerchantPinChangeView({
               setMonthFilter('');
             }}
             aria-label="Filter PIN logs by year"
-            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-[#111111] dark:text-[#e6f1fa] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-[#111111] dark:text-[#e6f1fa] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
           >
             <option value="">All Years</option>
             {availableYears.map((y) => (
@@ -365,7 +365,7 @@ export function MerchantPinChangeView({
             value={activeMonthFilter}
             onChange={(e) => setMonthFilter(e.target.value)}
             aria-label="Filter PIN logs by month"
-            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-[#111111] dark:text-[#e6f1fa] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-[#111111] dark:text-[#e6f1fa] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
           >
             <option value="">All Months</option>
             {availableMonths.map((mk) => (
@@ -379,7 +379,7 @@ export function MerchantPinChangeView({
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
             aria-label="Filter PIN logs by action"
-            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
           >
             <option value="">All Actions</option>
             {PIN_ACTIONS.map((a) => (
@@ -393,7 +393,7 @@ export function MerchantPinChangeView({
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter PIN logs by status"
-            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+            className="rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] backdrop-blur-sm shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
           >
             <option value="">All Statuses</option>
             {PIN_STATUSES.map((s) => (
@@ -469,7 +469,7 @@ export function MerchantPinChangeView({
                 ? 'Log PIN Change'
                 : 'View-only account — cannot edit records'
             }
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] rounded-full hover:brightness-105 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 whitespace-nowrap transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#005D7B] hover:bg-[#004a63] rounded-full shadow-sm disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             Log PIN Change
@@ -479,36 +479,48 @@ export function MerchantPinChangeView({
 
       {/* 4-Column KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="glass-surface rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b] dark:text-[#9cbcd4]">Total PIN Requests</p>
-          <p className="mt-2 text-2xl font-semibold text-[#111111] dark:text-[#e6f1fa] tabular-nums tracking-[-0.02em]">
+        <div className="glass-kpi-tile rounded-[20px] p-5">
+          <p className="text-xs font-semibold text-[#00445a] dark:text-[#b4e2ed]">Total PIN Requests</p>
+          <p className="mt-2 text-2xl font-semibold text-[#002430] dark:text-[#e6f4f8] tabular-nums tracking-[-0.02em]">
             {summary.total.toLocaleString()}
           </p>
-          <p className="mt-1.5 text-xs text-zinc-500 dark:text-[#82a6c4]">Operational audit log (no PIN values stored)</p>
+          <p className="mt-1.5 text-xs text-[#356373] dark:text-[#9ed4e2]">Operational audit log (no PIN values stored)</p>
         </div>
 
-        <div className="glass-surface rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b] dark:text-[#9cbcd4]">Completed & Verified</p>
-          <p className="mt-2 text-2xl font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums tracking-[-0.02em]">
+        <div className="glass-kpi-tile rounded-[20px] p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-[#00445a] dark:text-[#b4e2ed]">Completed & Verified</p>
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-green-50 border border-green-200/90 dark:border-transparent dark:bg-green-500/20 text-[10px] font-semibold text-green-700 dark:text-green-300 leading-none">
+              <span className="h-1.5 w-1.5 rounded-full bg-green-600" />
+              Done
+            </span>
+          </div>
+          <p className="mt-2 text-2xl font-semibold text-[#002430] dark:text-[#e6f4f8] tabular-nums tracking-[-0.02em]">
             {summary.completed.toLocaleString()}
           </p>
-          <p className="mt-1.5 text-xs text-zinc-500 dark:text-[#82a6c4]">Merchant confirmed PIN active on terminal</p>
+          <p className="mt-1.5 text-xs text-[#356373] dark:text-[#9ed4e2]">Merchant confirmed PIN active on terminal</p>
         </div>
 
-        <div className="glass-surface rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b] dark:text-[#9cbcd4]">Pending Requests</p>
-          <p className="mt-2 text-2xl font-semibold text-amber-700 dark:text-amber-300 tabular-nums tracking-[-0.02em]">
+        <div className="glass-kpi-tile rounded-[20px] p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-[#00445a] dark:text-[#b4e2ed]">Pending Requests</p>
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-orange-50 border border-orange-200/90 dark:border-transparent dark:bg-orange-500/20 text-[10px] font-semibold text-orange-700 dark:text-orange-300 leading-none">
+              <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
+              Pending
+            </span>
+          </div>
+          <p className="mt-2 text-2xl font-semibold text-[#002430] dark:text-[#e6f4f8] tabular-nums tracking-[-0.02em]">
             {summary.pending.toLocaleString()}
           </p>
-          <p className="mt-1.5 text-xs text-zinc-500 dark:text-[#82a6c4]">Awaiting merchant update or confirmation</p>
+          <p className="mt-1.5 text-xs text-[#356373] dark:text-[#9ed4e2]">Awaiting merchant update or confirmation</p>
         </div>
 
-        <div className="glass-surface rounded-[20px] p-5">
-          <p className="text-xs font-medium text-[#52525b] dark:text-[#9cbcd4]">This Month</p>
-          <p className="mt-2 text-2xl font-semibold text-[#111111] dark:text-[#e6f1fa] tabular-nums tracking-[-0.02em]">
+        <div className="glass-kpi-tile rounded-[20px] p-5">
+          <p className="text-xs font-semibold text-[#00445a] dark:text-[#b4e2ed]">This Month</p>
+          <p className="mt-2 text-2xl font-semibold text-[#002430] dark:text-[#e6f4f8] tabular-nums tracking-[-0.02em]">
             {summary.thisMonthCount.toLocaleString()}
           </p>
-          <p className="mt-1.5 text-xs text-zinc-500 dark:text-[#82a6c4]">
+          <p className="mt-1.5 text-xs text-[#356373] dark:text-[#9ed4e2]">
             Requests logged in {formatMonthKeyLabel(getTodayIsoDate().slice(0, 7))}
           </p>
         </div>
@@ -518,7 +530,7 @@ export function MerchantPinChangeView({
       <div className="glass-surface rounded-[20px] overflow-hidden">
         <div className="px-4 sm:px-5 py-4 bg-white/45 dark:bg-white/[0.05] flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-[#2d5c86] dark:text-[#7bc0ed] shrink-0" />
+            <KeyRound className="h-4 w-4 text-[#005D7B] dark:text-[#68C1D5] shrink-0" />
             <div>
               <h2 className="text-sm font-semibold text-[#111111] dark:text-[#e6f1fa]">
                 Monthly Merchant Change PIN Log
@@ -539,7 +551,7 @@ export function MerchantPinChangeView({
                 onClick={() => setMobileView('cards')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   mobileView === 'cards'
-                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
+                    ? 'bg-[#005D7B] hover:bg-[#004a63] text-white shadow-sm'
                     : 'text-zinc-600 dark:text-[#9cbcd4]'
                 }`}
               >
@@ -551,7 +563,7 @@ export function MerchantPinChangeView({
                 onClick={() => setMobileView('table')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   mobileView === 'table'
-                    ? 'bg-gradient-to-r from-[#4893C6] to-[#3478a8] text-white shadow-sm'
+                    ? 'bg-[#005D7B] hover:bg-[#004a63] text-white shadow-sm'
                     : 'text-zinc-600 dark:text-[#9cbcd4]'
                 }`}
               >
@@ -559,7 +571,7 @@ export function MerchantPinChangeView({
                 Table
               </button>
             </div>
-            <span className="text-xs text-zinc-500 dark:text-[#82a6c4] tabular-nums">
+            <span className="text-xs text-zinc-600 dark:text-[#9ec3d9] tabular-nums">
               {filteredRecords.length} record{filteredRecords.length === 1 ? '' : 's'}
             </span>
           </div>
@@ -578,7 +590,7 @@ export function MerchantPinChangeView({
                 <div key={`card-${r.id}`} className="p-4 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-[11px] font-mono text-zinc-500 dark:text-[#82a6c4] tabular-nums">
+                      <div className="text-[11px] font-mono text-zinc-600 dark:text-[#9ec3d9] tabular-nums">
                         {normalizeLiveMonthLabel(r.month, r.changeDate) || '—'} &middot; {r.changeDate}
                       </div>
                       <h3 className="text-sm font-semibold text-[#111111] dark:text-[#e6f1fa] mt-0.5 leading-snug">
@@ -590,28 +602,28 @@ export function MerchantPinChangeView({
 
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                     <div className="min-w-0">
-                      <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">PIN Action</span>
+                      <span className="text-[11px] text-zinc-600 dark:text-[#96bdd4] block">PIN Action</span>
                       <span className="font-medium text-zinc-800 dark:text-[#d5e5f2] truncate block">{r.pinAction}</span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">Handled By</span>
+                      <span className="text-[11px] text-zinc-600 dark:text-[#96bdd4] block">Handled By</span>
                       <span className="text-zinc-700 dark:text-[#bdd5e7] truncate block">{r.handledBy || '—'}</span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">TID / MID</span>
+                      <span className="text-[11px] text-zinc-600 dark:text-[#96bdd4] block">TID / MID</span>
                       <span className="font-mono text-zinc-700 dark:text-[#bdd5e7] truncate block">
                         {r.tid || '—'}
                         {r.mid ? ` · ${r.mid}` : ''}
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] text-zinc-400 dark:text-[#6f96b6] block">Branch</span>
+                      <span className="text-[11px] text-zinc-600 dark:text-[#96bdd4] block">Branch</span>
                       <span className="text-zinc-700 dark:text-[#bdd5e7] truncate block">{branchLabel}</span>
                     </div>
                   </div>
 
                   <div className="pt-2 flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-zinc-500 dark:text-[#82a6c4] truncate">
+                    <span className="text-[11px] text-zinc-600 dark:text-[#9ec3d9] truncate">
                       {r.remark || r.posType || 'PIN audit log'}
                     </span>
                     <div className="flex items-center gap-1 shrink-0">
@@ -659,7 +671,7 @@ export function MerchantPinChangeView({
                             if (!canEdit) return;
                             setConfirmDeleteId(r.id);
                           }}
-                          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-400 dark:text-[#6f96b6] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/18 disabled:opacity-40"
+                          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-600 dark:text-[#96bdd4] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/18 disabled:opacity-40"
                           aria-label={`Delete ${r.outletName}`}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -684,7 +696,7 @@ export function MerchantPinChangeView({
         <div className={`${mobileView === 'table' ? 'block' : 'hidden md:block'} overflow-x-auto`}>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-white/75 dark:bg-[#102d48]/72 backdrop-blur-md border-b border-slate-900/[0.06] dark:border-white/[0.07] text-zinc-700 dark:text-[#bdd5e7] font-semibold">
+              <tr className="bg-[#dff2f7] dark:bg-[#006d88] border-b-2 border-[#00A3C7] dark:border-b dark:border-white/[0.1] text-[#00384b] dark:text-white font-semibold">
                 <th className="py-3 px-4 whitespace-nowrap">Month</th>
                 <th className="py-3 px-4 whitespace-nowrap">Change Date</th>
                 <th className="py-3 px-4 whitespace-nowrap">Outlet Name</th>
@@ -718,7 +730,7 @@ export function MerchantPinChangeView({
                     </td>
                     <td className="py-3 px-4 font-mono text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">
                       <div>{r.tid || '—'}</div>
-                      {r.mid && <div className="text-[11px] text-zinc-400 dark:text-[#6f96b6]">{r.mid}</div>}
+                      {r.mid && <div className="text-[11px] text-zinc-600 dark:text-[#96bdd4]">{r.mid}</div>}
                     </td>
                     <td className="py-3 px-4 text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
                       {r.posType || '—'}
@@ -751,7 +763,7 @@ export function MerchantPinChangeView({
                               : 'View-only account — cannot edit records'
                           }
                           aria-label={`Cycle status for ${r.outletName}`}
-                          className="p-1.5 rounded-full text-zinc-500 dark:text-[#82a6c4] hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
+                          className="p-1.5 rounded-full text-zinc-600 dark:text-[#9ec3d9] hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
                         >
                           {r.status.toLowerCase() === 'pending' ? (
                             <Clock className="h-3.5 w-3.5" />
@@ -769,7 +781,7 @@ export function MerchantPinChangeView({
                               : 'View-only account — cannot edit records'
                           }
                           aria-label={`Edit ${r.outletName}`}
-                          className="p-1.5 rounded-full text-zinc-500 dark:text-[#82a6c4] hover:text-[#111111] dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.09] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
+                          className="p-1.5 rounded-full text-zinc-600 dark:text-[#9ec3d9] hover:text-[#111111] dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.09] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
@@ -798,7 +810,7 @@ export function MerchantPinChangeView({
                                 : 'View-only account — cannot edit records'
                             }
                             aria-label={`Delete ${r.outletName}`}
-                            className="p-1.5 rounded-full text-zinc-400 dark:text-[#6f96b6] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/18 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
+                            className="p-1.5 rounded-full text-zinc-600 dark:text-[#96bdd4] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/18 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -842,7 +854,7 @@ export function MerchantPinChangeView({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-500 dark:text-[#82a6c4] hover:text-[#111111] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.09] shrink-0"
+                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-600 dark:text-[#9ec3d9] hover:text-[#111111] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.09] shrink-0"
                 aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
@@ -861,7 +873,7 @@ export function MerchantPinChangeView({
                   <select
                     value={selectedLiveId}
                     onChange={(e) => handleSelectLiveTerminal(e.target.value)}
-                    className="w-full rounded-xl px-3 py-2 bg-white/90 dark:bg-[#102b46]/90 text-[#111111] dark:text-[#e6f1fa] shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-white/90 dark:bg-[#102b46]/90 text-[#111111] dark:text-[#e6f1fa] shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                   >
                     <option value="">-- Select a Live Terminal to auto-fill --</option>
                     {liveTerminals.slice(0, 200).map((t) => (
@@ -876,7 +888,7 @@ export function MerchantPinChangeView({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block font-semibold text-zinc-700 dark:text-[#bdd5e7] mb-1">
-                    Change Date <span className="text-red-500 dark:text-red-400">*</span>
+                    Change Date <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="date"
@@ -890,7 +902,7 @@ export function MerchantPinChangeView({
                         month: getMonthLabelFromIso(val) || prev.month,
                       }));
                     }}
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                   />
                 </div>
 
@@ -901,13 +913,13 @@ export function MerchantPinChangeView({
                     value={form.month}
                     onChange={(e) => setForm((prev) => ({ ...prev, month: e.target.value }))}
                     placeholder="e.g. Dec 2026"
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
                   <label className="block font-semibold text-zinc-700 dark:text-[#bdd5e7] mb-1">
-                    Outlet / Merchant Name <span className="text-red-500 dark:text-red-400">*</span>
+                    Merchant Outlet <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -915,7 +927,7 @@ export function MerchantPinChangeView({
                     value={form.outletName}
                     onChange={(e) => setForm((prev) => ({ ...prev, outletName: e.target.value }))}
                     placeholder="Merchant outlet name"
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                   />
                 </div>
 
@@ -926,7 +938,7 @@ export function MerchantPinChangeView({
                     value={form.tid}
                     onChange={(e) => setForm((prev) => ({ ...prev, tid: e.target.value }))}
                     placeholder="Terminal ID"
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] font-mono text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] font-mono text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                   />
                 </div>
 
@@ -937,7 +949,7 @@ export function MerchantPinChangeView({
                     value={form.mid}
                     onChange={(e) => setForm((prev) => ({ ...prev, mid: e.target.value }))}
                     placeholder="Merchant ID"
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] font-mono text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] font-mono text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                   />
                 </div>
 
@@ -946,7 +958,7 @@ export function MerchantPinChangeView({
                   <select
                     value={form.pinAction}
                     onChange={(e) => setForm((prev) => ({ ...prev, pinAction: e.target.value }))}
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                   >
                     {PIN_ACTIONS.map((a) => (
                       <option key={a} value={a}>
@@ -961,7 +973,7 @@ export function MerchantPinChangeView({
                   <select
                     value={form.status}
                     onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                   >
                     {PIN_STATUSES.map((s) => (
                       <option key={s} value={s}>
@@ -979,7 +991,7 @@ export function MerchantPinChangeView({
                     value={form.posType}
                     onChange={(e) => setForm((prev) => ({ ...prev, posType: e.target.value }))}
                     placeholder="e.g. Wizar POS Q2 Pro"
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                   />
                   <datalist id="pin-pos-types">
                     {masterLists.posType.map((p) => (
@@ -1009,7 +1021,7 @@ export function MerchantPinChangeView({
                       }));
                     }}
                     placeholder="Installer / Support staff"
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                   />
                   <datalist id="pin-installers">
                     {installerOptions.map((item) => (
@@ -1025,7 +1037,7 @@ export function MerchantPinChangeView({
                     value={form.branchCode}
                     onChange={(e) => setForm((prev) => ({ ...prev, branchCode: e.target.value }))}
                     placeholder="e.g. 001"
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                   />
                 </div>
 
@@ -1036,7 +1048,7 @@ export function MerchantPinChangeView({
                     value={form.branchName}
                     onChange={(e) => setForm((prev) => ({ ...prev, branchName: e.target.value }))}
                     placeholder="e.g. Head Office"
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                   />
                 </div>
 
@@ -1047,7 +1059,7 @@ export function MerchantPinChangeView({
                     value={form.remark}
                     onChange={(e) => setForm((prev) => ({ ...prev, remark: e.target.value }))}
                     placeholder="Reason or verification note (never enter secret PIN digits)"
-                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2d5c86]/35 dark:focus-visible:ring-[#5ca8dc]/45 transition-colors"
+                    className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                   />
                 </div>
               </div>
@@ -1062,7 +1074,7 @@ export function MerchantPinChangeView({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full text-xs font-medium text-white bg-gradient-to-r from-[#4893C6] to-[#3478a8] hover:brightness-105 shadow-sm transition-colors"
+                  className="px-5 py-2 rounded-full text-xs font-medium text-white bg-[#005D7B] hover:bg-[#004a63] shadow-sm transition-colors"
                 >
                   {editingRecord ? 'Save Changes' : 'Save PIN Record'}
                 </button>

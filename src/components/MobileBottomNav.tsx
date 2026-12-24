@@ -76,8 +76,8 @@ export function MobileBottomNav({
               aria-current={active ? 'page' : undefined}
               className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] transition-colors ${
                 active
-                  ? 'text-[#2c6f9e] dark:text-[#7bc0ed]'
-                  : 'text-[#436a89] hover:text-[#12334f] dark:text-[#8db2cf] dark:hover:text-[#e6f1fa]'
+                  ? 'text-[#005D7B] dark:text-[#68C1D5]'
+                  : 'text-[#385360] hover:text-[#005D7B] dark:text-[#8fbccf] dark:hover:text-[#e6f4f8]'
               }`}
             >
               <span className="relative inline-flex items-center justify-center">
@@ -94,8 +94,8 @@ export function MobileBottomNav({
                   <span
                     className={`absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full text-white text-[9px] font-semibold tabular-nums flex items-center justify-center ${
                       tab.badgeTone === 'amber'
-                        ? 'bg-amber-500 shadow-[0_2px_6px_rgba(245,158,11,0.45)]'
-                        : 'bg-blue-600 shadow-[0_2px_6px_rgba(37,99,235,0.45)]'
+                        ? 'bg-orange-500 shadow-[0_2px_6px_rgba(249,115,22,0.45)]'
+                        : 'bg-[#005D7B] shadow-[0_2px_6px_rgba(0,93,123,0.4)]'
                     }`}
                   >
                     {tab.badge > 99 ? '99+' : tab.badge}
@@ -104,7 +104,7 @@ export function MobileBottomNav({
               </span>
               <span
                 className={`text-[10px] leading-none tracking-tight ${
-                  active ? 'font-semibold text-[#1c4e75] dark:text-[#a8d5f5]' : 'font-medium'
+                  active ? 'font-semibold text-[#005D7B] dark:text-[#68C1D5]' : 'font-medium'
                 }`}
               >
                 {tab.label}
@@ -112,7 +112,7 @@ export function MobileBottomNav({
               {active && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-[#4893C6] dark:bg-[#5ca8dc]"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-[#00A3C7] dark:bg-[#68C1D5]"
                 />
               )}
             </button>
@@ -125,8 +125,8 @@ export function MobileBottomNav({
           aria-label="Open full workspace menu"
           className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] transition-colors ${
             isMoreActive
-              ? 'text-[#2c6f9e] dark:text-[#7bc0ed]'
-              : 'text-[#436a89] hover:text-[#12334f] dark:text-[#8db2cf] dark:hover:text-[#e6f1fa]'
+              ? 'text-[#005D7B] dark:text-[#68C1D5]'
+              : 'text-[#385360] hover:text-[#005D7B] dark:text-[#8fbccf] dark:hover:text-[#e6f4f8]'
           }`}
         >
           <span
@@ -140,7 +140,7 @@ export function MobileBottomNav({
           </span>
           <span
             className={`text-[10px] leading-none tracking-tight ${
-              isMoreActive ? 'font-semibold text-[#1c4e75] dark:text-[#a8d5f5]' : 'font-medium'
+              isMoreActive ? 'font-semibold text-[#005D7B] dark:text-[#68C1D5]' : 'font-medium'
             }`}
           >
             Menu
@@ -148,7 +148,7 @@ export function MobileBottomNav({
           {isMoreActive && (
             <span
               aria-hidden="true"
-              className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-[#4893C6] dark:bg-[#5ca8dc]"
+              className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-[#00A3C7] dark:bg-[#68C1D5]"
             />
           )}
         </button>
