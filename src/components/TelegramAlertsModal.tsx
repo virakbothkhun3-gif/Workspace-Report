@@ -169,9 +169,9 @@ export function TelegramAlertsModal({
             >
               Group Telegram Alerts
             </h2>
-            <p className="text-xs text-[#52525b] dark:text-[#9cbcd4] mt-0.5">
-              Automatically notify your Telegram group when UAT terminals complete or new Live
-              terminals are added.
+            <p className="text-xs text-[#385360] dark:text-[#9cbcd4] mt-0.5">
+              Connect your Telegram bot to send automatic terminal alerts and scanned PDF documents
+              directly to your group.
             </p>
           </div>
           <button

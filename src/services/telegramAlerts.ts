@@ -204,3 +204,56 @@ export async function dispatchTelegramAlert(
     };
   }
 }
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const commaIdx = result.indexOf(',');
+      if (commaIdx === -1) {
+        reject(new Error('Could not encode PDF file.'));
+        return;
+      }
+      resolve(result.slice(commaIdx + 1));
+    };
+    reader.onerror = () => reject(new Error('Could not read PDF file.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function sendTelegramPdfDocument(options: {
+  pdfBlob: Blob;
+  filename: string;
+  chatId?: string;
+  caption?: string;
+}): Promise<{ chatId: string; filename: string; messageId?: number }> {
+  const pdfBase64 = await blobToBase64(options.pdfBlob);
+  const res = await fetch('/api/telegram/send-document', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: getAuthHeaders(true),
+    body: JSON.stringify({
+      pdfBase64,
+      filename: options.filename,
+      chatId: options.chatId?.trim() || '',
+      caption: options.caption?.trim() || '',
+    }),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    ok?: boolean;
+    chatId?: string;
+    filename?: string;
+    messageId?: number;
+    error?: string;
+  };
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error || 'Failed to send PDF to Telegram.');
+  }
+  return {
+    chatId: data.chatId || options.chatId || '',
+    filename: data.filename || options.filename,
+    messageId: data.messageId,
+  };
+}
+

@@ -6,6 +6,7 @@ import {
   Menu,
   Moon,
   RotateCcw,
+  ScanLine,
   Send,
   Sun,
   Upload,
@@ -20,6 +21,7 @@ import { LiveTerminalsView } from './components/LiveTerminalsView';
 import { MasterListsView } from './components/MasterListsView';
 import { MerchantPinChangeView } from './components/MerchantPinChangeView';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { MobileScannerApp } from './components/MobileScannerApp';
 import { MoodyBlueFlowBackdrop } from './components/MoodyBlueFlowBackdrop';
 import { MonthlyInstallerView } from './components/MonthlyInstallerView';
 import { OnSiteActionView } from './components/OnSiteActionView';
@@ -97,6 +99,28 @@ import { useTheme } from './utils/theme';
 import { getTodayIsoDate, normalizeLiveMonthLabel } from './utils/uatHelpers';
 
 const STORAGE_KEY = 'operation_workspace_pos_v1';
+const UI_MODE_STORAGE_KEY = 'operation_workspace_ui_mode_v1';
+
+type AppUiMode = 'workspace' | 'scanner';
+
+function getInitialUiMode(): AppUiMode {
+  if (typeof window === 'undefined') return 'workspace';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paramMode = params.get('mode')?.toLowerCase();
+    const hash = window.location.hash.toLowerCase();
+    if (paramMode === 'scanner' || hash === '#scanner') return 'scanner';
+    if (paramMode === 'workspace' || hash === '#workspace') return 'workspace';
+
+    const saved = localStorage.getItem(UI_MODE_STORAGE_KEY);
+    if (saved === 'scanner' || saved === 'workspace') return saved;
+
+    if (window.matchMedia('(max-width: 767px)').matches) return 'scanner';
+  } catch {
+    // Fallback to workspace
+  }
+  return 'workspace';
+}
 
 const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }> = {
   dashboard: { title: 'Dashboard & Monthly Summary', sourceSheet: 'DB & Monthly POS Summary' },
@@ -233,6 +257,7 @@ export default function App() {
   const [authProvider, setAuthProvider] = useState<AuthProviderKind>('local_server');
   const [kvConfigured, setKvConfigured] = useState(false);
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
+  const [uiMode, setUiMode] = useState<AppUiMode>(getInitialUiMode);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -1690,9 +1715,67 @@ export default function App() {
     );
   }
 
+  const switchUiMode = (nextMode: AppUiMode) => {
+    setUiMode(nextMode);
+    setMobileMenuOpen(false);
+    try {
+      localStorage.setItem(UI_MODE_STORAGE_KEY, nextMode);
+      const url = new URL(window.location.href);
+      if (nextMode === 'scanner') {
+        url.searchParams.set('mode', 'scanner');
+      } else {
+        url.searchParams.delete('mode');
+        if (url.hash.toLowerCase() === '#scanner') url.hash = '';
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // Ignore history/storage errors in restricted contexts
+    }
+  };
+
   const canImportExport = authUser.role === 'admin';
   const canExport = authUser.role === 'admin' || authUser.role === 'operator';
   const canEdit = authUser.role !== 'viewer';
+
+  if (uiMode === 'scanner') {
+    return (
+      <>
+        <MobileScannerApp
+          currentUser={authUser}
+          telegramSettings={telegramSettings}
+          knownTelegramGroups={knownTelegramGroups}
+          isDark={isDark}
+          onToggleTheme={toggleTheme}
+          onOpenTelegramSettings={() => {
+            if (!canEdit) return;
+            setTelegramModalOpen(true);
+          }}
+          onExitToWorkspace={() => switchUiMode('workspace')}
+          onNotify={addToast}
+        />
+        <TelegramAlertsModal
+          open={telegramModalOpen && canEdit}
+          settings={telegramSettings}
+          knownGroupNames={knownTelegramGroups}
+          onClose={() => setTelegramModalOpen(false)}
+          onSaveSettings={(next) => {
+            if (!canEdit) return;
+            setTelegramSettings(next);
+            saveTelegramAlertSettings(next);
+            addToast(
+              'success',
+              'Telegram settings saved',
+              next.enabled
+                ? 'Telegram bot is ready for alerts and scanned PDFs.'
+                : 'Telegram alerts are currently paused.'
+            );
+          }}
+          onNotify={addToast}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
+    );
+  }
 
   return (
     <div className="relative min-h-screen flex shell-navy-mesh text-[#002430] dark:text-[#e6f1fa] overflow-x-clip">
@@ -1777,6 +1860,22 @@ export default function App() {
                   className="hidden"
                 />
               )}
+              <div className="uiverse-icon-item inline-flex items-center justify-center">
+                <button
+                  type="button"
+                  data-action="scanner"
+                  onClick={() => switchUiMode('scanner')}
+                  aria-label="Open Mobile Document Scanner"
+                  title="Scan Documents"
+                  className="uiverse-icon-btn"
+                >
+                  <span className="uiverse-filled" aria-hidden="true" />
+                  <ScanLine className="h-4 w-4" />
+                </button>
+                <span className="uiverse-icon-tooltip" role="tooltip">
+                  Scan Docs
+                </span>
+              </div>
               <div className="uiverse-icon-item inline-flex items-center justify-center">
                 <button
                   type="button"

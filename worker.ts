@@ -270,6 +270,67 @@ async function callTelegramSendMessage(
   };
 }
 
+async function callTelegramSendDocument(
+  botToken: string,
+  chatId: string,
+  pdfBytes: Uint8Array,
+  filename: string,
+  caption: string
+): Promise<{ ok: boolean; messageId?: number; description?: string }> {
+  const url = `${TELEGRAM_API_BASE}/bot${encodeURIComponent(botToken)}/sendDocument`;
+  const form = new FormData();
+  form.append('chat_id', chatId);
+  const safeBuffer = pdfBytes.buffer.slice(
+    pdfBytes.byteOffset,
+    pdfBytes.byteOffset + pdfBytes.byteLength
+  ) as ArrayBuffer;
+  form.append('document', new Blob([safeBuffer], { type: 'application/pdf' }), filename);
+  if (caption) {
+    form.append('caption', caption);
+  }
+  const response = await fetch(url, {
+    method: 'POST',
+    body: form,
+  });
+  const data = (await response.json()) as {
+    ok?: boolean;
+    description?: string;
+    result?: { message_id?: number };
+  };
+  if (!response.ok || !data.ok) {
+    return {
+      ok: false,
+      description: data.description || `Telegram API returned HTTP ${response.status}.`,
+    };
+  }
+  return {
+    ok: true,
+    messageId: data.result?.message_id,
+  };
+}
+
+function decodeBase64ToBytes(base64: string): Uint8Array {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function sanitizePdfUploadFilename(raw: unknown): string {
+  const cleaned = typeof raw === 'string'
+    ? raw
+        .replace(/[<>:"/\\|?*\u0000-\u001f]+/g, '-')
+        .replace(/\s+/g, '_')
+        .replace(/-+/g, '-')
+        .trim()
+        .slice(0, 80)
+    : '';
+  const base = cleaned || 'Scanned_Document';
+  return base.toLowerCase().endsWith('.pdf') ? base : `${base}.pdf`;
+}
+
 interface NotifyBody {
   eventType?: string;
   targetChatId?: string;
@@ -913,6 +974,120 @@ export default {
         return jsonResponse({ ok: true, chatId: resolvedChatId, messageId: result.messageId });
       } catch {
         return jsonResponse({ error: 'Failed to reach Telegram Bot API.' }, 502);
+      }
+    }
+
+    if (url.pathname === '/api/telegram/send-document' && request.method === 'POST') {
+      const originErr = verifySameOrigin(request);
+      if (originErr) return originErr;
+      const headerErr = requireAjaxHeader(request);
+      if (headerErr) return headerErr;
+      const authUser = await getAuthenticatedUser(request, env);
+      if (!authUser) {
+        return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
+      }
+      if (authUser.role === 'viewer') {
+        return jsonResponse(
+          { error: 'Read-only viewer accounts cannot send documents to Telegram.' },
+          403
+        );
+      }
+      if (!checkRateLimit(clientIp)) {
+        return jsonResponse({ error: 'Too many Telegram requests. Please wait a minute.' }, 429);
+      }
+
+      const botToken = sanitizeText(env.TELEGRAM_BOT_TOKEN, 200);
+      if (!botToken) {
+        return jsonResponse(
+          { error: 'TELEGRAM_BOT_TOKEN is not configured in Cloudflare Worker Secrets.' },
+          503
+        );
+      }
+
+      const body = (await request.json().catch(() => ({}))) as {
+        pdfBase64?: unknown;
+        filename?: unknown;
+        chatId?: unknown;
+        caption?: unknown;
+      };
+      const requestedChatId = sanitizeText(body.chatId, 80);
+      if (requestedChatId && !CHAT_ID_PATTERN.test(requestedChatId)) {
+        return jsonResponse(
+          {
+            error:
+              'Invalid Telegram Chat ID format. Use a numeric group ID (e.g. -1001234567890) or @channel.',
+          },
+          400
+        );
+      }
+
+      const resolvedChatId = resolveChatId(requestedChatId, '', env.TELEGRAM_CHAT_ID || '');
+      if (!resolvedChatId) {
+        return jsonResponse(
+          {
+            error:
+              'No Telegram Group Chat ID provided. Enter a Group Chat ID or set TELEGRAM_CHAT_ID in Cloudflare Secrets.',
+          },
+          400
+        );
+      }
+
+      const rawBase64 = typeof body.pdfBase64 === 'string' ? body.pdfBase64.replace(/\s+/g, '') : '';
+      if (!rawBase64 || !/^[A-Za-z0-9+/=]+$/.test(rawBase64)) {
+        return jsonResponse({ error: 'Invalid PDF document payload.' }, 400);
+      }
+
+      let pdfBytes: Uint8Array;
+      try {
+        pdfBytes = decodeBase64ToBytes(rawBase64);
+      } catch {
+        return jsonResponse({ error: 'Could not decode PDF document payload.' }, 400);
+      }
+
+      if (pdfBytes.length < 100 || pdfBytes.length > 20 * 1024 * 1024) {
+        return jsonResponse(
+          { error: 'PDF file size is invalid or exceeds the 20 MB upload limit.' },
+          400
+        );
+      }
+      const header = String.fromCharCode(
+        pdfBytes[0],
+        pdfBytes[1],
+        pdfBytes[2],
+        pdfBytes[3],
+        pdfBytes[4]
+      );
+      if (header !== '%PDF-') {
+        return jsonResponse({ error: 'Only valid PDF documents can be sent to Telegram.' }, 400);
+      }
+
+      const filename = sanitizePdfUploadFilename(body.filename);
+      const caption =
+        typeof body.caption === 'string'
+          ? body.caption.replace(/\u0000/g, '').trim().slice(0, 1024)
+          : '';
+
+      try {
+        const result = await callTelegramSendDocument(
+          botToken,
+          resolvedChatId,
+          pdfBytes,
+          filename,
+          caption
+        );
+        if (!result.ok) {
+          return jsonResponse(
+            {
+              error:
+                result.description ||
+                'Telegram rejected the PDF. Check that the bot is in the group.',
+            },
+            502
+          );
+        }
+        return jsonResponse({ ok: true, chatId: resolvedChatId, messageId: result.messageId, filename });
+      } catch {
+        return jsonResponse({ error: 'Unable to reach Telegram Bot API.' }, 502);
       }
     }
 

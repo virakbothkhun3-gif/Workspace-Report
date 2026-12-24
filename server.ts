@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { GoogleGenAI } from '@google/genai';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import type { AuthUser, StoredAuthUser } from './shared/authCrypto.ts';
@@ -264,6 +265,59 @@ async function callTelegramSendMessage(
   };
 }
 
+async function callTelegramSendDocument(
+  botToken: string,
+  chatId: string,
+  pdfBytes: Buffer,
+  filename: string,
+  caption: string
+): Promise<{ ok: boolean; messageId?: number; description?: string }> {
+  const url = `${TELEGRAM_API_BASE}/bot${encodeURIComponent(botToken)}/sendDocument`;
+  const form = new FormData();
+  form.append('chat_id', chatId);
+  form.append(
+    'document',
+    new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' }),
+    filename
+  );
+  if (caption) {
+    form.append('caption', caption);
+  }
+  const response = await fetch(url, {
+    method: 'POST',
+    body: form,
+    signal: AbortSignal.timeout(45_000),
+  });
+  const data = (await response.json()) as {
+    ok?: boolean;
+    description?: string;
+    result?: { message_id?: number };
+  };
+  if (!response.ok || !data.ok) {
+    return {
+      ok: false,
+      description: data.description || `Telegram API returned HTTP ${response.status}.`,
+    };
+  }
+  return {
+    ok: true,
+    messageId: data.result?.message_id,
+  };
+}
+
+function sanitizePdfUploadFilename(raw: unknown): string {
+  const cleaned = typeof raw === 'string'
+    ? raw
+        .replace(/[<>:"/\\|?*\u0000-\u001f]+/g, '-')
+        .replace(/\s+/g, '_')
+        .replace(/-+/g, '-')
+        .trim()
+        .slice(0, 80)
+    : '';
+  const base = cleaned || 'Scanned_Document';
+  return base.toLowerCase().endsWith('.pdf') ? base : `${base}.pdf`;
+}
+
 interface NotifyBody {
   eventType?: string;
   targetChatId?: string;
@@ -419,7 +473,14 @@ function buildTelegramMessage(body: NotifyBody): string | null {
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '64kb' }));
+  const defaultJsonParser = express.json({ limit: '64kb' });
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.path === '/api/scan/extract' || req.path === '/api/telegram/send-document') {
+      next();
+      return;
+    }
+    defaultJsonParser(req, res, next);
+  });
 
   app.get('/api/auth/session', async (req: Request, res: Response) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -736,6 +797,251 @@ async function startServer() {
         res.json({ ok: true, chatId: resolvedChatId, messageId: result.messageId });
       } catch {
         res.status(502).json({ error: 'Failed to reach Telegram Bot API.' });
+      }
+    }
+  );
+
+  app.post(
+    '/api/telegram/send-document',
+    express.json({ limit: '28mb' }),
+    verifySameOrigin,
+    requireAjaxHeader,
+    requireAuthenticatedUser,
+    requireNonViewerUser,
+    async (req: Request, res: Response) => {
+      if (!checkClientRateLimit(getClientKey(req))) {
+        res.status(429).json({ error: 'Too many Telegram requests. Please wait a minute.' });
+        return;
+      }
+
+      const botToken = sanitizeText(process.env.TELEGRAM_BOT_TOKEN, 200);
+      if (!botToken) {
+        res.status(503).json({
+          error:
+            'Telegram Bot Token is not configured on the server. Add TELEGRAM_BOT_TOKEN in Settings > Secrets.',
+        });
+        return;
+      }
+
+      const body = (req.body || {}) as {
+        pdfBase64?: unknown;
+        filename?: unknown;
+        chatId?: unknown;
+        caption?: unknown;
+      };
+
+      const requestedChatId = sanitizeText(body.chatId, 80);
+      if (requestedChatId && !CHAT_ID_PATTERN.test(requestedChatId)) {
+        res.status(400).json({
+          error:
+            'Invalid Telegram Chat ID format. Use a numeric group ID (e.g. -1001234567890) or @channel.',
+        });
+        return;
+      }
+
+      const resolvedChatId = resolveChatId(requestedChatId, '');
+      if (!resolvedChatId) {
+        res.status(400).json({
+          error:
+            'No Telegram Group Chat ID provided. Enter a Group Chat ID or set TELEGRAM_CHAT_ID in Settings > Secrets.',
+        });
+        return;
+      }
+
+      const rawBase64 = typeof body.pdfBase64 === 'string' ? body.pdfBase64.replace(/\s+/g, '') : '';
+      if (!rawBase64 || !/^[A-Za-z0-9+/=]+$/.test(rawBase64)) {
+        res.status(400).json({ error: 'Invalid PDF document payload.' });
+        return;
+      }
+
+      const pdfBytes = Buffer.from(rawBase64, 'base64');
+      if (pdfBytes.length < 100 || pdfBytes.length > 20 * 1024 * 1024) {
+        res.status(400).json({
+          error: 'PDF file size is invalid or exceeds the 20 MB upload limit.',
+        });
+        return;
+      }
+      if (pdfBytes.subarray(0, 5).toString('ascii') !== '%PDF-') {
+        res.status(400).json({ error: 'Only valid PDF documents can be sent to Telegram.' });
+        return;
+      }
+
+      const filename = sanitizePdfUploadFilename(body.filename);
+      const caption =
+        typeof body.caption === 'string'
+          ? body.caption.replace(/\u0000/g, '').trim().slice(0, 1024)
+          : '';
+
+      try {
+        const result = await callTelegramSendDocument(
+          botToken,
+          resolvedChatId,
+          pdfBytes,
+          filename,
+          caption
+        );
+        if (!result.ok) {
+          res.status(502).json({
+            error:
+              result.description ||
+              'Telegram rejected the PDF. Check that the bot is in the group.',
+          });
+          return;
+        }
+        res.json({ ok: true, chatId: resolvedChatId, messageId: result.messageId, filename });
+      } catch {
+        res.status(502).json({ error: 'Unable to reach Telegram Bot API.' });
+      }
+    }
+  );
+
+  app.post(
+    '/api/scan/extract',
+    express.json({ limit: '8mb' }),
+    verifySameOrigin,
+    requireAjaxHeader,
+    requireAuthenticatedUser,
+    async (req: Request, res: Response) => {
+      if (!checkClientRateLimit(getClientKey(req))) {
+        res.status(429).json({ error: 'Too many scan requests. Please wait a minute.' });
+        return;
+      }
+
+      const apiKey = process.env.GEMINI_API_KEY?.trim();
+      if (!apiKey) {
+        res.status(503).json({
+          error:
+            'Document text extraction is not configured on this server yet. Add GEMINI_API_KEY in Settings > Secrets.',
+        });
+        return;
+      }
+
+      const body = (req.body || {}) as { imageDataUrl?: unknown; pageCount?: unknown };
+      const rawDataUrl = typeof body.imageDataUrl === 'string' ? body.imageDataUrl.trim() : '';
+      const dataUrlMatch = /^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/i.exec(
+        rawDataUrl
+      );
+      if (!dataUrlMatch) {
+        res.status(400).json({ error: 'Please provide a valid scanned JPEG, PNG, or WebP image.' });
+        return;
+      }
+
+      const rawMime = dataUrlMatch[1].toLowerCase();
+      const mimeType = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
+      const base64Data = dataUrlMatch[2].replace(/\s+/g, '');
+      if (base64Data.length < 100 || base64Data.length > 7_500_000) {
+        res.status(400).json({ error: 'Scanned image size is invalid or exceeds the 5 MB limit.' });
+        return;
+      }
+
+      try {
+        const ai = new GoogleGenAI({
+          apiKey,
+          httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+        });
+
+        const interaction = await ai.interactions.create({
+          model: 'gemini-helium',
+          system_instruction:
+            'You are a precise OCR and document extraction assistant for POS field operations. Read all visible text accurately and identify POS fields when present (Merchant Outlet name, MID, TID, Serial Number, and Date). Return empty strings for fields that do not appear in the document. Do not fabricate values.',
+          input: [
+            {
+              type: 'image',
+              mime_type: mimeType,
+              data: base64Data,
+            },
+            {
+              type: 'text',
+              text: 'Extract all readable text from this scanned document along with its document type, a short 1-2 sentence summary, and any visible POS details (merchantOutlet, mid, tid, serialNumber, date).',
+            },
+          ],
+          generation_config: { thinking_level: 'low' },
+          store: false,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: {
+              type: 'object',
+              properties: {
+                documentType: {
+                  type: 'string',
+                  description:
+                    'Short label such as POS Install Form, Merchant Agreement, Receipt, Delivery Note, ID Document, or Document.',
+                },
+                fullText: {
+                  type: 'string',
+                  description: 'Complete transcribed text preserving line breaks where helpful.',
+                },
+                summary: {
+                  type: 'string',
+                  description: 'Concise 1-2 sentence summary of the scanned document.',
+                },
+                merchantOutlet: {
+                  type: 'string',
+                  description: 'Merchant or outlet name if printed on the document, otherwise empty string.',
+                },
+                mid: {
+                  type: 'string',
+                  description: 'Merchant ID (MID) if visible, otherwise empty string.',
+                },
+                tid: {
+                  type: 'string',
+                  description: 'Terminal ID (TID) if visible, otherwise empty string.',
+                },
+                serialNumber: {
+                  type: 'string',
+                  description: 'POS terminal serial number (S/N) if visible, otherwise empty string.',
+                },
+                date: {
+                  type: 'string',
+                  description: 'Primary document date if visible, otherwise empty string.',
+                },
+              },
+              required: ['documentType', 'fullText', 'summary'],
+            },
+          },
+        });
+
+        const rawJson = interaction.output_text?.trim();
+        if (!rawJson) {
+          res.status(502).json({ error: 'No text output was returned for this document.' });
+          return;
+        }
+
+        const parsed = JSON.parse(rawJson) as {
+          documentType?: string;
+          fullText?: string;
+          summary?: string;
+          merchantOutlet?: string;
+          mid?: string;
+          tid?: string;
+          serialNumber?: string;
+          date?: string;
+        };
+
+        res.json({
+          documentType: sanitizeText(parsed.documentType || 'Document', 80),
+          fullText: typeof parsed.fullText === 'string' ? parsed.fullText.slice(0, 40000) : '',
+          summary: sanitizeText(parsed.summary || '', 400),
+          merchantOutlet: sanitizeText(parsed.merchantOutlet || '', 160),
+          mid: sanitizeText(parsed.mid || '', 80),
+          tid: sanitizeText(parsed.tid || '', 80),
+          serialNumber: sanitizeText(parsed.serialNumber || '', 80),
+          date: sanitizeText(parsed.date || '', 60),
+        });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Unable to extract text from document.';
+        const status = /429|RESOURCE_EXHAUSTED/i.test(message)
+          ? 429
+          : /403|PERMISSION_DENIED|API_KEY_INVALID/i.test(message)
+            ? 502
+            : 502;
+        res.status(status).json({
+          error:
+            status === 429
+              ? 'Extraction quota reached. Please try again shortly.'
+              : 'Unable to extract text right now. Check the document image or API key in Settings > Secrets.',
+        });
       }
     }
   );
