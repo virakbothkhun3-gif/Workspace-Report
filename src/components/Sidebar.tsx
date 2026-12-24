@@ -288,9 +288,14 @@ export function Sidebar({
                   className="h-8 w-8 rounded-lg object-cover shrink-0 bg-[#005D7B] shadow-sm"
                 />
               )}
-              <span className="text-sm font-semibold text-[#005D7B] dark:text-[#e6f4f8] tracking-[-0.02em] whitespace-nowrap">
-                Operation Workspace
-              </span>
+              <div className="min-w-0 leading-tight">
+                <div className="text-sm font-semibold text-[#005D7B] dark:text-[#e6f4f8] tracking-[-0.02em] whitespace-nowrap truncate">
+                  Operation Workspace
+                </div>
+                <div className="text-[10px] font-medium tabular-nums text-[#385360] dark:text-[#8fbccf]">
+                  v{__APP_VERSION__}
+                </div>
+              </div>
             </div>
           )}
 
@@ -532,6 +537,9 @@ export function Sidebar({
             >
               <ChevronRight className="h-4 w-4" />
             </button>
+            <span className="text-[10px] font-medium tabular-nums text-[#385360] dark:text-[#8fbccf]">
+              v{__APP_VERSION__}
+            </span>
           </div>
         )}
 
