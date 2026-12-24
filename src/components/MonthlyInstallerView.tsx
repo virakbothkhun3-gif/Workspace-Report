@@ -4,8 +4,10 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Download,
   Eye,
   EyeOff,
@@ -300,6 +302,80 @@ export function MonthlyInstallerView({
   });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const copyResetTimerRef = useRef<number | null>(null);
+  const [copiedFieldKey, setCopiedFieldKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyResetTimerRef.current !== null) {
+        window.clearTimeout(copyResetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyValue = async (copyKey: string, value: string) => {
+    const text = value.trim();
+    if (!text) return;
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    if (!copied) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        textarea.style.pointerEvents = 'none';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+    if (copied) {
+      setCopiedFieldKey(copyKey);
+      if (copyResetTimerRef.current !== null) {
+        window.clearTimeout(copyResetTimerRef.current);
+      }
+      copyResetTimerRef.current = window.setTimeout(() => {
+        setCopiedFieldKey((prev) => (prev === copyKey ? null : prev));
+        copyResetTimerRef.current = null;
+      }, 1600);
+    }
+  };
+
+  const renderCopyButton = (copyKey: string, value: string, label: string) => {
+    const trimmed = (value || '').trim();
+    if (!trimmed) return null;
+    const isCopied = copiedFieldKey === copyKey;
+    return (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          void handleCopyValue(copyKey, trimmed);
+        }}
+        aria-label={`Copy ${label}: ${trimmed}`}
+        title={isCopied ? 'Copied!' : `Copy ${label}`}
+        className={`shrink-0 inline-flex items-center justify-center w-[18px] h-[18px] rounded transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00A3C7]/50 ${
+          isCopied
+            ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 opacity-100'
+            : 'text-[#005D7B] dark:text-[#68C1D5] opacity-55 hover:opacity-100 focus-visible:opacity-100 hover:bg-[#00A3C7]/12 dark:hover:bg-[#68C1D5]/18'
+        }`}
+      >
+        {isCopied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+      </button>
+    );
+  };
 
   const duplicateAnalysis = useMemo(
     () => analyzeInstallerDuplicates(records),
@@ -831,8 +907,12 @@ export function MonthlyInstallerView({
       }
       onImportRecords(parsed);
       setPage(1);
-    } catch {
-      onValidationError('Unable to read the selected Excel or CSV file.');
+    } catch (err) {
+      onValidationError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to read the selected Excel or CSV file.'
+      );
     }
   };
 
@@ -1692,7 +1772,7 @@ export function MonthlyInstallerView({
                     { key: 'no', label: 'No.', group: 1 },
                     { key: 'types', label: 'Types', group: 1 },
                     { key: 'serialNumber', label: 'Serial Number', group: 1 },
-                    { key: 'tid', label: 'TID', group: 1, extraClass: 'w-[78px] max-w-[82px]' },
+                    { key: 'tid', label: 'TID', group: 1, extraClass: 'w-[98px] max-w-[106px]' },
                     { key: 'mid', label: 'MID', group: 1 },
                     { key: 'merchantName', label: 'Merchant Outlet', group: 1 },
                     { key: 'installType', label: 'Install Type', group: 1, extraClass: 'w-[86px] max-w-[92px] text-center' },
@@ -1833,7 +1913,7 @@ export function MonthlyInstallerView({
                       }`}
                     />
                   </th>
-                  <th className="py-1 px-1 font-normal w-[78px] max-w-[82px]">
+                  <th className="py-1 px-1 font-normal w-[98px] max-w-[106px]">
                     <input
                       type="text"
                       value={columnFilters.tid}
@@ -2175,8 +2255,11 @@ export function MonthlyInstallerView({
                         </span>
                       )}
                     </td>
-                    <td className="py-2 px-1.5 font-mono text-zinc-800 dark:text-[#d5e5f2] whitespace-nowrap w-[78px] max-w-[82px]">
-                      <span>{row.tid || '—'}</span>
+                    <td className="py-2 px-1.5 font-mono text-zinc-800 dark:text-[#d5e5f2] whitespace-nowrap w-[98px] max-w-[106px]">
+                      <div className="inline-flex items-center gap-1 max-w-full">
+                        <span className="truncate">{row.tid || '—'}</span>
+                        {renderCopyButton(`${row.id}:tid`, row.tid, 'TID')}
+                      </div>
                       {dupReasons.includes('Duplicate TID') && (
                         <span className="mt-0.5 block w-fit px-1 py-0.5 rounded bg-red-100 dark:bg-red-500/22 text-red-700 dark:text-red-300 text-[9px] leading-none font-sans font-semibold">
                           Dup TID
@@ -2184,21 +2267,31 @@ export function MonthlyInstallerView({
                       )}
                     </td>
                     <td className="py-2 px-2.5 font-mono text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">
-                      <span>{row.mid || '—'}</span>
-                      {isMidTidMismatch(row.mid, row.tid).mismatch && (
-                        <span
-                          title={`Last 8 digits of MID (${isMidTidMismatch(row.mid, row.tid).midLast8}) do not match TID (${row.tid})`}
-                          className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/22 text-amber-800 dark:text-amber-200 text-[10px] font-sans font-semibold"
-                        >
-                          MID ≠ TID
-                        </span>
-                      )}
+                      <div className="inline-flex items-center gap-1">
+                        <span>{row.mid || '—'}</span>
+                        {renderCopyButton(`${row.id}:mid`, row.mid, 'MID')}
+                        {isMidTidMismatch(row.mid, row.tid).mismatch && (
+                          <span
+                            title={`Last 8 digits of MID (${isMidTidMismatch(row.mid, row.tid).midLast8}) do not match TID (${row.tid})`}
+                            className="ml-0.5 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/22 text-amber-800 dark:text-amber-200 text-[10px] font-sans font-semibold"
+                          >
+                            MID ≠ TID
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td
                       className="py-2 px-2.5 font-semibold text-[#111111] dark:text-[#e6f1fa] whitespace-nowrap min-w-[160px] max-w-[210px]"
                       title={row.merchantName}
                     >
-                      <div className="truncate">{row.merchantName || '—'}</div>
+                      <div className="flex items-center justify-between gap-1 min-w-0">
+                        <span className="truncate">{row.merchantName || '—'}</span>
+                        {renderCopyButton(
+                          `${row.id}:merchant`,
+                          row.merchantName,
+                          'Merchant Outlet'
+                        )}
+                      </div>
                     </td>
                     <td className="py-2 px-1.5 whitespace-nowrap text-center w-[86px] max-w-[92px]">
                       {(() => {

@@ -309,17 +309,23 @@ export default function App() {
   const pendingPersistTimerRef = useRef<number | null>(null);
   latestWorkspaceRef.current = workspace;
 
-  const flushLocalWorkspaceCache = useCallback(() => {
+  const persistLocalWorkspaceNow = useCallback((state: PosWorkspaceState): boolean => {
     if (pendingPersistTimerRef.current !== null) {
       window.clearTimeout(pendingPersistTimerRef.current);
       pendingPersistTimerRef.current = null;
     }
+    latestWorkspaceRef.current = state;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(latestWorkspaceRef.current));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
     } catch {
-      // Ignore quota errors gracefully
+      return false;
     }
   }, []);
+
+  const flushLocalWorkspaceCache = useCallback(() => {
+    persistLocalWorkspaceNow(latestWorkspaceRef.current);
+  }, [persistLocalWorkspaceNow]);
 
   useEffect(() => {
     if (pendingPersistTimerRef.current !== null) {
@@ -1375,28 +1381,36 @@ export default function App() {
       target: `${cleaned.length.toLocaleString()} installation records`,
       summary: `Replaced previous ${(workspace.installerReports ?? []).length.toLocaleString()} rows via sheet import.`,
     });
-    setWorkspace((prev) => {
-      const prevRecords = prev.installerReports ?? [];
-      const nowIso = new Date().toISOString();
-      const alertSync = syncSavedDuplicateAlerts({
-        prevSaved: prev.savedDuplicateAlerts,
-        prevDismissed: prev.dismissedDuplicateAlertKeys,
-        prevRecords,
-        prevLiveTerminals: prev.liveTerminals,
-        nextRecords: cleaned,
-        nextLiveTerminals: prev.liveTerminals,
-        nowIso,
-      });
-      return {
-        ...prev,
-        installerReports: cleaned,
-        ...alertSync,
-        activityLogs: logEntry
-          ? appendActivityLog(prev.activityLogs, logEntry)
-          : prev.activityLogs,
-        lastUpdated: nowIso,
-      };
+    const prevRecords = workspace.installerReports ?? [];
+    const nowIso = new Date().toISOString();
+    const alertSync = syncSavedDuplicateAlerts({
+      prevSaved: workspace.savedDuplicateAlerts,
+      prevDismissed: workspace.dismissedDuplicateAlertKeys,
+      prevRecords,
+      prevLiveTerminals: workspace.liveTerminals,
+      nextRecords: cleaned,
+      nextLiveTerminals: workspace.liveTerminals,
+      nowIso,
     });
+    const nextWorkspace: PosWorkspaceState = {
+      ...workspace,
+      installerReports: cleaned,
+      ...alertSync,
+      activityLogs: logEntry
+        ? appendActivityLog(workspace.activityLogs, logEntry)
+        : workspace.activityLogs,
+      lastUpdated: nowIso,
+    };
+    const savedLocally = persistLocalWorkspaceNow(nextWorkspace);
+    setWorkspace(nextWorkspace);
+    if (!savedLocally && !cloudflareSyncEnabled) {
+      addToast(
+        'warning',
+        'Imported — browser storage full',
+        `Loaded ${cleaned.length.toLocaleString()} records, but local browser storage is full so changes may not persist after refresh.`
+      );
+      return;
+    }
     addToast(
       'success',
       'Installation Log sheet imported',
@@ -1646,6 +1660,8 @@ export default function App() {
       lastUpdated: nowIso,
     };
 
+    const savedLocally = persistLocalWorkspaceNow(nextWorkspace);
+
     if (cloudflareSyncEnabled) {
       skipNextAutoSyncRef.current = true;
       setWorkspace(nextWorkspace);
@@ -1667,11 +1683,19 @@ export default function App() {
       }
     } else {
       setWorkspace(nextWorkspace);
-      addToast(
-        'success',
-        'Excel workbook imported',
-        `Loaded: ${importedSheets.join(', ')}.`
-      );
+      if (!savedLocally) {
+        addToast(
+          'warning',
+          'Imported — browser storage full',
+          `Loaded ${importedSheets.join(', ')}, but local browser storage is full so changes may not persist after refresh.`
+        );
+      } else {
+        addToast(
+          'success',
+          'Excel workbook imported',
+          `Loaded: ${importedSheets.join(', ')}.`
+        );
+      }
     }
   };
 
