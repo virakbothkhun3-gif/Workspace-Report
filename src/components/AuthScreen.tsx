@@ -301,13 +301,7 @@ export function AuthScreen({
 
           <div className="pt-1 flex items-center justify-center gap-1.5 text-[9.5px] sm:text-[10px] text-[#004c66] dark:text-[#8db2cf]">
             <Cloud className="h-3 w-3 text-[#00A3C7] dark:text-[#68C1D5] shrink-0" />
-            <span>
-              {kvConfigured
-                ? 'Connected to Cloudflare Worker KV authentication'
-                : provider === 'local_server'
-                  ? 'Preview server auth · Cloudflare KV ready on deployment'
-                  : 'Cloudflare Worker authentication'}
-            </span>
+            <span>Your username-Password in package VB</span>
           </div>
         </form>
       </div>
