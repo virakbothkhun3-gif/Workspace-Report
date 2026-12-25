@@ -765,22 +765,36 @@ export function MonthlyInstallerView({
 
   // Modal duplicate conflict check
   const modalDuplicateConflicts = useMemo(() => {
-    if (!modalOpen) return { tidMatch: null as InstallerReportRecord | null, snMatch: null as InstallerReportRecord | null };
-    const cleanTid = form.tid.trim().toLowerCase();
-    const cleanSn = form.serialNumber.trim().toLowerCase();
+    if (!modalOpen) {
+      return {
+        tidMatch: null as InstallerReportRecord | null,
+        snMatch: null as InstallerReportRecord | null,
+        midMatch: null as InstallerReportRecord | null,
+        midTidMismatch: { mismatch: false, midLast8: '', tidDigits: '' },
+      };
+    }
+    const clean = (val: string | undefined) => (val || '').trim().replace(/\s+/g, '').toLowerCase();
+    const cleanTid = clean(form.tid);
+    const cleanSn = clean(form.serialNumber);
+    const cleanMid = clean(form.mid);
     const tidMatch = cleanTid
       ? records.find(
-          (r) => r.id !== editingRecord?.id && r.tid.trim().toLowerCase() === cleanTid
+          (r) => r.id !== editingRecord?.id && clean(r.tid) === cleanTid
         ) ?? null
       : null;
     const snMatch = cleanSn
       ? records.find(
-          (r) =>
-            r.id !== editingRecord?.id && r.serialNumber.trim().toLowerCase() === cleanSn
+          (r) => r.id !== editingRecord?.id && clean(r.serialNumber) === cleanSn
         ) ?? null
       : null;
-    return { tidMatch, snMatch };
-  }, [modalOpen, form.tid, form.serialNumber, records, editingRecord]);
+    const midMatch = cleanMid
+      ? records.find(
+          (r) => r.id !== editingRecord?.id && clean(r.mid) === cleanMid
+        ) ?? null
+      : null;
+    const midTidMismatch = isMidTidMismatch(form.mid, form.tid);
+    return { tidMatch, snMatch, midMatch, midTidMismatch };
+  }, [modalOpen, form.tid, form.serialNumber, form.mid, records, editingRecord]);
 
   const openCreateModal = () => {
     if (!canEdit) return;
@@ -2589,25 +2603,61 @@ export function MonthlyInstallerView({
               onSubmit={handleSubmit}
               className="p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] overflow-y-auto space-y-5 text-xs"
             >
-              {(modalDuplicateConflicts.tidMatch || modalDuplicateConflicts.snMatch) && (
-                <div className="flex items-start gap-2.5 rounded-xl bg-red-50/90 dark:bg-red-500/18 px-3.5 py-2.5 text-xs text-red-800 dark:text-red-300 shadow-xs">
-                  <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
-                  <div className="space-y-0.5">
-                    {modalDuplicateConflicts.tidMatch && (
-                      <p>
-                        <strong>Duplicate TID:</strong>{' '}
-                        <span className="font-mono">{form.tid}</span> is already assigned to{' '}
-                        <strong>{modalDuplicateConflicts.tidMatch.merchantName}</strong>.
-                      </p>
-                    )}
-                    {modalDuplicateConflicts.snMatch && (
-                      <p>
-                        <strong>Duplicate Serial Number:</strong>{' '}
-                        <span className="font-mono">{form.serialNumber}</span> is already assigned
-                        to <strong>{modalDuplicateConflicts.snMatch.merchantName}</strong>.
-                      </p>
-                    )}
-                  </div>
+              {(modalDuplicateConflicts.tidMatch ||
+                modalDuplicateConflicts.snMatch ||
+                modalDuplicateConflicts.midMatch ||
+                modalDuplicateConflicts.midTidMismatch.mismatch) && (
+                <div className="space-y-2">
+                  {(modalDuplicateConflicts.tidMatch || modalDuplicateConflicts.snMatch) && (
+                    <div className="flex items-start gap-2.5 rounded-xl bg-red-50/90 dark:bg-red-500/18 px-3.5 py-2.5 text-xs text-red-800 dark:text-red-300 shadow-xs">
+                      <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+                      <div className="space-y-0.5">
+                        {modalDuplicateConflicts.tidMatch && (
+                          <p>
+                            <strong>Duplicate TID:</strong>{' '}
+                            <span className="font-mono">{form.tid}</span> is already assigned to{' '}
+                            <strong>{modalDuplicateConflicts.tidMatch.merchantName}</strong>.
+                          </p>
+                        )}
+                        {modalDuplicateConflicts.snMatch && (
+                          <p>
+                            <strong>Duplicate Serial Number:</strong>{' '}
+                            <span className="font-mono">{form.serialNumber}</span> is already assigned
+                            to <strong>{modalDuplicateConflicts.snMatch.merchantName}</strong>.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {(modalDuplicateConflicts.midMatch ||
+                    modalDuplicateConflicts.midTidMismatch.mismatch) && (
+                    <div className="flex items-start gap-2.5 rounded-xl bg-amber-50/90 dark:bg-amber-500/18 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200 shadow-xs">
+                      <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-300 shrink-0 mt-0.5" />
+                      <div className="space-y-0.5">
+                        {modalDuplicateConflicts.midMatch && (
+                          <p>
+                            <strong>Duplicate MID Warning:</strong>{' '}
+                            <span className="font-mono">{form.mid}</span> is also used by{' '}
+                            <strong>{modalDuplicateConflicts.midMatch.merchantName}</strong> (will be
+                            logged in Duplicate Alerts).
+                          </p>
+                        )}
+                        {modalDuplicateConflicts.midTidMismatch.mismatch && (
+                          <p>
+                            <strong>TID / MID Mismatch Warning:</strong> Last 8 digits of MID (
+                            <span className="font-mono">
+                              {modalDuplicateConflicts.midTidMismatch.midLast8}
+                            </span>
+                            ) do not match TID (
+                            <span className="font-mono">
+                              {modalDuplicateConflicts.midTidMismatch.tidDigits}
+                            </span>
+                            ).
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -2693,7 +2743,12 @@ export function MonthlyInstallerView({
                       value={form.mid}
                       onChange={(e) => setForm((p) => ({ ...p, mid: e.target.value }))}
                       placeholder="Merchant ID"
-                      className="w-full rounded-xl px-3 py-2 bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] font-mono text-[#111111] dark:text-[#e6f1fa] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45"
+                      className={`w-full rounded-xl px-3 py-2 font-mono focus:outline-none focus-visible:ring-2 ${
+                        modalDuplicateConflicts.midMatch ||
+                        modalDuplicateConflicts.midTidMismatch.mismatch
+                          ? 'bg-amber-50/85 dark:bg-amber-500/16 text-amber-900 dark:text-amber-200 focus-visible:ring-amber-500/40'
+                          : 'bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] text-[#111111] dark:text-[#e6f1fa] focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45'
+                      }`}
                     />
                   </div>
 

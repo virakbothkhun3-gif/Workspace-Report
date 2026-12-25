@@ -1,5 +1,6 @@
 import { FormEvent, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   CalendarClock,
   CalendarDays,
   Check,
@@ -22,6 +23,7 @@ import {
 } from 'lucide-react';
 import { MasterLists, ZoneScheduleRecord } from '../types/pos';
 import { exportZoneSchedulesToFile } from '../utils/excelSync';
+import { isMidTidMismatch, normalizeIdentifier } from '../utils/installerHelpers';
 import { formatInstallByLabel, parseInstallByEntry } from '../utils/staffEntryHelpers';
 import { getTodayIsoDate } from '../utils/uatHelpers';
 import { BranchSelectFields } from './BranchSelectFields';
@@ -376,6 +378,96 @@ export function ZoneScheduleView({
     });
   }, [weekStart, filteredRecords, todayIso]);
 
+  const scheduleIssueAnalysis = useMemo(() => {
+    const snMap = new Map<string, string[]>();
+    const tidMap = new Map<string, string[]>();
+    const midMap = new Map<string, string[]>();
+    const reasonsById = new Map<string, string[]>();
+
+    const push = (map: Map<string, string[]>, key: string, id: string) => {
+      if (!key) return;
+      const arr = map.get(key) ?? [];
+      arr.push(id);
+      map.set(key, arr);
+    };
+    const addReason = (id: string, reason: string) => {
+      const arr = reasonsById.get(id) ?? [];
+      if (!arr.includes(reason)) arr.push(reason);
+      reasonsById.set(id, arr);
+    };
+
+    for (const r of records) {
+      push(snMap, normalizeIdentifier(r.serialNumber), r.id);
+      push(tidMap, normalizeIdentifier(r.tid), r.id);
+      push(midMap, normalizeIdentifier(r.mid), r.id);
+      const mismatch = isMidTidMismatch(r.mid, r.tid);
+      if (mismatch.mismatch) {
+        addReason(r.id, `MID (...${mismatch.midLast8}) ≠ TID (${mismatch.tidDigits})`);
+      }
+    }
+
+    let dupSnGroups = 0;
+    let dupTidGroups = 0;
+    let dupMidGroups = 0;
+    for (const ids of snMap.values()) {
+      if (ids.length > 1) {
+        dupSnGroups += 1;
+        ids.forEach((id) => addReason(id, 'Duplicate Serial Number'));
+      }
+    }
+    for (const ids of tidMap.values()) {
+      if (ids.length > 1) {
+        dupTidGroups += 1;
+        ids.forEach((id) => addReason(id, 'Duplicate TID'));
+      }
+    }
+    for (const ids of midMap.values()) {
+      if (ids.length > 1) {
+        dupMidGroups += 1;
+        ids.forEach((id) => addReason(id, 'Duplicate MID'));
+      }
+    }
+
+    let mismatchCount = 0;
+    for (const r of records) {
+      if (isMidTidMismatch(r.mid, r.tid).mismatch) mismatchCount += 1;
+    }
+
+    return {
+      reasonsById,
+      dupSnGroups,
+      dupTidGroups,
+      dupMidGroups,
+      mismatchCount,
+      totalFlaggedRows: reasonsById.size,
+    };
+  }, [records]);
+
+  const modalDuplicateConflicts = useMemo(() => {
+    if (!modalOpen) {
+      return {
+        snMatch: null as ZoneScheduleRecord | null,
+        tidMatch: null as ZoneScheduleRecord | null,
+        midMatch: null as ZoneScheduleRecord | null,
+        midTidMismatch: { mismatch: false, midLast8: '', tidDigits: '' },
+      };
+    }
+    const cleanSn = normalizeIdentifier(form.serialNumber);
+    const cleanTid = normalizeIdentifier(form.tid);
+    const cleanMid = normalizeIdentifier(form.mid);
+    const snMatch = cleanSn
+      ? records.find((r) => r.id !== editingRecord?.id && normalizeIdentifier(r.serialNumber) === cleanSn) ?? null
+      : null;
+    const tidMatch = cleanTid
+      ? records.find((r) => r.id !== editingRecord?.id && normalizeIdentifier(r.tid) === cleanTid) ?? null
+      : null;
+    const midMatch = cleanMid
+      ? records.find((r) => r.id !== editingRecord?.id && normalizeIdentifier(r.mid) === cleanMid) ?? null
+      : null;
+    const midTidMismatch = isMidTidMismatch(form.mid, form.tid);
+    return { snMatch, tidMatch, midMatch, midTidMismatch };
+  }, [modalOpen, form.serialNumber, form.tid, form.mid, records, editingRecord]);
+
   const handleCopyValue = async (key: string, value: string) => {
     const text = (value || '').trim();
     if (!text) return;
@@ -625,6 +717,40 @@ export function ZoneScheduleView({
         </button>
       </div>
 
+      {/* Duplicate & MID/TID Mismatch Alert Banner */}
+      {scheduleIssueAnalysis.totalFlaggedRows > 0 && (
+        <div
+          role="alert"
+          className="rounded-2xl bg-amber-50/90 dark:bg-amber-500/18 border border-amber-200/80 dark:border-amber-400/25 px-4 py-3 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200"
+        >
+          <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300 shrink-0 mt-0.5" />
+          <div>
+            <p className="font-semibold">
+              Duplicate or mismatch error detected across {scheduleIssueAnalysis.totalFlaggedRows}{' '}
+              schedule row{scheduleIssueAnalysis.totalFlaggedRows === 1 ? '' : 's'}
+            </p>
+            <p className="text-amber-800 dark:text-amber-300 mt-0.5">
+              {[
+                scheduleIssueAnalysis.dupSnGroups > 0
+                  ? `${scheduleIssueAnalysis.dupSnGroups} duplicate Serial Number(s)`
+                  : '',
+                scheduleIssueAnalysis.dupTidGroups > 0
+                  ? `${scheduleIssueAnalysis.dupTidGroups} duplicate TID(s)`
+                  : '',
+                scheduleIssueAnalysis.dupMidGroups > 0
+                  ? `${scheduleIssueAnalysis.dupMidGroups} duplicate MID(s)`
+                  : '',
+                scheduleIssueAnalysis.mismatchCount > 0
+                  ? `${scheduleIssueAnalysis.mismatchCount} MID (last 8) ≠ TID mismatch(es)`
+                  : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Controls Toolbar */}
       <div className="glass-surface rounded-2xl p-3.5">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
@@ -854,13 +980,28 @@ export function ZoneScheduleView({
                     const scheduleDate = record.scheduleDate || record.actionDate || '';
                     const actionDate = record.actionDate || '';
                     const projectName = record.projectName || record.zoneName || '';
+                    const rowIssues = scheduleIssueAnalysis.reasonsById.get(record.id) ?? [];
+                    const hasIssue = rowIssues.length > 0;
                     return (
                       <tr
                         key={record.id}
-                        className="hover:bg-[#f2fafd] dark:hover:bg-white/[0.04] transition-colors"
+                        title={hasIssue ? rowIssues.join(' · ') : undefined}
+                        className={`transition-colors ${
+                          hasIssue
+                            ? 'bg-amber-50/75 dark:bg-amber-500/[0.12] hover:bg-amber-100/70 dark:hover:bg-amber-500/[0.18]'
+                            : 'hover:bg-[#f2fafd] dark:hover:bg-white/[0.04]'
+                        }`}
                       >
                         <td className="px-2.5 py-2 tabular-nums text-[#4a6f7d] dark:text-[#8fbccf] whitespace-nowrap">
-                          {idx + 1}
+                          <div className="inline-flex items-center gap-1">
+                            <span>{idx + 1}</span>
+                            {hasIssue && (
+                              <AlertTriangle
+                                className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300 shrink-0"
+                                aria-label={rowIssues.join(', ')}
+                              />
+                            )}
+                          </div>
                         </td>
                         <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#005D7B] dark:text-[#68C1D5] tabular-nums">
                           {scheduleDate ? formatShortDate(scheduleDate) : '—'}
@@ -1203,6 +1344,69 @@ export function ZoneScheduleView({
             </div>
 
             <form onSubmit={handleSubmit} className="p-5 overflow-y-auto space-y-4">
+              {(modalDuplicateConflicts.snMatch ||
+                modalDuplicateConflicts.tidMatch ||
+                modalDuplicateConflicts.midMatch ||
+                modalDuplicateConflicts.midTidMismatch.mismatch) && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl bg-amber-50/90 dark:bg-amber-500/18 border border-amber-200/80 dark:border-amber-400/25 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200"
+                >
+                  <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300 shrink-0 mt-0.5" />
+                  <div className="space-y-0.5">
+                    {modalDuplicateConflicts.snMatch && (
+                      <p>
+                        <strong>Duplicate Serial Number:</strong>{' '}
+                        <span className="font-mono">{form.serialNumber}</span> is already in{' '}
+                        <strong>
+                          {modalDuplicateConflicts.snMatch.merchantOutlet ||
+                            modalDuplicateConflicts.snMatch.projectName ||
+                            'another schedule'}
+                        </strong>
+                        .
+                      </p>
+                    )}
+                    {modalDuplicateConflicts.tidMatch && (
+                      <p>
+                        <strong>Duplicate TID:</strong>{' '}
+                        <span className="font-mono">{form.tid}</span> is already in{' '}
+                        <strong>
+                          {modalDuplicateConflicts.tidMatch.merchantOutlet ||
+                            modalDuplicateConflicts.tidMatch.projectName ||
+                            'another schedule'}
+                        </strong>
+                        .
+                      </p>
+                    )}
+                    {modalDuplicateConflicts.midMatch && (
+                      <p>
+                        <strong>Duplicate MID:</strong>{' '}
+                        <span className="font-mono">{form.mid}</span> is already in{' '}
+                        <strong>
+                          {modalDuplicateConflicts.midMatch.merchantOutlet ||
+                            modalDuplicateConflicts.midMatch.projectName ||
+                            'another schedule'}
+                        </strong>
+                        .
+                      </p>
+                    )}
+                    {modalDuplicateConflicts.midTidMismatch.mismatch && (
+                      <p>
+                        <strong>TID / MID Mismatch:</strong> Last 8 digits of MID (
+                        <span className="font-mono">
+                          {modalDuplicateConflicts.midTidMismatch.midLast8}
+                        </span>
+                        ) do not match TID (
+                        <span className="font-mono">
+                          {modalDuplicateConflicts.midTidMismatch.tidDigits}
+                        </span>
+                        ).
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                   <label className="block text-xs font-medium text-zinc-700 dark:text-[#b7d1e5] mb-1">
@@ -1214,7 +1418,11 @@ export function ZoneScheduleView({
                     value={form.serialNumber}
                     onChange={(e) => setForm((f) => ({ ...f, serialNumber: e.target.value }))}
                     placeholder="e.g. SN12345678"
-                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
+                    className={`w-full rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 disabled:opacity-60 ${
+                      modalDuplicateConflicts.snMatch
+                        ? 'bg-amber-50/85 dark:bg-amber-500/16 text-amber-900 dark:text-amber-200 focus-visible:ring-amber-500/40'
+                        : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-[#00A3C7]/40'
+                    }`}
                   />
                 </div>
 
@@ -1228,7 +1436,11 @@ export function ZoneScheduleView({
                     value={form.tid}
                     onChange={(e) => setForm((f) => ({ ...f, tid: e.target.value }))}
                     placeholder="e.g. 12345678"
-                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
+                    className={`w-full rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 disabled:opacity-60 ${
+                      modalDuplicateConflicts.tidMatch || modalDuplicateConflicts.midTidMismatch.mismatch
+                        ? 'bg-amber-50/85 dark:bg-amber-500/16 text-amber-900 dark:text-amber-200 focus-visible:ring-amber-500/40'
+                        : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-[#00A3C7]/40'
+                    }`}
                   />
                 </div>
 
@@ -1242,7 +1454,11 @@ export function ZoneScheduleView({
                     value={form.mid}
                     onChange={(e) => setForm((f) => ({ ...f, mid: e.target.value }))}
                     placeholder="e.g. 000123456789"
-                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
+                    className={`w-full rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 disabled:opacity-60 ${
+                      modalDuplicateConflicts.midMatch || modalDuplicateConflicts.midTidMismatch.mismatch
+                        ? 'bg-amber-50/85 dark:bg-amber-500/16 text-amber-900 dark:text-amber-200 focus-visible:ring-amber-500/40'
+                        : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-[#00A3C7]/40'
+                    }`}
                   />
                 </div>
               </div>

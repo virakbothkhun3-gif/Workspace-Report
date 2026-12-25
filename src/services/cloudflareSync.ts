@@ -10,6 +10,7 @@ import {
   deduplicateInstallerRecords,
   normalizeInstallType,
   normalizeMerchantStatus,
+  sanitizeSavedDuplicateAlerts,
 } from '../utils/installerHelpers';
 import { MAX_ACTIVITY_LOGS } from '../utils/activityLog';
 import { normalizeLiveMonthLabel } from '../utils/uatHelpers';
@@ -135,11 +136,7 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
           };
         })
       : generateSeedProjectSchedules(),
-    savedDuplicateAlerts: Array.isArray(state.savedDuplicateAlerts)
-      ? state.savedDuplicateAlerts.filter(
-          (a) => a && typeof a.key === 'string' && Array.isArray(a.records)
-        )
-      : undefined,
+    savedDuplicateAlerts: sanitizeSavedDuplicateAlerts(state.savedDuplicateAlerts),
     dismissedDuplicateAlertKeys: Array.isArray(state.dismissedDuplicateAlertKeys)
       ? state.dismissedDuplicateAlertKeys.filter((k) => typeof k === 'string')
       : undefined,

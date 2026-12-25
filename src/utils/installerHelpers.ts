@@ -63,10 +63,71 @@ export function normalizeInstallType(
   return '';
 }
 
+export function normalizeIdentifier(val: string | undefined): string {
+  return (val || '').trim().replace(/\s+/g, '').toLowerCase();
+}
+
+export function sanitizeSavedDuplicateAlerts(
+  alerts: unknown
+): SavedDuplicateAlert[] | undefined {
+  if (!Array.isArray(alerts)) return undefined;
+  const fallbackNow = new Date().toISOString();
+  const seen = new Set<string>();
+  const cleaned: SavedDuplicateAlert[] = [];
+
+  for (const item of alerts) {
+    if (!item || typeof item !== 'object') continue;
+    const raw = item as Partial<SavedDuplicateAlert>;
+    const key = typeof raw.key === 'string' ? raw.key.trim() : '';
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    const kind =
+      raw.kind === 'mid' || raw.kind === 'serial' || raw.kind === 'mismatch'
+        ? raw.kind
+        : 'mismatch';
+    const mismatchType =
+      raw.mismatchType === 'different' || raw.mismatchType === 'conflict'
+        ? raw.mismatchType
+        : undefined;
+    const records = Array.isArray(raw.records)
+      ? raw.records.filter(
+          (r): r is InstallerReportRecord => Boolean(r && typeof r === 'object' && typeof r.id === 'string')
+        )
+      : [];
+    const liveMatches = Array.isArray(raw.liveMatches)
+      ? raw.liveMatches.filter(
+          (lt): lt is LiveTerminal => Boolean(lt && typeof lt === 'object' && typeof lt.id === 'string')
+        )
+      : [];
+    const firstDetectedAt =
+      typeof raw.firstDetectedAt === 'string' && raw.firstDetectedAt.trim()
+        ? raw.firstDetectedAt
+        : fallbackNow;
+    const lastDetectedAt =
+      typeof raw.lastDetectedAt === 'string' && raw.lastDetectedAt.trim()
+        ? raw.lastDetectedAt
+        : firstDetectedAt;
+    cleaned.push({
+      key,
+      kind,
+      ...(mismatchType ? { mismatchType } : {}),
+      label: typeof raw.label === 'string' && raw.label.trim() ? raw.label : key,
+      ...(typeof raw.reason === 'string' && raw.reason.trim() ? { reason: raw.reason } : {}),
+      records,
+      ...(liveMatches.length > 0 ? { liveMatches } : {}),
+      firstDetectedAt,
+      lastDetectedAt,
+      isActive: Boolean(raw.isActive),
+    });
+  }
+
+  return cleaned;
+}
+
 function makeCompositeKey(r: InstallerReportRecord): string {
   const merchant = (r.merchantName || '').trim().toLowerCase();
-  const tid = (r.tid || '').trim().toLowerCase();
-  const sn = (r.serialNumber || '').trim().toLowerCase();
+  const tid = normalizeIdentifier(r.tid);
+  const sn = normalizeIdentifier(r.serialNumber);
   const date = (r.installDate || '').trim();
   const types = (r.types || '').trim().toLowerCase();
   if (tid || sn) return '';
@@ -82,14 +143,14 @@ export function analyzeInstallerDuplicates(
   const compositeMap = new Map<string, string[]>();
 
   for (const r of records) {
-    const tidKey = (r.tid || '').trim().toLowerCase();
+    const tidKey = normalizeIdentifier(r.tid);
     if (tidKey) {
       const arr = tidMap.get(tidKey) ?? [];
       arr.push(r.id);
       tidMap.set(tidKey, arr);
     }
 
-    const snKey = (r.serialNumber || '').trim().toLowerCase();
+    const snKey = normalizeIdentifier(r.serialNumber);
     if (snKey) {
       const arr = snMap.get(snKey) ?? [];
       arr.push(r.id);
@@ -223,8 +284,8 @@ export function deduplicateInstallerRecords(records: InstallerReportRecord[]): {
 
   for (const item of indexed) {
     const r = item.rec;
-    const tidKey = (r.tid || '').trim().toLowerCase();
-    const snKey = (r.serialNumber || '').trim().toLowerCase();
+    const tidKey = normalizeIdentifier(r.tid);
+    const snKey = normalizeIdentifier(r.serialNumber);
     const compKey = makeCompositeKey(r);
 
     let matchIdx: number | undefined;
@@ -245,8 +306,8 @@ export function deduplicateInstallerRecords(records: InstallerReportRecord[]): {
           ? mergeRecords(r, existing)
           : mergeRecords(existing, r);
       kept[matchIdx].rec = merged;
-      const mergedTid = (merged.tid || '').trim().toLowerCase();
-      const mergedSn = (merged.serialNumber || '').trim().toLowerCase();
+      const mergedTid = normalizeIdentifier(merged.tid);
+      const mergedSn = normalizeIdentifier(merged.serialNumber);
       const mergedComp = makeCompositeKey(merged);
       if (mergedTid) tidToIdx.set(mergedTid, matchIdx);
       if (mergedSn) snToIdx.set(mergedSn, matchIdx);
@@ -279,35 +340,35 @@ export function analyzeMidAndSerialDuplicates(
 
   for (const r of records) {
     const rawMid = (r.mid || '').trim();
-    if (rawMid) {
-      const key = rawMid.toLowerCase();
-      const existing = midBuckets.get(key);
+    const midKey = normalizeIdentifier(rawMid);
+    if (midKey) {
+      const existing = midBuckets.get(midKey);
       if (existing) {
         existing.rows.push(r);
       } else {
-        midBuckets.set(key, { label: rawMid, rows: [r] });
+        midBuckets.set(midKey, { label: rawMid, rows: [r] });
       }
     }
 
     const rawSerial = (r.serialNumber || '').trim();
-    if (rawSerial) {
-      const key = rawSerial.toLowerCase();
-      const existing = serialBuckets.get(key);
+    const snKey = normalizeIdentifier(rawSerial);
+    if (snKey) {
+      const existing = serialBuckets.get(snKey);
       if (existing) {
         existing.rows.push(r);
       } else {
-        serialBuckets.set(key, { label: rawSerial, rows: [r] });
+        serialBuckets.set(snKey, { label: rawSerial, rows: [r] });
       }
     }
 
     const rawTid = (r.tid || '').trim();
-    if (rawTid) {
-      const key = rawTid.toLowerCase();
-      const existing = tidBuckets.get(key);
+    const tidKey = normalizeIdentifier(rawTid);
+    if (tidKey) {
+      const existing = tidBuckets.get(tidKey);
       if (existing) {
         existing.rows.push(r);
       } else {
-        tidBuckets.set(key, { label: rawTid, rows: [r] });
+        tidBuckets.set(tidKey, { label: rawTid, rows: [r] });
       }
     }
   }
@@ -315,8 +376,8 @@ export function analyzeMidAndSerialDuplicates(
   const liveByTid = new Map<string, LiveTerminal[]>();
   const liveByMid = new Map<string, LiveTerminal[]>();
   for (const lt of liveTerminals) {
-    const tidKey = (lt.tid || '').trim().toLowerCase();
-    const midKey = (lt.mid || '').trim().toLowerCase();
+    const tidKey = normalizeIdentifier(lt.tid);
+    const midKey = normalizeIdentifier(lt.mid);
     if (tidKey) {
       const arr = liveByTid.get(tidKey) ?? [];
       arr.push(lt);
@@ -403,15 +464,15 @@ export function analyzeMidAndSerialDuplicates(
       const rawMid = (r.mid || '').trim();
       if (!rawTid || !rawMid) continue;
 
-      const tidKey = normalizeId(rawTid);
-      const midKey = normalizeId(rawMid);
+      const tidKey = normalizeIdentifier(rawTid);
+      const midKey = normalizeIdentifier(rawMid);
 
-      const tidMatches = (liveByTid.get(rawTid.toLowerCase()) ?? []).filter((lt) =>
+      const tidMatches = (liveByTid.get(tidKey) ?? []).filter((lt) =>
         (lt.mid || '').trim()
       );
       if (
         tidMatches.length > 0 &&
-        !tidMatches.some((lt) => normalizeId(lt.mid) === midKey)
+        !tidMatches.some((lt) => normalizeIdentifier(lt.mid) === midKey)
       ) {
         mismatchGroups.push({
           kind: 'mismatch',
@@ -427,12 +488,12 @@ export function analyzeMidAndSerialDuplicates(
         continue;
       }
 
-      const midMatches = (liveByMid.get(rawMid.toLowerCase()) ?? []).filter((lt) =>
+      const midMatches = (liveByMid.get(midKey) ?? []).filter((lt) =>
         (lt.tid || '').trim()
       );
       if (
         midMatches.length > 0 &&
-        !midMatches.some((lt) => normalizeId(lt.tid) === tidKey)
+        !midMatches.some((lt) => normalizeIdentifier(lt.tid) === tidKey)
       ) {
         mismatchGroups.push({
           kind: 'mismatch',
@@ -569,8 +630,9 @@ export function buildEffectiveDuplicateAlerts(
   const seen = new Set<string>();
   const fallbackNow = new Date().toISOString();
 
-  for (const alert of savedAlerts ?? []) {
-    if (!alert || !alert.key || seen.has(alert.key)) continue;
+  const safeSaved = sanitizeSavedDuplicateAlerts(savedAlerts) ?? [];
+  for (const alert of safeSaved) {
+    if (seen.has(alert.key)) continue;
     seen.add(alert.key);
     const liveGroup = currentByKey.get(alert.key);
     if (liveGroup) {
@@ -617,9 +679,8 @@ export function syncSavedDuplicateAlerts(params: {
   const dismissedPrev = new Set(params.prevDismissed ?? []);
   const byKey = new Map<string, SavedDuplicateAlert>();
 
-  // 1) Seed from existing saved alerts
-  for (const alert of params.prevSaved ?? []) {
-    if (!alert || !alert.key) continue;
+  // 1) Seed from existing saved alerts (sanitized against legacy/corrupted entries)
+  for (const alert of sanitizeSavedDuplicateAlerts(params.prevSaved) ?? []) {
     byKey.set(alert.key, alert);
   }
 
@@ -718,7 +779,10 @@ export function summarizeSavedDuplicateAlerts(
       const bConflict = b.mismatchType === 'conflict' ? 0 : 1;
       if (aConflict !== bConflict) return aConflict - bConflict;
     }
-    return b.records.length - a.records.length || a.label.localeCompare(b.label);
+    return (
+      b.records.length - a.records.length ||
+      String(a.label || '').localeCompare(String(b.label || ''))
+    );
   };
 
   const midGroups: SavedDuplicateAlert[] = [];
@@ -728,20 +792,17 @@ export function summarizeSavedDuplicateAlerts(
   let keptCount = 0;
   let activeCount = 0;
 
-  for (const alert of alerts) {
+  for (const alert of sanitizeSavedDuplicateAlerts(alerts) ?? []) {
     if (alert.isActive) {
       activeCount += 1;
     } else {
       keptCount += 1;
     }
-    if (alert.records.length > 0) {
-      for (const r of alert.records) {
-        affectedIds.add(r.id);
-      }
-    } else if (alert.liveMatches && alert.liveMatches.length > 0) {
-      for (const lt of alert.liveMatches) {
-        affectedIds.add(`live:${lt.id}`);
-      }
+    for (const r of alert.records) {
+      affectedIds.add(r.id);
+    }
+    for (const lt of alert.liveMatches ?? []) {
+      affectedIds.add(`live:${lt.id}`);
     }
     if (alert.kind === 'mid') {
       midGroups.push(alert);

@@ -120,9 +120,9 @@ export function DuplicateAlertsView({
       ? base
       : base.filter(
           (group) =>
-            group.label.toLowerCase().includes(q) ||
-            (group.reason ?? '').toLowerCase().includes(q) ||
-            group.records.some(
+            String(group.label || '').toLowerCase().includes(q) ||
+            String(group.reason || '').toLowerCase().includes(q) ||
+            (group.records ?? []).some(
               (r) =>
                 (r.merchantName || '').toLowerCase().includes(q) ||
                 (r.mid || '').toLowerCase().includes(q) ||
@@ -151,14 +151,14 @@ export function DuplicateAlertsView({
         | { alert: SavedDuplicateAlert; source: 'installer'; row: InstallerReportRecord }
         | { alert: SavedDuplicateAlert; source: 'live'; live: LiveTerminal }
       > => {
-        if (alert.records.length > 0) {
-          return alert.records.map((row) => ({ alert, source: 'installer' as const, row }));
+        const items: Array<
+          | { alert: SavedDuplicateAlert; source: 'installer'; row: InstallerReportRecord }
+          | { alert: SavedDuplicateAlert; source: 'live'; live: LiveTerminal }
+        > = (alert.records ?? []).map((row) => ({ alert, source: 'installer' as const, row }));
+        for (const live of alert.liveMatches ?? []) {
+          items.push({ alert, source: 'live' as const, live });
         }
-        return (alert.liveMatches ?? []).map((live) => ({
-          alert,
-          source: 'live' as const,
-          live,
-        }));
+        return items;
       });
 
     return { visibleCardGroups: cardGroups, visibleDiffItems: diffItems };
@@ -447,7 +447,7 @@ export function DuplicateAlertsView({
                     </span>
                     {isKept && (
                       <span
-                        title={`Source issue was fixed or removed from Installation Log. Detected ${group.firstDetectedAt.slice(0, 10)} — kept until an Admin removes this alert.`}
+                        title={`Source issue was fixed or removed from Installation Log. Detected ${(group.firstDetectedAt || '').slice(0, 10) || 'unknown date'} — kept until an Admin removes this alert.`}
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap bg-sky-600/15 dark:bg-sky-400/20 text-sky-800 dark:text-sky-200"
                       >
                         <History className="h-3 w-3" />
@@ -536,7 +536,8 @@ export function DuplicateAlertsView({
                     <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
                       {group.records.map((row) => {
                         const installType = normalizeInstallType(row.installType);
-                        const isConfirming = confirmDeleteId === row.id;
+                        const deleteKey = `conflict:${group.key}:${row.id}`;
+                        const isConfirming = confirmDeleteId === deleteKey;
                         return (
                           <tr
                             key={`${group.key}-${row.id}`}
@@ -642,7 +643,10 @@ export function DuplicateAlertsView({
                                 ) : (
                                   <button
                                     type="button"
-                                    onClick={() => setConfirmDeleteId(row.id)}
+                                    onClick={() => {
+                                      setConfirmRemoveAlertKey(null);
+                                      setConfirmDeleteId(deleteKey);
+                                    }}
                                     title="Delete this row from Installation Log (alert stays kept until removed)"
                                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-500/16 hover:bg-red-100 dark:hover:bg-red-500/26 transition-colors"
                                   >
@@ -799,7 +803,7 @@ export function DuplicateAlertsView({
                               )}
                               {!alert.isActive && (
                                 <span
-                                  title={`Source issue was fixed or removed. Detected ${alert.firstDetectedAt.slice(0, 10)} — kept until an Admin removes this alert.`}
+                                  title={`Source issue was fixed or removed. Detected ${(alert.firstDetectedAt || '').slice(0, 10) || 'unknown date'} — kept until an Admin removes this alert.`}
                                   className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-sky-600/15 dark:bg-sky-400/20 text-sky-800 dark:text-sky-200 text-[10px] font-semibold"
                                 >
                                   <History className="h-2.5 w-2.5" />
@@ -1013,7 +1017,7 @@ export function DuplicateAlertsView({
                     </span>
                     {isKept && (
                       <span
-                        title={`Source issue was fixed or removed from Installation Log. Detected ${group.firstDetectedAt.slice(0, 10)} — kept until an Admin removes this alert.`}
+                        title={`Source issue was fixed or removed from Installation Log. Detected ${(group.firstDetectedAt || '').slice(0, 10) || 'unknown date'} — kept until an Admin removes this alert.`}
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap bg-sky-600/15 dark:bg-sky-400/20 text-sky-800 dark:text-sky-200"
                       >
                         <History className="h-3 w-3" />
@@ -1093,7 +1097,8 @@ export function DuplicateAlertsView({
                     <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
                       {group.records.map((row) => {
                         const installType = normalizeInstallType(row.installType);
-                        const isConfirming = confirmDeleteId === row.id;
+                        const deleteKey = `dup:${group.key}:${row.id}`;
+                        const isConfirming = confirmDeleteId === deleteKey;
                         return (
                           <tr
                             key={`${group.key}-${row.id}`}
@@ -1187,7 +1192,10 @@ export function DuplicateAlertsView({
                                 ) : (
                                   <button
                                     type="button"
-                                    onClick={() => setConfirmDeleteId(row.id)}
+                                    onClick={() => {
+                                      setConfirmRemoveAlertKey(null);
+                                      setConfirmDeleteId(deleteKey);
+                                    }}
                                     title="Delete this row from Installation Log (alert stays kept until removed)"
                                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-500/16 hover:bg-red-100 dark:hover:bg-red-500/26 transition-colors"
                                   >

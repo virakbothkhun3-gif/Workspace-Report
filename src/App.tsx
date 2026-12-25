@@ -94,8 +94,11 @@ import { exportFullWorkbook, parseWorkbookFile } from './utils/excelSync';
 import {
   buildEffectiveDuplicateAlerts,
   deduplicateInstallerRecords,
+  isMidTidMismatch,
+  normalizeIdentifier,
   normalizeInstallType,
   normalizeMerchantStatus,
+  sanitizeSavedDuplicateAlerts,
   syncSavedDuplicateAlerts,
 } from './utils/installerHelpers';
 import { deriveBranchesFromInstallBy, parseInstallByEntry } from './utils/staffEntryHelpers';
@@ -279,11 +282,7 @@ function loadInitialState(): PosWorkspaceState {
             });
             return deduplicateInstallerRecords(normalizedRows).cleaned;
           })(),
-          savedDuplicateAlerts: Array.isArray(parsed.savedDuplicateAlerts)
-            ? parsed.savedDuplicateAlerts.filter(
-                (a) => a && typeof a.key === 'string' && Array.isArray(a.records)
-              )
-            : undefined,
+          savedDuplicateAlerts: sanitizeSavedDuplicateAlerts(parsed.savedDuplicateAlerts),
           dismissedDuplicateAlertKeys: Array.isArray(parsed.dismissedDuplicateAlertKeys)
             ? parsed.dismissedDuplicateAlertKeys.filter((k) => typeof k === 'string')
             : undefined,
@@ -900,6 +899,14 @@ export default function App() {
         };
       });
       addToast('success', 'Live terminal updated', `${data.outletName} (TID ${data.tid})`);
+      const mismatchCheck = isMidTidMismatch(data.mid, data.tid);
+      if (mismatchCheck.mismatch) {
+        addToast(
+          'warning',
+          'Duplicate / Mismatch alert',
+          `Last 8 digits of MID (${mismatchCheck.midLast8}) do not match TID (${mismatchCheck.tidDigits}). Check Duplicate Alerts.`
+        );
+      }
     } else {
       const nextNo =
         workspace.liveTerminals.reduce((max, l) => Math.max(max, l.no), 0) + 1;
@@ -964,6 +971,14 @@ export default function App() {
         );
       } else {
         addToast('success', 'Live terminal added', `${data.outletName} (TID ${data.tid})`);
+      }
+      const mismatchCheck = isMidTidMismatch(data.mid, data.tid);
+      if (mismatchCheck.mismatch) {
+        addToast(
+          'warning',
+          'Duplicate / Mismatch alert',
+          `Last 8 digits of MID (${mismatchCheck.midLast8}) do not match TID (${mismatchCheck.tidDigits}). Check Duplicate Alerts.`
+        );
       }
     }
 
@@ -1394,6 +1409,33 @@ export default function App() {
         `${data.projectName || data.zoneName} · ${labelDate}`
       );
     }
+    const otherSchedules = (workspace.zoneSchedules ?? []).filter((z) => z.id !== editingId);
+    const scheduleIssues: string[] = [];
+    const snKey = normalizeIdentifier(data.serialNumber);
+    const tidKey = normalizeIdentifier(data.tid);
+    const midKey = normalizeIdentifier(data.mid);
+    if (snKey && otherSchedules.some((z) => normalizeIdentifier(z.serialNumber) === snKey)) {
+      scheduleIssues.push(`Duplicate Serial (${data.serialNumber})`);
+    }
+    if (tidKey && otherSchedules.some((z) => normalizeIdentifier(z.tid) === tidKey)) {
+      scheduleIssues.push(`Duplicate TID (${data.tid})`);
+    }
+    if (midKey && otherSchedules.some((z) => normalizeIdentifier(z.mid) === midKey)) {
+      scheduleIssues.push(`Duplicate MID (${data.mid})`);
+    }
+    const scheduleMismatch = isMidTidMismatch(data.mid, data.tid);
+    if (scheduleMismatch.mismatch) {
+      scheduleIssues.push(
+        `MID (...${scheduleMismatch.midLast8}) ≠ TID (${scheduleMismatch.tidDigits})`
+      );
+    }
+    if (scheduleIssues.length > 0) {
+      addToast(
+        'warning',
+        'Project Schedule duplicate/mismatch alert',
+        scheduleIssues.join(' · ')
+      );
+    }
   };
 
   const handleToggleZoneScheduleStatus = (record: ZoneScheduleRecord) => {
@@ -1499,6 +1541,26 @@ export default function App() {
         };
       });
       addToast('success', 'Installation updated', `${data.merchantName} (${data.tid || data.serialNumber})`);
+      const prevInst = workspace.installerReports ?? [];
+      const instIssues: string[] = [];
+      const midKey = normalizeIdentifier(data.mid);
+      if (
+        midKey &&
+        prevInst.some((r) => r.id !== editingId && normalizeIdentifier(r.mid) === midKey)
+      ) {
+        instIssues.push(`Duplicate MID (${data.mid})`);
+      }
+      const mismatchCheck = isMidTidMismatch(data.mid, data.tid);
+      if (mismatchCheck.mismatch) {
+        instIssues.push(`MID (...${mismatchCheck.midLast8}) ≠ TID (${mismatchCheck.tidDigits})`);
+      }
+      if (instIssues.length > 0) {
+        addToast(
+          'warning',
+          'Duplicate / Mismatch alert saved',
+          `${instIssues.join(' · ')} — review in Duplicate Alerts.`
+        );
+      }
     } else {
       const logEntry = buildActivityEntry({
         section: 'Installation Log',
@@ -1536,6 +1598,23 @@ export default function App() {
         };
       });
       addToast('success', 'Installation added', `${data.merchantName} assigned to ${data.installBy || 'Unassigned'}`);
+      const prevInst = workspace.installerReports ?? [];
+      const instIssues: string[] = [];
+      const midKey = normalizeIdentifier(data.mid);
+      if (midKey && prevInst.some((r) => normalizeIdentifier(r.mid) === midKey)) {
+        instIssues.push(`Duplicate MID (${data.mid})`);
+      }
+      const mismatchCheck = isMidTidMismatch(data.mid, data.tid);
+      if (mismatchCheck.mismatch) {
+        instIssues.push(`MID (...${mismatchCheck.midLast8}) ≠ TID (${mismatchCheck.tidDigits})`);
+      }
+      if (instIssues.length > 0) {
+        addToast(
+          'warning',
+          'Duplicate / Mismatch alert saved',
+          `${instIssues.join(' · ')} — review in Duplicate Alerts.`
+        );
+      }
     }
   };
 
@@ -1619,12 +1698,12 @@ export default function App() {
       return;
     }
     hasMutatedRef.current = true;
-    const { cleaned } = deduplicateInstallerRecords(imported);
+    const { cleaned, removedCount } = deduplicateInstallerRecords(imported);
     const logEntry = buildActivityEntry({
       section: 'Installation Log',
       action: 'imported',
       target: `${cleaned.length.toLocaleString()} installation records`,
-      summary: `Replaced previous ${(workspace.installerReports ?? []).length.toLocaleString()} rows via sheet import.`,
+      summary: `Replaced previous ${(workspace.installerReports ?? []).length.toLocaleString()} rows via sheet import.${removedCount > 0 ? ` Auto-merged ${removedCount} duplicate row${removedCount === 1 ? '' : 's'}.` : ''}`,
     });
     const prevRecords = workspace.installerReports ?? [];
     const nowIso = new Date().toISOString();
@@ -1637,6 +1716,7 @@ export default function App() {
       nextLiveTerminals: workspace.liveTerminals,
       nowIso,
     });
+    const activeIssueCount = alertSync.savedDuplicateAlerts.filter((a) => a.isActive).length;
     const nextWorkspace: PosWorkspaceState = {
       ...workspace,
       installerReports: cleaned,
@@ -1659,8 +1739,15 @@ export default function App() {
     addToast(
       'success',
       'Installation Log sheet imported',
-      `Loaded ${cleaned.length.toLocaleString()} unique installation records.`
+      `Loaded ${cleaned.length.toLocaleString()} unique installation records${removedCount > 0 ? ` (merged ${removedCount} duplicate row${removedCount === 1 ? '' : 's'})` : ''}.`
     );
+    if (activeIssueCount > 0) {
+      addToast(
+        'warning',
+        'Duplicate / Mismatch alerts detected',
+        `${activeIssueCount} active issue${activeIssueCount === 1 ? '' : 's'} found after import. Open Duplicate Alerts to review.`
+      );
+    }
   };
 
   const handleDeduplicateInstallerReports = () => {
@@ -1941,6 +2028,14 @@ export default function App() {
           `Loaded: ${importedSheets.join(', ')}.`
         );
       }
+    }
+    const activeImportAlerts = alertSync.savedDuplicateAlerts.filter((a) => a.isActive).length;
+    if (activeImportAlerts > 0) {
+      addToast(
+        'warning',
+        'Duplicate / Mismatch alerts detected',
+        `${activeImportAlerts} active issue${activeImportAlerts === 1 ? '' : 's'} found in imported data. Open Duplicate Alerts to review.`
+      );
     }
   };
 
