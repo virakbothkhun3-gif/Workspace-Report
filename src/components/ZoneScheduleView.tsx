@@ -10,7 +10,6 @@ import {
   Copy,
   Download,
   FolderKanban,
-  MapPin,
   Pencil,
   Plus,
   RefreshCw,
@@ -176,6 +175,7 @@ function StatusBadge({
 }
 
 interface ScheduleFormState {
+  scheduleDate: string;
   serialNumber: string;
   tid: string;
   mid: string;
@@ -194,6 +194,7 @@ interface ScheduleFormState {
 }
 
 const EMPTY_FORM = (): ScheduleFormState => ({
+  scheduleDate: getTodayIsoDate(),
   serialNumber: '',
   tid: '',
   mid: '',
@@ -203,7 +204,7 @@ const EMPTY_FORM = (): ScheduleFormState => ({
   zoneLead: '',
   branchCode: '',
   branchName: '',
-  actionDate: getTodayIsoDate(),
+  actionDate: '',
   projectName: '',
   assignedStaff: '',
   timeSlot: TIME_SLOT_PRESETS[0],
@@ -327,6 +328,7 @@ export function ZoneScheduleView({
         }
         if (q) {
           const hay = [
+            r.scheduleDate,
             r.serialNumber,
             r.tid,
             r.mid,
@@ -336,7 +338,7 @@ export function ZoneScheduleView({
             r.zoneLead,
             r.branchCode,
             r.branchName,
-            r.actionDate || r.scheduleDate,
+            r.actionDate,
             proj,
             r.assignedStaff,
             r.remark,
@@ -350,8 +352,8 @@ export function ZoneScheduleView({
         return true;
       })
       .sort((a, b) => {
-        const dA = a.actionDate || a.scheduleDate || '';
-        const dB = b.actionDate || b.scheduleDate || '';
+        const dA = a.scheduleDate || a.actionDate || '';
+        const dB = b.scheduleDate || b.actionDate || '';
         const cmpDate = dA.localeCompare(dB);
         if (cmpDate !== 0) return viewMode === 'table' ? -cmpDate : cmpDate;
         return (a.projectName || a.zoneName || '').localeCompare(b.projectName || b.zoneName || '');
@@ -369,7 +371,7 @@ export function ZoneScheduleView({
         monthShort: d.toLocaleDateString('en-US', { month: 'short' }),
         iso,
         isToday: iso === todayIso,
-        items: filteredRecords.filter((r) => (r.actionDate || r.scheduleDate || '').trim() === iso),
+        items: filteredRecords.filter((r) => (r.scheduleDate || r.actionDate || '').trim() === iso),
       };
     });
   }, [weekStart, filteredRecords, todayIso]);
@@ -430,7 +432,8 @@ export function ZoneScheduleView({
     setCustomStaffMode(false);
     setForm({
       ...EMPTY_FORM(),
-      actionDate: presetDate || todayIso,
+      scheduleDate: presetDate || todayIso,
+      actionDate: '',
       zoneLead: zoneLeadFilter || '',
       projectName: projectFilter || '',
     });
@@ -448,6 +451,7 @@ export function ZoneScheduleView({
     setCustomZoneLeadMode(!hasLeadInList);
     setCustomStaffMode(!hasStaffInList);
     setForm({
+      scheduleDate: record.scheduleDate || record.actionDate || todayIso,
       serialNumber: record.serialNumber || '',
       tid: record.tid || '',
       mid: record.mid || '',
@@ -457,7 +461,7 @@ export function ZoneScheduleView({
       zoneLead: record.zoneLead || '',
       branchCode: record.branchCode || '',
       branchName: record.branchName || '',
-      actionDate: record.actionDate || record.scheduleDate || todayIso,
+      actionDate: record.actionDate || '',
       projectName: record.projectName || record.zoneName || '',
       assignedStaff: record.assignedStaff || '',
       timeSlot: record.timeSlot || TIME_SLOT_PRESETS[0],
@@ -470,8 +474,8 @@ export function ZoneScheduleView({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!canEdit) return;
-    if (!form.actionDate.trim()) {
-      onValidationError('Please select an Action Date.');
+    if (!form.scheduleDate.trim()) {
+      onValidationError('Please select a Schedule Date.');
       return;
     }
     if (!form.projectName.trim()) {
@@ -483,11 +487,13 @@ export function ZoneScheduleView({
       return;
     }
 
+    const scheduleDate = form.scheduleDate.trim();
     const actionDate = form.actionDate.trim();
     const projectName = form.projectName.trim();
 
     onSaveRecord(
       {
+        scheduleDate,
         serialNumber: form.serialNumber.trim(),
         tid: form.tid.trim(),
         mid: form.mid.trim(),
@@ -498,7 +504,6 @@ export function ZoneScheduleView({
         branchCode: form.branchCode.trim(),
         branchName: form.branchName.trim(),
         actionDate,
-        scheduleDate: actionDate,
         projectName,
         zoneName: projectName,
         assignedStaff: form.assignedStaff.trim(),
@@ -780,32 +785,33 @@ export function ZoneScheduleView({
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-[#00A3C7]/12 dark:bg-[#00A3C7]/16 text-[#005D7B] dark:text-[#68C1D5] border-b border-[#cfe6ee] dark:border-white/[0.08]">
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap w-11">No.</th>
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Serial Number</th>
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap">TID</th>
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap">MID</th>
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap min-w-[170px]">
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap w-11">No.</th>
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap">Schedule Date</th>
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap">Serial Number</th>
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap">TID</th>
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap">MID</th>
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap min-w-[180px]">
                     Merchant Outlet
                   </th>
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Location</th>
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap min-w-[180px]">
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap">Location</th>
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap min-w-[260px]">
                     Address
                   </th>
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Zone Lead</th>
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Branch Code</th>
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap min-w-[150px]">
-                    Branch Name
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap">Zone Lead</th>
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap text-center">
+                    Branch Code
                   </th>
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Action Date</th>
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap min-w-[140px]">
-                    Project Name
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap">Branch Name</th>
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap">Action Date</th>
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap">Project Name</th>
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap text-center">
+                    Status
                   </th>
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Status</th>
-                  <th className="px-3 py-2.5 font-semibold whitespace-nowrap min-w-[150px]">
+                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap min-w-[160px]">
                     Remark
                   </th>
                   {canEdit && (
-                    <th className="px-3 py-2.5 font-semibold whitespace-nowrap text-right w-24">
+                    <th className="px-2.5 py-2 font-semibold whitespace-nowrap text-right w-20">
                       Actions
                     </th>
                   )}
@@ -815,7 +821,7 @@ export function ZoneScheduleView({
                 {filteredRecords.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={canEdit ? 15 : 14}
+                      colSpan={canEdit ? 16 : 15}
                       className="px-4 py-12 text-center"
                     >
                       <div className="mx-auto mb-2.5 h-10 w-10 rounded-xl bg-[#00A3C7]/12 dark:bg-[#68C1D5]/15 flex items-center justify-center text-[#005D7B] dark:text-[#68C1D5]">
@@ -845,19 +851,23 @@ export function ZoneScheduleView({
                   </tr>
                 ) : (
                   filteredRecords.map((record, idx) => {
-                    const actionDate = record.actionDate || record.scheduleDate || '';
+                    const scheduleDate = record.scheduleDate || record.actionDate || '';
+                    const actionDate = record.actionDate || '';
                     const projectName = record.projectName || record.zoneName || '';
                     return (
                       <tr
                         key={record.id}
                         className="hover:bg-[#f2fafd] dark:hover:bg-white/[0.04] transition-colors"
                       >
-                        <td className="px-3 py-2.5 tabular-nums text-[#4a6f7d] dark:text-[#8fbccf]">
+                        <td className="px-2.5 py-2 tabular-nums text-[#4a6f7d] dark:text-[#8fbccf] whitespace-nowrap">
                           {idx + 1}
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap">
+                        <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#005D7B] dark:text-[#68C1D5] tabular-nums">
+                          {scheduleDate ? formatShortDate(scheduleDate) : '—'}
+                        </td>
+                        <td className="px-2.5 py-2 whitespace-nowrap">
                           {record.serialNumber ? (
-                            <div className="inline-flex items-center gap-1.5 font-mono text-[#002430] dark:text-[#e6f1fa]">
+                            <div className="inline-flex items-center gap-1 font-mono text-[#002430] dark:text-[#e6f1fa]">
                               <span>{record.serialNumber}</span>
                               {renderCopyButton(
                                 `sn-${record.id}`,
@@ -869,9 +879,9 @@ export function ZoneScheduleView({
                             <span className="text-[#7a97a3] dark:text-[#5c8194]">—</span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap">
+                        <td className="px-2.5 py-2 whitespace-nowrap">
                           {record.tid ? (
-                            <div className="inline-flex items-center gap-1.5 font-mono text-[#002430] dark:text-[#e6f1fa]">
+                            <div className="inline-flex items-center gap-1 font-mono text-[#002430] dark:text-[#e6f1fa]">
                               <span>{record.tid}</span>
                               {renderCopyButton(`tid-${record.id}`, record.tid, 'TID')}
                             </div>
@@ -879,9 +889,9 @@ export function ZoneScheduleView({
                             <span className="text-[#7a97a3] dark:text-[#5c8194]">—</span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap">
+                        <td className="px-2.5 py-2 whitespace-nowrap">
                           {record.mid ? (
-                            <div className="inline-flex items-center gap-1.5 font-mono text-[#002430] dark:text-[#e6f1fa]">
+                            <div className="inline-flex items-center gap-1 font-mono text-[#002430] dark:text-[#e6f1fa]">
                               <span>{record.mid}</span>
                               {renderCopyButton(`mid-${record.id}`, record.mid, 'MID')}
                             </div>
@@ -889,9 +899,9 @@ export function ZoneScheduleView({
                             <span className="text-[#7a97a3] dark:text-[#5c8194]">—</span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 font-medium text-[#00384b] dark:text-[#e6f4f8]">
+                        <td className="px-2.5 py-2 font-medium text-[#00384b] dark:text-[#e6f4f8] whitespace-nowrap">
                           {record.merchantOutlet ? (
-                            <div className="inline-flex items-center gap-1.5 max-w-[230px]">
+                            <div className="inline-flex items-center gap-1 max-w-[230px]">
                               <span className="truncate" title={record.merchantOutlet}>
                                 {record.merchantOutlet}
                               </span>
@@ -905,38 +915,28 @@ export function ZoneScheduleView({
                             <span className="text-[#7a97a3] dark:text-[#5c8194]">—</span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap text-[#204554] dark:text-[#d5e9f3]">
-                          {record.location ? (
-                            <span className="inline-flex items-center gap-1">
-                              <MapPin className="h-3 w-3 text-[#00A3C7] dark:text-[#68C1D5] shrink-0" />
-                              {record.location}
-                            </span>
-                          ) : (
-                            <span className="text-[#7a97a3] dark:text-[#5c8194]">—</span>
-                          )}
+                        <td className="px-2.5 py-2 whitespace-nowrap text-[#204554] dark:text-[#d5e9f3]">
+                          {record.location || '—'}
                         </td>
-                        <td
-                          className="px-3 py-2.5 max-w-[230px] truncate text-[#356373] dark:text-[#a2c7dc]"
-                          title={record.address || undefined}
-                        >
+                        <td className="px-2.5 py-2 text-zinc-600 dark:text-[#9cbcd4] min-w-[260px] max-w-[380px] whitespace-normal break-words leading-snug">
                           {record.address || '—'}
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap font-medium text-[#005D7B] dark:text-[#68C1D5]">
+                        <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#005D7B] dark:text-[#68C1D5]">
                           {record.zoneLead || '—'}
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap font-mono text-[#204554] dark:text-[#d5e9f3]">
+                        <td className="px-2.5 py-2 whitespace-nowrap font-mono text-center text-[#204554] dark:text-[#d5e9f3]">
                           {record.branchCode || '—'}
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap text-[#356373] dark:text-[#a2c7dc]">
+                        <td className="px-2.5 py-2 whitespace-nowrap text-[#356373] dark:text-[#a2c7dc]">
                           {record.branchName || '—'}
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap font-medium text-[#002430] dark:text-[#e6f1fa] tabular-nums">
-                          {formatShortDate(actionDate)}
+                        <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#002430] dark:text-[#e6f1fa] tabular-nums">
+                          {actionDate ? formatShortDate(actionDate) : '—'}
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap font-medium text-[#00384b] dark:text-[#e6f4f8]">
+                        <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#00384b] dark:text-[#e6f4f8]">
                           {projectName || '—'}
                         </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap">
+                        <td className="px-2.5 py-2 whitespace-nowrap text-center">
                           {canEdit ? (
                             <button
                               type="button"
@@ -952,13 +952,13 @@ export function ZoneScheduleView({
                           )}
                         </td>
                         <td
-                          className="px-3 py-2.5 max-w-[220px] truncate text-[#385360] dark:text-[#9ec7d4]"
+                          className="px-2.5 py-2 max-w-[220px] truncate text-[#385360] dark:text-[#9ec7d4]"
                           title={record.remark || undefined}
                         >
                           {record.remark || '—'}
                         </td>
                         {canEdit && (
-                          <td className="px-3 py-2.5 whitespace-nowrap text-right">
+                          <td className="px-2.5 py-2 whitespace-nowrap text-right">
                             {confirmDeleteId === record.id ? (
                               <div className="inline-flex items-center gap-1">
                                 <button
@@ -1284,11 +1284,24 @@ export function ZoneScheduleView({
 
                 <div>
                   <label className="block text-xs font-medium text-zinc-700 dark:text-[#b7d1e5] mb-1">
-                    ACTION DATE <span className="text-red-500">*</span>
+                    SCHEDULE DATE <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="date"
                     required
+                    disabled={!canEdit}
+                    value={form.scheduleDate}
+                    onChange={(e) => setForm((f) => ({ ...f, scheduleDate: e.target.value }))}
+                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#b7d1e5] mb-1">
+                    ACTION DATE
+                  </label>
+                  <input
+                    type="date"
                     disabled={!canEdit}
                     value={form.actionDate}
                     onChange={(e) => setForm((f) => ({ ...f, actionDate: e.target.value }))}

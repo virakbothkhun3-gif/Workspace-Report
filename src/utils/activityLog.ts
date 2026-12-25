@@ -169,6 +169,7 @@ export const ON_SITE_ACTION_FIELD_LABELS: Partial<Record<keyof OnSiteActionRecor
 };
 
 export const ZONE_SCHEDULE_FIELD_LABELS: Partial<Record<keyof ZoneScheduleRecord, string>> = {
+  scheduleDate: 'Schedule Date',
   serialNumber: 'Serial Number',
   tid: 'TID',
   mid: 'MID',

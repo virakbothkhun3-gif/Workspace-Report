@@ -222,12 +222,13 @@ function loadInitialState(): PosWorkspaceState {
               return generateSeedProjectSchedules();
             }
             return parsed.zoneSchedules.map((z, idx) => {
-              const actionDate = z.actionDate || z.scheduleDate || '';
+              const scheduleDate = z.scheduleDate || z.actionDate || '';
+              const actionDate = z.actionDate ?? '';
               const projectName = z.projectName || z.zoneName || '';
               return {
                 ...z,
                 no: z.no || idx + 1,
-                scheduleDate: actionDate,
+                scheduleDate,
                 actionDate,
                 timeSlot: z.timeSlot ?? 'Full Day (08:30–17:00)',
                 zoneName: projectName,
@@ -1337,7 +1338,7 @@ export default function App() {
         : [];
       const labelTarget =
         data.merchantOutlet || data.projectName || data.zoneName || 'Project Schedule';
-      const labelDate = data.actionDate || data.scheduleDate || '—';
+      const labelDate = data.scheduleDate || data.actionDate || '—';
       const logEntry =
         changes.length > 0 || !existing
           ? buildActivityEntry({
@@ -1372,7 +1373,7 @@ export default function App() {
       };
       const labelTarget =
         data.merchantOutlet || data.projectName || data.zoneName || 'Project Schedule';
-      const labelDate = data.actionDate || data.scheduleDate || '—';
+      const labelDate = data.scheduleDate || data.actionDate || '—';
       const logEntry = buildActivityEntry({
         section: 'Project Schedule',
         action: 'created',

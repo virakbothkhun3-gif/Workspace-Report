@@ -552,6 +552,7 @@ export function exportZoneSchedulesToFile(
 ) {
   const sheetData = rows.map((r, idx) => ({
     'No.': idx + 1,
+    'Schedule Date': r.scheduleDate ?? '',
     'Serial Number': r.serialNumber ?? '',
     TID: r.tid ?? '',
     MID: r.mid ?? '',
@@ -561,7 +562,7 @@ export function exportZoneSchedulesToFile(
     'Zone Lead': r.zoneLead ?? '',
     'Branch Code': r.branchCode ?? '',
     'Branch Name': r.branchName ?? '',
-    'Action Date': r.actionDate || r.scheduleDate || '',
+    'Action Date': r.actionDate ?? '',
     'Project Name': r.projectName || r.zoneName || '',
     Status: r.status ?? 'Scheduled',
     Remark: r.remark ?? '',
@@ -569,6 +570,7 @@ export function exportZoneSchedulesToFile(
 
   const headers = [
     'No.',
+    'Schedule Date',
     'Serial Number',
     'TID',
     'MID',
@@ -809,6 +811,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
 
   const projectScheduleHeaders = [
     'No.',
+    'Schedule Date',
     'Serial Number',
     'TID',
     'MID',
@@ -825,6 +828,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
   ];
   const projectScheduleRows = (state.zoneSchedules ?? []).map((r, idx) => ({
     'No.': idx + 1,
+    'Schedule Date': r.scheduleDate ?? '',
     'Serial Number': r.serialNumber ?? '',
     TID: r.tid ?? '',
     MID: r.mid ?? '',
@@ -834,7 +838,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
     'Zone Lead': r.zoneLead ?? '',
     'Branch Code': r.branchCode ?? '',
     'Branch Name': r.branchName ?? '',
-    'Action Date': r.actionDate || r.scheduleDate || '',
+    'Action Date': r.actionDate ?? '',
     'Project Name': r.projectName || r.zoneName || '',
     Status: r.status ?? 'Scheduled',
     Remark: r.remark ?? '',
