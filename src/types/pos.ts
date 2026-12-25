@@ -3,6 +3,7 @@ export type NavSection =
   | 'uat'
   | 'live'
   | 'monthlyInstaller'
+  | 'zoneSchedule'
   | 'monthlyPin'
   | 'onSiteAction'
   | 'duplicateAlerts'
@@ -180,6 +181,29 @@ export interface SavedDuplicateAlert {
   isActive: boolean;
 }
 
+export interface ZoneScheduleRecord {
+  id: string;
+  no: number;
+  scheduleDate: string; // YYYY-MM-DD (kept in sync with actionDate)
+  actionDate?: string; // YYYY-MM-DD
+  timeSlot: string;
+  zoneName: string; // kept in sync with projectName
+  projectName?: string;
+  serialNumber?: string;
+  tid?: string;
+  mid?: string;
+  merchantOutlet?: string;
+  location?: string;
+  address?: string;
+  zoneLead: string;
+  assignedStaff: string;
+  branchCode: string;
+  branchName: string;
+  targetCount: number;
+  status: 'Scheduled' | 'In Progress' | 'Completed' | 'On Hold' | string;
+  remark: string;
+}
+
 export interface PosWorkspaceState {
   uatTerminals: UatTerminal[];
   liveTerminals: LiveTerminal[];
@@ -188,6 +212,7 @@ export interface PosWorkspaceState {
   merchantPinLogs?: MerchantPinChangeRecord[];
   onSiteActions?: OnSiteActionRecord[];
   installerReports?: InstallerReportRecord[];
+  zoneSchedules?: ZoneScheduleRecord[];
   savedDuplicateAlerts?: SavedDuplicateAlert[];
   dismissedDuplicateAlertKeys?: string[];
   activityLogs?: ActivityLogEntry[];

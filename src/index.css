@@ -625,6 +625,16 @@ svg.lucide {
   transform: translateY(0.5px) scale(0.94);
 }
 
+/* Normal flat sidebar icons (no hover wiggle/spin/pulse/3D tilt; keep accordion chevron rotation) */
+.sidebar-flat-icons svg.lucide:not(.lucide-chevron-down) {
+  animation: none !important;
+}
+.sidebar-flat-icons :is(button, a):hover svg.lucide:not(.lucide-chevron-down),
+.sidebar-flat-icons :is(button, a):active svg.lucide:not(.lucide-chevron-down) {
+  transform: none !important;
+  animation: none !important;
+}
+
 /* Semantic per-icon 3D hover animations */
 :is(button, a, .group):not(:disabled):hover :is(.lucide-bell, .lucide-bell-ring, .lucide-alert-triangle, .lucide-triangle-alert, .lucide-alert-circle, .lucide-circle-alert):not(.animate-spin) {
   animation: icon-3d-bell-ring 0.6s ease-in-out;

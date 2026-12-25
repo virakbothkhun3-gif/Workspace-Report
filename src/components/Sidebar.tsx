@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   BarChart3,
   Building2,
+  CalendarClock,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -58,6 +59,7 @@ interface SidebarProps {
     onSiteActionsTotal?: number;
     installerHold?: number;
     installerDuplicates?: number;
+    zoneSchedulesUpcoming?: number;
   };
   currentUser: AuthUser;
   onSignOut: () => void;
@@ -67,7 +69,11 @@ function getGroupForSection(section: NavSection): AccordionGroupId {
   if (section === 'monthlyPin' || section === 'onSiteAction') {
     return 'report';
   }
-  if (section === 'monthlyInstaller' || section === 'duplicateAlerts') {
+  if (
+    section === 'monthlyInstaller' ||
+    section === 'zoneSchedule' ||
+    section === 'duplicateAlerts'
+  ) {
     return 'monthlyReport';
   }
   if (
@@ -164,6 +170,16 @@ export function Sidebar({
               ? counts.installerHold
               : undefined,
           isNotification: true,
+        },
+        {
+          id: 'zoneSchedule',
+          label: 'Project Schedule',
+          sheetHint: 'Project & Staff Schedule',
+          icon: CalendarClock,
+          count:
+            counts.zoneSchedulesUpcoming && counts.zoneSchedulesUpcoming > 0
+              ? counts.zoneSchedulesUpcoming
+              : undefined,
         },
         ...(currentUser.role === 'admin' || currentUser.role === 'operator'
           ? [
@@ -319,7 +335,7 @@ export function Sidebar({
         </div>
 
         {/* Navigation items */}
-        <nav className="flex-1 px-2.5 py-3 overflow-y-auto" aria-label="Primary navigation">
+        <nav className="sidebar-flat-icons flex-1 px-2.5 py-3 overflow-y-auto" aria-label="Primary navigation">
           {isCollapsedDesktop ? (
             <div className="space-y-1.5">
               {allFlatItems.map((item) => {
@@ -341,17 +357,11 @@ export function Sidebar({
                         : 'text-[#004c66] hover:bg-[#e6f4f7] hover:text-[#002430] dark:text-[#9ec2dd] dark:hover:bg-white/[0.08] dark:hover:text-white'
                     }`}
                   >
-                    <span
-                      className={`h-8 w-8 shrink-0 icon-3d-tile ${
-                        isActive ? 'icon-3d-tile-active' : ''
+                    <Icon
+                      className={`h-[18px] w-[18px] shrink-0 ${
+                        isActive ? 'text-white' : 'text-[#007e9e] dark:text-[#68C1D5]'
                       }`}
-                    >
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${
-                          isActive ? 'text-white' : 'text-[#00A3C7] dark:text-[#68C1D5]'
-                        }`}
-                      />
-                    </span>
+                    />
                     {item.isNotification && item.count !== undefined && (
                       <span
                         className={`absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full text-white text-[9px] font-bold tabular-nums flex items-center justify-center ${
@@ -390,9 +400,7 @@ export function Sidebar({
                       } hover:bg-[#e8f5f8] dark:hover:bg-white/[0.06]`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
-                        <span className="h-7 w-7 shrink-0 icon-3d-tile">
-                          <GroupIcon className="h-3.5 w-3.5 shrink-0 text-[#007e9e] dark:text-[#68C1D5]" />
-                        </span>
+                        <GroupIcon className="h-4 w-4 shrink-0 text-[#007e9e] dark:text-[#68C1D5]" />
                         <span className="text-xs font-semibold uppercase tracking-[0.06em] whitespace-nowrap">
                           {group.label}
                         </span>
@@ -442,17 +450,11 @@ export function Sidebar({
                                 }`}
                               >
                                 <span className="flex items-center gap-2.5 min-w-0">
-                                  <span
-                                    className={`h-7 w-7 shrink-0 icon-3d-tile ${
-                                      isActive ? 'icon-3d-tile-active' : ''
+                                  <Icon
+                                    className={`h-4 w-4 shrink-0 ${
+                                      isActive ? 'text-white' : 'text-[#007e9e] dark:text-[#68C1D5]'
                                     }`}
-                                  >
-                                    <Icon
-                                      className={`h-3.5 w-3.5 shrink-0 ${
-                                        isActive ? 'text-white' : 'text-[#007e9e] dark:text-[#68C1D5]'
-                                      }`}
-                                    />
-                                  </span>
+                                  />
                                   <span className="whitespace-nowrap">{item.label}</span>
                                 </span>
                                 {item.count !== undefined &&

@@ -9,6 +9,7 @@ import type {
   OnSiteActionRecord,
   UatTerminal,
   VendorInfo,
+  ZoneScheduleRecord,
 } from '../types/pos';
 
 export const MAX_ACTIVITY_LOGS = 400;
@@ -164,6 +165,25 @@ export const ON_SITE_ACTION_FIELD_LABELS: Partial<Record<keyof OnSiteActionRecor
   actionBy: 'Action By',
   branchCode: 'Branch Code',
   branchName: 'Branch Name',
+  remark: 'Remark',
+};
+
+export const ZONE_SCHEDULE_FIELD_LABELS: Partial<Record<keyof ZoneScheduleRecord, string>> = {
+  serialNumber: 'Serial Number',
+  tid: 'TID',
+  mid: 'MID',
+  merchantOutlet: 'Merchant Outlet',
+  location: 'Location',
+  address: 'Address',
+  zoneLead: 'Zone Lead',
+  branchCode: 'Branch Code',
+  branchName: 'Branch Name',
+  actionDate: 'Action Date',
+  projectName: 'Project Name',
+  assignedStaff: 'Assigned Staff',
+  timeSlot: 'Time Slot',
+  targetCount: 'Target Units',
+  status: 'Status',
   remark: 'Remark',
 };
 

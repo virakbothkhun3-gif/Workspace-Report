@@ -5,6 +5,7 @@ import {
   PosWorkspaceState,
   UatTerminal,
   VendorInfo,
+  ZoneScheduleRecord,
 } from '../types/pos';
 import { getMonthLabelFromIso } from '../utils/uatHelpers';
 import {
@@ -23,6 +24,10 @@ function isoDaysAgo(days: number): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
+}
+
+function isoDaysOffset(offsetDays: number): string {
+  return isoDaysAgo(-offsetDays);
 }
 
 export const LEGACY_PLACEHOLDER_ZONE_LEADS = [
@@ -703,6 +708,137 @@ export function generateSeedInstallerReports(
   });
 }
 
+export function generateSeedProjectSchedules(): ZoneScheduleRecord[] {
+  const samples: Array<Omit<ZoneScheduleRecord, 'id' | 'no'>> = [
+    {
+      serialNumber: 'WPQ2P260811',
+      tid: '88014201',
+      mid: '855002604101',
+      merchantOutlet: 'Brown Coffee — Norodom Flagship',
+      location: 'Phnom Penh',
+      address: 'No. 57, Preah Norodom Blvd, Sangkat Phsar Thmei 3, Khan Daun Penh',
+      zoneLead: 'OEUNG Yongchhy',
+      assignedStaff: 'VANN Reaksmey',
+      branchCode: '801',
+      branchName: 'Central Market Branch',
+      actionDate: isoDaysOffset(0),
+      scheduleDate: isoDaysOffset(0),
+      timeSlot: 'Morning (08:30–12:00)',
+      projectName: 'Q2 Pro Rollout Wave 1',
+      zoneName: 'Q2 Pro Rollout Wave 1',
+      targetCount: 1,
+      status: 'Scheduled',
+      remark: 'Coordinate with store manager at 09:00 AM',
+    },
+    {
+      serialNumber: 'WPQ2P260812',
+      tid: '88014202',
+      mid: '855002604102',
+      merchantOutlet: 'Lucky Supermarket — Chamkar Mon',
+      location: 'Phnom Penh',
+      address: 'No. 160, Preah Sihanouk Blvd, Sangkat Boeng Keng Kang 1, Khan Chamkar Mon',
+      zoneLead: 'LENG Rothana',
+      assignedStaff: 'Chan Borin',
+      branchCode: '132',
+      branchName: 'Chamkar Mon Branch',
+      actionDate: isoDaysOffset(0),
+      scheduleDate: isoDaysOffset(0),
+      timeSlot: 'Afternoon (13:00–17:00)',
+      projectName: 'POS Stand Upgrade',
+      zoneName: 'POS Stand Upgrade',
+      targetCount: 2,
+      status: 'In Progress',
+      remark: 'Replace countertop stand & verify QR push',
+    },
+    {
+      serialNumber: 'WPQ2U260813',
+      tid: '88014203',
+      mid: '855002604103',
+      merchantOutlet: 'Tube Coffee — Boeng Trabaek',
+      location: 'Phnom Penh',
+      address: 'St. 105 & St. 432, Sangkat Boeng Trabaek, Khan Chamkar Mon',
+      zoneLead: 'MANN Vanna',
+      assignedStaff: 'NEANG Chungheang',
+      branchCode: '123',
+      branchName: 'Boeng Trabaek Branch',
+      actionDate: isoDaysOffset(1),
+      scheduleDate: isoDaysOffset(1),
+      timeSlot: 'Full Day (08:30–17:00)',
+      projectName: 'Q2 Pro Rollout Wave 1',
+      zoneName: 'Q2 Pro Rollout Wave 1',
+      targetCount: 1,
+      status: 'Scheduled',
+      remark: 'Bring spare SIM card & charging dock',
+    },
+    {
+      serialNumber: 'WPQ2P260814',
+      tid: '88014204',
+      mid: '855002604104',
+      merchantOutlet: 'U-Care Pharmacy — Central Branch',
+      location: 'Phnom Penh',
+      address: 'No. 28, St. 130, Sangkat Phsar Thmei 2, Khan Daun Penh',
+      zoneLead: 'NGET Monioudom',
+      assignedStaff: 'CHHET Chhea',
+      branchCode: '106',
+      branchName: 'Central Branch',
+      actionDate: isoDaysOffset(-1),
+      scheduleDate: isoDaysOffset(-1),
+      timeSlot: 'Morning (08:30–12:00)',
+      projectName: 'USB to Wireless Migration',
+      zoneName: 'USB to Wireless Migration',
+      targetCount: 1,
+      status: 'Completed',
+      remark: 'Installed, tested live transaction & signed off',
+    },
+    {
+      serialNumber: 'WPQ2V260815',
+      tid: '88014205',
+      mid: '855002604105',
+      merchantOutlet: 'Aeon MaxValu — Chamkar Doung',
+      location: 'Phnom Penh',
+      address: 'No. 45, St. 217, Sangkat Dangkao, Khan Dangkao',
+      zoneLead: 'KHUN Virakboth',
+      assignedStaff: 'CHHIEN Chhievthean',
+      branchCode: '117',
+      branchName: 'Chamkar Doung Branch',
+      actionDate: isoDaysOffset(2),
+      scheduleDate: isoDaysOffset(2),
+      timeSlot: 'Afternoon (13:00–17:00)',
+      projectName: 'Retail Key Account Expansion',
+      zoneName: 'Retail Key Account Expansion',
+      targetCount: 2,
+      status: 'Scheduled',
+      remark: 'Pending cashier counter power socket confirmation',
+    },
+    {
+      serialNumber: 'WPQ2P260816',
+      tid: '88014206',
+      mid: '855002604106',
+      merchantOutlet: 'KOI Thé — Borei Keyla',
+      location: 'Phnom Penh',
+      address: 'Building C, St. 211, Sangkat Veal Vong, Khan 7 Makara',
+      zoneLead: 'OEUNG Yongchhy',
+      assignedStaff: 'SEOUN Chettra',
+      branchCode: '101',
+      branchName: 'Borei Keyla Branch',
+      actionDate: isoDaysOffset(-2),
+      scheduleDate: isoDaysOffset(-2),
+      timeSlot: 'Morning (08:30–12:00)',
+      projectName: 'POS Stand Upgrade',
+      zoneName: 'POS Stand Upgrade',
+      targetCount: 1,
+      status: 'On Hold',
+      remark: 'Merchant requested reschedule after renovation',
+    },
+  ];
+
+  return samples.map((item, idx) => ({
+    ...item,
+    id: `ps-sample-${String(idx + 1).padStart(3, '0')}`,
+    no: idx + 1,
+  }));
+}
+
 export function createSeedWorkspaceState(): PosWorkspaceState {
   const liveTerminals = generateSeedLiveTerminals();
   return {
@@ -713,6 +849,7 @@ export function createSeedWorkspaceState(): PosWorkspaceState {
     merchantPinLogs: [],
     onSiteActions: [],
     installerReports: generateSeedInstallerReports(liveTerminals),
+    zoneSchedules: generateSeedProjectSchedules(),
     lastUpdated: new Date().toISOString(),
   };
 }

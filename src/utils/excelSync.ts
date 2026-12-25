@@ -8,6 +8,7 @@ import {
   PosWorkspaceState,
   UatTerminal,
   VendorInfo,
+  ZoneScheduleRecord,
 } from '../types/pos';
 import { findStaffDirectoryEntry } from '../data/staffDirectory';
 import { findBranchByCode, formatBranchEntry, parseBranchEntry } from './branchHelpers';
@@ -545,6 +546,57 @@ export function exportOnSiteActionsToFile(
   }
 }
 
+export function exportZoneSchedulesToFile(
+  rows: ZoneScheduleRecord[],
+  format: 'xlsx' | 'csv'
+) {
+  const sheetData = rows.map((r, idx) => ({
+    'No.': idx + 1,
+    'Serial Number': r.serialNumber ?? '',
+    TID: r.tid ?? '',
+    MID: r.mid ?? '',
+    'Merchant Outlet': r.merchantOutlet ?? '',
+    Location: r.location ?? '',
+    Address: r.address ?? '',
+    'Zone Lead': r.zoneLead ?? '',
+    'Branch Code': r.branchCode ?? '',
+    'Branch Name': r.branchName ?? '',
+    'Action Date': r.actionDate || r.scheduleDate || '',
+    'Project Name': r.projectName || r.zoneName || '',
+    Status: r.status ?? 'Scheduled',
+    Remark: r.remark ?? '',
+  }));
+
+  const headers = [
+    'No.',
+    'Serial Number',
+    'TID',
+    'MID',
+    'Merchant Outlet',
+    'Location',
+    'Address',
+    'Zone Lead',
+    'Branch Code',
+    'Branch Name',
+    'Action Date',
+    'Project Name',
+    'Status',
+    'Remark',
+  ];
+  const ws =
+    sheetData.length > 0
+      ? XLSX.utils.json_to_sheet(sheetData, { header: headers })
+      : XLSX.utils.aoa_to_sheet([headers]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Project Schedule');
+  const dateTag = new Date().toISOString().slice(0, 10);
+  if (format === 'csv') {
+    XLSX.writeFile(wb, `Project_Schedule_${dateTag}.csv`, { bookType: 'csv' });
+  } else {
+    XLSX.writeFile(wb, `Project_Schedule_${dateTag}.xlsx`);
+  }
+}
+
 export function exportTerminalReportToFile(
   modelRows: Array<{
     posType: string;
@@ -755,11 +807,49 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
       ? XLSX.utils.json_to_sheet(onSiteRows, { header: onSiteHeaders })
       : XLSX.utils.aoa_to_sheet([onSiteHeaders]);
 
+  const projectScheduleHeaders = [
+    'No.',
+    'Serial Number',
+    'TID',
+    'MID',
+    'Merchant Outlet',
+    'Location',
+    'Address',
+    'Zone Lead',
+    'Branch Code',
+    'Branch Name',
+    'Action Date',
+    'Project Name',
+    'Status',
+    'Remark',
+  ];
+  const projectScheduleRows = (state.zoneSchedules ?? []).map((r, idx) => ({
+    'No.': idx + 1,
+    'Serial Number': r.serialNumber ?? '',
+    TID: r.tid ?? '',
+    MID: r.mid ?? '',
+    'Merchant Outlet': r.merchantOutlet ?? '',
+    Location: r.location ?? '',
+    Address: r.address ?? '',
+    'Zone Lead': r.zoneLead ?? '',
+    'Branch Code': r.branchCode ?? '',
+    'Branch Name': r.branchName ?? '',
+    'Action Date': r.actionDate || r.scheduleDate || '',
+    'Project Name': r.projectName || r.zoneName || '',
+    Status: r.status ?? 'Scheduled',
+    Remark: r.remark ?? '',
+  }));
+  const projectScheduleSheet =
+    projectScheduleRows.length > 0
+      ? XLSX.utils.json_to_sheet(projectScheduleRows, { header: projectScheduleHeaders })
+      : XLSX.utils.aoa_to_sheet([projectScheduleHeaders]);
+
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(uatRows), 'POS UAT');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(liveRows), 'Integration');
   if (installerRows.length > 0) {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(installerRows), 'Installer Name');
   }
+  XLSX.utils.book_append_sheet(wb, projectScheduleSheet, 'Project Schedule');
   XLSX.utils.book_append_sheet(wb, onSiteSheet, 'On-Site Action');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(vendorRows), 'Vendor Information');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(installByRows), 'Install by');

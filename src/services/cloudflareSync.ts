@@ -1,5 +1,6 @@
 import {
   generateSeedInstallerReports,
+  generateSeedProjectSchedules,
   INITIAL_MASTER_LISTS,
   LEGACY_PLACEHOLDER_ZONE_LEADS,
 } from '../data/seedData';
@@ -65,17 +66,7 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
       }))
     : generateSeedInstallerReports(normalizedLive);
 
-  // If legacy seed installerReports are missing REPLACE/HOLD entries, refresh seed rows cleanly
-  const isLegacySeedOnly =
-    installerReports.length > 0 &&
-    installerReports.every((r) => /^inst-\d{4}$/.test(r.id)) &&
-    (!installerReports.some((r) => r.merchantStatus === 'REPLACE') ||
-      !installerReports.some((r) => r.merchantStatus === 'HOLD'));
-  if (isLegacySeedOnly) {
-    installerReports = generateSeedInstallerReports(normalizedLive);
-  } else {
-    installerReports = deduplicateInstallerRecords(installerReports).cleaned;
-  }
+  installerReports = deduplicateInstallerRecords(installerReports).cleaned;
 
   return {
     ...state,
@@ -113,6 +104,36 @@ export function normalizeWorkspaceState(state: PosWorkspaceState): PosWorkspaceS
         }))
       : [],
     installerReports,
+    zoneSchedules: Array.isArray(state.zoneSchedules)
+      ? state.zoneSchedules.map((z, idx) => {
+          const actionDate = z.actionDate || z.scheduleDate || '';
+          const projectName = z.projectName || z.zoneName || '';
+          return {
+            ...z,
+            no: z.no || idx + 1,
+            scheduleDate: actionDate,
+            actionDate,
+            timeSlot: z.timeSlot ?? 'Full Day (08:30–17:00)',
+            zoneName: projectName,
+            projectName,
+            serialNumber: z.serialNumber ?? '',
+            tid: z.tid ?? '',
+            mid: z.mid ?? '',
+            merchantOutlet: z.merchantOutlet ?? '',
+            location: z.location ?? '',
+            address: z.address ?? '',
+            zoneLead: z.zoneLead ?? '',
+            assignedStaff: z.assignedStaff ?? '',
+            branchCode: z.branchCode ?? '',
+            branchName: z.branchName ?? '',
+            targetCount: Number.isFinite(Number(z.targetCount))
+              ? Math.max(0, Number(z.targetCount))
+              : 0,
+            status: z.status ?? 'Scheduled',
+            remark: z.remark ?? '',
+          };
+        })
+      : generateSeedProjectSchedules(),
     savedDuplicateAlerts: Array.isArray(state.savedDuplicateAlerts)
       ? state.savedDuplicateAlerts.filter(
           (a) => a && typeof a.key === 'string' && Array.isArray(a.records)

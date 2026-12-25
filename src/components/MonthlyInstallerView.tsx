@@ -15,6 +15,7 @@ import {
   LayoutGrid,
   Pencil,
   Plus,
+  RefreshCw,
   Search,
   Sparkles,
   Table2,
@@ -51,6 +52,7 @@ interface MonthlyInstallerViewProps {
     data: Omit<InstallerReportRecord, 'id' | 'no'>,
     editingId?: string
   ) => void;
+  onToggleMerchantStatus?: (record: InstallerReportRecord) => void;
   onDeleteRecord: (id: string) => void;
   onImportRecords: (records: InstallerReportRecord[]) => void;
   onDeduplicateRecords: () => void;
@@ -103,7 +105,20 @@ function formatMonthKeyLabel(monthKey: string): string {
   return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
-function StatusPill({ value }: { value: string }) {
+function getNextMerchantStatus(value: string): string {
+  const order = MERCHANT_STATUS_OPTIONS;
+  const current = normalizeMerchantStatus(value);
+  const idx = order.findIndex((s) => s === current);
+  return order[(idx + 1) % order.length];
+}
+
+function StatusPill({
+  value,
+  showCycleIcon = false,
+}: {
+  value: string;
+  showCycleIcon?: boolean;
+}) {
   const upper = (value || '').trim().toUpperCase();
   const styles =
     upper === 'NEW' || upper === 'LIVE' || upper === 'ACTIVE' || upper === 'INSTALLED'
@@ -119,9 +134,12 @@ function StatusPill({ value }: { value: string }) {
               : 'bg-slate-900/[0.06] dark:bg-white/[0.08] text-zinc-700 dark:text-[#bdd5e7]';
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium whitespace-nowrap ${styles}`}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium whitespace-nowrap ${styles}`}
     >
-      {value || '—'}
+      <span>{value || '—'}</span>
+      {showCycleIcon && (
+        <RefreshCw className="h-2.5 w-2.5 opacity-65 shrink-0" aria-hidden="true" />
+      )}
     </span>
   );
 }
@@ -228,6 +246,7 @@ export function MonthlyInstallerView({
   liveTerminals,
   masterLists,
   onSaveRecord,
+  onToggleMerchantStatus,
   onDeleteRecord,
   onImportRecords,
   onDeduplicateRecords,
@@ -244,6 +263,7 @@ export function MonthlyInstallerView({
   const [yearFilter, setYearFilter] = useState('');
   const [monthFilter, setMonthFilter] = useState('');
   const [merchantStatusFilter, setMerchantStatusFilter] = useState('');
+  const [pinnedRowIds, setPinnedRowIds] = useState<string[]>([]);
   const [installTypeFilter, setInstallTypeFilter] = useState('');
   const [hardwareFilter, setHardwareFilter] = useState<
     '' | 'stand_yes' | 'stand_no' | 'dock_yes' | 'sim_yes'
@@ -257,6 +277,10 @@ export function MonthlyInstallerView({
       return false;
     }
   });
+
+  useEffect(() => {
+    setPinnedRowIds([]);
+  }, [merchantStatusFilter]);
 
   useEffect(() => {
     try {
@@ -610,7 +634,9 @@ export function MonthlyInstallerView({
       }
       if (
         merchantStatusFilter &&
-        r.merchantStatus.trim().toUpperCase() !== merchantStatusFilter.toUpperCase()
+        normalizeMerchantStatus(r.merchantStatus).toUpperCase() !==
+          merchantStatusFilter.toUpperCase() &&
+        !pinnedRowIds.includes(r.id)
       ) {
         return false;
       }
@@ -697,6 +723,7 @@ export function MonthlyInstallerView({
     yearFilter,
     activeMonthFilter,
     merchantStatusFilter,
+    pinnedRowIds,
     installTypeFilter,
     hardwareFilter,
     columnFilters,
@@ -1602,7 +1629,26 @@ export function MonthlyInstallerView({
                       </h3>
                       <MerchantIdentityTag installType={row.installType} />
                     </div>
-                    <StatusPill value={row.merchantStatus} />
+                    {canEdit && onToggleMerchantStatus ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (merchantStatusFilter) {
+                            setPinnedRowIds((prev) =>
+                              prev.includes(row.id) ? prev : [...prev, row.id]
+                            );
+                          }
+                          onToggleMerchantStatus(row);
+                        }}
+                        title={`Click to cycle status → ${getNextMerchantStatus(row.merchantStatus)}`}
+                        aria-label={`Change Merchant Status from ${normalizeMerchantStatus(row.merchantStatus)} to ${getNextMerchantStatus(row.merchantStatus)}`}
+                        className="cursor-pointer rounded transition-all hover:ring-2 hover:ring-[#00A3C7]/45 dark:hover:ring-[#68C1D5]/45 active:scale-[0.97] shrink-0"
+                      >
+                        <StatusPill value={row.merchantStatus} showCycleIcon />
+                      </button>
+                    ) : (
+                      <StatusPill value={row.merchantStatus} />
+                    )}
                   </div>
 
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
@@ -1782,7 +1828,7 @@ export function MonthlyInstallerView({
                     { key: 'posStandInstallDate', label: 'Install Date-PS', group: 2 },
                     { key: 'chargingDock', label: 'Charging Dock', group: 2 },
                     { key: 'simCard', label: 'SIM Card', group: 2 },
-                    { key: 'merchantStatus', label: 'Merchant Status', group: 3, extraClass: 'w-[80px] max-w-[84px] text-center' },
+                    { key: 'merchantStatus', label: 'Merchant Status', group: 3, extraClass: 'w-[96px] max-w-[104px] text-center' },
                     { key: 'installDate', label: 'Install Date', group: 3 },
                     { key: 'installBy', label: 'Install By', group: 3 },
                     { key: 'zoneLead', label: 'Zone Lead', group: 3 },
@@ -2083,7 +2129,7 @@ export function MonthlyInstallerView({
                       </th>
                     </>
                   )}
-                  <th className="py-1 px-1 font-normal w-[80px] max-w-[84px] text-center">
+                  <th className="py-1 px-1 font-normal w-[96px] max-w-[104px] text-center">
                     <select
                       value={merchantStatusFilter}
                       onChange={(e) => {
@@ -2233,12 +2279,21 @@ export function MonthlyInstallerView({
                 const isDeleting = confirmDeleteId === row.id;
                 const dupReasons = duplicateAnalysis.duplicateReasons.get(row.id) ?? [];
                 const isDuplicate = dupReasons.length > 0;
+                const isStatusUpdatedInPlace =
+                  Boolean(merchantStatusFilter) &&
+                  pinnedRowIds.includes(row.id) &&
+                  normalizeMerchantStatus(row.merchantStatus).toUpperCase() !==
+                    merchantStatusFilter.toUpperCase();
 
                 return (
                   <tr
                     key={row.id}
                     className={`group transition-colors ${
-                      isDuplicate ? 'bg-amber-50/60 hover:bg-amber-50/85' : 'hover:bg-white/60 dark:hover:bg-white/[0.08]'
+                      isStatusUpdatedInPlace
+                        ? 'bg-sky-50/55 dark:bg-[#00A3C7]/[0.10] hover:bg-sky-50/80 dark:hover:bg-[#00A3C7]/[0.14]'
+                        : isDuplicate
+                          ? 'bg-amber-50/60 hover:bg-amber-50/85'
+                          : 'hover:bg-white/60 dark:hover:bg-white/[0.08]'
                     }`}
                   >
                     <td className="py-2 px-2.5 text-zinc-600 dark:text-[#9ec3d9] tabular-nums whitespace-nowrap">
@@ -2349,8 +2404,27 @@ export function MonthlyInstallerView({
                         </td>
                       </>
                     )}
-                    <td className="py-2 px-1.5 whitespace-nowrap text-center w-[80px] max-w-[84px]">
-                      <StatusPill value={row.merchantStatus} />
+                    <td className="py-2 px-1.5 whitespace-nowrap text-center w-[96px] max-w-[104px]">
+                      {canEdit && onToggleMerchantStatus ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (merchantStatusFilter) {
+                              setPinnedRowIds((prev) =>
+                                prev.includes(row.id) ? prev : [...prev, row.id]
+                              );
+                            }
+                            onToggleMerchantStatus(row);
+                          }}
+                          title={`Click to cycle status → ${getNextMerchantStatus(row.merchantStatus)}`}
+                          aria-label={`Change Merchant Status from ${normalizeMerchantStatus(row.merchantStatus)} to ${getNextMerchantStatus(row.merchantStatus)}`}
+                          className="cursor-pointer rounded transition-all hover:ring-2 hover:ring-[#00A3C7]/45 dark:hover:ring-[#68C1D5]/45 active:scale-[0.97]"
+                        >
+                          <StatusPill value={row.merchantStatus} showCycleIcon />
+                        </button>
+                      ) : (
+                        <StatusPill value={row.merchantStatus} />
+                      )}
                     </td>
                     <td className="py-2 px-2.5 text-zinc-700 dark:text-[#bdd5e7] tabular-nums whitespace-nowrap">
                       {row.installDate || '—'}

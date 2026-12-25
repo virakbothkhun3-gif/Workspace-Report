@@ -16,6 +16,7 @@ interface MobileBottomNavProps {
 }
 
 const MORE_SECTIONS: NavSection[] = [
+  'zoneSchedule',
   'monthlyPin',
   'onSiteAction',
   'duplicateAlerts',

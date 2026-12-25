@@ -32,9 +32,11 @@ import { UatTerminalModal } from './components/UatTerminalModal';
 import { UatQuickFilter, UatTrackerView } from './components/UatTrackerView';
 import { UsersAccessView } from './components/UsersAccessView';
 import { VendorMatrixView } from './components/VendorMatrixView';
+import { ZoneScheduleView } from './components/ZoneScheduleView';
 import {
   createSeedWorkspaceState,
   generateSeedInstallerReports,
+  generateSeedProjectSchedules,
   INITIAL_MASTER_LISTS,
   LEGACY_PLACEHOLDER_ZONE_LEADS,
 } from './data/seedData';
@@ -71,6 +73,7 @@ import {
   ToastMessage,
   UatTerminal,
   VendorInfo,
+  ZoneScheduleRecord,
 } from './types/pos';
 import {
   appendActivityLog,
@@ -85,6 +88,7 @@ import {
   summarizeListDiff,
   UAT_FIELD_LABELS,
   VENDOR_FIELD_LABELS,
+  ZONE_SCHEDULE_FIELD_LABELS,
 } from './utils/activityLog';
 import { exportFullWorkbook, parseWorkbookFile } from './utils/excelSync';
 import {
@@ -100,6 +104,8 @@ import { getTodayIsoDate, normalizeLiveMonthLabel } from './utils/uatHelpers';
 
 const STORAGE_KEY = 'operation_workspace_pos_v1';
 const UI_MODE_STORAGE_KEY = 'operation_workspace_ui_mode_v1';
+const PROJECT_SCHEDULE_SAMPLE_FLAG = 'project_schedule_samples_seeded_v1';
+let seededProjectSamplesOnBoot = false;
 
 type AppUiMode = 'workspace' | 'scanner';
 
@@ -127,6 +133,7 @@ const SECTION_TITLES: Record<NavSection, { title: string; sourceSheet: string }>
   uat: { title: 'UAT', sourceSheet: 'POS UAT' },
   live: { title: 'Integrations Live', sourceSheet: 'Integration' },
   monthlyInstaller: { title: 'Installation Log', sourceSheet: 'Monthly by Installer' },
+  zoneSchedule: { title: 'Project Schedule', sourceSheet: 'POS Installation Schedule' },
   monthlyPin: { title: 'Merchant change PIN', sourceSheet: 'Monthly PIN Requests' },
   onSiteAction: { title: 'On-Site Action', sourceSheet: 'Field Support Requests' },
   duplicateAlerts: { title: 'Duplicate Alerts', sourceSheet: 'MID, Serial & TID/MID Check' },
@@ -194,6 +201,55 @@ function loadInitialState(): PosWorkspaceState {
                 remark: a.remark ?? '',
               }))
             : [],
+          zoneSchedules: (() => {
+            const hasSeededSamples = (() => {
+              try {
+                return localStorage.getItem(PROJECT_SCHEDULE_SAMPLE_FLAG) === '1';
+              } catch {
+                return true;
+              }
+            })();
+            if (
+              !Array.isArray(parsed.zoneSchedules) ||
+              (parsed.zoneSchedules.length === 0 && !hasSeededSamples)
+            ) {
+              seededProjectSamplesOnBoot = true;
+              try {
+                localStorage.setItem(PROJECT_SCHEDULE_SAMPLE_FLAG, '1');
+              } catch {
+                // Ignore storage write errors
+              }
+              return generateSeedProjectSchedules();
+            }
+            return parsed.zoneSchedules.map((z, idx) => {
+              const actionDate = z.actionDate || z.scheduleDate || '';
+              const projectName = z.projectName || z.zoneName || '';
+              return {
+                ...z,
+                no: z.no || idx + 1,
+                scheduleDate: actionDate,
+                actionDate,
+                timeSlot: z.timeSlot ?? 'Full Day (08:30–17:00)',
+                zoneName: projectName,
+                projectName,
+                serialNumber: z.serialNumber ?? '',
+                tid: z.tid ?? '',
+                mid: z.mid ?? '',
+                merchantOutlet: z.merchantOutlet ?? '',
+                location: z.location ?? '',
+                address: z.address ?? '',
+                zoneLead: z.zoneLead ?? '',
+                assignedStaff: z.assignedStaff ?? '',
+                branchCode: z.branchCode ?? '',
+                branchName: z.branchName ?? '',
+                targetCount: Number.isFinite(Number(z.targetCount))
+                  ? Math.max(0, Number(z.targetCount))
+                  : 0,
+                status: z.status ?? 'Scheduled',
+                remark: z.remark ?? '',
+              };
+            });
+          })(),
           installerReports: (() => {
             if (!Array.isArray(parsed.installerReports)) {
               return generateSeedInstallerReports(parsed.liveTerminals);
@@ -220,14 +276,7 @@ function loadInitialState(): PosWorkspaceState {
                     : '',
               };
             });
-            const isLegacySeedOnly =
-              normalizedRows.length > 0 &&
-              normalizedRows.every((r) => /^inst-\d{4}$/.test(r.id)) &&
-              (!normalizedRows.some((r) => r.merchantStatus === 'REPLACE') ||
-                !normalizedRows.some((r) => r.merchantStatus === 'HOLD'));
-            return isLegacySeedOnly
-              ? generateSeedInstallerReports(parsed.liveTerminals)
-              : deduplicateInstallerRecords(normalizedRows).cleaned;
+            return deduplicateInstallerRecords(normalizedRows).cleaned;
           })(),
           savedDuplicateAlerts: Array.isArray(parsed.savedDuplicateAlerts)
             ? parsed.savedDuplicateAlerts.filter(
@@ -381,7 +430,31 @@ export default function App() {
       if (cancelled || !res.enabled) return;
       setCloudflareSyncEnabled(true);
       if (res.workspace) {
-        setWorkspace(res.workspace);
+        let needsSampleSeed = false;
+        if (!Array.isArray(res.workspace.zoneSchedules) || res.workspace.zoneSchedules.length === 0) {
+          if (seededProjectSamplesOnBoot) {
+            needsSampleSeed = true;
+          } else {
+            try {
+              if (localStorage.getItem(PROJECT_SCHEDULE_SAMPLE_FLAG) !== '1') {
+                needsSampleSeed = true;
+                localStorage.setItem(PROJECT_SCHEDULE_SAMPLE_FLAG, '1');
+              }
+            } catch {
+              // Ignore storage access errors
+            }
+          }
+        }
+        if (needsSampleSeed) {
+          seededProjectSamplesOnBoot = false;
+          hasMutatedRef.current = true;
+          setWorkspace({
+            ...res.workspace,
+            zoneSchedules: generateSeedProjectSchedules(),
+          });
+        } else {
+          setWorkspace(res.workspace);
+        }
       }
     });
     return () => {
@@ -451,6 +524,10 @@ export default function App() {
         (r) => normalizeMerchantStatus(r.merchantStatus) === 'HOLD'
       ).length,
       installerDuplicates: effectiveDuplicateAlerts.length,
+      zoneSchedulesUpcoming: (workspace.zoneSchedules ?? []).filter((z) => {
+        const st = (z.status || '').trim().toLowerCase();
+        return st === 'scheduled' || st === 'in progress';
+      }).length,
     }),
     [
       workspace.uatTerminals,
@@ -459,6 +536,7 @@ export default function App() {
       workspace.merchantPinLogs,
       workspace.onSiteActions,
       workspace.installerReports,
+      workspace.zoneSchedules,
       effectiveDuplicateAlerts,
     ]
   );
@@ -1236,6 +1314,138 @@ export default function App() {
     addToast('info', 'On-Site Action removed', 'Deleted entry from On-Site Action report.');
   };
 
+  // Project Schedule Actions
+  const handleSaveZoneSchedule = (
+    data: Omit<ZoneScheduleRecord, 'id' | 'no'>,
+    editingId?: string
+  ) => {
+    if (authUser?.role === 'viewer') return;
+    hasMutatedRef.current = true;
+    if (editingId) {
+      const existing = (workspace.zoneSchedules ?? []).find((z) => z.id === editingId);
+      const nextRecord: ZoneScheduleRecord = {
+        ...data,
+        id: editingId,
+        no: existing?.no ?? 1,
+      };
+      const changes = existing
+        ? diffObjectFields(
+            existing as unknown as Record<string, unknown>,
+            nextRecord as unknown as Record<string, unknown>,
+            ZONE_SCHEDULE_FIELD_LABELS as Partial<Record<string, string>>
+          )
+        : [];
+      const labelTarget =
+        data.merchantOutlet || data.projectName || data.zoneName || 'Project Schedule';
+      const labelDate = data.actionDate || data.scheduleDate || '—';
+      const logEntry =
+        changes.length > 0 || !existing
+          ? buildActivityEntry({
+              section: 'Project Schedule',
+              action: 'updated',
+              target: `${labelTarget} (${labelDate})`,
+              changes,
+            })
+          : null;
+      setWorkspace((prev) => ({
+        ...prev,
+        zoneSchedules: (prev.zoneSchedules ?? []).map((item) =>
+          item.id === editingId ? nextRecord : item
+        ),
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
+        lastUpdated: new Date().toISOString(),
+      }));
+      addToast(
+        'success',
+        'Project Schedule updated',
+        `${data.projectName || data.zoneName} · ${data.zoneLead}`
+      );
+    } else {
+      const current = workspace.zoneSchedules ?? [];
+      const nextNo = current.reduce((max, r) => Math.max(max, r.no || 0), 0) + 1;
+      const nextRecord: ZoneScheduleRecord = {
+        ...data,
+        id: `zs-${Date.now()}`,
+        no: nextNo,
+      };
+      const labelTarget =
+        data.merchantOutlet || data.projectName || data.zoneName || 'Project Schedule';
+      const labelDate = data.actionDate || data.scheduleDate || '—';
+      const logEntry = buildActivityEntry({
+        section: 'Project Schedule',
+        action: 'created',
+        target: `${labelTarget} (${labelDate})`,
+        summary: `Lead: ${data.zoneLead} · Status: ${data.status}`,
+      });
+      setWorkspace((prev) => ({
+        ...prev,
+        zoneSchedules: [nextRecord, ...(prev.zoneSchedules ?? [])],
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
+        lastUpdated: new Date().toISOString(),
+      }));
+      addToast(
+        'success',
+        'Project Schedule added',
+        `${data.projectName || data.zoneName} · ${labelDate}`
+      );
+    }
+  };
+
+  const handleToggleZoneScheduleStatus = (record: ZoneScheduleRecord) => {
+    if (authUser?.role === 'viewer') return;
+    hasMutatedRef.current = true;
+    const order = ['Scheduled', 'In Progress', 'Completed', 'On Hold'];
+    const idx = order.findIndex((s) => s.toLowerCase() === (record.status || '').toLowerCase());
+    const nextStatus = order[(idx + 1) % order.length];
+    const logEntry = buildActivityEntry({
+      section: 'Project Schedule',
+      action: 'updated',
+      target: `${record.zoneName || 'Project Schedule'} (${record.scheduleDate || '—'})`,
+      changes: [{ field: 'Status', before: record.status || '—', after: nextStatus }],
+    });
+    setWorkspace((prev) => ({
+      ...prev,
+      zoneSchedules: (prev.zoneSchedules ?? []).map((item) =>
+        item.id === record.id ? { ...item, status: nextStatus } : item
+      ),
+      activityLogs: logEntry
+        ? appendActivityLog(prev.activityLogs, logEntry)
+        : prev.activityLogs,
+      lastUpdated: new Date().toISOString(),
+    }));
+    addToast('info', 'Status updated', `${record.zoneName} marked as ${nextStatus}.`);
+  };
+
+  const handleDeleteZoneSchedule = (id: string) => {
+    if (authUser?.role === 'viewer') return;
+    hasMutatedRef.current = true;
+    const existing = (workspace.zoneSchedules ?? []).find((z) => z.id === id);
+    const logEntry = buildActivityEntry({
+      section: 'Project Schedule',
+      action: 'deleted',
+      target: existing
+        ? `${existing.zoneName || 'Project Schedule'} (${existing.scheduleDate || '—'})`
+        : id,
+      summary: existing ? `Lead: ${existing.zoneLead} · ${existing.status}` : undefined,
+    });
+    setWorkspace((prev) => {
+      const remaining = (prev.zoneSchedules ?? []).filter((item) => item.id !== id);
+      return {
+        ...prev,
+        zoneSchedules: remaining.map((item, idx) => ({ ...item, no: remaining.length - idx })),
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
+        lastUpdated: new Date().toISOString(),
+      };
+    });
+    addToast('info', 'Project Schedule removed', 'Deleted entry from Project Schedule.');
+  };
+
   // Installer Name Table Actions
   const handleSaveInstallerReport = (
     data: Omit<InstallerReportRecord, 'id' | 'no'>,
@@ -1326,6 +1536,40 @@ export default function App() {
       });
       addToast('success', 'Installation added', `${data.merchantName} assigned to ${data.installBy || 'Unassigned'}`);
     }
+  };
+
+  const handleToggleInstallerMerchantStatus = (record: InstallerReportRecord) => {
+    if (authUser?.role === 'viewer') return;
+    hasMutatedRef.current = true;
+    const order = ['NEW', 'REPLACE', 'HOLD'];
+    const currentStatus = normalizeMerchantStatus(record.merchantStatus);
+    const idx = order.indexOf(currentStatus);
+    const nextStatus = order[(idx + 1) % order.length];
+    const logEntry = buildActivityEntry({
+      section: 'Installation Log',
+      action: 'updated',
+      target: `${record.merchantName || 'Merchant'} (${record.mid || record.tid || record.serialNumber || `#${record.no}`})`,
+      changes: [{ field: 'Merchant Status', before: currentStatus, after: nextStatus }],
+    });
+    setWorkspace((prev) => {
+      const nextState: PosWorkspaceState = {
+        ...prev,
+        installerReports: (prev.installerReports ?? []).map((item) =>
+          item.id === record.id ? { ...item, merchantStatus: nextStatus } : item
+        ),
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
+        lastUpdated: new Date().toISOString(),
+      };
+      persistLocalWorkspaceNow(nextState);
+      return nextState;
+    });
+    addToast(
+      'info',
+      'Status updated',
+      `${record.merchantName || 'Merchant'} changed: ${currentStatus} → ${nextStatus}`
+    );
   };
 
   const handleDeleteInstallerReport = (id: string) => {
@@ -2159,6 +2403,7 @@ export default function App() {
               canExport={canExport}
               canEdit={canEdit}
               onSaveRecord={handleSaveInstallerReport}
+              onToggleMerchantStatus={handleToggleInstallerMerchantStatus}
               onDeleteRecord={handleDeleteInstallerReport}
               onImportRecords={handleImportInstallerReports}
               onDeduplicateRecords={handleDeduplicateInstallerReports}
@@ -2193,6 +2438,20 @@ export default function App() {
               onSaveRecord={handleSaveOnSiteAction}
               onToggleStatus={handleToggleOnSiteActionStatus}
               onDeleteRecord={handleDeleteOnSiteAction}
+              onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
+              onValidationError={(msg) => addToast('error', 'Validation error', msg)}
+            />
+          )}
+
+          {effectiveSection === 'zoneSchedule' && (
+            <ZoneScheduleView
+              records={workspace.zoneSchedules ?? []}
+              masterLists={workspace.masterLists}
+              canExport={canExport}
+              canEdit={canEdit}
+              onSaveRecord={handleSaveZoneSchedule}
+              onToggleStatus={handleToggleZoneScheduleStatus}
+              onDeleteRecord={handleDeleteZoneSchedule}
               onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
               onValidationError={(msg) => addToast('error', 'Validation error', msg)}
             />
