@@ -822,7 +822,7 @@ export function MobileScannerApp({
   );
 
   return (
-    <div className="min-h-dvh flex flex-col bg-white dark:bg-[#061822] text-[#002430] dark:text-[#e6f4f8]">
+    <div className="app-min-h flex flex-col bg-white dark:bg-[#061822] text-[#002430] dark:text-[#e6f4f8]">
       {/* Hidden file inputs */}
       <input
         ref={nativeCameraInputRef}
@@ -842,7 +842,7 @@ export function MobileScannerApp({
       />
 
       {/* Compact Mobile Top App Bar (52px) — Dark Blue #005D7B */}
-      <header className="sticky top-0 z-30 h-[52px] shrink-0 bg-[#005D7B] dark:bg-[#00445b] text-white px-2.5 sm:px-5 flex items-center justify-between gap-2 border-b border-[#00465e]/40 dark:border-[#68C1D5]/18">
+      <header className="sticky top-0 z-30 min-h-[52px] pt-[var(--tg-safe-top)] shrink-0 bg-[#005D7B] dark:bg-[#00445b] text-white px-2.5 sm:px-5 flex items-center justify-between gap-2 border-b border-[#00465e]/40 dark:border-[#68C1D5]/18">
         <button
           type="button"
           onClick={onExitToWorkspace}

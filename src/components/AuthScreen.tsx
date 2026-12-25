@@ -83,7 +83,7 @@ export function AuthScreen({
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden shell-navy-mesh flex items-center justify-center p-4 sm:p-6">
+    <div className="relative app-min-h overflow-y-auto overflow-x-hidden shell-navy-mesh flex items-center justify-center px-4 pt-[max(1rem,var(--tg-safe-top))] pb-[max(1rem,var(--tg-safe-bottom))] sm:p-6">
       {/* Clean Compact Theme Toggle */}
       <button
         type="button"
@@ -91,13 +91,13 @@ export function AuthScreen({
         aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
         aria-pressed={isDark}
         title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 h-10 w-10 rounded-full inline-flex items-center justify-center bg-[#f0f8fa] hover:bg-[#e1f2f6] text-[#005D7B] border border-[#cde4ec] dark:bg-white/10 dark:hover:bg-white/18 dark:text-[#e6f4f8] dark:border-white/15 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/50"
+        className="absolute top-[max(0.75rem,var(--tg-safe-top))] right-4 sm:top-6 sm:right-6 z-20 h-10 w-10 rounded-full inline-flex items-center justify-center bg-[#f0f8fa] hover:bg-[#e1f2f6] text-[#005D7B] border border-[#cde4ec] dark:bg-white/10 dark:hover:bg-white/18 dark:text-[#e6f4f8] dark:border-white/15 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/50"
       >
         {isDark ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
       </button>
       <MoodyBlueFlowBackdrop variant="auth" />
 
-      <div className="relative z-10 w-full max-w-[288px] sm:max-w-[348px] glass-surface-strong rounded-[20px] sm:rounded-[22px] overflow-hidden">
+      <div className="relative z-10 w-full max-w-[360px] sm:max-w-[380px] glass-surface-strong rounded-[20px] sm:rounded-[22px] overflow-hidden">
         {/* Card Header */}
         <div className="relative overflow-hidden rounded-t-[19px] sm:rounded-t-[21px] bg-[linear-gradient(135deg,#005D7B_0%,#067498_56%,#004d67_100%)] dark:bg-[linear-gradient(135deg,#062a3a_0%,#004d68_56%,#005D7B_100%)] border-b border-[#00445b]/30 dark:border-[#68C1D5]/20 px-3.5 py-3 sm:px-4 sm:py-3.5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
           <div className="flex items-center gap-2.5">
@@ -113,11 +113,11 @@ export function AuthScreen({
           </div>
 
           {/* Mode Tabs */}
-          <div className="mt-2.5 sm:mt-3 grid grid-cols-2 gap-1 bg-black/20 border border-white/15 backdrop-blur-md p-0.5 rounded-full">
+          <div className="mt-3 grid grid-cols-2 gap-1 bg-black/20 border border-white/15 backdrop-blur-md p-0.5 rounded-full">
             <button
               type="button"
               onClick={() => switchMode('signin')}
-              className={`min-h-[28px] sm:min-h-[30px] py-1 px-2 rounded-full text-[10.5px] sm:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
+              className={`min-h-[36px] sm:min-h-[30px] py-1 px-2 rounded-full text-xs sm:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
                 mode === 'signin'
                   ? 'bg-white text-[#005D7B] shadow-sm'
                   : 'text-white hover:bg-white/15'
@@ -129,7 +129,7 @@ export function AuthScreen({
             <button
               type="button"
               onClick={() => switchMode('register')}
-              className={`min-h-[28px] sm:min-h-[30px] py-1 px-2 rounded-full text-[10.5px] sm:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
+              className={`min-h-[36px] sm:min-h-[30px] py-1 px-2 rounded-full text-xs sm:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
                 mode === 'register'
                   ? 'bg-white text-[#005D7B] shadow-sm'
                   : 'text-white hover:bg-white/15'
@@ -180,7 +180,7 @@ export function AuthScreen({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Enter your name"
-                  className="w-full pl-8 pr-2.5 py-1.5 sm:pr-3 text-xs text-zinc-900 dark:text-[#e6f1fa] placeholder:text-zinc-500 dark:placeholder:text-[#89b1c9] bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] rounded-lg focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
+                  className="w-full min-h-[42px] sm:min-h-0 pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs text-zinc-900 dark:text-[#e6f1fa] placeholder:text-zinc-500 dark:placeholder:text-[#89b1c9] bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] rounded-lg focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                 />
               </div>
             </div>
@@ -208,7 +208,7 @@ export function AuthScreen({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="e.g. pos_operator"
-                className="w-full pl-8 pr-2.5 py-1.5 sm:pr-3 text-xs text-zinc-900 dark:text-[#e6f1fa] placeholder:text-zinc-500 dark:placeholder:text-[#89b1c9] bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] rounded-lg focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
+                className="w-full min-h-[42px] sm:min-h-0 pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs text-zinc-900 dark:text-[#e6f1fa] placeholder:text-zinc-500 dark:placeholder:text-[#89b1c9] bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] rounded-lg focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
               />
             </div>
             {mode === 'register' && (
@@ -238,7 +238,7 @@ export function AuthScreen({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={mode === 'register' ? 'Minimum 8 characters' : 'Enter your password'}
-                className="w-full pl-8 pr-8 py-1.5 text-xs text-zinc-900 dark:text-[#e6f1fa] placeholder:text-zinc-500 dark:placeholder:text-[#89b1c9] bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] rounded-lg focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
+                className="w-full min-h-[42px] sm:min-h-0 pl-8 pr-9 py-2 sm:py-1.5 text-base sm:text-xs text-zinc-900 dark:text-[#e6f1fa] placeholder:text-zinc-500 dark:placeholder:text-[#89b1c9] bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] rounded-lg focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
               />
               <button
                 type="button"
@@ -275,7 +275,7 @@ export function AuthScreen({
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter your password"
-                  className="w-full pl-8 pr-2.5 py-1.5 sm:pr-3 text-xs text-zinc-900 dark:text-[#e6f1fa] placeholder:text-zinc-500 dark:placeholder:text-[#89b1c9] bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] rounded-lg focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
+                  className="w-full min-h-[42px] sm:min-h-0 pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs text-zinc-900 dark:text-[#e6f1fa] placeholder:text-zinc-500 dark:placeholder:text-[#89b1c9] bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] rounded-lg focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
                 />
               </div>
             </div>
@@ -284,7 +284,7 @@ export function AuthScreen({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-1.5 px-3 rounded-full bg-[#005D7B] hover:bg-[#004a63] disabled:opacity-60 text-white text-xs font-semibold shadow-[0_8px_22px_rgba(0,93,123,0.34)] transition-colors inline-flex items-center justify-center gap-1.5"
+            className="w-full min-h-[42px] sm:min-h-0 py-2 sm:py-1.5 px-3 rounded-full bg-[#005D7B] hover:bg-[#004a63] disabled:opacity-60 text-white text-sm sm:text-xs font-semibold shadow-[0_8px_22px_rgba(0,93,123,0.34)] transition-colors inline-flex items-center justify-center gap-1.5"
           >
             {mode === 'signin' ? (
               <>

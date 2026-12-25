@@ -102,6 +102,7 @@ import {
   syncSavedDuplicateAlerts,
 } from './utils/installerHelpers';
 import { deriveBranchesFromInstallBy, parseInstallByEntry } from './utils/staffEntryHelpers';
+import { initTelegramWebApp, syncTelegramThemeColors } from './utils/telegramWebApp';
 import { useTheme } from './utils/theme';
 import { getTodayIsoDate, normalizeLiveMonthLabel } from './utils/uatHelpers';
 
@@ -406,6 +407,16 @@ export default function App() {
       flushLocalWorkspaceCache();
     };
   }, [flushLocalWorkspaceCache]);
+
+  // Initialize Telegram WebApp viewport / safe-area insets when opened from a Telegram bot
+  useEffect(() => {
+    return initTelegramWebApp(isDark);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    syncTelegramThemeColors(isDark);
+  }, [isDark]);
 
   // Check Cloudflare / server authentication session on initial load
   useEffect(() => {
@@ -2091,7 +2102,7 @@ export default function App() {
 
   if (!authChecked) {
     return (
-      <div className="relative min-h-screen overflow-hidden shell-navy-mesh flex items-center justify-center p-6 text-[#002430] dark:text-[#e6f1fa]">
+      <div className="relative app-min-h overflow-hidden shell-navy-mesh flex items-center justify-center p-6 text-[#002430] dark:text-[#e6f1fa]">
         <MoodyBlueFlowBackdrop variant="auth" />
         <div className="relative z-10 px-5 py-2.5 rounded-full glass-surface-strong text-sm font-medium text-[#002430] dark:text-[#e6f1fa]">
           Checking workspace session...
@@ -2181,7 +2192,7 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen flex shell-navy-mesh text-[#002430] dark:text-[#e6f1fa] overflow-x-clip">
+    <div className="relative app-min-h flex shell-navy-mesh text-[#002430] dark:text-[#e6f1fa] overflow-x-clip">
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <MoodyBlueFlowBackdrop variant="workspace" />
       </div>
@@ -2219,17 +2230,17 @@ export default function App() {
         {/* Seamless Glass Workspace Area */}
         <div className="flex-1 flex flex-col relative glass-canvas overflow-x-clip">
           {/* Main Header: Dark Blue #005D7B */}
-          <header className="sticky top-2.5 sm:top-3 z-20 mx-2.5 sm:mx-3 lg:mx-4 mt-2.5 sm:mt-3 h-[54px] sm:h-14 bg-[linear-gradient(135deg,#005D7B_0%,#066e90_58%,#00526d_100%)] dark:bg-none dark:bg-[#00445b] border border-[#00465e]/35 dark:border-[#68C1D5]/18 rounded-[18px] px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_10px_28px_-14px_rgba(0,68,92,0.4)] dark:shadow-[0_12px_28px_-14px_rgba(0,93,123,0.48)]">
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <header className="sticky top-[max(0.5rem,var(--tg-safe-top))] sm:top-3 z-20 ml-[max(0.625rem,var(--tg-safe-left))] mr-[max(0.625rem,var(--tg-safe-right))] sm:mx-3 lg:mx-4 mt-[max(0.5rem,var(--tg-safe-top))] sm:mt-3 h-[52px] sm:h-14 bg-[linear-gradient(135deg,#005D7B_0%,#066e90_58%,#00526d_100%)] dark:bg-none dark:bg-[#00445b] border border-[#00465e]/35 dark:border-[#68C1D5]/18 rounded-[16px] sm:rounded-[18px] px-2.5 sm:px-5 flex items-center justify-between gap-1.5 sm:gap-4 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_10px_28px_-14px_rgba(0,68,92,0.4)] dark:shadow-[0_12px_28px_-14px_rgba(0,93,123,0.48)]">
+            <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-white/90 hover:text-white hover:bg-white/15 shrink-0 transition-colors"
+                className="lg:hidden h-9 w-9 sm:min-h-[40px] sm:min-w-[40px] inline-flex items-center justify-center rounded-xl text-white/90 hover:text-white hover:bg-white/15 shrink-0 transition-colors"
                 aria-label="Open navigation menu"
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <div className="flex items-center gap-2 min-w-0 text-sm">
+              <div className="flex items-center gap-2 min-w-0 text-[13px] sm:text-sm">
                 <span className="font-semibold text-white truncate whitespace-nowrap tracking-[-0.01em]">
                   {sectionMeta.title}
                 </span>
@@ -2346,7 +2357,7 @@ export default function App() {
               )}
 
               {canImportExport && (
-                <div className="uiverse-icon-item inline-flex items-center justify-center">
+                <div className="uiverse-icon-item hidden sm:inline-flex items-center justify-center">
                   <button
                     type="button"
                     data-action="import"
@@ -2384,7 +2395,7 @@ export default function App() {
                     ? 'Export full Excel workbook'
                     : 'Admin only — operators cannot export workbook'
                 }
-                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 md:px-4 py-2 text-xs font-semibold text-[#005D7B] bg-white hover:bg-[#eaf6fa] dark:text-[#002430] dark:bg-[#68C1D5] dark:hover:bg-[#80cde0] shadow-[0_3px_10px_rgba(0,30,42,0.18)] rounded-full disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                className="hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 md:px-4 py-2 text-xs font-semibold text-[#005D7B] bg-white hover:bg-[#eaf6fa] dark:text-[#002430] dark:bg-[#68C1D5] dark:hover:bg-[#80cde0] shadow-[0_3px_10px_rgba(0,30,42,0.18)] rounded-full disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden md:inline">Export Workbook</span>
@@ -2409,7 +2420,7 @@ export default function App() {
           </header>
 
           {/* Main Content Viewport */}
-          <main className="relative z-10 flex-1 p-2.5 pb-24 sm:p-3 sm:pb-24 lg:p-4 lg:pb-6 w-full mx-auto">
+          <main className="relative z-10 flex-1 pl-[max(0.625rem,var(--tg-safe-left))] pr-[max(0.625rem,var(--tg-safe-right))] pt-2.5 pb-[calc(5.25rem+var(--tg-safe-bottom))] sm:p-3 sm:pb-[calc(5.5rem+var(--tg-safe-bottom))] lg:p-4 lg:pb-6 w-full mx-auto">
             {effectiveSection === 'dashboard' && (
               <DashboardView
                 uatTerminals={workspace.uatTerminals}

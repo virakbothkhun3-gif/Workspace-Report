@@ -20,6 +20,11 @@
   --ink-navy: #00384b;
   --ink-muted: #385360;
   --canvas-bg: #ffffff;
+  --app-height: 100dvh;
+  --tg-safe-top: env(safe-area-inset-top, 0px);
+  --tg-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tg-safe-left: env(safe-area-inset-left, 0px);
+  --tg-safe-right: env(safe-area-inset-right, 0px);
 }
 
 .dark {
@@ -38,6 +43,8 @@
     background-color: var(--canvas-bg);
     color: var(--ink-navy);
     overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
     transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -57,6 +64,13 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Standard mobile & Telegram WebApp viewport height (avoids 100vh toolbar clipping) */
+.app-min-h {
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: var(--app-height, 100dvh);
 }
 
 /* Crisp White Workspace Canvas (light) / Deep Ocean-Teal Canvas (dark) */
@@ -254,6 +268,13 @@
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 160ms ease,
     border-color 160ms ease;
+}
+
+@media (max-width: 639px) {
+  .uiverse-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
 }
 
 .uiverse-icon-btn::before {

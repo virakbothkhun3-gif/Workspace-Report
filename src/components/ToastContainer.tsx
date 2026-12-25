@@ -12,7 +12,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-16 lg:bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-50 flex flex-col gap-2.5 sm:max-w-sm sm:w-full pointer-events-none"
+      className="fixed bottom-[calc(4.75rem+var(--tg-safe-bottom))] lg:bottom-4 left-[max(0.75rem,var(--tg-safe-left))] right-[max(0.75rem,var(--tg-safe-right))] sm:left-auto sm:right-4 z-50 flex flex-col gap-2.5 sm:max-w-sm sm:w-full pointer-events-none"
     >
       {toasts.map((t) => {
         const Icon =

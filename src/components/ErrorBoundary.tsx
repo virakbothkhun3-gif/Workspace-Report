@@ -47,7 +47,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       }
 
       return (
-        <div className="relative min-h-screen overflow-hidden shell-navy-mesh flex items-center justify-center p-6">
+        <div className="relative app-min-h overflow-hidden shell-navy-mesh flex items-center justify-center p-6">
           <MoodyBlueFlowBackdrop variant="auth" />
           <div className="relative z-10 max-w-lg w-full glass-surface-strong rounded-[20px] p-6 space-y-4">
             <div className="flex items-start gap-3">

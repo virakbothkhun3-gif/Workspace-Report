@@ -579,7 +579,7 @@ export function Sidebar({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative z-50 w-[256px] max-w-[82vw] h-full shadow-2xl">
+          <div className="relative z-50 w-[264px] max-w-[84vw] h-[var(--app-height,100dvh)] pt-[var(--tg-safe-top)] pb-[var(--tg-safe-bottom)] shadow-2xl">
             {renderContent(true)}
           </div>
         </div>
