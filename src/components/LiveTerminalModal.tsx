@@ -194,23 +194,23 @@ export function LiveTerminalModal({
         <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
           <span className="w-10 h-1 rounded-full bg-zinc-400/60 dark:bg-slate-400/45" aria-hidden="true" />
         </div>
-        <div className="px-4 sm:px-6 py-3 sm:py-4 bg-white/50 dark:bg-[#0D1137]/45 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 bg-white/50 dark:bg-[#133250]/45 flex items-center justify-between gap-3 shrink-0">
           <div>
-            <h2 className="text-base font-semibold text-[#0D1137] dark:text-white">
+            <h2 className="text-base font-semibold text-[#00384b] dark:text-white">
               {promoteFromUat
                 ? 'Promote UAT Terminal to Live'
                 : editingTerminal
                   ? 'Edit Live Terminal'
                   : 'Add Live Terminal'}
             </h2>
-            <p className="text-xs text-[#8E95A5] dark:text-[#9BA3B8] mt-0.5">
+            <p className="text-xs text-[#385360] dark:text-[#9cbcd4] mt-0.5">
               Enforces unique TID detection and required System Company selection
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-600 dark:text-[#9BA3B8] hover:text-[#0D1137] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.09] shrink-0"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-zinc-600 dark:text-[#9cbcd4] text-[#00384b] dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.09] shrink-0"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -222,8 +222,8 @@ export function LiveTerminalModal({
           className="p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-4 overflow-y-auto flex-1"
         >
           {promoteFromUat && (
-            <div className="flex items-start gap-2.5 rounded-xl bg-[#2589FF]/10 dark:bg-[#2589FF]/18 px-3.5 py-2.5 text-xs text-zinc-900 dark:text-[#F4F6FA]">
-              <ArrowRightLeft className="h-4 w-4 text-[#0D1137] dark:text-white shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2.5 rounded-xl bg-[#00A3C7]/10 dark:bg-[#68C1D5]/18 px-3.5 py-2.5 text-xs text-zinc-900 dark:text-[#e6f1fa]">
+              <ArrowRightLeft className="h-4 w-4 text-[#00384b] dark:text-white shrink-0 mt-0.5" />
               <span>
                 Promoting{' '}
                 <span className="font-mono font-semibold">{promoteFromUat.serialNumber}</span>{' '}
@@ -234,8 +234,8 @@ export function LiveTerminalModal({
           )}
 
           {duplicateConflict && (
-            <div className="flex items-start gap-2.5 rounded-xl bg-[#E1F0FF] dark:bg-[#2589FF]/16 px-3.5 py-2.5 text-xs text-[#0D1137] dark:text-white">
-              <AlertCircle className="h-4 w-4 text-[#0D1137] dark:text-white shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2.5 rounded-xl bg-[#e0f3f8] dark:bg-[#68C1D5]/16 px-3.5 py-2.5 text-xs text-[#00384b] dark:text-white">
+              <AlertCircle className="h-4 w-4 text-[#00384b] dark:text-white shrink-0 mt-0.5" />
               <span>
                 <strong>Duplicate TID detected:</strong> TID{' '}
                 <span className="font-mono font-semibold">{tid}</span> already belongs to{' '}
@@ -246,8 +246,8 @@ export function LiveTerminalModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
-                TID (Terminal ID) <span className="text-[#0D1137] dark:text-white">*</span>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
+                TID (Terminal ID) <span className="text-[#00384b] dark:text-white">*</span>
               </label>
               <input
                 type="text"
@@ -256,55 +256,55 @@ export function LiveTerminalModal({
                 placeholder="e.g. 88002501"
                 className={`w-full rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 transition-colors ${
                   duplicateConflict || errors.tid
-                    ? 'bg-[#E1F0FF]/85 dark:bg-[#2589FF]/16 text-[#0D1137] dark:text-white focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-[#0D1137]/40'
-                    : 'bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45'
+                    ? 'bg-[#e0f3f8]/85 dark:bg-[#68C1D5]/16 text-[#00384b] dark:text-white focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-[#005D7B]/40'
+                    : 'bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45'
                 }`}
               />
-              {errors.tid && <p className="mt-1 text-xs text-[#0D1137] dark:text-white">{errors.tid}</p>}
+              {errors.tid && <p className="mt-1 text-xs text-[#00384b] dark:text-white">{errors.tid}</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">MID</label>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">MID</label>
               <input
                 type="text"
                 value={mid}
                 onChange={(e) => setMid(e.target.value)}
                 placeholder="e.g. 85500105000"
-                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm font-mono focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45 transition-colors"
+                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45 transition-colors"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
-                Outlet Name <span className="text-[#0D1137] dark:text-white">*</span>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
+                Outlet Name <span className="text-[#00384b] dark:text-white">*</span>
               </label>
               <input
                 type="text"
                 value={outletName}
                 onChange={(e) => setOutletName(e.target.value)}
                 placeholder="Merchant outlet name"
-                className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45 transition-colors ${
+                className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45 transition-colors ${
                   errors.outletName
-                    ? 'bg-[#E1F0FF]/85 dark:bg-[#2589FF]/16 text-[#0D1137] dark:text-white focus:bg-white dark:focus:bg-[#0D1137]'
-                    : 'bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#0D1137]'
+                    ? 'bg-[#e0f3f8]/85 dark:bg-[#68C1D5]/16 text-[#00384b] dark:text-white focus:bg-white dark:focus:bg-[#133250]'
+                    : 'bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250]'
                 }`}
               />
               {errors.outletName && (
-                <p className="mt-1 text-xs text-[#0D1137] dark:text-white">{errors.outletName}</p>
+                <p className="mt-1 text-xs text-[#00384b] dark:text-white">{errors.outletName}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
-                System Company <span className="text-[#0D1137] dark:text-white">*</span>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
+                System Company <span className="text-[#00384b] dark:text-white">*</span>
               </label>
               <select
                 value={systemCompany}
                 onChange={(e) => setSystemCompany(e.target.value)}
-                className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45 transition-colors ${
+                className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45 transition-colors ${
                   errors.systemCompany
-                    ? 'bg-[#E1F0FF]/85 dark:bg-[#2589FF]/16 text-[#0D1137] dark:text-white focus:bg-white dark:focus:bg-[#0D1137]'
-                    : 'bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#0D1137]'
+                    ? 'bg-[#e0f3f8]/85 dark:bg-[#68C1D5]/16 text-[#00384b] dark:text-white focus:bg-white dark:focus:bg-[#133250]'
+                    : 'bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250]'
                 }`}
               >
                 <option value="">-- Select System Company --</option>
@@ -315,21 +315,21 @@ export function LiveTerminalModal({
                 ))}
               </select>
               {errors.systemCompany && (
-                <p className="mt-1 text-xs text-[#0D1137] dark:text-white">{errors.systemCompany}</p>
+                <p className="mt-1 text-xs text-[#00384b] dark:text-white">{errors.systemCompany}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
-                POS Type <span className="text-[#0D1137] dark:text-white">*</span>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
+                POS Type <span className="text-[#00384b] dark:text-white">*</span>
               </label>
               <select
                 value={posType}
                 onChange={(e) => setPosType(e.target.value)}
-                className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45 transition-colors ${
+                className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45 transition-colors ${
                   errors.posType
-                    ? 'bg-[#E1F0FF]/85 dark:bg-[#2589FF]/16 text-[#0D1137] dark:text-white focus:bg-white dark:focus:bg-[#0D1137]'
-                    : 'bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#0D1137]'
+                    ? 'bg-[#e0f3f8]/85 dark:bg-[#68C1D5]/16 text-[#00384b] dark:text-white focus:bg-white dark:focus:bg-[#133250]'
+                    : 'bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250]'
                 }`}
               >
                 <option value="">-- Select POS Type --</option>
@@ -342,11 +342,11 @@ export function LiveTerminalModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">Status</label>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">Status</label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45 transition-colors"
+                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45 transition-colors"
               >
                 {masterLists.liveStatus.map((s) => (
                   <option key={s} value={s}>
@@ -357,11 +357,11 @@ export function LiveTerminalModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">Location</label>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">Location</label>
               <select
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45 transition-colors"
+                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45 transition-colors"
               >
                 {LOCATIONS.map((loc) => (
                   <option key={loc} value={loc}>
@@ -372,35 +372,35 @@ export function LiveTerminalModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
-                Integrated Date <span className="text-[#0D1137] dark:text-white">*</span>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
+                Integrated Date <span className="text-[#00384b] dark:text-white">*</span>
               </label>
               <input
                 type="date"
                 value={integratedDate}
                 onChange={(e) => setIntegratedDate(e.target.value)}
-                className={`w-full rounded-xl px-3 py-2 text-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45 transition-colors ${
+                className={`w-full rounded-xl px-3 py-2 text-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45 transition-colors ${
                   errors.integratedDate
-                    ? 'bg-[#E1F0FF]/85 dark:bg-[#2589FF]/16 text-[#0D1137] dark:text-white focus:bg-white dark:focus:bg-[#0D1137]'
-                    : 'bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#0D1137]'
+                    ? 'bg-[#e0f3f8]/85 dark:bg-[#68C1D5]/16 text-[#00384b] dark:text-white focus:bg-white dark:focus:bg-[#133250]'
+                    : 'bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] focus:bg-white dark:focus:bg-[#133250]'
                 }`}
               />
-              <p className="mt-1 text-[11px] text-zinc-600 dark:text-[#9BA3B8]">
+              <p className="mt-1 text-[11px] text-zinc-600 dark:text-[#9cbcd4]">
                 Table Month:{' '}
-                <span className="font-medium text-zinc-700 dark:text-[#C7D0E4]">
+                <span className="font-medium text-zinc-700 dark:text-[#bdd5e7]">
                   {normalizeLiveMonthLabel(undefined, integratedDate) || '—'}
                 </span>
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                 Merchant Type
               </label>
               <select
                 value={merchantType}
                 onChange={(e) => setMerchantType(e.target.value)}
-                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45 transition-colors"
+                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45 transition-colors"
               >
                 <option value="">-- Select Merchant Type --</option>
                 {masterLists.merchantType.map((mt) => (
@@ -412,7 +412,7 @@ export function LiveTerminalModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                 Service Type / Method
               </label>
               <input
@@ -420,12 +420,12 @@ export function LiveTerminalModal({
                 value={serviceType}
                 onChange={(e) => setServiceType(e.target.value)}
                 placeholder="e.g. ECR Cloud / IP"
-                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45 transition-colors"
+                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45 transition-colors"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                 Install by
               </label>
               <select
@@ -451,7 +451,7 @@ export function LiveTerminalModal({
                     }
                   }
                 }}
-                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45 transition-colors"
+                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45 transition-colors"
               >
                 <option value="">-- Select Install by --</option>
                 {installerName &&
@@ -472,19 +472,19 @@ export function LiveTerminalModal({
                   : undefined;
                 if (!selectedOpt) return null;
                 return (
-                  <p className="mt-1 text-[11px] text-[#8E95A5] dark:text-[#9BA3B8] tabular-nums">
-                    Staff ID: <strong className="text-zinc-800 dark:text-[#C7D0E4]">{selectedOpt.staffId || '—'}</strong>{' '}
-                    · Name: <strong className="text-zinc-800 dark:text-[#C7D0E4]">{selectedOpt.name}</strong> · BRANCH
-                    CODE: <strong className="text-zinc-800 dark:text-[#C7D0E4]">{branchCode || selectedOpt.branchCode || '—'}</strong>{' '}
+                  <p className="mt-1 text-[11px] text-[#385360] dark:text-[#9cbcd4] tabular-nums">
+                    Staff ID: <strong className="text-zinc-800 dark:text-[#bdd5e7]">{selectedOpt.staffId || '—'}</strong>{' '}
+                    · Name: <strong className="text-zinc-800 dark:text-[#bdd5e7]">{selectedOpt.name}</strong> · BRANCH
+                    CODE: <strong className="text-zinc-800 dark:text-[#bdd5e7]">{branchCode || selectedOpt.branchCode || '—'}</strong>{' '}
                     · BRANCHES NAME:{' '}
-                    <strong className="text-zinc-800 dark:text-[#C7D0E4]">{branchName || selectedOpt.branchName || '—'}</strong>
+                    <strong className="text-zinc-800 dark:text-[#bdd5e7]">{branchName || selectedOpt.branchName || '—'}</strong>
                   </p>
                 );
               })()}
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                 Group Telegram
               </label>
               <input
@@ -492,7 +492,7 @@ export function LiveTerminalModal({
                 value={groupTelegram}
                 onChange={(e) => setGroupTelegram(e.target.value)}
                 placeholder="e.g. Live-Odoo"
-                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45 transition-colors"
+                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45 transition-colors"
               />
             </div>
 
@@ -507,24 +507,24 @@ export function LiveTerminalModal({
             />
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">Address</label>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">Address</label>
               <input
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Street, Sangkat, Khan"
-                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45 transition-colors"
+                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45 transition-colors"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">Remark</label>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">Remark</label>
               <input
                 type="text"
                 value={remark}
                 onChange={(e) => setRemark(e.target.value)}
                 placeholder="Deployment note"
-                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45 transition-colors"
+                className="w-full rounded-xl bg-slate-900/[0.045] dark:bg-white/[0.06] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45 transition-colors"
               />
             </div>
           </div>
@@ -533,14 +533,14 @@ export function LiveTerminalModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-4 py-2 text-sm font-medium text-zinc-700 dark:text-[#C7D0E4] bg-slate-900/[0.05] dark:bg-white/[0.065] rounded-full hover:bg-slate-900/[0.09] dark:hover:bg-white/[0.12] transition-colors"
+              className="min-h-[40px] px-4 py-2 text-sm font-medium text-zinc-700 dark:text-[#bdd5e7] bg-slate-900/[0.05] dark:bg-white/[0.065] rounded-full hover:bg-slate-900/[0.09] dark:hover:bg-white/[0.12] transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={Boolean(duplicateConflict)}
-              className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-[#0D1137] hover:bg-[#1a205c] rounded-full shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-[#005D7B] hover:bg-[#004a63] rounded-full shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {promoteFromUat
                 ? 'Promote & Mark UAT Returned'

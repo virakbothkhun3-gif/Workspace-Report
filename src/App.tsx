@@ -1,17 +1,12 @@
 import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
-  CalendarClock,
-  ClipboardCheck,
   FileSpreadsheet,
   LogOut,
   Menu,
   Moon,
-  Plus,
-  Radio,
   RotateCcw,
   ScanLine,
-  Search,
   Send,
   Sun,
   Upload,
@@ -315,9 +310,6 @@ export default function App() {
   const [uiMode, setUiMode] = useState<AppUiMode>(getInitialUiMode);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [headerSearch, setHeaderSearch] = useState('');
-  const [headerSearchOpen, setHeaderSearchOpen] = useState(false);
-  const [newMenuOpen, setNewMenuOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [cloudflareSyncEnabled, setCloudflareSyncEnabled] = useState(false);
 
@@ -344,24 +336,8 @@ export default function App() {
   );
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const headerSearchRef = useRef<HTMLDivElement>(null);
-  const newMenuRef = useRef<HTMLDivElement>(null);
   const hasMutatedRef = useRef(false);
   const skipNextAutoSyncRef = useRef(false);
-
-  useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (headerSearchRef.current && !headerSearchRef.current.contains(target)) {
-        setHeaderSearchOpen(false);
-      }
-      if (newMenuRef.current && !newMenuRef.current.contains(target)) {
-        setNewMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, []);
 
   const addToast = useCallback(
     (type: ToastMessage['type'], title: string, description?: string) => {
@@ -2126,9 +2102,9 @@ export default function App() {
 
   if (!authChecked) {
     return (
-      <div className="relative app-min-h overflow-hidden shell-navy-mesh flex items-center justify-center p-6 text-[#0D1137] dark:text-white">
+      <div className="relative app-min-h overflow-hidden shell-navy-mesh flex items-center justify-center p-6 text-[#00384b] dark:text-white">
         <MoodyBlueFlowBackdrop variant="auth" />
-        <div className="relative z-10 px-5 py-2.5 rounded-full glass-surface-strong text-sm font-medium text-[#0D1137] dark:text-white">
+        <div className="relative z-10 px-5 py-2.5 rounded-full glass-surface-strong text-sm font-medium text-[#00384b] dark:text-white">
           Checking workspace session...
         </div>
       </div>
@@ -2216,7 +2192,7 @@ export default function App() {
   }
 
   return (
-    <div className="relative app-min-h flex shell-navy-mesh text-[#0D1137] dark:text-[#F4F6FA] overflow-x-clip">
+    <div className="relative app-min-h flex shell-navy-mesh text-[#002430] dark:text-[#e6f1fa] overflow-x-clip">
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <MoodyBlueFlowBackdrop variant="workspace" />
       </div>
@@ -2253,175 +2229,38 @@ export default function App() {
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         {/* Seamless Glass Workspace Area */}
         <div className="flex-1 flex flex-col relative glass-canvas overflow-x-clip">
-          {/* Floating Top Bar: Pill Search + Circular Icon Controls + '+ New' Navy Pill CTA */}
-          <header className="sticky top-[max(0.5rem,var(--tg-safe-top))] sm:top-3 z-20 ml-[max(0.625rem,var(--tg-safe-left))] mr-[max(0.625rem,var(--tg-safe-right))] sm:mx-3 lg:mx-4 mt-[max(0.5rem,var(--tg-safe-top))] sm:mt-3 min-h-[58px] bg-white/95 dark:bg-[#131847]/95 backdrop-blur-md border border-[#E5E9F0] dark:border-[#242B5E] rounded-[22px] px-3 sm:px-4 py-2 flex items-center justify-between gap-2 sm:gap-3 text-[#0D1137] dark:text-[#F4F6FA] shadow-[0_8px_28px_-16px_rgba(13,17,55,0.12)] dark:shadow-[0_14px_34px_-16px_rgba(2,4,16,0.65)]">
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+          {/* Dark Blue #005D7B Top Header Bar */}
+          <header className="sticky top-[max(0.5rem,var(--tg-safe-top))] sm:top-2.5 z-20 ml-[max(0.5rem,var(--tg-safe-left))] mr-[max(0.5rem,var(--tg-safe-right))] sm:mx-2.5 lg:mx-3 mt-[max(0.5rem,var(--tg-safe-top))] sm:mt-2.5 min-h-[54px] bg-[linear-gradient(135deg,#005D7B_0%,#066e90_58%,#00526d_100%)] dark:bg-none dark:bg-[#00445b] border border-white/15 dark:border-[#68C1D5]/20 rounded-2xl px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2 text-white shadow-[0_12px_30px_-14px_rgba(0,56,75,0.48)] dark:shadow-[0_14px_34px_-16px_rgba(2,10,16,0.72)]">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-full bg-[#F4F6FA] dark:bg-[#0D1137] border border-[#E5E9F0] dark:border-[#242B5E] text-[#0D1137] dark:text-[#E1F0FF] shrink-0 transition-colors hover:bg-[#E1F0FF]"
+                className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white shrink-0 transition-colors"
                 aria-label="Open navigation menu"
               >
                 <Menu className="h-4.5 w-4.5" />
               </button>
 
-              {/* Floating Pill Search Input */}
-              <div ref={headerSearchRef} className="relative flex-1 max-w-[360px] hidden sm:block">
-                <Search className="pointer-events-none h-4 w-4 text-[#8E95A5] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="search"
-                  value={headerSearch}
-                  onFocus={() => setHeaderSearchOpen(true)}
-                  onChange={(e) => {
-                    setHeaderSearch(e.target.value);
-                    setHeaderSearchOpen(true);
-                  }}
-                  placeholder="Search pages, vendors, schedules..."
-                  aria-label="Quick search workspace"
-                  className="w-full h-10 pl-10 pr-4 rounded-full bg-[#F4F6FA] dark:bg-[#0D1137] border border-[#E5E9F0] dark:border-[#242B5E] text-[13px] font-medium text-[#0D1137] dark:text-[#F4F6FA] placeholder:text-[#8E95A5] focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus:border-[#2589FF] focus:ring-2 focus:ring-[#2589FF]/15 transition-all"
-                />
-                {headerSearchOpen && headerSearch.trim().length > 0 && (() => {
-                  const q = headerSearch.trim().toLowerCase();
-                  const pages: Array<{ id: NavSection; label: string; hint: string }> = [
-                    { id: 'dashboard', label: 'Dashboard', hint: 'Overview & KPI summary' },
-                    { id: 'uat', label: 'UAT Pipeline', hint: `${workspace.uatTerminals.length} records` },
-                    { id: 'live', label: 'Live Terminals', hint: `${workspace.liveTerminals.length} deployments` },
-                    { id: 'monthlyInstaller', label: 'Installation Log', hint: `${workspace.installerReports?.length || 0} rows` },
-                    { id: 'zoneSchedule', label: 'Project Schedule', hint: `${workspace.zoneSchedules?.length || 0} scheduled` },
-                    { id: 'monthlyPin', label: 'Merchant PIN', hint: `${workspace.merchantPinLogs?.length || 0} requests` },
-                    { id: 'onSiteAction', label: 'On-Site Action', hint: `${workspace.onSiteActions?.length || 0} field logs` },
-                    { id: 'vendors', label: 'Vendor Matrix', hint: `${workspace.vendors.length} vendors` },
-                    { id: 'lists', label: 'Master Lists', hint: 'Dropdown configuration' },
-                    ...(canViewAlerts
-                      ? [{ id: 'duplicateAlerts' as NavSection, label: 'Duplicate Alerts', hint: 'Check MID/Serial mismatches' }]
-                      : []),
-                  ];
-                  const matchedPages = pages.filter(
-                    (p) => p.label.toLowerCase().includes(q) || p.hint.toLowerCase().includes(q)
-                  );
-
-                  const matchingVendors = workspace.vendors
-                    .filter((v) => v.vendorName.toLowerCase().includes(q))
-                    .slice(0, 3);
-
-                  const matchingSchedules = (workspace.zoneSchedules || [])
-                    .filter(
-                      (s) =>
-                        (s.projectName || '').toLowerCase().includes(q) ||
-                        (s.merchantOutlet || '').toLowerCase().includes(q) ||
-                        (s.zoneLead || '').toLowerCase().includes(q)
-                    )
-                    .slice(0, 3);
-
-                  const hasAny =
-                    matchedPages.length > 0 || matchingVendors.length > 0 || matchingSchedules.length > 0;
-
-                  return (
-                    <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 rounded-[20px] bg-white dark:bg-[#131847] border border-[#E5E9F0] dark:border-[#242B5E] shadow-[0_18px_44px_-14px_rgba(13,17,55,0.22)] p-2 space-y-1 max-h-[340px] overflow-y-auto">
-                      {!hasAny && (
-                        <div className="px-3 py-4 text-center text-xs text-[#8E95A5]">
-                          No quick matches for &ldquo;{headerSearch}&rdquo;
-                        </div>
-                      )}
-                      {matchedPages.length > 0 && (
-                        <div>
-                          <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#8E95A5]">
-                            Pages
-                          </div>
-                          {matchedPages.slice(0, 4).map((p) => (
-                            <button
-                              key={p.id}
-                              type="button"
-                              onClick={() => {
-                                handleNavigate(p.id);
-                                setHeaderSearch('');
-                                setHeaderSearchOpen(false);
-                              }}
-                              className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs hover:bg-[#E1F0FF] dark:hover:bg-[#2589FF]/20 transition-colors"
-                            >
-                              <span className="font-semibold text-[#0D1137] dark:text-white">{p.label}</span>
-                              <span className="text-[11px] text-[#8E95A5]">{p.hint}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                      {matchingVendors.length > 0 && (
-                        <div>
-                          <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#8E95A5]">
-                            Vendors
-                          </div>
-                          {matchingVendors.map((v) => (
-                            <button
-                              key={v.id}
-                              type="button"
-                              onClick={() => {
-                                handleNavigate('live', { liveVendor: v.vendorName });
-                                setHeaderSearch('');
-                                setHeaderSearchOpen(false);
-                              }}
-                              className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs hover:bg-[#E1F0FF] dark:hover:bg-[#2589FF]/20 transition-colors"
-                            >
-                              <span className="font-semibold text-[#0D1137] dark:text-white truncate">{v.vendorName}</span>
-                              <span className="text-[11px] text-[#2589FF] font-medium shrink-0">View Live</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                      {matchingSchedules.length > 0 && (
-                        <div>
-                          <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#8E95A5]">
-                            Schedules
-                          </div>
-                          {matchingSchedules.map((s) => (
-                            <button
-                              key={s.id}
-                              type="button"
-                              onClick={() => {
-                                handleNavigate('zoneSchedule');
-                                setHeaderSearch('');
-                                setHeaderSearchOpen(false);
-                              }}
-                              className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs hover:bg-[#E1F0FF] dark:hover:bg-[#2589FF]/20 transition-colors"
-                            >
-                              <span className="font-semibold text-[#0D1137] dark:text-white truncate">
-                                {s.projectName || s.merchantOutlet || 'Scheduled task'}
-                              </span>
-                              <span className="text-[11px] text-[#8E95A5] shrink-0">
-                                {s.scheduleDate || s.actionDate}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
-              </div>
-
-              {/* Mobile Section Title */}
-              <div className="sm:hidden flex items-center gap-2 min-w-0">
-                <span className="text-sm font-bold text-[#0D1137] dark:text-white truncate tracking-[-0.01em]">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[13.5px] sm:text-[15px] font-bold tracking-[-0.015em] text-white truncate">
                   {sectionMeta.title}
                 </span>
+                <span className="hidden md:inline text-white/40" aria-hidden="true">
+                  /
+                </span>
+                <span className="hidden md:inline text-xs font-medium text-[#b8e6f2] truncate">
+                  {sectionMeta.sourceSheet}
+                </span>
               </div>
-
-              {/* Section Breadcrumb Pill (Desktop) */}
-              {effectiveSection !== 'dashboard' && (
-                <div className="hidden xl:flex items-center gap-2 px-3 py-1 rounded-full bg-[#E1F0FF] dark:bg-[#2589FF]/15 text-[11.5px] font-semibold text-[#0D1137] dark:text-[#E1F0FF] whitespace-nowrap">
-                  <span>{sectionMeta.title}</span>
-                  <span className="text-[#2589FF]" aria-hidden="true">·</span>
-                  <span className="text-[#2589FF]">{sectionMeta.sourceSheet}</span>
-                </div>
-              )}
 
               {uatOverdueCount > 0 && (
                 <button
                   type="button"
                   onClick={() => handleNavigate('uat', { uatFilter: 'Pending > 1 Year' })}
-                  className="hidden 2xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#D94A4A]/10 hover:bg-[#D94A4A]/18 text-[11px] font-semibold text-[#D94A4A] transition-colors whitespace-nowrap shrink-0"
+                  className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/20 hover:bg-red-500/30 border border-red-300/35 text-[11px] font-semibold text-red-100 transition-colors whitespace-nowrap shrink-0"
                   title="Inspect overdue UAT units"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#D94A4A]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-300" />
                   <span className="tabular-nums">{uatOverdueCount} UAT &gt; 1Y</span>
                   <ArrowRight className="h-3 w-3" />
                 </button>
@@ -2561,93 +2400,11 @@ export default function App() {
                     ? 'Export full Excel workbook'
                     : 'Admin only — operators cannot export workbook'
                 }
-                className="hidden md:inline-flex items-center justify-center gap-1.5 h-[38px] px-3.5 text-xs font-semibold text-[#0D1137] bg-[#E1F0FF] hover:bg-[#cde5ff] dark:text-[#E1F0FF] dark:bg-[#2589FF]/20 dark:hover:bg-[#2589FF]/30 rounded-full disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
+                className="hidden md:inline-flex items-center justify-center gap-1.5 h-[36px] px-3.5 text-xs font-semibold text-[#005D7B] bg-white hover:bg-[#e0f3f8] dark:text-[#002430] dark:bg-[#68C1D5] dark:hover:bg-[#82d0e2] rounded-xl shadow-[0_6px_16px_-8px_rgba(0,36,48,0.45)] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
               >
-                <FileSpreadsheet className="h-3.5 w-3.5 shrink-0 text-[#2589FF]" />
-                <span>Export</span>
+                <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+                <span>Export Workbook</span>
               </button>
-
-              {/* Primary '+ New' Dark Navy Pill Action Button */}
-              {canEdit && (
-                <div ref={newMenuRef} className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setNewMenuOpen((prev) => !prev)}
-                    aria-expanded={newMenuOpen}
-                    aria-haspopup="menu"
-                    className="inline-flex items-center justify-center gap-1.5 h-[38px] px-3.5 sm:px-4 text-xs font-semibold text-white bg-[#0D1137] hover:bg-[#1a205c] dark:bg-[#2589FF] dark:hover:bg-[#1a78eb] rounded-full shadow-[0_8px_18px_-6px_rgba(13,17,55,0.45)] whitespace-nowrap transition-all"
-                  >
-                    <Plus className="h-4 w-4 stroke-[2.5]" />
-                    <span>New</span>
-                  </button>
-                  {newMenuOpen && (
-                    <div
-                      role="menu"
-                      className="absolute right-0 top-[calc(100%+8px)] z-50 w-52 rounded-[20px] bg-white dark:bg-[#131847] border border-[#E5E9F0] dark:border-[#242B5E] shadow-[0_18px_44px_-14px_rgba(13,17,55,0.22)] p-1.5 space-y-0.5"
-                    >
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setNewMenuOpen(false);
-                          setEditingUat(null);
-                          setUatModalOpen(true);
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#0D1137] dark:text-white hover:bg-[#E1F0FF] dark:hover:bg-[#2589FF]/20 transition-colors"
-                      >
-                        <span className="h-7 w-7 rounded-full bg-[#E1F0FF] dark:bg-[#2589FF]/20 text-[#2589FF] inline-flex items-center justify-center shrink-0">
-                          <ClipboardCheck className="h-3.5 w-3.5" />
-                        </span>
-                        Issue UAT Terminal
-                      </button>
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setNewMenuOpen(false);
-                          setEditingLive(null);
-                          setPromoteUatTarget(null);
-                          setLiveModalOpen(true);
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#0D1137] dark:text-white hover:bg-[#E1F0FF] dark:hover:bg-[#2589FF]/20 transition-colors"
-                      >
-                        <span className="h-7 w-7 rounded-full bg-[#22A06B]/12 text-[#22A06B] inline-flex items-center justify-center shrink-0">
-                          <Radio className="h-3.5 w-3.5" />
-                        </span>
-                        Add Live Terminal
-                      </button>
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setNewMenuOpen(false);
-                          handleNavigate('zoneSchedule');
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#0D1137] dark:text-white hover:bg-[#E1F0FF] dark:hover:bg-[#2589FF]/20 transition-colors"
-                      >
-                        <span className="h-7 w-7 rounded-full bg-[#E1F0FF] dark:bg-[#2589FF]/20 text-[#2589FF] inline-flex items-center justify-center shrink-0">
-                          <CalendarClock className="h-3.5 w-3.5" />
-                        </span>
-                        Project Schedule
-                      </button>
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setNewMenuOpen(false);
-                          switchUiMode('scanner');
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#0D1137] dark:text-white hover:bg-[#E1F0FF] dark:hover:bg-[#2589FF]/20 transition-colors"
-                      >
-                        <span className="h-7 w-7 rounded-full bg-[#0D1137]/8 dark:bg-white/10 text-[#0D1137] dark:text-[#E1F0FF] inline-flex items-center justify-center shrink-0">
-                          <ScanLine className="h-3.5 w-3.5" />
-                        </span>
-                        Scan Document
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
 
               <div className="uiverse-icon-item hidden sm:inline-flex items-center justify-center">
                 <button
@@ -2668,7 +2425,7 @@ export default function App() {
           </header>
 
           {/* Main Content Viewport */}
-          <main className="relative z-10 flex-1 pl-[max(0.625rem,var(--tg-safe-left))] pr-[max(0.625rem,var(--tg-safe-right))] pt-3 pb-[calc(5.25rem+var(--tg-safe-bottom))] sm:p-4 sm:pb-[calc(5.5rem+var(--tg-safe-bottom))] lg:p-5 lg:pb-8 w-full mx-auto">
+          <main className="relative z-10 flex-1 pl-[max(0.5rem,var(--tg-safe-left))] pr-[max(0.5rem,var(--tg-safe-right))] pt-2.5 pb-[calc(5.25rem+var(--tg-safe-bottom))] sm:p-3 sm:pb-[calc(5.5rem+var(--tg-safe-bottom))] lg:p-4 lg:pb-6 w-full mx-auto">
             {effectiveSection === 'dashboard' && (
               <DashboardView
                 uatTerminals={workspace.uatTerminals}

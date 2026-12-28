@@ -36,7 +36,7 @@ function StatusBadge({ value }: { value: string }) {
         ? 'bg-sky-50/90 dark:bg-sky-500/18 text-sky-700 dark:text-sky-300'
         : upper === 'HOLD'
           ? 'bg-amber-50/90 dark:bg-amber-500/18 text-amber-800 dark:text-amber-300'
-          : 'bg-slate-900/[0.06] dark:bg-white/[0.08] text-zinc-700 dark:text-[#C7D0E4]';
+          : 'bg-slate-900/[0.06] dark:bg-white/[0.08] text-zinc-700 dark:text-[#bdd5e7]';
 
   return (
     <span
@@ -70,8 +70,8 @@ function renderHighlightedMid(mid: string) {
   const suffix = value.slice(splitIdx);
   return (
     <>
-      {prefix && <span className="text-[#0D1137]/75 dark:text-[#9BA3B8]/75 font-normal">{prefix}</span>}
-      <span className="font-semibold text-[#0D1137] dark:text-[#C7D0E4] bg-[#E1F0FF]/75 dark:bg-[#2589FF]/22 px-0.5 rounded">
+      {prefix && <span className="text-[#00384b]/75 dark:text-[#9cbcd4]/75 font-normal">{prefix}</span>}
+      <span className="font-semibold text-[#00384b] dark:text-[#bdd5e7] bg-[#e0f3f8]/75 dark:bg-[#68C1D5]/22 px-0.5 rounded">
         {suffix}
       </span>
     </>
@@ -180,8 +180,8 @@ export function DuplicateAlertsView({
           <div
             className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
               report.totalGroups > 0
-                ? 'bg-[#E1F0FF] dark:bg-[#2589FF]/22 text-[#0D1137] dark:text-white'
-                : 'bg-[#F4F6FA] dark:bg-[#2589FF]/22 text-[#0D1137] dark:text-[#C7D0E4]'
+                ? 'bg-[#e0f3f8] dark:bg-[#68C1D5]/22 text-[#00384b] dark:text-white'
+                : 'bg-[#f2f9fb] dark:bg-[#68C1D5]/22 text-[#00384b] dark:text-[#bdd5e7]'
             }`}
           >
             {report.totalGroups > 0 ? (
@@ -191,10 +191,10 @@ export function DuplicateAlertsView({
             )}
           </div>
           <div className="min-w-0">
-            <h1 className="text-base font-semibold text-[#0D1137] dark:text-white tracking-[-0.02em]">
+            <h1 className="text-base font-semibold text-[#00384b] dark:text-white tracking-[-0.02em]">
               Duplicate &amp; Mismatch Alerts
             </h1>
-            <p className="text-xs text-[#0D1137] dark:text-[#9BA3B8] mt-0.5">
+            <p className="text-xs text-[#00384b] dark:text-[#9cbcd4] mt-0.5">
               Flags duplicate <strong>MID</strong>, duplicate <strong>Serial Number</strong>, and{' '}
               any record where the <strong>last 8 digits of MID do not match TID</strong> (plus
               conflicts with Live Terminals). Alerts stay kept here until an Admin removes them.
@@ -214,14 +214,14 @@ export function DuplicateAlertsView({
                     setConfirmClearResolved(false);
                     if (filter === 'kept') setFilter('all');
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold bg-[#0D1137] text-white hover:bg-[#0D1137] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold bg-[#005D7B] text-white hover:bg-[#004a63] transition-colors whitespace-nowrap"
                 >
                   Confirm Clear ({report.keptCount})
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClearResolved(false)}
-                  className="px-2.5 py-2 rounded-full text-xs font-medium text-[#0D1137] dark:text-[#9BA3B8] hover:bg-white/70 dark:hover:bg-white/[0.08]"
+                  className="px-2.5 py-2 rounded-full text-xs font-medium text-[#00384b] dark:text-[#9cbcd4] hover:bg-white/70 dark:hover:bg-white/[0.08]"
                 >
                   Cancel
                 </button>
@@ -230,9 +230,9 @@ export function DuplicateAlertsView({
               <button
                 type="button"
                 onClick={() => setConfirmClearResolved(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium bg-white/80 dark:bg-[#0D1137]/80 text-[#0D1137] dark:text-[#C7D0E4] hover:bg-white dark:hover:bg-[#0D1137] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium bg-white/80 dark:bg-[#133250]/80 text-[#00384b] dark:text-[#bdd5e7] hover:bg-white dark:hover:bg-[#133250] transition-colors whitespace-nowrap"
               >
-                <Trash2 className="h-3.5 w-3.5 text-[#0D1137] dark:text-[#9BA3B8]" />
+                <Trash2 className="h-3.5 w-3.5 text-[#00384b] dark:text-[#9cbcd4]" />
                 Clear Kept ({report.keptCount})
               </button>
             )
@@ -240,7 +240,7 @@ export function DuplicateAlertsView({
           <button
             type="button"
             onClick={onOpenInstallerView}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-[#0D1137] hover:bg-[#1a205c] text-white transition-colors whitespace-nowrap shrink-0 shadow-[0_6px_16px_rgba(0,93,123,0.28)]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-[#005D7B] hover:bg-[#004a63] text-white transition-colors whitespace-nowrap shrink-0 shadow-[0_6px_16px_rgba(0,93,123,0.28)]"
           >
             Open Installation Log
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -251,53 +251,53 @@ export function DuplicateAlertsView({
       {/* 4-Column Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="glass-surface rounded-[18px] p-4">
-          <p className="text-[11px] font-medium text-[#0D1137] dark:text-[#9BA3B8]">TID / MID Mismatches</p>
+          <p className="text-[11px] font-medium text-[#00384b] dark:text-[#9cbcd4]">TID / MID Mismatches</p>
           <p
             className={`mt-1 text-2xl font-semibold tabular-nums tracking-[-0.02em] ${
-              report.mismatchCount > 0 ? 'text-[#0D1137] dark:text-[#C7D0E4]' : 'text-[#0D1137] dark:text-[#C7D0E4]'
+              report.mismatchCount > 0 ? 'text-[#00384b] dark:text-[#bdd5e7]' : 'text-[#00384b] dark:text-[#bdd5e7]'
             }`}
           >
             {report.mismatchCount.toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#0D1137]/80 dark:text-[#9BA3B8]/85">
+          <p className="mt-0.5 text-[11px] text-[#00384b]/80 dark:text-[#9cbcd4]/85">
             MID (last 8) ≠ TID
           </p>
         </div>
 
         <div className="glass-surface rounded-[18px] p-4">
-          <p className="text-[11px] font-medium text-[#0D1137] dark:text-[#9BA3B8]">Duplicate MID Groups</p>
+          <p className="text-[11px] font-medium text-[#00384b] dark:text-[#9cbcd4]">Duplicate MID Groups</p>
           <p
             className={`mt-1 text-2xl font-semibold tabular-nums tracking-[-0.02em] ${
-              report.duplicateMidCount > 0 ? 'text-[#0D1137] dark:text-white' : 'text-[#0D1137] dark:text-[#C7D0E4]'
+              report.duplicateMidCount > 0 ? 'text-[#00384b] dark:text-white' : 'text-[#00384b] dark:text-[#bdd5e7]'
             }`}
           >
             {report.duplicateMidCount.toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#0D1137]/80 dark:text-[#9BA3B8]/85">
+          <p className="mt-0.5 text-[11px] text-[#00384b]/80 dark:text-[#9cbcd4]/85">
             Shared MID across 2+ rows
           </p>
         </div>
 
         <div className="glass-surface rounded-[18px] p-4">
-          <p className="text-[11px] font-medium text-[#0D1137] dark:text-[#9BA3B8]">Duplicate Serial Numbers</p>
+          <p className="text-[11px] font-medium text-[#00384b] dark:text-[#9cbcd4]">Duplicate Serial Numbers</p>
           <p
             className={`mt-1 text-2xl font-semibold tabular-nums tracking-[-0.02em] ${
-              report.duplicateSerialCount > 0 ? 'text-[#0D1137] dark:text-[#C7D0E4]' : 'text-[#0D1137] dark:text-[#C7D0E4]'
+              report.duplicateSerialCount > 0 ? 'text-[#00384b] dark:text-[#bdd5e7]' : 'text-[#00384b] dark:text-[#bdd5e7]'
             }`}
           >
             {report.duplicateSerialCount.toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#0D1137]/80 dark:text-[#9BA3B8]/85">
+          <p className="mt-0.5 text-[11px] text-[#00384b]/80 dark:text-[#9cbcd4]/85">
             Shared S/N across 2+ rows
           </p>
         </div>
 
         <div className="glass-surface rounded-[18px] p-4">
-          <p className="text-[11px] font-medium text-[#0D1137] dark:text-[#9BA3B8]">Affected Records</p>
-          <p className="mt-1 text-2xl font-semibold text-[#0D1137] dark:text-white tabular-nums tracking-[-0.02em]">
+          <p className="text-[11px] font-medium text-[#00384b] dark:text-[#9cbcd4]">Affected Records</p>
+          <p className="mt-1 text-2xl font-semibold text-[#00384b] dark:text-white tabular-nums tracking-[-0.02em]">
             {report.totalAffectedRows.toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#0D1137]/80 dark:text-[#9BA3B8]/85">
+          <p className="mt-0.5 text-[11px] text-[#00384b]/80 dark:text-[#9cbcd4]/85">
             {report.keptCount > 0
               ? `${report.activeCount} active · ${report.keptCount} kept`
               : 'Total rows flagged in alerts'}
@@ -307,14 +307,14 @@ export function DuplicateAlertsView({
 
       {/* Filter & Search Bar */}
       <div className="glass-surface rounded-[18px] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="inline-flex items-center rounded-full bg-[#F4F6FA] dark:bg-white/[0.07] p-0.5 overflow-x-auto cards-scroller max-w-full">
+        <div className="inline-flex items-center rounded-full bg-[#f2f9fb] dark:bg-white/[0.07] p-0.5 overflow-x-auto cards-scroller max-w-full">
           <button
             type="button"
             onClick={() => setFilter('all')}
             className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
               filter === 'all'
-                ? 'bg-[#0D1137] hover:bg-[#1a205c] text-white shadow-[0_4px_12px_rgba(0,93,123,0.28)]'
-                : 'text-[#0D1137] dark:text-[#9BA3B8] hover:text-[#0D1137] dark:hover:text-white'
+                ? 'bg-[#005D7B] hover:bg-[#004a63] text-white shadow-[0_4px_12px_rgba(0,93,123,0.28)]'
+                : 'text-[#00384b] dark:text-[#9cbcd4] text-[#00384b] dark:hover:text-white'
             }`}
           >
             All ({report.totalGroups})
@@ -324,8 +324,8 @@ export function DuplicateAlertsView({
             onClick={() => setFilter('mismatch')}
             className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
               filter === 'mismatch'
-                ? 'bg-[#0D1137] text-white shadow-sm'
-                : 'text-[#0D1137] dark:text-[#C7D0E4] hover:bg-[#E1F0FF]/70 dark:hover:bg-[#2589FF]/22'
+                ? 'bg-[#005D7B] text-white shadow-sm'
+                : 'text-[#00384b] dark:text-[#bdd5e7] hover:bg-[#e0f3f8]/70 dark:hover:bg-[#68C1D5]/22'
             }`}
           >
             TID / MID Mismatch ({report.mismatchCount})
@@ -335,8 +335,8 @@ export function DuplicateAlertsView({
             onClick={() => setFilter('mid')}
             className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
               filter === 'mid'
-                ? 'bg-[#0D1137] text-white shadow-sm'
-                : 'text-[#0D1137] dark:text-white hover:bg-[#E1F0FF]/70 dark:hover:bg-[#2589FF]/22'
+                ? 'bg-[#005D7B] text-white shadow-sm'
+                : 'text-[#00384b] dark:text-white hover:bg-[#e0f3f8]/70 dark:hover:bg-[#68C1D5]/22'
             }`}
           >
             Duplicate MID ({report.duplicateMidCount})
@@ -346,8 +346,8 @@ export function DuplicateAlertsView({
             onClick={() => setFilter('serial')}
             className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
               filter === 'serial'
-                ? 'bg-[#0D1137] text-white shadow-sm'
-                : 'text-[#0D1137] dark:text-[#C7D0E4] hover:bg-[#E1F0FF]/70 dark:hover:bg-[#2589FF]/22'
+                ? 'bg-[#005D7B] text-white shadow-sm'
+                : 'text-[#00384b] dark:text-[#bdd5e7] hover:bg-[#e0f3f8]/70 dark:hover:bg-[#68C1D5]/22'
             }`}
           >
             Duplicate Serial ({report.duplicateSerialCount})
@@ -358,8 +358,8 @@ export function DuplicateAlertsView({
               onClick={() => setFilter('kept')}
               className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 inline-flex items-center gap-1 ${
                 filter === 'kept'
-                  ? 'bg-[#0D1137] text-white shadow-sm'
-                  : 'text-[#0D1137] dark:text-[#C7D0E4] hover:bg-[#E1F0FF]/70 dark:hover:bg-[#0D1137]/22'
+                  ? 'bg-[#005D7B] text-white shadow-sm'
+                  : 'text-[#00384b] dark:text-[#bdd5e7] hover:bg-[#e0f3f8]/70 dark:hover:bg-[#133250]/22'
               }`}
             >
               <History className="h-3 w-3" />
@@ -369,20 +369,20 @@ export function DuplicateAlertsView({
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="h-4 w-4 text-[#0D1137]/70 dark:text-[#C7D0E4]/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="h-4 w-4 text-[#00384b]/70 dark:text-[#bdd5e7]/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search MID, TID, Serial No., Merchant..."
-            className="w-full min-h-[38px] rounded-full bg-white/85 dark:bg-[#0D1137]/82 pl-10 pr-8 py-1.5 text-xs text-[#0D1137] dark:text-white focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/35 dark:focus-visible:ring-[#2589FF]/45"
+            className="w-full min-h-[38px] rounded-full bg-white/85 dark:bg-[#133250]/82 pl-10 pr-8 py-1.5 text-xs text-[#00384b] dark:text-white focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#00A3C7]/45"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-[#0D1137]/70 dark:text-[#C7D0E4]/80 hover:text-[#0D1137] dark:hover:text-white"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-[#00384b]/70 dark:text-[#bdd5e7]/80 text-[#00384b] dark:hover:text-white"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -393,13 +393,13 @@ export function DuplicateAlertsView({
       {/* Empty State / Clean Workspace */}
       {!hasVisibleAlerts ? (
         <div className="glass-surface rounded-[18px] py-12 px-5 text-center">
-          <CheckCircle2 className="h-9 w-9 text-[#0D1137] mx-auto" />
-          <h2 className="mt-2.5 text-sm font-semibold text-[#0D1137] dark:text-white">
+          <CheckCircle2 className="h-9 w-9 text-[#00384b] mx-auto" />
+          <h2 className="mt-2.5 text-sm font-semibold text-[#00384b] dark:text-white">
             {report.totalGroups === 0
               ? 'No duplicate or TID/MID mismatch alerts found'
               : 'No alerts match your current filter'}
           </h2>
-          <p className="mt-1 text-xs text-[#0D1137] dark:text-[#9BA3B8]">
+          <p className="mt-1 text-xs text-[#00384b] dark:text-[#9cbcd4]">
             {report.totalGroups === 0
               ? 'All Installation Log and Live Terminal records have unique MID & Serial Number values, and the last 8 digits of every MID match its TID.'
               : 'Try switching tabs or clearing your search query.'}
@@ -412,15 +412,15 @@ export function DuplicateAlertsView({
             const isMid = group.kind === 'mid';
             const isKept = !group.isActive;
             const headerBg = isKept
-              ? 'bg-[#F4F6FA]/75 dark:bg-[#0D1137]/12 border-b border-[#E5E9F0]/70 dark:border-[#242B5E]/20'
+              ? 'bg-[#f2f9fb]/75 dark:bg-[#133250]/12 border-b border-[#cde3ea]/70 dark:border-[#163a5c]/20'
               : isMismatch
-                ? 'bg-[#E1F0FF]/85 dark:bg-[#2589FF]/16 border-b border-[#E5E9F0]/80 dark:border-[#242B5E]/20'
-                : 'bg-[#E1F0FF]/80 dark:bg-[#2589FF]/14 border-b border-[#E5E9F0]/80 dark:border-[#2589FF]/20';
+                ? 'bg-[#e0f3f8]/85 dark:bg-[#68C1D5]/16 border-b border-[#cde3ea]/80 dark:border-[#163a5c]/20'
+                : 'bg-[#e0f3f8]/80 dark:bg-[#68C1D5]/14 border-b border-[#cde3ea]/80 dark:border-[#68C1D5]/20';
             const badgeBg = isMismatch
-              ? 'bg-[#0D1137] text-white'
+              ? 'bg-[#005D7B] text-white'
               : isMid
-                ? 'bg-[#0D1137] text-white'
-                : 'bg-[#0D1137] text-white';
+                ? 'bg-[#005D7B] text-white'
+                : 'bg-[#005D7B] text-white';
             const badgeLabel = isMismatch
               ? 'TID / MID Mismatch'
               : isMid
@@ -448,17 +448,17 @@ export function DuplicateAlertsView({
                     {isKept && (
                       <span
                         title={`Source issue was fixed or removed from Installation Log. Detected ${(group.firstDetectedAt || '').slice(0, 10) || 'unknown date'} — kept until an Admin removes this alert.`}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap bg-[#0D1137]/15 dark:bg-[#2589FF]/20 text-[#0D1137] dark:text-[#C7D0E4]"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap bg-[#005D7B]/15 dark:bg-[#68C1D5]/20 text-[#00384b] dark:text-[#bdd5e7]"
                       >
                         <History className="h-3 w-3" />
                         Kept
                       </span>
                     )}
-                    <span className="text-sm font-semibold font-mono text-[#0D1137] dark:text-white break-words">
+                    <span className="text-sm font-semibold font-mono text-[#00384b] dark:text-white break-words">
                       {group.label}
                     </span>
                     {group.reason && (
-                      <span className="text-xs text-[#0D1137]/80 dark:text-[#C7D0E4]/80">
+                      <span className="text-xs text-[#00384b]/80 dark:text-[#bdd5e7]/80">
                         &middot; {group.reason}
                       </span>
                     )}
@@ -467,10 +467,10 @@ export function DuplicateAlertsView({
                     <span
                       className={`text-xs font-medium tabular-nums whitespace-nowrap ${
                         isKept
-                          ? 'text-[#0D1137] dark:text-[#C7D0E4]'
+                          ? 'text-[#00384b] dark:text-[#bdd5e7]'
                           : isMismatch
-                            ? 'text-[#0D1137] dark:text-[#C7D0E4]'
-                            : 'text-[#0D1137] dark:text-white'
+                            ? 'text-[#00384b] dark:text-[#bdd5e7]'
+                            : 'text-[#00384b] dark:text-white'
                       }`}
                     >
                       {isMismatch && group.liveMatches?.length
@@ -486,14 +486,14 @@ export function DuplicateAlertsView({
                               onRemoveAlert(group.key);
                               setConfirmRemoveAlertKey(null);
                             }}
-                            className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0D1137] text-white hover:bg-[#0D1137] transition-colors"
+                            className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#005D7B] text-white hover:bg-[#004a63] transition-colors"
                           >
                             Confirm
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmRemoveAlertKey(null)}
-                            className="px-2 py-1 rounded-full text-[11px] font-medium text-[#0D1137] dark:text-[#9BA3B8] hover:bg-white/70 dark:hover:bg-white/[0.09]"
+                            className="px-2 py-1 rounded-full text-[11px] font-medium text-[#00384b] dark:text-[#9cbcd4] hover:bg-white/70 dark:hover:bg-white/[0.09]"
                           >
                             Cancel
                           </button>
@@ -502,7 +502,7 @@ export function DuplicateAlertsView({
                         <button
                           type="button"
                           onClick={() => setConfirmRemoveAlertKey(group.key)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/80 dark:bg-[#0D1137]/80 text-[#0D1137] dark:text-[#C7D0E4] hover:bg-[#E1F0FF] hover:text-[#0D1137] dark:hover:bg-[#2589FF]/20 dark:hover:text-[#F4F6FA] transition-colors whitespace-nowrap"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/80 dark:bg-[#133250]/80 text-[#00384b] dark:text-[#bdd5e7] hover:bg-[#e0f3f8] hover:text-[#00384b] dark:hover:bg-[#68C1D5]/20 dark:hover:text-[#f2f9fb] transition-colors whitespace-nowrap"
                           title="Remove this alert from Duplicate Alerts (keeps Installation Log rows intact)"
                         >
                           <X className="h-3 w-3" />
@@ -516,7 +516,7 @@ export function DuplicateAlertsView({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-[#E1F0FF] dark:bg-[#1a205c] border-b-2 border-[#2589FF] dark:border-b dark:border-white/[0.1] text-[11px] font-semibold text-[#0D1137] dark:text-white">
+                      <tr className="bg-[#e0f3f8] dark:bg-[#004a63] border-b-2 border-[#00A3C7] dark:border-b dark:border-white/[0.1] text-[11px] font-semibold text-[#00384b] dark:text-white">
                         <th className="py-2 px-3 whitespace-nowrap">Source</th>
                         <th className="py-2 px-3 whitespace-nowrap">Merchant Outlet</th>
                         <th className="py-2 px-3 whitespace-nowrap">MID</th>
@@ -544,20 +544,20 @@ export function DuplicateAlertsView({
                             className="hover:bg-white/60 dark:hover:bg-white/[0.08] transition-colors"
                           >
                             <td className="py-2.5 px-3 whitespace-nowrap">
-                              <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#E1F0FF] dark:bg-[#2589FF]/35 text-[#0D1137] dark:text-white text-[10px] font-semibold">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#e0f3f8] dark:bg-[#68C1D5]/35 text-[#00384b] dark:text-white text-[10px] font-semibold">
                                 Install #{row.no}
                               </span>
                             </td>
                             <td className="py-2.5 px-3 whitespace-nowrap">
-                              <div className="font-semibold text-[#0D1137] dark:text-white">
+                              <div className="font-semibold text-[#00384b] dark:text-white">
                                 {row.merchantName || '—'}
                               </div>
                               {installType && (
                                 <div
                                   className={`mt-0.5 text-[10px] font-medium leading-none ${
                                     installType === 'Replace'
-                                      ? 'text-[#0D1137] dark:text-[#9BA3B8]'
-                                      : 'text-[#0D1137] dark:text-[#C7D0E4]'
+                                      ? 'text-[#00384b] dark:text-[#9cbcd4]'
+                                      : 'text-[#00384b] dark:text-[#bdd5e7]'
                                   }`}
                                 >
                                   {installType}
@@ -567,10 +567,10 @@ export function DuplicateAlertsView({
                             <td
                               className={`py-2.5 px-3 font-mono whitespace-nowrap ${
                                 group.kind === 'mid'
-                                  ? 'font-semibold text-[#0D1137] dark:text-white'
+                                  ? 'font-semibold text-[#00384b] dark:text-white'
                                   : isMismatch
-                                    ? 'font-semibold text-[#0D1137] dark:text-[#C7D0E4]'
-                                    : 'text-zinc-700 dark:text-[#C7D0E4]'
+                                    ? 'font-semibold text-[#00384b] dark:text-[#bdd5e7]'
+                                    : 'text-zinc-700 dark:text-[#bdd5e7]'
                               }`}
                             >
                               {row.mid || '—'}
@@ -578,8 +578,8 @@ export function DuplicateAlertsView({
                             <td
                               className={`py-2.5 px-3 font-mono whitespace-nowrap ${
                                 isMismatch
-                                  ? 'font-semibold text-[#0D1137] dark:text-[#C7D0E4]'
-                                  : 'text-zinc-800 dark:text-[#C7D0E4]'
+                                  ? 'font-semibold text-[#00384b] dark:text-[#bdd5e7]'
+                                  : 'text-zinc-800 dark:text-[#bdd5e7]'
                               }`}
                             >
                               {row.tid || '—'}
@@ -587,8 +587,8 @@ export function DuplicateAlertsView({
                             <td
                               className={`py-2.5 px-3 font-mono whitespace-nowrap ${
                                 group.kind === 'serial'
-                                  ? 'font-semibold text-[#0D1137] dark:text-[#C7D0E4]'
-                                  : 'text-zinc-700 dark:text-[#C7D0E4]'
+                                  ? 'font-semibold text-[#00384b] dark:text-[#bdd5e7]'
+                                  : 'text-zinc-700 dark:text-[#bdd5e7]'
                               }`}
                             >
                               {row.serialNumber || '—'}
@@ -596,20 +596,20 @@ export function DuplicateAlertsView({
                             <td className="py-2.5 px-3 whitespace-nowrap">
                               <StatusBadge value={row.merchantStatus} />
                             </td>
-                            <td className="py-2.5 px-3 text-zinc-700 dark:text-[#C7D0E4] tabular-nums whitespace-nowrap">
+                            <td className="py-2.5 px-3 text-zinc-700 dark:text-[#bdd5e7] tabular-nums whitespace-nowrap">
                               {row.installDate || '—'}
                             </td>
-                            <td className="py-2.5 px-3 text-zinc-800 dark:text-[#C7D0E4] whitespace-nowrap">
+                            <td className="py-2.5 px-3 text-zinc-800 dark:text-[#bdd5e7] whitespace-nowrap">
                               {row.installBy || '—'}
                             </td>
-                            <td className="py-2.5 px-3 text-[#0D1137] dark:text-white font-medium whitespace-nowrap">
+                            <td className="py-2.5 px-3 text-[#00384b] dark:text-white font-medium whitespace-nowrap">
                               {row.zoneLead || '—'}
                             </td>
-                            <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9BA3B8] whitespace-nowrap">
+                            <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">
                               {[row.branchCode, row.branchName].filter(Boolean).join(' ') || '—'}
                             </td>
                             <td
-                              className="py-2.5 px-3 text-zinc-600 dark:text-[#9BA3B8] min-w-[140px] max-w-[220px] truncate"
+                              className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] min-w-[140px] max-w-[220px] truncate"
                               title={row.remark}
                             >
                               {row.remark || '—'}
@@ -617,7 +617,7 @@ export function DuplicateAlertsView({
                             {canDelete && (
                               <td className="py-2.5 px-3 text-right whitespace-nowrap">
                                 {!liveRowIds.has(row.id) ? (
-                                  <span className="text-[11px] text-[#0D1137]/80 dark:text-[#9BA3B8]/80">
+                                  <span className="text-[11px] text-[#00384b]/80 dark:text-[#9cbcd4]/80">
                                     Removed from Log
                                   </span>
                                 ) : isConfirming ? (
@@ -628,14 +628,14 @@ export function DuplicateAlertsView({
                                         onDeleteRecord(row.id);
                                         setConfirmDeleteId(null);
                                       }}
-                                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0D1137] text-white hover:bg-[#0D1137] transition-colors"
+                                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#005D7B] text-white hover:bg-[#004a63] transition-colors"
                                     >
                                       Confirm Delete Row
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setConfirmDeleteId(null)}
-                                      className="px-2 py-1 rounded-full text-[11px] font-medium text-zinc-600 dark:text-[#9BA3B8] hover:bg-zinc-100 dark:hover:bg-white/[0.09]"
+                                      className="px-2 py-1 rounded-full text-[11px] font-medium text-zinc-600 dark:text-[#9cbcd4] hover:bg-zinc-100 dark:hover:bg-white/[0.09]"
                                     >
                                       Cancel
                                     </button>
@@ -648,7 +648,7 @@ export function DuplicateAlertsView({
                                       setConfirmDeleteId(deleteKey);
                                     }}
                                     title="Delete this row from Installation Log (alert stays kept until removed)"
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0D1137] dark:text-white bg-[#E1F0FF] dark:bg-[#2589FF]/16 hover:bg-[#E1F0FF] dark:hover:bg-[#2589FF]/26 transition-colors"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-[#00384b] dark:text-white bg-[#e0f3f8] dark:bg-[#68C1D5]/16 hover:bg-[#e0f3f8] dark:hover:bg-[#68C1D5]/26 transition-colors"
                                   >
                                     <Trash2 className="h-3 w-3" />
                                     Delete Row
@@ -663,50 +663,50 @@ export function DuplicateAlertsView({
                       {(group.liveMatches ?? []).map((lt) => (
                         <tr
                           key={`${group.key}-live-${lt.id}`}
-                          className="bg-[#F4F6FA]/45 dark:bg-[#0D1137]/[0.08] hover:bg-[#F4F6FA]/75 dark:hover:bg-[#0D1137]/[0.14] transition-colors"
+                          className="bg-[#f2f9fb]/45 dark:bg-[#133250]/[0.08] hover:bg-[#f2f9fb]/75 dark:hover:bg-[#133250]/[0.14] transition-colors"
                         >
                           <td className="py-2.5 px-3 whitespace-nowrap">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#2589FF]/15 dark:bg-[#2589FF]/20 text-[#0D1137] dark:text-white text-[10px] font-semibold">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#00A3C7]/15 dark:bg-[#68C1D5]/20 text-[#00384b] dark:text-white text-[10px] font-semibold">
                               Live Terminal
                             </span>
                           </td>
                           <td className="py-2.5 px-3 whitespace-nowrap">
-                            <div className="font-semibold text-[#0D1137] dark:text-white">
+                            <div className="font-semibold text-[#00384b] dark:text-white">
                               {lt.outletName || '—'}
                             </div>
                           </td>
-                          <td className="py-2.5 px-3 font-mono font-semibold text-[#0D1137] dark:text-white whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-mono font-semibold text-[#00384b] dark:text-white whitespace-nowrap">
                             {lt.mid || '—'}
                           </td>
-                          <td className="py-2.5 px-3 font-mono font-semibold text-[#0D1137] dark:text-white whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-mono font-semibold text-[#00384b] dark:text-white whitespace-nowrap">
                             {lt.tid || '—'}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-zinc-600 dark:text-[#9BA3B8] whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-mono text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">
                             —
                           </td>
                           <td className="py-2.5 px-3 whitespace-nowrap">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#F4F6FA]/90 dark:bg-[#2589FF]/18 text-[#0D1137] dark:text-[#C7D0E4] text-[11px] font-medium whitespace-nowrap">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#f2f9fb]/90 dark:bg-[#68C1D5]/18 text-[#00384b] dark:text-[#bdd5e7] text-[11px] font-medium whitespace-nowrap">
                               {(lt.status || 'LIVE').toUpperCase()}
                             </span>
                           </td>
-                          <td className="py-2.5 px-3 text-zinc-700 dark:text-[#C7D0E4] tabular-nums whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-zinc-700 dark:text-[#bdd5e7] tabular-nums whitespace-nowrap">
                             {lt.integratedDate || '—'}
                           </td>
-                          <td className="py-2.5 px-3 text-zinc-800 dark:text-[#C7D0E4] whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-zinc-800 dark:text-[#bdd5e7] whitespace-nowrap">
                             {lt.installerName || '—'}
                           </td>
-                          <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9BA3B8] whitespace-nowrap">—</td>
-                          <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9BA3B8] whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">—</td>
+                          <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">
                             {[lt.branchCode, lt.branchName].filter(Boolean).join(' ') || '—'}
                           </td>
                           <td
-                            className="py-2.5 px-3 text-zinc-600 dark:text-[#9BA3B8] min-w-[140px] max-w-[220px] truncate"
+                            className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] min-w-[140px] max-w-[220px] truncate"
                             title={lt.remark}
                           >
                             {lt.remark || '—'}
                           </td>
                           {canDelete && (
-                            <td className="py-2.5 px-3 text-right whitespace-nowrap text-[11px] text-[#0D1137] dark:text-[#9BA3B8]">
+                            <td className="py-2.5 px-3 text-right whitespace-nowrap text-[11px] text-[#00384b] dark:text-[#9cbcd4]">
                               Reference
                             </td>
                           )}
@@ -721,20 +721,20 @@ export function DuplicateAlertsView({
 
           {visibleDiffItems.length > 0 && (
             <div className="glass-surface rounded-[18px] overflow-hidden">
-              <div className="px-4 py-3 bg-[#E1F0FF]/85 dark:bg-[#2589FF]/16 border-b border-[#E5E9F0]/80 dark:border-[#242B5E]/20 flex flex-wrap items-center justify-between gap-2">
+              <div className="px-4 py-3 bg-[#e0f3f8]/85 dark:bg-[#68C1D5]/16 border-b border-[#cde3ea]/80 dark:border-[#163a5c]/20 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold whitespace-nowrap bg-[#0D1137] text-white">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold whitespace-nowrap bg-[#005D7B] text-white">
                     <AlertTriangle className="h-3 w-3" />
                     MID (last 8) ≠ TID
                   </span>
-                  <span className="text-sm font-semibold text-[#0D1137] dark:text-white">
+                  <span className="text-sm font-semibold text-[#00384b] dark:text-white">
                     Last 8 digits of MID do not match TID
                   </span>
-                  <span className="text-xs text-[#0D1137]/80 dark:text-[#C7D0E4]/80">
+                  <span className="text-xs text-[#00384b]/80 dark:text-[#bdd5e7]/80">
                     &middot; Highlighted digits show the last 8 compared to TID
                   </span>
                 </div>
-                <span className="text-xs font-medium tabular-nums whitespace-nowrap text-[#0D1137] dark:text-[#C7D0E4]">
+                <span className="text-xs font-medium tabular-nums whitespace-nowrap text-[#00384b] dark:text-[#bdd5e7]">
                   {visibleDiffItems.length.toLocaleString()} record
                   {visibleDiffItems.length === 1 ? '' : 's'}
                 </span>
@@ -743,7 +743,7 @@ export function DuplicateAlertsView({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-[#E1F0FF] dark:bg-[#1a205c] border-b-2 border-[#2589FF] dark:border-b dark:border-white/[0.1] text-[11px] font-semibold text-[#0D1137] dark:text-white">
+                    <tr className="bg-[#e0f3f8] dark:bg-[#004a63] border-b-2 border-[#00A3C7] dark:border-b dark:border-white/[0.1] text-[11px] font-semibold text-[#00384b] dark:text-white">
                       <th className="py-2 px-3 whitespace-nowrap">Source</th>
                       <th className="py-2 px-3 whitespace-nowrap">Merchant Outlet</th>
                       <th className="py-2 px-3 whitespace-nowrap">MID</th>
@@ -786,25 +786,25 @@ export function DuplicateAlertsView({
                           key={`diff-${alert.key}-${item.source}-${rowId}`}
                           className={
                             isLive
-                              ? 'bg-[#F4F6FA]/40 dark:bg-[#0D1137]/[0.06] hover:bg-[#F4F6FA]/70 dark:hover:bg-[#0D1137]/[0.12] transition-colors'
+                              ? 'bg-[#f2f9fb]/40 dark:bg-[#133250]/[0.06] hover:bg-[#f2f9fb]/70 dark:hover:bg-[#133250]/[0.12] transition-colors'
                               : 'hover:bg-white/60 dark:hover:bg-white/[0.08] transition-colors'
                           }
                         >
                           <td className="py-2.5 px-3 whitespace-nowrap">
                             <div className="inline-flex items-center gap-1.5">
                               {isLive ? (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#2589FF]/15 dark:bg-[#2589FF]/20 text-[#0D1137] dark:text-white text-[10px] font-semibold">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#00A3C7]/15 dark:bg-[#68C1D5]/20 text-[#00384b] dark:text-white text-[10px] font-semibold">
                                   Live #{item.live.no}
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#E1F0FF] dark:bg-[#2589FF]/35 text-[#0D1137] dark:text-white text-[10px] font-semibold">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#e0f3f8] dark:bg-[#68C1D5]/35 text-[#00384b] dark:text-white text-[10px] font-semibold">
                                   Install #{item.row.no}
                                 </span>
                               )}
                               {!alert.isActive && (
                                 <span
                                   title={`Source issue was fixed or removed. Detected ${(alert.firstDetectedAt || '').slice(0, 10) || 'unknown date'} — kept until an Admin removes this alert.`}
-                                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#0D1137]/15 dark:bg-[#2589FF]/20 text-[#0D1137] dark:text-[#C7D0E4] text-[10px] font-semibold"
+                                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#005D7B]/15 dark:bg-[#68C1D5]/20 text-[#00384b] dark:text-[#bdd5e7] text-[10px] font-semibold"
                                 >
                                   <History className="h-2.5 w-2.5" />
                                   Kept
@@ -813,15 +813,15 @@ export function DuplicateAlertsView({
                             </div>
                           </td>
                           <td className="py-2.5 px-3 whitespace-nowrap">
-                            <div className="font-semibold text-[#0D1137] dark:text-white">
+                            <div className="font-semibold text-[#00384b] dark:text-white">
                               {merchantName || '—'}
                             </div>
                             {installType && (
                               <div
                                 className={`mt-0.5 text-[10px] font-medium leading-none ${
                                   installType === 'Replace'
-                                    ? 'text-[#0D1137] dark:text-[#9BA3B8]'
-                                    : 'text-[#0D1137] dark:text-[#C7D0E4]'
+                                    ? 'text-[#00384b] dark:text-[#9cbcd4]'
+                                    : 'text-[#00384b] dark:text-[#bdd5e7]'
                                 }`}
                               >
                                 {installType}
@@ -832,36 +832,36 @@ export function DuplicateAlertsView({
                             {renderHighlightedMid(mid)}
                           </td>
                           <td className="py-2.5 px-2 text-center whitespace-nowrap">
-                            <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-[#E1F0FF] dark:bg-[#2589FF]/22 text-[#0D1137] dark:text-[#C7D0E4] text-[10px] font-bold">
+                            <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-[#e0f3f8] dark:bg-[#68C1D5]/22 text-[#00384b] dark:text-[#bdd5e7] text-[10px] font-bold">
                               ≠
                             </span>
                           </td>
-                          <td className="py-2.5 px-3 font-mono font-semibold text-[#0D1137] dark:text-[#C7D0E4] whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-mono font-semibold text-[#00384b] dark:text-[#bdd5e7] whitespace-nowrap">
                             {tid || '—'}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-zinc-700 dark:text-[#C7D0E4] whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-mono text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
                             {serialNumber || '—'}
                           </td>
                           <td className="py-2.5 px-3 whitespace-nowrap">
                             {isLive ? (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#F4F6FA]/90 dark:bg-[#2589FF]/18 text-[#0D1137] dark:text-[#C7D0E4] text-[11px] font-medium whitespace-nowrap">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#f2f9fb]/90 dark:bg-[#68C1D5]/18 text-[#00384b] dark:text-[#bdd5e7] text-[11px] font-medium whitespace-nowrap">
                                 {status.toUpperCase()}
                               </span>
                             ) : (
                               <StatusBadge value={status} />
                             )}
                           </td>
-                          <td className="py-2.5 px-3 text-zinc-700 dark:text-[#C7D0E4] tabular-nums whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-zinc-700 dark:text-[#bdd5e7] tabular-nums whitespace-nowrap">
                             {installDate || '—'}
                           </td>
-                          <td className="py-2.5 px-3 text-zinc-800 dark:text-[#C7D0E4] whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-zinc-800 dark:text-[#bdd5e7] whitespace-nowrap">
                             {installBy || '—'}
                           </td>
-                          <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9BA3B8] whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">
                             {branch || '—'}
                           </td>
                           <td
-                            className="py-2.5 px-3 text-zinc-600 dark:text-[#9BA3B8] min-w-[140px] max-w-[220px] truncate"
+                            className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] min-w-[140px] max-w-[220px] truncate"
                             title={remark}
                           >
                             {remark || '—'}
@@ -876,14 +876,14 @@ export function DuplicateAlertsView({
                                       onRemoveAlert(alert.key);
                                       setConfirmRemoveAlertKey(null);
                                     }}
-                                    className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0D1137] text-white hover:bg-[#0D1137] transition-colors"
+                                    className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#005D7B] text-white hover:bg-[#004a63] transition-colors"
                                   >
                                     Remove Alert
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setConfirmRemoveAlertKey(null)}
-                                    className="px-2 py-1 rounded-full text-[11px] font-medium text-zinc-600 dark:text-[#9BA3B8] hover:bg-zinc-100 dark:hover:bg-white/[0.09]"
+                                    className="px-2 py-1 rounded-full text-[11px] font-medium text-zinc-600 dark:text-[#9cbcd4] hover:bg-zinc-100 dark:hover:bg-white/[0.09]"
                                   >
                                     Cancel
                                   </button>
@@ -896,14 +896,14 @@ export function DuplicateAlertsView({
                                       onDeleteRecord(rowId);
                                       setConfirmDeleteId(null);
                                     }}
-                                    className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0D1137] text-white hover:bg-[#0D1137] transition-colors"
+                                    className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#005D7B] text-white hover:bg-[#004a63] transition-colors"
                                   >
                                     Delete Row
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="px-2 py-1 rounded-full text-[11px] font-medium text-zinc-600 dark:text-[#9BA3B8] hover:bg-zinc-100 dark:hover:bg-white/[0.09]"
+                                    className="px-2 py-1 rounded-full text-[11px] font-medium text-zinc-600 dark:text-[#9cbcd4] hover:bg-zinc-100 dark:hover:bg-white/[0.09]"
                                   >
                                     Cancel
                                   </button>
@@ -917,7 +917,7 @@ export function DuplicateAlertsView({
                                       setConfirmRemoveAlertKey(alert.key);
                                     }}
                                     title="Remove this alert from Duplicate Alerts"
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/85 dark:bg-[#0D1137]/85 text-[#0D1137] dark:text-[#C7D0E4] hover:bg-[#E1F0FF] hover:text-[#0D1137] dark:hover:bg-[#2589FF]/20 dark:hover:text-[#F4F6FA] transition-colors"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/85 dark:bg-[#133250]/85 text-[#00384b] dark:text-[#bdd5e7] hover:bg-[#e0f3f8] hover:text-[#00384b] dark:hover:bg-[#68C1D5]/20 dark:hover:text-[#f2f9fb] transition-colors"
                                   >
                                     <X className="h-3 w-3" />
                                     Remove Alert
@@ -931,7 +931,7 @@ export function DuplicateAlertsView({
                                       }}
                                       title="Delete this row from Installation Log (alert stays kept until removed)"
                                       aria-label="Delete row from Installation Log"
-                                      className="inline-flex items-center justify-center h-6 w-6 rounded-full text-[#0D1137] dark:text-white bg-[#E1F0FF] dark:bg-[#2589FF]/16 hover:bg-[#E1F0FF] dark:hover:bg-[#2589FF]/26 transition-colors"
+                                      className="inline-flex items-center justify-center h-6 w-6 rounded-full text-[#00384b] dark:text-white bg-[#e0f3f8] dark:bg-[#68C1D5]/16 hover:bg-[#e0f3f8] dark:hover:bg-[#68C1D5]/26 transition-colors"
                                     >
                                       <Trash2 className="h-3 w-3" />
                                     </button>
@@ -948,7 +948,7 @@ export function DuplicateAlertsView({
               </div>
 
               {visibleDiffItems.length > 25 && (
-                <div className="px-4 py-2.5 bg-white/35 dark:bg-white/[0.035] border-t border-slate-900/[0.06] dark:border-white/[0.07] flex flex-wrap items-center justify-between gap-2 text-xs text-[#0D1137] dark:text-[#9BA3B8]">
+                <div className="px-4 py-2.5 bg-white/35 dark:bg-white/[0.035] border-t border-slate-900/[0.06] dark:border-white/[0.07] flex flex-wrap items-center justify-between gap-2 text-xs text-[#00384b] dark:text-[#9cbcd4]">
                   <span className="tabular-nums">
                     Showing {shownDiffItems.length.toLocaleString()} of{' '}
                     {visibleDiffItems.length.toLocaleString()} records
@@ -959,14 +959,14 @@ export function DuplicateAlertsView({
                         <button
                           type="button"
                           onClick={() => setDiffLimit((n) => n + 50)}
-                          className="px-3 py-1 rounded-full text-[11px] font-medium bg-white/80 dark:bg-[#0D1137]/78 text-[#0D1137] dark:text-white hover:bg-white dark:hover:bg-[#0D1137] transition-colors"
+                          className="px-3 py-1 rounded-full text-[11px] font-medium bg-white/80 dark:bg-[#133250]/78 text-[#00384b] dark:text-white hover:bg-white dark:hover:bg-[#133250] transition-colors"
                         >
                           Show 50 more
                         </button>
                         <button
                           type="button"
                           onClick={() => setDiffLimit(visibleDiffItems.length)}
-                          className="px-3 py-1 rounded-full text-[11px] font-medium bg-[#0D1137] hover:bg-[#1a205c] text-white transition-colors"
+                          className="px-3 py-1 rounded-full text-[11px] font-medium bg-[#005D7B] hover:bg-[#004a63] text-white transition-colors"
                         >
                           Show all
                         </button>
@@ -976,7 +976,7 @@ export function DuplicateAlertsView({
                       <button
                         type="button"
                         onClick={() => setDiffLimit(25)}
-                        className="px-3 py-1 rounded-full text-[11px] font-medium text-[#0D1137] dark:text-[#9BA3B8] hover:text-[#0D1137] dark:hover:text-white transition-colors"
+                        className="px-3 py-1 rounded-full text-[11px] font-medium text-[#00384b] dark:text-[#9cbcd4] text-[#00384b] dark:hover:text-white transition-colors"
                       >
                         Collapse
                       </button>
@@ -991,8 +991,8 @@ export function DuplicateAlertsView({
             const isMid = group.kind === 'mid';
             const isKept = !group.isActive;
             const badgeBg = isMid
-              ? 'bg-[#0D1137] text-white'
-              : 'bg-[#0D1137] text-white';
+              ? 'bg-[#005D7B] text-white'
+              : 'bg-[#005D7B] text-white';
             const badgeLabel = isMid ? 'Duplicate MID' : 'Duplicate Serial Number';
             const isConfirmingAlert = confirmRemoveAlertKey === group.key;
 
@@ -1004,8 +1004,8 @@ export function DuplicateAlertsView({
                 <div
                   className={`px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${
                     isKept
-                      ? 'bg-[#F4F6FA]/75 dark:bg-[#0D1137]/12 border-b border-[#E5E9F0]/70 dark:border-[#242B5E]/20'
-                      : 'bg-[#E1F0FF]/80 dark:bg-[#2589FF]/14 border-b border-[#E5E9F0]/80 dark:border-[#2589FF]/20'
+                      ? 'bg-[#f2f9fb]/75 dark:bg-[#133250]/12 border-b border-[#cde3ea]/70 dark:border-[#163a5c]/20'
+                      : 'bg-[#e0f3f8]/80 dark:bg-[#68C1D5]/14 border-b border-[#cde3ea]/80 dark:border-[#68C1D5]/20'
                   }`}
                 >
                   <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -1018,13 +1018,13 @@ export function DuplicateAlertsView({
                     {isKept && (
                       <span
                         title={`Source issue was fixed or removed from Installation Log. Detected ${(group.firstDetectedAt || '').slice(0, 10) || 'unknown date'} — kept until an Admin removes this alert.`}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap bg-[#0D1137]/15 dark:bg-[#2589FF]/20 text-[#0D1137] dark:text-[#C7D0E4]"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap bg-[#005D7B]/15 dark:bg-[#68C1D5]/20 text-[#00384b] dark:text-[#bdd5e7]"
                       >
                         <History className="h-3 w-3" />
                         Kept
                       </span>
                     )}
-                    <span className="text-sm font-semibold font-mono text-[#0D1137] dark:text-white break-words">
+                    <span className="text-sm font-semibold font-mono text-[#00384b] dark:text-white break-words">
                       {group.label}
                     </span>
                   </div>
@@ -1032,8 +1032,8 @@ export function DuplicateAlertsView({
                     <span
                       className={`text-xs font-medium tabular-nums whitespace-nowrap ${
                         isKept
-                          ? 'text-[#0D1137] dark:text-[#C7D0E4]'
-                          : 'text-[#0D1137] dark:text-white'
+                          ? 'text-[#00384b] dark:text-[#bdd5e7]'
+                          : 'text-[#00384b] dark:text-white'
                       }`}
                     >
                       {group.records.length} matching records
@@ -1047,14 +1047,14 @@ export function DuplicateAlertsView({
                               onRemoveAlert(group.key);
                               setConfirmRemoveAlertKey(null);
                             }}
-                            className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0D1137] text-white hover:bg-[#0D1137] transition-colors"
+                            className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#005D7B] text-white hover:bg-[#004a63] transition-colors"
                           >
                             Confirm
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmRemoveAlertKey(null)}
-                            className="px-2 py-1 rounded-full text-[11px] font-medium text-[#0D1137] dark:text-[#9BA3B8] hover:bg-white/70 dark:hover:bg-white/[0.09]"
+                            className="px-2 py-1 rounded-full text-[11px] font-medium text-[#00384b] dark:text-[#9cbcd4] hover:bg-white/70 dark:hover:bg-white/[0.09]"
                           >
                             Cancel
                           </button>
@@ -1063,7 +1063,7 @@ export function DuplicateAlertsView({
                         <button
                           type="button"
                           onClick={() => setConfirmRemoveAlertKey(group.key)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/80 dark:bg-[#0D1137]/80 text-[#0D1137] dark:text-[#C7D0E4] hover:bg-[#E1F0FF] hover:text-[#0D1137] dark:hover:bg-[#2589FF]/20 dark:hover:text-[#F4F6FA] transition-colors whitespace-nowrap"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/80 dark:bg-[#133250]/80 text-[#00384b] dark:text-[#bdd5e7] hover:bg-[#e0f3f8] hover:text-[#00384b] dark:hover:bg-[#68C1D5]/20 dark:hover:text-[#f2f9fb] transition-colors whitespace-nowrap"
                           title="Remove this alert from Duplicate Alerts (keeps Installation Log rows intact)"
                         >
                           <X className="h-3 w-3" />
@@ -1077,7 +1077,7 @@ export function DuplicateAlertsView({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-[#E1F0FF] dark:bg-[#1a205c] border-b-2 border-[#2589FF] dark:border-b dark:border-white/[0.1] text-[11px] font-semibold text-[#0D1137] dark:text-white">
+                      <tr className="bg-[#e0f3f8] dark:bg-[#004a63] border-b-2 border-[#00A3C7] dark:border-b dark:border-white/[0.1] text-[11px] font-semibold text-[#00384b] dark:text-white">
                         <th className="py-2 px-3 whitespace-nowrap">Source</th>
                         <th className="py-2 px-3 whitespace-nowrap">Merchant Outlet</th>
                         <th className="py-2 px-3 whitespace-nowrap">MID</th>
@@ -1105,20 +1105,20 @@ export function DuplicateAlertsView({
                             className="hover:bg-white/60 dark:hover:bg-white/[0.08] transition-colors"
                           >
                             <td className="py-2.5 px-3 whitespace-nowrap">
-                              <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#E1F0FF] dark:bg-[#2589FF]/35 text-[#0D1137] dark:text-white text-[10px] font-semibold">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#e0f3f8] dark:bg-[#68C1D5]/35 text-[#00384b] dark:text-white text-[10px] font-semibold">
                                 Install #{row.no}
                               </span>
                             </td>
                             <td className="py-2.5 px-3 whitespace-nowrap">
-                              <div className="font-semibold text-[#0D1137] dark:text-white">
+                              <div className="font-semibold text-[#00384b] dark:text-white">
                                 {row.merchantName || '—'}
                               </div>
                               {installType && (
                                 <div
                                   className={`mt-0.5 text-[10px] font-medium leading-none ${
                                     installType === 'Replace'
-                                      ? 'text-[#0D1137] dark:text-[#9BA3B8]'
-                                      : 'text-[#0D1137] dark:text-[#C7D0E4]'
+                                      ? 'text-[#00384b] dark:text-[#9cbcd4]'
+                                      : 'text-[#00384b] dark:text-[#bdd5e7]'
                                   }`}
                                 >
                                   {installType}
@@ -1127,17 +1127,17 @@ export function DuplicateAlertsView({
                             </td>
                             <td
                               className={`py-2.5 px-3 font-mono whitespace-nowrap ${
-                                isMid ? 'font-semibold text-[#0D1137] dark:text-white' : 'text-zinc-700 dark:text-[#C7D0E4]'
+                                isMid ? 'font-semibold text-[#00384b] dark:text-white' : 'text-zinc-700 dark:text-[#bdd5e7]'
                               }`}
                             >
                               {row.mid || '—'}
                             </td>
-                            <td className="py-2.5 px-3 font-mono text-zinc-800 dark:text-[#C7D0E4] whitespace-nowrap">
+                            <td className="py-2.5 px-3 font-mono text-zinc-800 dark:text-[#bdd5e7] whitespace-nowrap">
                               {row.tid || '—'}
                             </td>
                             <td
                               className={`py-2.5 px-3 font-mono whitespace-nowrap ${
-                                !isMid ? 'font-semibold text-[#0D1137] dark:text-[#C7D0E4]' : 'text-zinc-700 dark:text-[#C7D0E4]'
+                                !isMid ? 'font-semibold text-[#00384b] dark:text-[#bdd5e7]' : 'text-zinc-700 dark:text-[#bdd5e7]'
                               }`}
                             >
                               {row.serialNumber || '—'}
@@ -1145,20 +1145,20 @@ export function DuplicateAlertsView({
                             <td className="py-2.5 px-3 whitespace-nowrap">
                               <StatusBadge value={row.merchantStatus} />
                             </td>
-                            <td className="py-2.5 px-3 text-zinc-700 dark:text-[#C7D0E4] tabular-nums whitespace-nowrap">
+                            <td className="py-2.5 px-3 text-zinc-700 dark:text-[#bdd5e7] tabular-nums whitespace-nowrap">
                               {row.installDate || '—'}
                             </td>
-                            <td className="py-2.5 px-3 text-zinc-800 dark:text-[#C7D0E4] whitespace-nowrap">
+                            <td className="py-2.5 px-3 text-zinc-800 dark:text-[#bdd5e7] whitespace-nowrap">
                               {row.installBy || '—'}
                             </td>
-                            <td className="py-2.5 px-3 text-[#0D1137] dark:text-white font-medium whitespace-nowrap">
+                            <td className="py-2.5 px-3 text-[#00384b] dark:text-white font-medium whitespace-nowrap">
                               {row.zoneLead || '—'}
                             </td>
-                            <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9BA3B8] whitespace-nowrap">
+                            <td className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap">
                               {[row.branchCode, row.branchName].filter(Boolean).join(' ') || '—'}
                             </td>
                             <td
-                              className="py-2.5 px-3 text-zinc-600 dark:text-[#9BA3B8] min-w-[140px] max-w-[220px] truncate"
+                              className="py-2.5 px-3 text-zinc-600 dark:text-[#9cbcd4] min-w-[140px] max-w-[220px] truncate"
                               title={row.remark}
                             >
                               {row.remark || '—'}
@@ -1166,7 +1166,7 @@ export function DuplicateAlertsView({
                             {canDelete && (
                               <td className="py-2.5 px-3 text-right whitespace-nowrap">
                                 {!liveRowIds.has(row.id) ? (
-                                  <span className="text-[11px] text-[#0D1137]/80 dark:text-[#9BA3B8]/80">
+                                  <span className="text-[11px] text-[#00384b]/80 dark:text-[#9cbcd4]/80">
                                     Removed from Log
                                   </span>
                                 ) : isConfirming ? (
@@ -1177,14 +1177,14 @@ export function DuplicateAlertsView({
                                         onDeleteRecord(row.id);
                                         setConfirmDeleteId(null);
                                       }}
-                                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0D1137] text-white hover:bg-[#0D1137] transition-colors"
+                                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#005D7B] text-white hover:bg-[#004a63] transition-colors"
                                     >
                                       Confirm Delete Row
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setConfirmDeleteId(null)}
-                                      className="px-2 py-1 rounded-full text-[11px] font-medium text-zinc-600 dark:text-[#9BA3B8] hover:bg-zinc-100 dark:hover:bg-white/[0.09]"
+                                      className="px-2 py-1 rounded-full text-[11px] font-medium text-zinc-600 dark:text-[#9cbcd4] hover:bg-zinc-100 dark:hover:bg-white/[0.09]"
                                     >
                                       Cancel
                                     </button>
@@ -1197,7 +1197,7 @@ export function DuplicateAlertsView({
                                       setConfirmDeleteId(deleteKey);
                                     }}
                                     title="Delete this row from Installation Log (alert stays kept until removed)"
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0D1137] dark:text-white bg-[#E1F0FF] dark:bg-[#2589FF]/16 hover:bg-[#E1F0FF] dark:hover:bg-[#2589FF]/26 transition-colors"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-[#00384b] dark:text-white bg-[#e0f3f8] dark:bg-[#68C1D5]/16 hover:bg-[#e0f3f8] dark:hover:bg-[#68C1D5]/26 transition-colors"
                                   >
                                     <Trash2 className="h-3 w-3" />
                                     Delete Row

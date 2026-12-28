@@ -136,7 +136,7 @@ function getStatusBorderClasses(status: string): string {
     return 'border-l-emerald-500 bg-emerald-50/45 dark:bg-emerald-500/[0.08]';
   }
   if (norm === 'in progress') {
-    return 'border-l-[#2589FF] bg-sky-50/55 dark:bg-[#2589FF]/[0.10]';
+    return 'border-l-[#00A3C7] bg-sky-50/55 dark:bg-[#68C1D5]/[0.10]';
   }
   if (norm === 'on hold') {
     return 'border-l-amber-500 bg-amber-50/45 dark:bg-amber-500/[0.08]';
@@ -508,8 +508,8 @@ export function ZoneScheduleView({
         aria-label={isCopied ? `${label} copied` : `Copy ${label}`}
         className={`inline-flex items-center justify-center w-[18px] h-[18px] rounded transition-colors shrink-0 ${
           isCopied
-            ? 'text-[#0D1137] dark:text-[#C7D0E4] bg-[#F4F6FA] dark:bg-[#2589FF]/15'
-            : 'text-[#8E95A5] hover:text-[#0D1137] hover:bg-[#F4F6FA] dark:text-[#9BA3B8] dark:hover:text-white dark:hover:bg-white/10'
+            ? 'text-[#00384b] dark:text-[#bdd5e7] bg-[#f2f9fb] dark:bg-[#68C1D5]/15'
+            : 'text-[#385360] text-[#00384b] hover:bg-[#f2f9fb] dark:text-[#9cbcd4] dark:hover:text-white dark:hover:bg-white/10'
         }`}
       >
         {isCopied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
@@ -635,16 +635,16 @@ export function ZoneScheduleView({
           type="button"
           onClick={() => setStatusFilter('')}
           className={`glass-kpi-tile text-left rounded-2xl px-4 py-3.5 transition-all cursor-pointer ${
-            statusFilter === '' ? 'ring-2 ring-[#2589FF]/60 dark:ring-[#2589FF]/60' : 'hover:opacity-95'
+            statusFilter === '' ? 'ring-2 ring-[#00A3C7]/60 dark:ring-[#68C1D5]/60' : 'hover:opacity-95'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E95A5] dark:text-[#9BA3B8]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#385360] dark:text-[#9cbcd4]">
               Total Records
             </span>
-            <CalendarClock className="h-4 w-4 text-[#0D1137] dark:text-[#F4F6FA] shrink-0" />
+            <CalendarClock className="h-4 w-4 text-[#00384b] dark:text-[#e6f1fa] shrink-0" />
           </div>
-          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-[#0D1137] dark:text-white">
+          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-[#00384b] dark:text-white">
             {counts.total.toLocaleString()}
           </div>
         </button>
@@ -654,17 +654,17 @@ export function ZoneScheduleView({
           onClick={() => setStatusFilter((prev) => (prev === 'Scheduled' ? '' : 'Scheduled'))}
           className={`glass-kpi-tile text-left rounded-2xl px-4 py-3.5 transition-all cursor-pointer ${
             statusFilter === 'Scheduled'
-              ? 'ring-2 ring-[#2589FF]/70 dark:ring-[#242B5E]/70'
+              ? 'ring-2 ring-[#00A3C7]/70 dark:ring-[#163a5c]/70'
               : 'hover:opacity-95'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E95A5] dark:text-[#9BA3B8]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#385360] dark:text-[#9cbcd4]">
               Scheduled
             </span>
-            <Clock className="h-4 w-4 text-[#8E95A5] dark:text-[#C7D0E4] shrink-0" />
+            <Clock className="h-4 w-4 text-[#385360] dark:text-[#bdd5e7] shrink-0" />
           </div>
-          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-[#0D1137] dark:text-[#C7D0E4]">
+          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-[#00384b] dark:text-[#bdd5e7]">
             {counts.scheduled.toLocaleString()}
           </div>
         </button>
@@ -674,17 +674,17 @@ export function ZoneScheduleView({
           onClick={() => setStatusFilter((prev) => (prev === 'In Progress' ? '' : 'In Progress'))}
           className={`glass-kpi-tile text-left rounded-2xl px-4 py-3.5 transition-all cursor-pointer ${
             statusFilter === 'In Progress'
-              ? 'ring-2 ring-[#2589FF]/70 dark:ring-[#2589FF]/70'
+              ? 'ring-2 ring-[#00A3C7]/70 dark:ring-[#68C1D5]/70'
               : 'hover:opacity-95'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E95A5] dark:text-[#9BA3B8]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#385360] dark:text-[#9cbcd4]">
               In Progress
             </span>
-            <Users className="h-4 w-4 text-[#0D1137] dark:text-[#F4F6FA] shrink-0" />
+            <Users className="h-4 w-4 text-[#00384b] dark:text-[#e6f1fa] shrink-0" />
           </div>
-          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-[#0D1137] dark:text-white">
+          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-[#00384b] dark:text-white">
             {counts.inProgress.toLocaleString()}
           </div>
         </button>
@@ -694,22 +694,22 @@ export function ZoneScheduleView({
           onClick={() => setStatusFilter((prev) => (prev === 'Completed' ? '' : 'Completed'))}
           className={`glass-kpi-tile text-left rounded-2xl px-4 py-3.5 transition-all cursor-pointer ${
             statusFilter === 'Completed'
-              ? 'ring-2 ring-[#2589FF]/70 dark:ring-[#242B5E]/70'
+              ? 'ring-2 ring-[#00A3C7]/70 dark:ring-[#163a5c]/70'
               : 'hover:opacity-95'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E95A5] dark:text-[#9BA3B8]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#385360] dark:text-[#9cbcd4]">
               Completed
             </span>
-            <CheckCircle2 className="h-4 w-4 text-[#0D1137] dark:text-[#C7D0E4] shrink-0" />
+            <CheckCircle2 className="h-4 w-4 text-[#00384b] dark:text-[#bdd5e7] shrink-0" />
           </div>
           <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold tabular-nums text-[#0D1137] dark:text-[#C7D0E4]">
+            <span className="text-2xl font-semibold tabular-nums text-[#00384b] dark:text-[#bdd5e7]">
               {counts.completed.toLocaleString()}
             </span>
             {counts.onHold > 0 && (
-              <span className="text-xs text-[#0D1137] dark:text-white tabular-nums">
+              <span className="text-xs text-[#00384b] dark:text-white tabular-nums">
                 {counts.onHold} on hold
               </span>
             )}
@@ -721,15 +721,15 @@ export function ZoneScheduleView({
       {scheduleIssueAnalysis.totalFlaggedRows > 0 && (
         <div
           role="alert"
-          className="rounded-2xl bg-[#E1F0FF]/90 dark:bg-[#2589FF]/18 border border-[#E5E9F0]/80 dark:border-[#242B5E]/25 px-4 py-3 flex items-start gap-2.5 text-xs text-[#0D1137] dark:text-[#C7D0E4]"
+          className="rounded-2xl bg-[#e0f3f8]/90 dark:bg-[#68C1D5]/18 border border-[#cde3ea]/80 dark:border-[#163a5c]/25 px-4 py-3 flex items-start gap-2.5 text-xs text-[#00384b] dark:text-[#bdd5e7]"
         >
-          <AlertTriangle className="h-4 w-4 text-[#0D1137] dark:text-[#C7D0E4] shrink-0 mt-0.5" />
+          <AlertTriangle className="h-4 w-4 text-[#00384b] dark:text-[#bdd5e7] shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold">
               Duplicate or mismatch error detected across {scheduleIssueAnalysis.totalFlaggedRows}{' '}
               schedule row{scheduleIssueAnalysis.totalFlaggedRows === 1 ? '' : 's'}
             </p>
-            <p className="text-[#0D1137] dark:text-[#C7D0E4] mt-0.5">
+            <p className="text-[#00384b] dark:text-[#bdd5e7] mt-0.5">
               {[
                 scheduleIssueAnalysis.dupSnGroups > 0
                   ? `${scheduleIssueAnalysis.dupSnGroups} duplicate Serial Number(s)`
@@ -756,19 +756,19 @@ export function ZoneScheduleView({
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8E95A5] dark:text-[#9BA3B8]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#385360] dark:text-[#9cbcd4]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search serial, TID, MID, merchant, project..."
-                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] pl-9 pr-8 py-2 text-sm text-[#0D1137] dark:text-white placeholder:text-[#8E95A5] dark:placeholder:text-[#9BA3B8] focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/40"
+                className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] pl-9 pr-8 py-2 text-sm text-[#00384b] dark:text-white placeholder:text-[#385360] dark:placeholder:text-[#9cbcd4] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8E95A5] hover:text-[#0D1137] dark:text-[#9BA3B8] dark:hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#385360] text-[#00384b] dark:text-[#9cbcd4] dark:hover:text-white"
                   aria-label="Clear search"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -781,7 +781,7 @@ export function ZoneScheduleView({
                 value={projectFilter}
                 onChange={(e) => setProjectFilter(e.target.value)}
                 aria-label="Filter by Project Name"
-                className="rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] px-3 py-2 text-sm text-[#0D1137] dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2589FF]/40"
+                className="rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] px-3 py-2 text-sm text-[#00384b] dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40"
               >
                 <option value="">All Projects</option>
                 {projectOptions.map((proj) => (
@@ -796,7 +796,7 @@ export function ZoneScheduleView({
               value={zoneLeadFilter}
               onChange={(e) => setZoneLeadFilter(e.target.value)}
               aria-label="Filter by Zone Lead"
-              className="rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] px-3 py-2 text-sm text-[#0D1137] dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2589FF]/40"
+              className="rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] px-3 py-2 text-sm text-[#00384b] dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40"
             >
               <option value="">All Zone Leads</option>
               {zoneLeadOptions.map((lead) => (
@@ -810,7 +810,7 @@ export function ZoneScheduleView({
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter by status"
-              className="rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] px-3 py-2 text-sm text-[#0D1137] dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2589FF]/40"
+              className="rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] px-3 py-2 text-sm text-[#00384b] dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40"
             >
               <option value="">All Statuses</option>
               {SCHEDULE_STATUSES.map((st) => (
@@ -829,7 +829,7 @@ export function ZoneScheduleView({
                   setZoneLeadFilter('');
                   setStatusFilter('');
                 }}
-                className="text-xs font-medium text-[#0D1137] hover:text-[#0D1137] dark:text-[#F4F6FA] dark:hover:text-white px-2 py-1.5"
+                className="text-xs font-medium text-[#00384b] text-[#00384b] dark:text-[#e6f1fa] dark:hover:text-white px-2 py-1.5"
               >
                 Clear filters
               </button>
@@ -848,8 +848,8 @@ export function ZoneScheduleView({
                 onClick={() => setViewMode('table')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium transition-colors ${
                   viewMode === 'table'
-                    ? 'bg-[#0D1137] text-white shadow-sm'
-                    : 'text-[#8E95A5] hover:text-[#0D1137] dark:text-[#C7D0E4] dark:hover:text-white'
+                    ? 'bg-[#005D7B] text-white shadow-sm'
+                    : 'text-[#385360] text-[#00384b] dark:text-[#bdd5e7] dark:hover:text-white'
                 }`}
               >
                 <Table2 className="h-3.5 w-3.5" />
@@ -860,8 +860,8 @@ export function ZoneScheduleView({
                 onClick={() => setViewMode('week')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium transition-colors ${
                   viewMode === 'week'
-                    ? 'bg-[#0D1137] text-white shadow-sm'
-                    : 'text-[#8E95A5] hover:text-[#0D1137] dark:text-[#C7D0E4] dark:hover:text-white'
+                    ? 'bg-[#005D7B] text-white shadow-sm'
+                    : 'text-[#385360] text-[#00384b] dark:text-[#bdd5e7] dark:hover:text-white'
                 }`}
               >
                 <CalendarDays className="h-3.5 w-3.5" />
@@ -874,7 +874,7 @@ export function ZoneScheduleView({
                 <button
                   type="button"
                   onClick={() => handleExport('csv')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.09] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] px-3 py-2 text-xs font-medium text-[#0D1137] dark:text-[#C7D0E4] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.09] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] px-3 py-2 text-xs font-medium text-[#00384b] dark:text-[#bdd5e7] transition-colors"
                 >
                   <Download className="h-3.5 w-3.5" />
                   CSV
@@ -882,7 +882,7 @@ export function ZoneScheduleView({
                 <button
                   type="button"
                   onClick={() => handleExport('xlsx')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.09] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] px-3 py-2 text-xs font-medium text-[#0D1137] dark:text-[#C7D0E4] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.09] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] px-3 py-2 text-xs font-medium text-[#00384b] dark:text-[#bdd5e7] transition-colors"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Excel
@@ -894,7 +894,7 @@ export function ZoneScheduleView({
               <button
                 type="button"
                 onClick={() => openCreateModal()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D1137] hover:bg-[#1a205c] text-white px-3.5 py-2 text-xs font-semibold shadow-sm transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#005D7B] hover:bg-[#004a63] text-white px-3.5 py-2 text-xs font-semibold shadow-sm transition-colors"
               >
                 <Plus className="h-4 w-4" />
                 Add Schedule
@@ -910,7 +910,7 @@ export function ZoneScheduleView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-[#2589FF]/12 dark:bg-[#2589FF]/16 text-[#0D1137] dark:text-white border-b border-[#E5E9F0] dark:border-white/[0.08]">
+                <tr className="bg-[#00A3C7]/12 dark:bg-[#68C1D5]/16 text-[#00384b] dark:text-white border-b border-[#cde3ea] dark:border-white/[0.08]">
                   <th className="px-2.5 py-2 font-semibold whitespace-nowrap w-11">No.</th>
                   <th className="px-2.5 py-2 font-semibold whitespace-nowrap">Schedule Date</th>
                   <th className="px-2.5 py-2 font-semibold whitespace-nowrap">TID</th>
@@ -942,22 +942,22 @@ export function ZoneScheduleView({
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E9F0] dark:divide-white/[0.06]">
+              <tbody className="divide-y divide-[#cde3ea] dark:divide-white/[0.06]">
                 {filteredRecords.length === 0 ? (
                   <tr>
                     <td
                       colSpan={canEdit ? 15 : 14}
                       className="px-4 py-12 text-center"
                     >
-                      <div className="mx-auto mb-2.5 h-10 w-10 rounded-xl bg-[#2589FF]/12 dark:bg-[#2589FF]/15 flex items-center justify-center text-[#0D1137] dark:text-white">
+                      <div className="mx-auto mb-2.5 h-10 w-10 rounded-xl bg-[#00A3C7]/12 dark:bg-[#68C1D5]/15 flex items-center justify-center text-[#00384b] dark:text-white">
                         <CalendarClock className="h-5 w-5" />
                       </div>
-                      <div className="text-sm font-medium text-[#0D1137] dark:text-white">
+                      <div className="text-sm font-medium text-[#00384b] dark:text-white">
                         {records.length === 0
                           ? 'No project schedules yet'
                           : 'No schedules match the current filters'}
                       </div>
-                      <p className="mt-1 text-xs text-[#8E95A5] dark:text-[#9BA3B8]">
+                      <p className="mt-1 text-xs text-[#385360] dark:text-[#9cbcd4]">
                         {records.length === 0
                           ? 'Click Add Schedule to create your first Project Schedule entry.'
                           : 'Try adjusting your search or filter selections.'}
@@ -966,7 +966,7 @@ export function ZoneScheduleView({
                         <button
                           type="button"
                           onClick={() => openCreateModal()}
-                          className="mt-3.5 inline-flex items-center gap-1.5 rounded-xl bg-[#0D1137] hover:bg-[#1a205c] text-white px-3.5 py-2 text-xs font-semibold shadow-sm transition-colors"
+                          className="mt-3.5 inline-flex items-center gap-1.5 rounded-xl bg-[#005D7B] hover:bg-[#004a63] text-white px-3.5 py-2 text-xs font-semibold shadow-sm transition-colors"
                         >
                           <Plus className="h-3.5 w-3.5" />
                           Add Schedule
@@ -987,45 +987,45 @@ export function ZoneScheduleView({
                         title={hasIssue ? rowIssues.join(' · ') : undefined}
                         className={`transition-colors ${
                           hasIssue
-                            ? 'bg-[#E1F0FF]/75 dark:bg-[#2589FF]/[0.12] hover:bg-[#E1F0FF]/70 dark:hover:bg-[#2589FF]/[0.18]'
-                            : 'hover:bg-[#F4F6FA] dark:hover:bg-white/[0.04]'
+                            ? 'bg-[#e0f3f8]/75 dark:bg-[#68C1D5]/[0.12] hover:bg-[#e0f3f8]/70 dark:hover:bg-[#68C1D5]/[0.18]'
+                            : 'hover:bg-[#f2f9fb] dark:hover:bg-white/[0.04]'
                         }`}
                       >
-                        <td className="px-2.5 py-2 tabular-nums text-[#8E95A5] dark:text-[#9BA3B8] whitespace-nowrap">
+                        <td className="px-2.5 py-2 tabular-nums text-[#385360] dark:text-[#9cbcd4] whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">
                             <span>{idx + 1}</span>
                             {hasIssue && (
                               <AlertTriangle
-                                className="h-3.5 w-3.5 text-[#0D1137] dark:text-[#C7D0E4] shrink-0"
+                                className="h-3.5 w-3.5 text-[#00384b] dark:text-[#bdd5e7] shrink-0"
                                 aria-label={rowIssues.join(', ')}
                               />
                             )}
                           </div>
                         </td>
-                        <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#0D1137] dark:text-white tabular-nums">
+                        <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#00384b] dark:text-white tabular-nums">
                           {scheduleDate ? formatShortDate(scheduleDate) : '—'}
                         </td>
                         <td className="px-2.5 py-2 whitespace-nowrap">
                           {record.tid ? (
-                            <div className="inline-flex items-center gap-1 font-mono text-[#0D1137] dark:text-white">
+                            <div className="inline-flex items-center gap-1 font-mono text-[#00384b] dark:text-white">
                               <span>{record.tid}</span>
                               {renderCopyButton(`tid-${record.id}`, record.tid, 'TID')}
                             </div>
                           ) : (
-                            <span className="text-[#8E95A5] dark:text-[#9BA3B8]">—</span>
+                            <span className="text-[#385360] dark:text-[#9cbcd4]">—</span>
                           )}
                         </td>
                         <td className="px-2.5 py-2 whitespace-nowrap">
                           {record.mid ? (
-                            <div className="inline-flex items-center gap-1 font-mono text-[#0D1137] dark:text-white">
+                            <div className="inline-flex items-center gap-1 font-mono text-[#00384b] dark:text-white">
                               <span>{record.mid}</span>
                               {renderCopyButton(`mid-${record.id}`, record.mid, 'MID')}
                             </div>
                           ) : (
-                            <span className="text-[#8E95A5] dark:text-[#9BA3B8]">—</span>
+                            <span className="text-[#385360] dark:text-[#9cbcd4]">—</span>
                           )}
                         </td>
-                        <td className="px-2.5 py-2 font-medium text-[#0D1137] dark:text-white whitespace-nowrap">
+                        <td className="px-2.5 py-2 font-medium text-[#00384b] dark:text-white whitespace-nowrap">
                           {record.merchantOutlet ? (
                             <div className="inline-flex items-center gap-1 max-w-[230px]">
                               <span className="truncate" title={record.merchantOutlet}>
@@ -1038,28 +1038,28 @@ export function ZoneScheduleView({
                               )}
                             </div>
                           ) : (
-                            <span className="text-[#8E95A5] dark:text-[#9BA3B8]">—</span>
+                            <span className="text-[#385360] dark:text-[#9cbcd4]">—</span>
                           )}
                         </td>
-                        <td className="px-2.5 py-2 whitespace-nowrap text-[#8E95A5] dark:text-[#C7D0E4]">
+                        <td className="px-2.5 py-2 whitespace-nowrap text-[#385360] dark:text-[#bdd5e7]">
                           {record.location || '—'}
                         </td>
-                        <td className="px-2.5 py-2 text-zinc-600 dark:text-[#9BA3B8] min-w-[260px] max-w-[380px] whitespace-normal break-words leading-snug">
+                        <td className="px-2.5 py-2 text-zinc-600 dark:text-[#9cbcd4] min-w-[260px] max-w-[380px] whitespace-normal break-words leading-snug">
                           {record.address || '—'}
                         </td>
-                        <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#0D1137] dark:text-white">
+                        <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#00384b] dark:text-white">
                           {record.zoneLead || '—'}
                         </td>
-                        <td className="px-2.5 py-2 whitespace-nowrap font-mono text-center text-[#8E95A5] dark:text-[#C7D0E4]">
+                        <td className="px-2.5 py-2 whitespace-nowrap font-mono text-center text-[#385360] dark:text-[#bdd5e7]">
                           {record.branchCode || '—'}
                         </td>
-                        <td className="px-2.5 py-2 whitespace-nowrap text-[#8E95A5] dark:text-[#C7D0E4]">
+                        <td className="px-2.5 py-2 whitespace-nowrap text-[#385360] dark:text-[#bdd5e7]">
                           {record.branchName || '—'}
                         </td>
-                        <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#0D1137] dark:text-white tabular-nums">
+                        <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#00384b] dark:text-white tabular-nums">
                           {actionDate ? formatShortDate(actionDate) : '—'}
                         </td>
-                        <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#0D1137] dark:text-white">
+                        <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#00384b] dark:text-white">
                           {projectName || '—'}
                         </td>
                         <td className="px-2.5 py-2 whitespace-nowrap text-center">
@@ -1069,7 +1069,7 @@ export function ZoneScheduleView({
                               onClick={() => onToggleStatus(record)}
                               title={`Click to cycle status → ${getNextScheduleStatus(record.status)}`}
                               aria-label={`Change status from ${record.status || 'Scheduled'} to ${getNextScheduleStatus(record.status)}`}
-                              className="cursor-pointer rounded transition-all hover:ring-2 hover:ring-[#2589FF]/40 dark:hover:ring-[#2589FF]/40 active:scale-[0.97]"
+                              className="cursor-pointer rounded transition-all hover:ring-2 hover:ring-[#00A3C7]/40 dark:hover:ring-[#00A3C7]/40 active:scale-[0.97]"
                             >
                               <StatusBadge status={record.status} showCycleIcon />
                             </button>
@@ -1078,7 +1078,7 @@ export function ZoneScheduleView({
                           )}
                         </td>
                         <td
-                          className="px-2.5 py-2 max-w-[220px] truncate text-[#8E95A5] dark:text-[#9BA3B8]"
+                          className="px-2.5 py-2 max-w-[220px] truncate text-[#385360] dark:text-[#9cbcd4]"
                           title={record.remark || undefined}
                         >
                           {record.remark || '—'}
@@ -1093,14 +1093,14 @@ export function ZoneScheduleView({
                                     onDeleteRecord(record.id);
                                     setConfirmDeleteId(null);
                                   }}
-                                  className="px-2 py-1 rounded-md bg-[#0D1137] text-white text-[11px] font-medium hover:bg-[#0D1137]"
+                                  className="px-2 py-1 rounded-md bg-[#005D7B] hover:bg-[#004a63] text-white text-[11px] font-medium"
                                 >
                                   Delete
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(null)}
-                                  className="px-1.5 py-1 rounded-md bg-slate-200 dark:bg-white/10 text-[#0D1137] dark:text-white text-[11px]"
+                                  className="px-1.5 py-1 rounded-md bg-slate-200 dark:bg-white/10 text-[#00384b] dark:text-white text-[11px]"
                                 >
                                   No
                                 </button>
@@ -1110,7 +1110,7 @@ export function ZoneScheduleView({
                                 <button
                                   type="button"
                                   onClick={() => openEditModal(record)}
-                                  className="p-1.5 rounded-lg text-[#0D1137] hover:bg-[#F4F6FA] dark:text-[#F4F6FA] dark:hover:bg-white/10 transition-colors"
+                                  className="p-1.5 rounded-lg text-[#00384b] hover:bg-[#f2f9fb] dark:text-[#e6f1fa] dark:hover:bg-white/10 transition-colors"
                                   aria-label="Edit schedule"
                                   title="Edit schedule"
                                 >
@@ -1119,7 +1119,7 @@ export function ZoneScheduleView({
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(record.id)}
-                                  className="p-1.5 rounded-lg text-[#0D1137] hover:bg-[#E1F0FF] dark:text-[#F4F6FA] dark:hover:bg-[#2589FF]/15 transition-colors"
+                                  className="p-1.5 rounded-lg text-[#00384b] hover:bg-[#e0f3f8] dark:text-[#e6f1fa] dark:bg-[#68C1D5]/15 transition-colors"
                                   aria-label="Delete schedule"
                                   title="Delete schedule"
                                 >
@@ -1142,10 +1142,10 @@ export function ZoneScheduleView({
         <div className="glass-surface rounded-2xl p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-[#0D1137] dark:text-white">
+              <h2 className="text-sm font-semibold text-[#00384b] dark:text-white">
                 {formatWeekRangeLabel(weekStart)}
               </h2>
-              <span className="text-xs text-[#8E95A5] dark:text-[#9BA3B8] tabular-nums">
+              <span className="text-xs text-[#385360] dark:text-[#9cbcd4] tabular-nums">
                 ({weekDays.reduce((acc, d) => acc + d.items.length, 0)} scheduled this week)
               </span>
             </div>
@@ -1154,7 +1154,7 @@ export function ZoneScheduleView({
               <button
                 type="button"
                 onClick={() => setWeekStart((prev) => addDays(prev, -7))}
-                className="p-1.5 rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-[#0D1137] dark:text-[#C7D0E4]"
+                className="p-1.5 rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-[#00384b] dark:text-[#bdd5e7]"
                 aria-label="Previous week"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -1164,14 +1164,14 @@ export function ZoneScheduleView({
                 onClick={() =>
                   setWeekStart(getMondayOfWeek(parseIsoLocalDate(todayIso) ?? new Date()))
                 }
-                className="px-2.5 py-1.5 rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-xs font-medium text-[#0D1137] dark:text-[#C7D0E4]"
+                className="px-2.5 py-1.5 rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-xs font-medium text-[#00384b] dark:text-[#bdd5e7]"
               >
                 Today
               </button>
               <button
                 type="button"
                 onClick={() => setWeekStart((prev) => addDays(prev, 7))}
-                className="p-1.5 rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-[#0D1137] dark:text-[#C7D0E4]"
+                className="p-1.5 rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-[#00384b] dark:text-[#bdd5e7]"
                 aria-label="Next week"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -1185,26 +1185,26 @@ export function ZoneScheduleView({
                 key={day.iso}
                 className={`flex flex-col rounded-xl border min-h-[180px] transition-colors ${
                   day.isToday
-                    ? 'border-[#2589FF]/60 dark:border-[#2589FF]/60 bg-[#F4F6FA]/75 dark:bg-[#2589FF]/[0.08]'
-                    : 'border-[#E5E9F0] dark:border-white/[0.08] bg-white/75 dark:bg-white/[0.025]'
+                    ? 'border-[#00A3C7]/60 dark:border-[#68C1D5]/60 bg-[#f2f9fb]/75 dark:bg-[#68C1D5]/[0.08]'
+                    : 'border-[#cde3ea] dark:border-white/[0.08] bg-white/75 dark:bg-white/[0.025]'
                 }`}
               >
                 <div
                   className={`flex items-center justify-between px-2.5 py-2 border-b ${
                     day.isToday
-                      ? 'border-[#2589FF]/25 dark:border-[#2589FF]/25'
-                      : 'border-[#E5E9F0] dark:border-white/[0.06]'
+                      ? 'border-[#00A3C7]/25 dark:border-[#68C1D5]/25'
+                      : 'border-[#cde3ea] dark:border-white/[0.06]'
                   }`}
                 >
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#8E95A5] dark:text-[#9BA3B8]">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#385360] dark:text-[#9cbcd4]">
                       {day.dayName}
                     </span>
                     <span
                       className={`text-xs font-semibold tabular-nums px-1.5 py-0.5 rounded-md ${
                         day.isToday
-                          ? 'bg-[#0D1137] text-white'
-                          : 'text-[#0D1137] dark:text-white'
+                          ? 'bg-[#005D7B] text-white'
+                          : 'text-[#00384b] dark:text-white'
                       }`}
                     >
                       {day.dayNum}
@@ -1216,7 +1216,7 @@ export function ZoneScheduleView({
                       onClick={() => openCreateModal(day.iso)}
                       title={`Add schedule on ${day.iso}`}
                       aria-label={`Add schedule on ${day.iso}`}
-                      className="p-1 rounded-md text-[#8E95A5] hover:text-[#0D1137] hover:bg-[#2589FF]/12 dark:text-[#9BA3B8] dark:hover:text-white dark:hover:bg-white/10 transition-colors"
+                      className="p-1 rounded-md text-[#385360] text-[#00384b] hover:bg-[#00A3C7]/12 dark:text-[#9cbcd4] dark:hover:text-white dark:hover:bg-white/10 transition-colors"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -1225,7 +1225,7 @@ export function ZoneScheduleView({
 
                 <div className="flex-1 p-2 space-y-2">
                   {day.items.length === 0 ? (
-                    <div className="text-[11px] text-[#8E95A5] dark:text-[#9BA3B8] text-center py-6">
+                    <div className="text-[11px] text-[#385360] dark:text-[#9cbcd4] text-center py-6">
                       —
                     </div>
                   ) : (
@@ -1244,28 +1244,28 @@ export function ZoneScheduleView({
                               openEditModal(item);
                             }
                           }}
-                          className={`w-full text-left rounded-lg border-l-[3px] p-2 cursor-pointer transition-colors hover:brightness-[0.98] dark:hover:bg-white/[0.09] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2589FF]/45 ${getStatusBorderClasses(
+                          className={`w-full text-left rounded-lg border-l-[3px] p-2 cursor-pointer transition-colors hover:brightness-[0.98] dark:hover:bg-white/[0.09] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/45 ${getStatusBorderClasses(
                             item.status
                           )}`}
                         >
                           {projectName && (
                             <div
-                              className="mb-1 inline-flex max-w-full items-center gap-1 rounded px-1.5 py-0.5 bg-[#2589FF]/12 dark:bg-[#2589FF]/16 text-[10px] font-semibold text-[#0D1137] dark:text-white"
+                              className="mb-1 inline-flex max-w-full items-center gap-1 rounded px-1.5 py-0.5 bg-[#00A3C7]/12 dark:bg-[#68C1D5]/16 text-[10px] font-semibold text-[#00384b] dark:text-white"
                               title={`Project Name: ${projectName}`}
                             >
                               <FolderKanban className="h-2.5 w-2.5 shrink-0" />
                               <span className="truncate">{projectName}</span>
                             </div>
                           )}
-                          <div className="text-xs font-semibold text-[#0D1137] dark:text-white leading-snug line-clamp-2">
+                          <div className="text-xs font-semibold text-[#00384b] dark:text-white leading-snug line-clamp-2">
                             {title}
                           </div>
                           {(item.tid || item.mid) && (
-                            <div className="mt-1 text-[10px] font-mono text-[#8E95A5] dark:text-[#C7D0E4] truncate">
+                            <div className="mt-1 text-[10px] font-mono text-[#385360] dark:text-[#bdd5e7] truncate">
                               {item.tid ? `TID: ${item.tid}` : `MID: ${item.mid}`}
                             </div>
                           )}
-                          <div className="mt-1 flex items-center gap-1 text-[11px] font-medium text-[#0D1137] dark:text-white">
+                          <div className="mt-1 flex items-center gap-1 text-[11px] font-medium text-[#00384b] dark:text-white">
                             <UserCheck className="h-3 w-3 shrink-0" />
                             <span className="truncate">{item.zoneLead}</span>
                           </div>
@@ -1279,7 +1279,7 @@ export function ZoneScheduleView({
                                 }}
                                 title={`Click to cycle status → ${getNextScheduleStatus(item.status)}`}
                                 aria-label={`Change status from ${item.status || 'Scheduled'} to ${getNextScheduleStatus(item.status)}`}
-                                className="cursor-pointer rounded transition-all hover:ring-2 hover:ring-[#2589FF]/45 dark:hover:ring-[#2589FF]/45 active:scale-[0.97]"
+                                className="cursor-pointer rounded transition-all hover:ring-2 hover:ring-[#00A3C7]/45 dark:hover:ring-[#00A3C7]/45 active:scale-[0.97]"
                               >
                                 <StatusBadge status={item.status} compact showCycleIcon />
                               </button>
@@ -1287,7 +1287,7 @@ export function ZoneScheduleView({
                               <StatusBadge status={item.status} compact />
                             )}
                             {item.branchCode && (
-                              <span className="text-[10px] font-mono text-[#8E95A5] dark:text-[#9BA3B8] truncate">
+                              <span className="text-[10px] font-mono text-[#385360] dark:text-[#9cbcd4] truncate">
                                 {item.branchCode}
                               </span>
                             )}
@@ -1306,10 +1306,10 @@ export function ZoneScheduleView({
       {/* Add / Edit Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-          <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#0D1137] shadow-2xl border border-[#E5E9F0] dark:border-white/[0.1] overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0D1137] text-white shrink-0">
+          <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#133250] shadow-2xl border border-[#cde3ea] dark:border-white/[0.1] overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#005D7B] text-white shrink-0">
               <div className="flex items-center gap-2">
-                <CalendarClock className="h-4 w-4 text-[#0D1137]" />
+                <CalendarClock className="h-4 w-4 text-[#00384b]" />
                 <h2 className="text-sm font-semibold">
                   {editingRecord
                     ? canEdit
@@ -1335,9 +1335,9 @@ export function ZoneScheduleView({
                 modalDuplicateConflicts.midTidMismatch.mismatch) && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-xl bg-[#E1F0FF]/90 dark:bg-[#2589FF]/18 border border-[#E5E9F0]/80 dark:border-[#242B5E]/25 px-3.5 py-2.5 text-xs text-[#0D1137] dark:text-[#C7D0E4]"
+                  className="flex items-start gap-2.5 rounded-xl bg-[#e0f3f8]/90 dark:bg-[#68C1D5]/18 border border-[#cde3ea]/80 dark:border-[#163a5c]/25 px-3.5 py-2.5 text-xs text-[#00384b] dark:text-[#bdd5e7]"
                 >
-                  <AlertTriangle className="h-4 w-4 text-[#0D1137] dark:text-[#C7D0E4] shrink-0 mt-0.5" />
+                  <AlertTriangle className="h-4 w-4 text-[#00384b] dark:text-[#bdd5e7] shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
                     {modalDuplicateConflicts.snMatch && (
                       <p>
@@ -1394,7 +1394,7 @@ export function ZoneScheduleView({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                     SERIAL NUMBER
                   </label>
                   <input
@@ -1405,14 +1405,14 @@ export function ZoneScheduleView({
                     placeholder="e.g. SN12345678"
                     className={`w-full rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 disabled:opacity-60 ${
                       modalDuplicateConflicts.snMatch
-                        ? 'bg-[#E1F0FF]/85 dark:bg-[#2589FF]/16 text-[#0D1137] dark:text-[#C7D0E4] focus-visible:ring-[#2589FF]/40'
-                        : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-[#2589FF]/40'
+                        ? 'bg-[#e0f3f8]/85 dark:bg-[#68C1D5]/16 text-[#00384b] dark:text-[#bdd5e7] focus-visible:ring-[#00A3C7]/40'
+                        : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-[#00A3C7]/40'
                     }`}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                     TID
                   </label>
                   <input
@@ -1423,14 +1423,14 @@ export function ZoneScheduleView({
                     placeholder="e.g. 12345678"
                     className={`w-full rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 disabled:opacity-60 ${
                       modalDuplicateConflicts.tidMatch || modalDuplicateConflicts.midTidMismatch.mismatch
-                        ? 'bg-[#E1F0FF]/85 dark:bg-[#2589FF]/16 text-[#0D1137] dark:text-[#C7D0E4] focus-visible:ring-[#2589FF]/40'
-                        : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-[#2589FF]/40'
+                        ? 'bg-[#e0f3f8]/85 dark:bg-[#68C1D5]/16 text-[#00384b] dark:text-[#bdd5e7] focus-visible:ring-[#00A3C7]/40'
+                        : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-[#00A3C7]/40'
                     }`}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                     MID
                   </label>
                   <input
@@ -1441,8 +1441,8 @@ export function ZoneScheduleView({
                     placeholder="e.g. 000123456789"
                     className={`w-full rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus-visible:ring-2 disabled:opacity-60 ${
                       modalDuplicateConflicts.midMatch || modalDuplicateConflicts.midTidMismatch.mismatch
-                        ? 'bg-[#E1F0FF]/85 dark:bg-[#2589FF]/16 text-[#0D1137] dark:text-[#C7D0E4] focus-visible:ring-[#2589FF]/40'
-                        : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-[#2589FF]/40'
+                        ? 'bg-[#e0f3f8]/85 dark:bg-[#68C1D5]/16 text-[#00384b] dark:text-[#bdd5e7] focus-visible:ring-[#00A3C7]/40'
+                        : 'bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-[#00A3C7]/40'
                     }`}
                   />
                 </div>
@@ -1450,7 +1450,7 @@ export function ZoneScheduleView({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                     MERCHANT OUTLET
                   </label>
                   <input
@@ -1459,12 +1459,12 @@ export function ZoneScheduleView({
                     value={form.merchantOutlet}
                     onChange={(e) => setForm((f) => ({ ...f, merchantOutlet: e.target.value }))}
                     placeholder="Enter merchant outlet name"
-                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/40 disabled:opacity-60"
+                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                     LOCATION
                   </label>
                   <input
@@ -1474,7 +1474,7 @@ export function ZoneScheduleView({
                     value={form.location}
                     onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
                     placeholder="e.g. Phnom Penh"
-                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/40 disabled:opacity-60"
+                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
                   />
                   <datalist id="project-schedule-locations">
                     {LOCATION_PRESETS.map((loc) => (
@@ -1484,8 +1484,8 @@ export function ZoneScheduleView({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
-                    SCHEDULE DATE <span className="text-[#8E95A5]">*</span>
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
+                    SCHEDULE DATE <span className="text-[#385360]">*</span>
                   </label>
                   <input
                     type="date"
@@ -1493,12 +1493,12 @@ export function ZoneScheduleView({
                     disabled={!canEdit}
                     value={form.scheduleDate}
                     onChange={(e) => setForm((f) => ({ ...f, scheduleDate: e.target.value }))}
-                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/40 disabled:opacity-60"
+                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                     ACTION DATE
                   </label>
                   <input
@@ -1506,12 +1506,12 @@ export function ZoneScheduleView({
                     disabled={!canEdit}
                     value={form.actionDate}
                     onChange={(e) => setForm((f) => ({ ...f, actionDate: e.target.value }))}
-                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/40 disabled:opacity-60"
+                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                     ADDRESS
                   </label>
                   <input
@@ -1520,13 +1520,13 @@ export function ZoneScheduleView({
                     value={form.address}
                     onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
                     placeholder="Street, Sangkat, Khan, City/Province"
-                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/40 disabled:opacity-60"
+                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
-                    PROJECT NAME <span className="text-[#8E95A5]">*</span>
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
+                    PROJECT NAME <span className="text-[#385360]">*</span>
                   </label>
                   <input
                     type="text"
@@ -1536,7 +1536,7 @@ export function ZoneScheduleView({
                     value={form.projectName}
                     onChange={(e) => setForm((f) => ({ ...f, projectName: e.target.value }))}
                     placeholder="Enter project name"
-                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/40 disabled:opacity-60"
+                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
                   />
                   <datalist id="project-schedule-names">
                     {projectOptions.map((proj) => (
@@ -1548,14 +1548,14 @@ export function ZoneScheduleView({
                 {/* Zone Lead */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4]">
-                      ZONE LEAD <span className="text-[#8E95A5]">*</span>
+                    <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7]">
+                      ZONE LEAD <span className="text-[#385360]">*</span>
                     </label>
                     {canEdit && customZoneLeadMode && zoneLeadOptions.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setCustomZoneLeadMode(false)}
-                        className="text-[11px] font-medium text-[#0D1137] dark:text-white"
+                        className="text-[11px] font-medium text-[#00384b] dark:text-white"
                       >
                         Use List
                       </button>
@@ -1569,7 +1569,7 @@ export function ZoneScheduleView({
                       value={form.zoneLead}
                       onChange={(e) => setForm((f) => ({ ...f, zoneLead: e.target.value }))}
                       placeholder="Enter Zone Lead name"
-                      className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/40 disabled:opacity-60"
+                      className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
                     />
                   ) : (
                     <select
@@ -1584,7 +1584,7 @@ export function ZoneScheduleView({
                         }
                         setForm((f) => ({ ...f, zoneLead: e.target.value }));
                       }}
-                      className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/40 disabled:opacity-60"
+                      className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
                     >
                       <option value="">-- Select Zone Lead --</option>
                       {zoneLeadOptions.map((lead) => (
@@ -1610,18 +1610,18 @@ export function ZoneScheduleView({
                 ) : (
                   <>
                     <div>
-                      <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+                      <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                         BRANCH CODE
                       </label>
-                      <div className="rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.04] px-3 py-2 text-sm font-mono text-[#0D1137] dark:text-[#C7D0E4]">
+                      <div className="rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.04] px-3 py-2 text-sm font-mono text-[#00384b] dark:text-[#bdd5e7]">
                         {form.branchCode || '—'}
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+                      <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                         BRANCH NAME
                       </label>
-                      <div className="rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.04] px-3 py-2 text-sm text-[#0D1137] dark:text-[#C7D0E4]">
+                      <div className="rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.04] px-3 py-2 text-sm text-[#00384b] dark:text-[#bdd5e7]">
                         {form.branchName || '—'}
                       </div>
                     </div>
@@ -1631,14 +1631,14 @@ export function ZoneScheduleView({
                 {/* Assigned Staff (optional, auto-fills branch) */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4]">
+                    <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7]">
                       ASSIGNED STAFF
                     </label>
                     {canEdit && customStaffMode && staffOptions.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setCustomStaffMode(false)}
-                        className="text-[11px] font-medium text-[#0D1137] dark:text-white"
+                        className="text-[11px] font-medium text-[#00384b] dark:text-white"
                       >
                         Use List
                       </button>
@@ -1651,7 +1651,7 @@ export function ZoneScheduleView({
                       value={form.assignedStaff}
                       onChange={(e) => setForm((f) => ({ ...f, assignedStaff: e.target.value }))}
                       placeholder="Optional staff name"
-                      className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/40 disabled:opacity-60"
+                      className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
                     />
                   ) : (
                     <select
@@ -1676,7 +1676,7 @@ export function ZoneScheduleView({
                             : {}),
                         }));
                       }}
-                      className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/40 disabled:opacity-60"
+                      className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
                     >
                       <option value="">-- Optional --</option>
                       {staffOptions.map((s) => (
@@ -1690,14 +1690,14 @@ export function ZoneScheduleView({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                     STATUS
                   </label>
                   <select
                     disabled={!canEdit}
                     value={form.status}
                     onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/40 disabled:opacity-60"
+                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
                   >
                     {SCHEDULE_STATUSES.map((st) => (
                       <option key={st} value={st}>
@@ -1708,7 +1708,7 @@ export function ZoneScheduleView({
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#C7D0E4] mb-1">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
                     REMARK
                   </label>
                   <textarea
@@ -1717,12 +1717,12 @@ export function ZoneScheduleView({
                     value={form.remark}
                     onChange={(e) => setForm((f) => ({ ...f, remark: e.target.value }))}
                     placeholder="Additional notes, schedule details..."
-                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6FA] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#0D1137] focus-visible:ring-2 focus-visible:ring-[#2589FF]/40 disabled:opacity-60"
+                    className="w-full rounded-xl bg-slate-900/[0.045] hover:bg-slate-900/[0.07] dark:bg-white/[0.06] dark:text-[#e6f1fa] px-3 py-2 text-sm focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 disabled:opacity-60"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#E5E9F0] dark:border-white/[0.08]">
+              <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#cde3ea] dark:border-white/[0.08]">
                 <div>
                   {canEdit && editingRecord && (
                     <button
@@ -1731,7 +1731,7 @@ export function ZoneScheduleView({
                         onDeleteRecord(editingRecord.id);
                         setModalOpen(false);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[#0D1137] hover:bg-[#E1F0FF] dark:text-[#F4F6FA] dark:hover:bg-[#2589FF]/15 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[#00384b] hover:bg-[#e0f3f8] dark:text-[#e6f1fa] dark:bg-[#68C1D5]/15 transition-colors"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Delete
@@ -1743,14 +1743,14 @@ export function ZoneScheduleView({
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-medium text-[#8E95A5] hover:bg-slate-900/[0.05] dark:text-[#C7D0E4] dark:hover:bg-white/[0.08] transition-colors"
+                    className="px-4 py-2 rounded-xl text-xs font-medium text-[#385360] hover:bg-slate-900/[0.05] dark:text-[#bdd5e7] dark:hover:bg-white/[0.08] transition-colors"
                   >
                     {canEdit ? 'Cancel' : 'Close'}
                   </button>
                   {canEdit && (
                     <button
                       type="submit"
-                      className="px-4 py-2 rounded-xl bg-[#0D1137] hover:bg-[#1a205c] text-white text-xs font-semibold shadow-sm transition-colors"
+                      className="px-4 py-2 rounded-xl bg-[#005D7B] hover:bg-[#004a63] text-white text-xs font-semibold shadow-sm transition-colors"
                     >
                       {editingRecord ? 'Save Changes' : 'Add Schedule'}
                     </button>

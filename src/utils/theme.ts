@@ -11,7 +11,7 @@ export function getStoredTheme(): ThemeMode {
     if (saved === 'dark' || saved === 'light') {
       return saved;
     }
-    return 'light';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   } catch {
     return 'light';
   }
@@ -24,7 +24,7 @@ export function applyTheme(theme: ThemeMode): void {
   root.dataset.theme = theme;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', theme === 'dark' ? '#080B24' : '#0D1137');
+    metaTheme.setAttribute('content', theme === 'dark' ? '#071523' : '#005D7B');
   }
 }
 
