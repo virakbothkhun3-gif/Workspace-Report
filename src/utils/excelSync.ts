@@ -553,7 +553,6 @@ export function exportZoneSchedulesToFile(
   const sheetData = rows.map((r, idx) => ({
     'No.': idx + 1,
     'Schedule Date': r.scheduleDate ?? '',
-    'Serial Number': r.serialNumber ?? '',
     TID: r.tid ?? '',
     MID: r.mid ?? '',
     'Merchant Outlet': r.merchantOutlet ?? '',
@@ -571,7 +570,6 @@ export function exportZoneSchedulesToFile(
   const headers = [
     'No.',
     'Schedule Date',
-    'Serial Number',
     'TID',
     'MID',
     'Merchant Outlet',
@@ -812,7 +810,6 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
   const projectScheduleHeaders = [
     'No.',
     'Schedule Date',
-    'Serial Number',
     'TID',
     'MID',
     'Merchant Outlet',
@@ -829,7 +826,6 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
   const projectScheduleRows = (state.zoneSchedules ?? []).map((r, idx) => ({
     'No.': idx + 1,
     'Schedule Date': r.scheduleDate ?? '',
-    'Serial Number': r.serialNumber ?? '',
     TID: r.tid ?? '',
     MID: r.mid ?? '',
     'Merchant Outlet': r.merchantOutlet ?? '',

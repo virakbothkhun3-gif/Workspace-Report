@@ -913,7 +913,6 @@ export function ZoneScheduleView({
                 <tr className="bg-[#00A3C7]/12 dark:bg-[#00A3C7]/16 text-[#005D7B] dark:text-[#68C1D5] border-b border-[#cfe6ee] dark:border-white/[0.08]">
                   <th className="px-2.5 py-2 font-semibold whitespace-nowrap w-11">No.</th>
                   <th className="px-2.5 py-2 font-semibold whitespace-nowrap">Schedule Date</th>
-                  <th className="px-2.5 py-2 font-semibold whitespace-nowrap">Serial Number</th>
                   <th className="px-2.5 py-2 font-semibold whitespace-nowrap">TID</th>
                   <th className="px-2.5 py-2 font-semibold whitespace-nowrap">MID</th>
                   <th className="px-2.5 py-2 font-semibold whitespace-nowrap min-w-[180px]">
@@ -947,7 +946,7 @@ export function ZoneScheduleView({
                 {filteredRecords.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={canEdit ? 16 : 15}
+                      colSpan={canEdit ? 15 : 14}
                       className="px-4 py-12 text-center"
                     >
                       <div className="mx-auto mb-2.5 h-10 w-10 rounded-xl bg-[#00A3C7]/12 dark:bg-[#68C1D5]/15 flex items-center justify-center text-[#005D7B] dark:text-[#68C1D5]">
@@ -1005,20 +1004,6 @@ export function ZoneScheduleView({
                         </td>
                         <td className="px-2.5 py-2 whitespace-nowrap font-medium text-[#005D7B] dark:text-[#68C1D5] tabular-nums">
                           {scheduleDate ? formatShortDate(scheduleDate) : '—'}
-                        </td>
-                        <td className="px-2.5 py-2 whitespace-nowrap">
-                          {record.serialNumber ? (
-                            <div className="inline-flex items-center gap-1 font-mono text-[#002430] dark:text-[#e6f1fa]">
-                              <span>{record.serialNumber}</span>
-                              {renderCopyButton(
-                                `sn-${record.id}`,
-                                record.serialNumber,
-                                'Serial Number'
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-[#7a97a3] dark:text-[#5c8194]">—</span>
-                          )}
                         </td>
                         <td className="px-2.5 py-2 whitespace-nowrap">
                           {record.tid ? (
