@@ -90,10 +90,10 @@ function PinStatusBadge({ status }: { status: string }) {
   const norm = status.trim().toLowerCase();
   const styles =
     norm === 'verified'
-      ? 'bg-[#f2f9fb] dark:bg-[#68C1D5]/18 text-[#00384b] dark:text-[#bdd5e7]'
+      ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
       : norm === 'completed'
-        ? 'bg-[#f2f9fb] dark:bg-[#133250]/15 text-[#00384b] dark:text-[#bdd5e7]'
-        : 'bg-[#e0f3f8] dark:bg-[#68C1D5]/16 text-[#00384b] dark:text-[#bdd5e7]';
+        ? 'bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300'
+        : 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300';
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${styles}`}

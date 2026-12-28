@@ -122,11 +122,13 @@ type SortKey =
 function LiveStatusBadge({ status }: { status: string }) {
   const upper = status.toUpperCase();
   const styles =
-    upper === 'LIVE'
-      ? 'bg-[#f2f9fb] dark:bg-[#68C1D5]/18 text-[#00384b] dark:text-[#bdd5e7]'
+    upper === 'LIVE' || upper === 'ACTIVE'
+      ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
       : upper === 'PENDING'
-        ? 'bg-[#e0f3f8] dark:bg-[#68C1D5]/16 text-[#00384b] dark:text-[#bdd5e7]'
-        : 'bg-[#e0f3f8] dark:bg-[#68C1D5]/16 text-[#00384b] dark:text-white';
+        ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+        : upper === 'HOLD' || upper === 'ON HOLD' || upper === 'INACTIVE' || upper === 'CLOSED'
+          ? 'bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-300'
+          : 'bg-slate-900/[0.06] dark:bg-white/[0.08] text-zinc-700 dark:text-[#bdd5e7]';
 
   return (
     <span

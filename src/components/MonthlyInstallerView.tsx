@@ -151,8 +151,10 @@ function MerchantIdentityTag({ installType }: { installType?: string }) {
 
   return (
     <div
-      className={`mt-0.5 text-[10px] font-medium leading-none whitespace-nowrap ${
-        isReplace ? 'text-[#00384b] dark:text-[#bdd5e7]' : 'text-[#00384b] dark:text-[#bdd5e7]'
+      className={`mt-0.5 text-[10px] font-semibold leading-none whitespace-nowrap ${
+        isReplace
+          ? 'text-sky-700 dark:text-sky-300'
+          : 'text-emerald-700 dark:text-emerald-300'
       }`}
     >
       {normalized}
@@ -165,9 +167,9 @@ function HardwarePill({ value }: { value: string }) {
   if (!clean) return <span className="text-zinc-600 dark:text-[#9cbcd4]">—</span>;
   const lower = clean.toLowerCase();
   const styles = isAffirmative(clean)
-    ? 'bg-[#f2f9fb]/90 dark:bg-[#68C1D5]/18 text-[#00384b] dark:text-[#bdd5e7]'
+    ? 'bg-emerald-50/90 dark:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300'
     : lower === 'pending'
-      ? 'bg-[#e0f3f8]/90 dark:bg-[#68C1D5]/18 text-[#00384b] dark:text-[#bdd5e7]'
+      ? 'bg-amber-50/90 dark:bg-amber-500/18 text-amber-800 dark:text-amber-300'
       : 'bg-slate-900/[0.06] dark:bg-white/[0.08] text-zinc-600 dark:text-[#9cbcd4]';
   return (
     <span
@@ -1164,11 +1166,11 @@ export function MonthlyInstallerView({
             aria-label="Filter by Install Type"
             className={`rounded-full px-3 py-1.5 text-xs font-medium shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/40 transition-colors ${
               installTypeFilter === 'New Install'
-                ? 'bg-[#f2f9fb] dark:bg-[#68C1D5]/18 text-[#00384b] dark:text-[#bdd5e7]'
+                ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-200 dark:ring-emerald-500/35'
                 : installTypeFilter === 'Replace'
-                  ? 'bg-[#f2f9fb] dark:bg-[#133250]/18 text-[#00384b]'
+                  ? 'bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 ring-1 ring-sky-200 dark:ring-sky-500/35'
                   : installTypeFilter === '__none__'
-                    ? 'bg-[#e0f3f8]/90 dark:bg-[#133250]/92 text-[#00384b] dark:text-white'
+                    ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 ring-1 ring-amber-200 dark:ring-amber-500/35'
                     : 'bg-white/85 dark:bg-[#133250]/82 text-[#00384b] dark:text-white hover:bg-white dark:hover:bg-[#133250]'
             }`}
           >
@@ -1412,10 +1414,12 @@ export function MonthlyInstallerView({
                 setMerchantStatusFilter((prev) => (prev === 'NEW' ? '' : 'NEW'));
                 setPage(1);
               }}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#f2f9fb] border border-[#cde3ea]/90 hover:bg-[#f2f9fb]/80 dark:border-transparent dark:border-[#68C1D5]/20 dark:bg-[#68C1D5]/30 text-xs font-semibold text-[#00384b] dark:text-[#bdd5e7] transition-colors"
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-50 border border-emerald-200/90 hover:bg-emerald-100/80 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-colors ${
+                merchantStatusFilter === 'NEW' ? 'ring-2 ring-emerald-500/40' : ''
+              }`}
               title="Filter by NEW"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#005D7B]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
               {kpis.newMerchants.toLocaleString()} NEW
             </button>
             <button
@@ -1424,10 +1428,12 @@ export function MonthlyInstallerView({
                 setMerchantStatusFilter((prev) => (prev === 'REPLACE' ? '' : 'REPLACE'));
                 setPage(1);
               }}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#e0f3f8] border border-[#cde3ea]/90 hover:bg-[#e0f3f8]/80 dark:border-transparent dark:border-[#68C1D5]/20 dark:bg-[#68C1D5]/30 text-xs font-semibold text-[#00384b] dark:text-[#bdd5e7] transition-colors"
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md bg-sky-50 border border-sky-200/90 hover:bg-sky-100/80 dark:border-sky-500/30 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-xs font-semibold text-sky-700 dark:text-sky-300 transition-colors ${
+                merchantStatusFilter === 'REPLACE' ? 'ring-2 ring-sky-500/40' : ''
+              }`}
               title="Filter by REPLACE"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#005D7B]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-sky-600 dark:bg-sky-400" />
               {kpis.replaceMerchants.toLocaleString()} REPLACE
             </button>
             <button
@@ -1436,10 +1442,12 @@ export function MonthlyInstallerView({
                 setMerchantStatusFilter((prev) => (prev === 'HOLD' ? '' : 'HOLD'));
                 setPage(1);
               }}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#e0f3f8] border border-[#cde3ea]/90 hover:bg-[#e0f3f8]/80 dark:border-transparent dark:border-[#68C1D5]/20 dark:bg-[#68C1D5]/30 text-xs font-semibold text-[#00384b] dark:text-white transition-colors"
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md bg-red-50 border border-red-200/90 hover:bg-red-100/80 dark:border-red-500/30 dark:bg-red-500/20 dark:hover:bg-red-500/30 text-xs font-semibold text-red-700 dark:text-red-300 transition-colors ${
+                merchantStatusFilter === 'HOLD' ? 'ring-2 ring-red-500/40' : ''
+              }`}
               title="Filter by HOLD"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#005D7B]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-red-600 dark:bg-red-400" />
               {kpis.holdMerchants.toLocaleString()} HOLD
             </button>
           </div>
@@ -1899,14 +1907,32 @@ export function MonthlyInstallerView({
                       </button>
                       {col.key === 'merchantName' && installTypeFilter && (
                         <div className="mt-0.5 flex justify-start">
-                          <span className="px-1 py-0.5 rounded bg-[#005D7B] text-white text-[9px] leading-none font-semibold whitespace-nowrap">
+                          <span
+                            className={`px-1 py-0.5 rounded text-white text-[9px] leading-none font-semibold whitespace-nowrap ${
+                              installTypeFilter === 'New Install'
+                                ? 'bg-emerald-600'
+                                : installTypeFilter === 'Replace'
+                                  ? 'bg-sky-600'
+                                  : 'bg-amber-600'
+                            }`}
+                          >
                             {installTypeFilter === '__none__' ? 'Unset' : installTypeFilter}
                           </span>
                         </div>
                       )}
                       {col.key === 'merchantStatus' && merchantStatusFilter && (
                         <div className="mt-0.5 flex justify-center">
-                          <span className="px-1 py-0.5 rounded bg-[#005D7B] text-white text-[9px] leading-none font-semibold">
+                          <span
+                            className={`px-1 py-0.5 rounded text-white text-[9px] leading-none font-semibold ${
+                              merchantStatusFilter.toUpperCase() === 'NEW'
+                                ? 'bg-emerald-600'
+                                : merchantStatusFilter.toUpperCase() === 'REPLACE'
+                                  ? 'bg-sky-600'
+                                  : merchantStatusFilter.toUpperCase() === 'HOLD'
+                                    ? 'bg-red-600'
+                                    : 'bg-[#005D7B]'
+                            }`}
+                          >
                             {merchantStatusFilter}
                           </span>
                         </div>
@@ -2365,10 +2391,10 @@ export function MonthlyInstallerView({
                           return (
                             <div className="leading-none">
                               <span
-                                className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium leading-none whitespace-nowrap ${
+                                className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none whitespace-nowrap ${
                                   isReplace
-                                    ? 'bg-[#f2f9fb]/95 dark:bg-[#133250]/20 text-[#00384b] dark:text-[#bdd5e7]'
-                                    : 'bg-[#f2f9fb]/95 dark:bg-[#68C1D5]/20 text-[#00384b] dark:text-[#bdd5e7]'
+                                    ? 'bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300'
+                                    : 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                 }`}
                               >
                                 {normalizedType}

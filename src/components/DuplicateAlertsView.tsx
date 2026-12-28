@@ -30,13 +30,15 @@ type ConflictFilter = 'all' | 'mid' | 'serial' | 'mismatch' | 'kept';
 function StatusBadge({ value }: { value: string }) {
   const upper = normalizeMerchantStatus(value).toUpperCase();
   const styles =
-    upper === 'NEW'
-      ? 'bg-emerald-50/90 dark:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300'
-      : upper === 'REPLACE'
-        ? 'bg-sky-50/90 dark:bg-sky-500/18 text-sky-700 dark:text-sky-300'
-        : upper === 'HOLD'
-          ? 'bg-amber-50/90 dark:bg-amber-500/18 text-amber-800 dark:text-amber-300'
-          : 'bg-slate-900/[0.06] dark:bg-white/[0.08] text-zinc-700 dark:text-[#bdd5e7]';
+    upper === 'NEW' || upper === 'LIVE' || upper === 'ACTIVE' || upper === 'INSTALLED'
+      ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+      : upper === 'REPLACE' || upper === 'REPLACEMENT'
+        ? 'bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300'
+        : upper === 'HOLD' || upper === 'ON HOLD' || upper === 'INACTIVE' || upper === 'CLOSED'
+          ? 'bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-300'
+          : upper === 'PENDING'
+            ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+            : 'bg-slate-900/[0.06] dark:bg-white/[0.08] text-zinc-700 dark:text-[#bdd5e7]';
 
   return (
     <span
@@ -554,10 +556,10 @@ export function DuplicateAlertsView({
                               </div>
                               {installType && (
                                 <div
-                                  className={`mt-0.5 text-[10px] font-medium leading-none ${
+                                  className={`mt-0.5 text-[10px] font-semibold leading-none ${
                                     installType === 'Replace'
-                                      ? 'text-[#00384b] dark:text-[#9cbcd4]'
-                                      : 'text-[#00384b] dark:text-[#bdd5e7]'
+                                      ? 'text-sky-700 dark:text-sky-300'
+                                      : 'text-emerald-700 dark:text-emerald-300'
                                   }`}
                                 >
                                   {installType}
@@ -818,10 +820,10 @@ export function DuplicateAlertsView({
                             </div>
                             {installType && (
                               <div
-                                className={`mt-0.5 text-[10px] font-medium leading-none ${
+                                className={`mt-0.5 text-[10px] font-semibold leading-none ${
                                   installType === 'Replace'
-                                    ? 'text-[#00384b] dark:text-[#9cbcd4]'
-                                    : 'text-[#00384b] dark:text-[#bdd5e7]'
+                                    ? 'text-sky-700 dark:text-sky-300'
+                                    : 'text-emerald-700 dark:text-emerald-300'
                                 }`}
                               >
                                 {installType}
@@ -1115,10 +1117,10 @@ export function DuplicateAlertsView({
                               </div>
                               {installType && (
                                 <div
-                                  className={`mt-0.5 text-[10px] font-medium leading-none ${
+                                  className={`mt-0.5 text-[10px] font-semibold leading-none ${
                                     installType === 'Replace'
-                                      ? 'text-[#00384b] dark:text-[#9cbcd4]'
-                                      : 'text-[#00384b] dark:text-[#bdd5e7]'
+                                      ? 'text-sky-700 dark:text-sky-300'
+                                      : 'text-emerald-700 dark:text-emerald-300'
                                   }`}
                                 >
                                   {installType}

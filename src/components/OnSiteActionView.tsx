@@ -89,12 +89,12 @@ function ActionStatusBadge({ status }: { status: string }) {
   const norm = (status || '').trim().toLowerCase();
   const styles =
     norm === 'completed'
-      ? 'bg-[#f2f9fb]/90 dark:bg-[#68C1D5]/18 text-[#00384b] dark:text-[#bdd5e7]'
+      ? 'bg-emerald-50/90 dark:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300'
       : norm === 'in progress'
-        ? 'bg-[#f2f9fb]/90 dark:bg-[#133250]/16 text-[#00384b] dark:text-[#bdd5e7]'
-        : norm === 'cancelled'
-          ? 'bg-[#e0f3f8]/90 dark:bg-[#68C1D5]/18 text-[#00384b] dark:text-white'
-          : 'bg-[#e0f3f8]/90 dark:bg-[#68C1D5]/18 text-[#00384b] dark:text-[#bdd5e7]';
+        ? 'bg-sky-50/90 dark:bg-sky-500/18 text-sky-700 dark:text-sky-300'
+        : norm === 'cancelled' || norm === 'hold' || norm === 'on hold'
+          ? 'bg-red-50/90 dark:bg-red-500/18 text-red-700 dark:text-red-300'
+          : 'bg-amber-50/90 dark:bg-amber-500/18 text-amber-800 dark:text-amber-300';
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${styles}`}
