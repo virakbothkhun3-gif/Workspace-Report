@@ -150,6 +150,7 @@ export function MobileScannerApp({
   const nativeCameraInputRef = useRef<HTMLInputElement | null>(null);
   const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
   const [cameraState, setCameraState] = useState<'idle' | 'starting' | 'active' | 'error'>('idle');
+  const [cameraRequested, setCameraRequested] = useState(false);
   const [cameraError, setCameraError] = useState('');
   const [shutterFlash, setShutterFlash] = useState(false);
 
@@ -306,18 +307,23 @@ export function MobileScannerApp({
     [stopCamera]
   );
 
-  // Manage camera automatically: active on mobile Camera tab and kept ready on desktop studio view
+  // Manage camera lifecycle: on mobile, wait until the user taps Take Photo, Upload from Gallery,
+  // or Use live camera. Desktop studio keeps the live preview ready automatically.
   useEffect(() => {
-    if (activeTab === 'camera' || isDesktopViewport) {
+    const shouldStartLiveCamera = isDesktopViewport || (activeTab === 'camera' && cameraRequested);
+    if (shouldStartLiveCamera) {
       void startCamera(facingMode);
     } else {
       stopCamera();
       setCameraState('idle');
+      if (cameraRequested && activeTab !== 'camera') {
+        setCameraRequested(false);
+      }
     }
     return () => {
       stopCamera();
     };
-  }, [activeTab, isDesktopViewport, facingMode, startCamera, stopCamera]);
+  }, [activeTab, isDesktopViewport, cameraRequested, facingMode, startCamera, stopCamera]);
 
   // Add raw image(s) into the current scan batch with crisp Auto Color enhancement by default
   const ingestImages = useCallback(
@@ -929,38 +935,58 @@ export function MobileScannerApp({
                 </div>
               )}
 
-              {/* Camera top overlay control (switch camera) */}
+              {/* Camera top overlay control (switch camera / close on mobile) */}
               {cameraState === 'active' && (
                 <div className="relative z-20 p-3 flex items-center justify-between gap-2">
                   <p className="text-xs font-medium text-white bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-lg">
                     Align document inside frame
                   </p>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'))
-                    }
-                    aria-label="Switch camera"
-                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 transition-colors"
-                  >
-                    <SwitchCamera className="h-5 w-5" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {!isDesktopViewport && (
+                      <button
+                        type="button"
+                        onClick={() => setCameraRequested(false)}
+                        aria-label="Close live camera"
+                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 transition-colors"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'))
+                      }
+                      aria-label="Switch camera"
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 transition-colors"
+                    >
+                      <SwitchCamera className="h-5 w-5" />
+                    </button>
+                  </div>
                 </div>
               )}
 
-              {/* Fallback capture launchpad if camera is idle/starting/unavailable */}
+              {/* Idle / fallback capture launchpad — waits for user choice on mobile */}
               {cameraState !== 'active' && (
                 <div className="relative z-10 flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center px-6 py-6 text-center text-white bg-[linear-gradient(160deg,#062230_0%,#00445b_60%,#002d3d_100%)]">
                   <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-white/10 border border-[#68C1D5]/30 flex items-center justify-center mb-3.5 shrink-0">
-                    <ScanLine className="h-7 w-7 sm:h-8 sm:w-8 text-[#68C1D5]" />
+                    {isProcessing ? (
+                      <Loader2 className="h-7 w-7 sm:h-8 sm:w-8 text-[#68C1D5] animate-spin" />
+                    ) : (
+                      <ScanLine className="h-7 w-7 sm:h-8 sm:w-8 text-[#68C1D5]" />
+                    )}
                   </div>
                   <h2 className="text-lg font-semibold text-white tracking-[-0.01em]">
-                    {cameraState === 'starting' ? 'Starting camera...' : 'Ready to scan'}
+                    {isProcessing
+                      ? 'Processing photo...'
+                      : cameraState === 'starting'
+                        ? 'Starting camera...'
+                        : 'Ready to scan'}
                   </h2>
                   <p className="mt-1.5 text-sm text-[#c7e6f0] max-w-xs leading-relaxed">
                     {cameraState === 'error'
                       ? cameraError
-                      : 'Capture receipts, POS install forms, or agreements in crisp PDF format.'}
+                      : 'Tap Take Photo or Upload from Gallery to start scanning documents.'}
                   </p>
 
                   <div className="mt-5 w-full max-w-xs flex flex-col gap-2.5">
@@ -982,6 +1008,16 @@ export function MobileScannerApp({
                       <ImagePlus className="h-4 w-4" />
                       Upload from Gallery
                     </button>
+                    {cameraState === 'idle' && !isDesktopViewport && (
+                      <button
+                        type="button"
+                        onClick={() => setCameraRequested(true)}
+                        disabled={isProcessing}
+                        className="min-h-[44px] text-xs font-medium text-[#8fd9e8] hover:text-white underline underline-offset-4 disabled:opacity-50"
+                      >
+                        Use live camera viewfinder
+                      </button>
+                    )}
                     {cameraState === 'error' && (
                       <button
                         type="button"

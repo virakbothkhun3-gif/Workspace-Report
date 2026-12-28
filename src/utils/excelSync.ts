@@ -24,6 +24,12 @@ import {
   normalizeMerchantStatus,
 } from './installerHelpers';
 import { calculateDaysPending, getAgingStatus, normalizeLiveMonthLabel } from './uatHelpers';
+import {
+  addExecutiveSummarySheet,
+  addStyledDataSheet,
+  createBrandedWorkbook,
+  downloadStyledWorkbook,
+} from './excelFormatter';
 
 function excelSerialToIsoDate(serial: number): string {
   if (!Number.isFinite(serial) || serial < 20000 || serial > 80000) return '';
@@ -244,6 +250,7 @@ function resolveStaffId(name: string, installByList?: string[]): string {
 }
 
 export function exportStaffToFile(installByItems: string[], format: 'xlsx' | 'csv') {
+  const headers = ['Staff ID', 'Name', 'BRANCH CODE', 'BRANCHES NAME'];
   const sheetData = installByItems.map((raw) => {
     const parsed = parseInstallByEntry(raw);
     return {
@@ -254,14 +261,26 @@ export function exportStaffToFile(installByItems: string[], format: 'xlsx' | 'cs
     };
   });
 
-  const ws = XLSX.utils.json_to_sheet(sheetData);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Install by');
   const dateTag = new Date().toISOString().slice(0, 10);
   if (format === 'csv') {
+    const ws =
+      sheetData.length > 0
+        ? XLSX.utils.json_to_sheet(sheetData, { header: headers })
+        : XLSX.utils.aoa_to_sheet([headers]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Install by');
     XLSX.writeFile(wb, `Install_By_Staff_${dateTag}.csv`, { bookType: 'csv' });
   } else {
-    XLSX.writeFile(wb, `Install_By_Staff_${dateTag}.xlsx`);
+    const wb = createBrandedWorkbook();
+    addStyledDataSheet(wb, 'Install by', {
+      title: 'Staff Directory — Install By',
+      subtitle: 'Master Staff & Branch Assignment List',
+      headers,
+      rows: sheetData,
+      tabColor: 'FF005D7B',
+      landscape: false,
+    });
+    void downloadStyledWorkbook(wb, `Install_By_Staff_${dateTag}.xlsx`);
   }
 }
 
@@ -270,6 +289,28 @@ export function exportUatToFile(
   format: 'xlsx' | 'csv',
   installByList?: string[]
 ) {
+  const headers = [
+    'No.',
+    'Serial Number',
+    'MID',
+    'Terminal Type',
+    'Terminal Name',
+    'System Name',
+    'POS Test Status',
+    'POS Type',
+    'Testing Reason',
+    'Integration Method',
+    'Install Date',
+    'Return Date',
+    'Staff ID',
+    'Install By',
+    'BRANCH CODE',
+    'BRANCHES NAME',
+    'Telegram Group / Channel',
+    'Remarks',
+    'Days Pending',
+    'Aging Status',
+  ];
   const sheetData = rows.map((r, idx) => ({
     'No.': idx + 1,
     'Serial Number': r.serialNumber,
@@ -293,14 +334,26 @@ export function exportUatToFile(
     'Aging Status': getAgingStatus(r),
   }));
 
-  const ws = XLSX.utils.json_to_sheet(sheetData);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'POS UAT');
   const dateTag = new Date().toISOString().slice(0, 10);
   if (format === 'csv') {
+    const ws =
+      sheetData.length > 0
+        ? XLSX.utils.json_to_sheet(sheetData, { header: headers })
+        : XLSX.utils.aoa_to_sheet([headers]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'POS UAT');
     XLSX.writeFile(wb, `POS_UAT_Export_${dateTag}.csv`, { bookType: 'csv' });
   } else {
-    XLSX.writeFile(wb, `POS_UAT_Export_${dateTag}.xlsx`);
+    const wb = createBrandedWorkbook();
+    addStyledDataSheet(wb, 'POS UAT', {
+      title: 'POS UAT Tracker',
+      subtitle: 'Terminal Testing, Assignment & Aging Log',
+      headers,
+      rows: sheetData,
+      tabColor: 'FF00A3C7',
+      statusColumns: ['POS Test Status', 'Aging Status'],
+    });
+    void downloadStyledWorkbook(wb, `POS_UAT_Export_${dateTag}.xlsx`);
   }
 }
 
@@ -309,6 +362,27 @@ export function exportLiveToFile(
   format: 'xlsx' | 'csv',
   installByList?: string[]
 ) {
+  const headers = [
+    'No.',
+    'Month',
+    'POS Type',
+    'Outlet Name',
+    'Address',
+    'MID',
+    'TID',
+    'Location',
+    'Service Type',
+    'Merchant Type',
+    'System Company',
+    'Status',
+    'Integrated Date',
+    'Staff ID',
+    'Install By',
+    'BRANCH CODE',
+    'BRANCHES NAME',
+    'Group Telegram',
+    'Remark',
+  ];
   const sheetData = rows.map((r, idx) => ({
     'No.': idx + 1,
     Month: normalizeLiveMonthLabel(r.month, r.integratedDate),
@@ -331,14 +405,26 @@ export function exportLiveToFile(
     Remark: r.remark,
   }));
 
-  const ws = XLSX.utils.json_to_sheet(sheetData);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Integration');
   const dateTag = new Date().toISOString().slice(0, 10);
   if (format === 'csv') {
+    const ws =
+      sheetData.length > 0
+        ? XLSX.utils.json_to_sheet(sheetData, { header: headers })
+        : XLSX.utils.aoa_to_sheet([headers]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Integration');
     XLSX.writeFile(wb, `Live_Terminals_Export_${dateTag}.csv`, { bookType: 'csv' });
   } else {
-    XLSX.writeFile(wb, `Live_Terminals_Export_${dateTag}.xlsx`);
+    const wb = createBrandedWorkbook();
+    addStyledDataSheet(wb, 'Integration', {
+      title: 'Integrations Live Terminals',
+      subtitle: 'Production Merchant POS Deployment Registry',
+      headers,
+      rows: sheetData,
+      tabColor: 'FF137333',
+      statusColumns: ['Status'],
+    });
+    void downloadStyledWorkbook(wb, `Live_Terminals_Export_${dateTag}.xlsx`);
   }
 }
 
@@ -357,6 +443,19 @@ export function exportMonthlyReportToFile(
   }>,
   format: 'xlsx' | 'csv'
 ) {
+  const headers = [
+    'No.',
+    'Month',
+    'Live Added',
+    'LIVE',
+    'PENDING',
+    'INACTIVE',
+    'UAT Issued',
+    'UAT Returned',
+    'Top POS Type',
+    'Top System Company',
+    'Top Location',
+  ];
   const sheetData = rows.map((r, idx) => ({
     'No.': idx + 1,
     Month: r.monthLabel,
@@ -371,14 +470,27 @@ export function exportMonthlyReportToFile(
     'Top Location': r.topLocation,
   }));
 
-  const ws = XLSX.utils.json_to_sheet(sheetData);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Monthly Report');
   const dateTag = new Date().toISOString().slice(0, 10);
   if (format === 'csv') {
+    const ws =
+      sheetData.length > 0
+        ? XLSX.utils.json_to_sheet(sheetData, { header: headers })
+        : XLSX.utils.aoa_to_sheet([headers]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Monthly Report');
     XLSX.writeFile(wb, `Monthly_POS_Report_${dateTag}.csv`, { bookType: 'csv' });
   } else {
-    XLSX.writeFile(wb, `Monthly_POS_Report_${dateTag}.xlsx`);
+    const wb = createBrandedWorkbook();
+    addStyledDataSheet(wb, 'Monthly Report', {
+      title: 'Monthly POS Summary Report',
+      subtitle: 'Live Activations & UAT Activity by Month',
+      headers,
+      rows: sheetData,
+      tabColor: 'FF005D7B',
+      includeTotalsRow: true,
+      totalsLabel: 'Total',
+    });
+    void downloadStyledWorkbook(wb, `Monthly_POS_Report_${dateTag}.xlsx`);
   }
 }
 
@@ -398,6 +510,20 @@ export function exportMonthlyInstallerToFile(
   periodLabel: string,
   format: 'xlsx' | 'csv'
 ) {
+  const headers = [
+    'No.',
+    'Period',
+    'Staff ID',
+    'Installer Name',
+    'Branch',
+    'Live Total',
+    'LIVE',
+    'PENDING',
+    'INACTIVE',
+    'UAT Issued',
+    'UAT Returned',
+    'Top POS Model',
+  ];
   const sheetData = rows.map((r, idx) => ({
     'No.': idx + 1,
     Period: periodLabel,
@@ -413,14 +539,27 @@ export function exportMonthlyInstallerToFile(
     'Top POS Model': r.topPosType,
   }));
 
-  const ws = XLSX.utils.json_to_sheet(sheetData);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Monthly Installer');
   const dateTag = new Date().toISOString().slice(0, 10);
   if (format === 'csv') {
+    const ws =
+      sheetData.length > 0
+        ? XLSX.utils.json_to_sheet(sheetData, { header: headers })
+        : XLSX.utils.aoa_to_sheet([headers]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Monthly Installer');
     XLSX.writeFile(wb, `Monthly_Installer_Report_${dateTag}.csv`, { bookType: 'csv' });
   } else {
-    XLSX.writeFile(wb, `Monthly_Installer_Report_${dateTag}.xlsx`);
+    const wb = createBrandedWorkbook();
+    addStyledDataSheet(wb, 'Monthly Installer', {
+      title: 'Monthly Installer Performance',
+      subtitle: `Period: ${periodLabel}`,
+      headers,
+      rows: sheetData,
+      tabColor: 'FF005D7B',
+      includeTotalsRow: true,
+      totalsLabel: 'Total',
+    });
+    void downloadStyledWorkbook(wb, `Monthly_Installer_Report_${dateTag}.xlsx`);
   }
 }
 
@@ -449,6 +588,29 @@ export function exportInstallerReportTableToFile(
   rows: InstallerReportRecord[],
   format: 'xlsx' | 'csv'
 ) {
+  const headers = [
+    'No.',
+    'TYPES',
+    'Serial Number',
+    'TID',
+    'MID',
+    'Merchant Outlet',
+    'Install Type',
+    'Location',
+    'Status',
+    'Address',
+    'POS STAND',
+    'INSTALL DATE (POS STAND)',
+    'Charging Dock',
+    'Sim CARD',
+    'MERCHANT STATUS',
+    'Install date',
+    'Install by',
+    'Zone Lead',
+    'Branch Code',
+    'Branch Name',
+    'Remark',
+  ];
   const sheetData = rows.map((r, idx) => ({
     'No.': idx + 1,
     TYPES: r.types,
@@ -473,14 +635,26 @@ export function exportInstallerReportTableToFile(
     Remark: r.remark ?? '',
   }));
 
-  const ws = XLSX.utils.json_to_sheet(sheetData);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Installer Name');
   const dateTag = new Date().toISOString().slice(0, 10);
   if (format === 'csv') {
+    const ws =
+      sheetData.length > 0
+        ? XLSX.utils.json_to_sheet(sheetData, { header: headers })
+        : XLSX.utils.aoa_to_sheet([headers]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Installer Name');
     XLSX.writeFile(wb, `Installer_Name_Report_${dateTag}.csv`, { bookType: 'csv' });
   } else {
-    XLSX.writeFile(wb, `Installer_Name_Report_${dateTag}.xlsx`);
+    const wb = createBrandedWorkbook();
+    addStyledDataSheet(wb, 'Installer Name', {
+      title: 'Installation Log Report',
+      subtitle: 'Terminal, Accessories & Merchant Deployment Log',
+      headers,
+      rows: sheetData,
+      tabColor: 'FF005D7B',
+      statusColumns: ['Install Type', 'Status', 'MERCHANT STATUS'],
+    });
+    void downloadStyledWorkbook(wb, `Installer_Name_Report_${dateTag}.xlsx`);
   }
 }
 
@@ -489,6 +663,22 @@ export function exportMerchantPinToFile(
   format: 'xlsx' | 'csv',
   installByList?: string[]
 ) {
+  const headers = [
+    'No.',
+    'Month',
+    'Change Date',
+    'Outlet Name',
+    'MID',
+    'TID',
+    'POS Type',
+    'PIN Action',
+    'Status',
+    'Staff ID',
+    'Handled By',
+    'BRANCH CODE',
+    'BRANCHES NAME',
+    'Remark',
+  ];
   const sheetData = rows.map((r, idx) => ({
     'No.': idx + 1,
     Month: normalizeLiveMonthLabel(r.month, r.changeDate),
@@ -506,14 +696,26 @@ export function exportMerchantPinToFile(
     Remark: r.remark,
   }));
 
-  const ws = XLSX.utils.json_to_sheet(sheetData);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Merchant PIN Change');
   const dateTag = new Date().toISOString().slice(0, 10);
   if (format === 'csv') {
+    const ws =
+      sheetData.length > 0
+        ? XLSX.utils.json_to_sheet(sheetData, { header: headers })
+        : XLSX.utils.aoa_to_sheet([headers]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Merchant PIN Change');
     XLSX.writeFile(wb, `Merchant_PIN_Change_${dateTag}.csv`, { bookType: 'csv' });
   } else {
-    XLSX.writeFile(wb, `Merchant_PIN_Change_${dateTag}.xlsx`);
+    const wb = createBrandedWorkbook();
+    addStyledDataSheet(wb, 'Merchant PIN Change', {
+      title: 'Merchant PIN Change Log',
+      subtitle: 'PIN Reset & Change Requests History',
+      headers,
+      rows: sheetData,
+      tabColor: 'FF0369A1',
+      statusColumns: ['PIN Action', 'Status'],
+    });
+    void downloadStyledWorkbook(wb, `Merchant_PIN_Change_${dateTag}.xlsx`);
   }
 }
 
@@ -521,6 +723,19 @@ export function exportOnSiteActionsToFile(
   rows: OnSiteActionRecord[],
   format: 'xlsx' | 'csv'
 ) {
+  const headers = [
+    'No.',
+    'Request Date',
+    'Terminal Name',
+    'Serial Number',
+    'Location',
+    'Issue/Request Type',
+    'Status',
+    'Action date',
+    'Action By',
+    'Branch Code',
+    'Remark',
+  ];
   const sheetData = rows.map((r, idx) => ({
     'No.': idx + 1,
     'Request Date': r.requestDate,
@@ -535,14 +750,26 @@ export function exportOnSiteActionsToFile(
     Remark: r.remark ?? '',
   }));
 
-  const ws = XLSX.utils.json_to_sheet(sheetData);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'On-Site Action');
   const dateTag = new Date().toISOString().slice(0, 10);
   if (format === 'csv') {
+    const ws =
+      sheetData.length > 0
+        ? XLSX.utils.json_to_sheet(sheetData, { header: headers })
+        : XLSX.utils.aoa_to_sheet([headers]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'On-Site Action');
     XLSX.writeFile(wb, `On_Site_Action_${dateTag}.csv`, { bookType: 'csv' });
   } else {
-    XLSX.writeFile(wb, `On_Site_Action_${dateTag}.xlsx`);
+    const wb = createBrandedWorkbook();
+    addStyledDataSheet(wb, 'On-Site Action', {
+      title: 'On-Site Action Log',
+      subtitle: 'Field Support & Terminal Service Requests',
+      headers,
+      rows: sheetData,
+      tabColor: 'FFB45309',
+      statusColumns: ['Status'],
+    });
+    void downloadStyledWorkbook(wb, `On_Site_Action_${dateTag}.xlsx`);
   }
 }
 
@@ -550,6 +777,22 @@ export function exportZoneSchedulesToFile(
   rows: ZoneScheduleRecord[],
   format: 'xlsx' | 'csv'
 ) {
+  const headers = [
+    'No.',
+    'Schedule Date',
+    'TID',
+    'MID',
+    'Merchant Outlet',
+    'Location',
+    'Address',
+    'Zone Lead',
+    'Branch Code',
+    'Branch Name',
+    'Action Date',
+    'Project Name',
+    'Status',
+    'Remark',
+  ];
   const sheetData = rows.map((r, idx) => ({
     'No.': idx + 1,
     'Schedule Date': r.scheduleDate ?? '',
@@ -567,33 +810,26 @@ export function exportZoneSchedulesToFile(
     Remark: r.remark ?? '',
   }));
 
-  const headers = [
-    'No.',
-    'Schedule Date',
-    'TID',
-    'MID',
-    'Merchant Outlet',
-    'Location',
-    'Address',
-    'Zone Lead',
-    'Branch Code',
-    'Branch Name',
-    'Action Date',
-    'Project Name',
-    'Status',
-    'Remark',
-  ];
-  const ws =
-    sheetData.length > 0
-      ? XLSX.utils.json_to_sheet(sheetData, { header: headers })
-      : XLSX.utils.aoa_to_sheet([headers]);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Project Schedule');
   const dateTag = new Date().toISOString().slice(0, 10);
   if (format === 'csv') {
+    const ws =
+      sheetData.length > 0
+        ? XLSX.utils.json_to_sheet(sheetData, { header: headers })
+        : XLSX.utils.aoa_to_sheet([headers]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Project Schedule');
     XLSX.writeFile(wb, `Project_Schedule_${dateTag}.csv`, { bookType: 'csv' });
   } else {
-    XLSX.writeFile(wb, `Project_Schedule_${dateTag}.xlsx`);
+    const wb = createBrandedWorkbook();
+    addStyledDataSheet(wb, 'Project Schedule', {
+      title: 'Project Schedule',
+      subtitle: 'POS Installation Schedule & Zone Lead Plan',
+      headers,
+      rows: sheetData,
+      tabColor: 'FF00A3C7',
+      statusColumns: ['Status'],
+    });
+    void downloadStyledWorkbook(wb, `Project_Schedule_${dateTag}.xlsx`);
   }
 }
 
@@ -619,6 +855,18 @@ export function exportTerminalReportToFile(
   }>,
   format: 'xlsx' | 'csv'
 ) {
+  const modelHeaders = [
+    'No.',
+    'POS Model',
+    'Live Total',
+    'LIVE',
+    'PENDING',
+    'INACTIVE',
+    'UAT Testing',
+    'UAT Returned',
+    'UAT > 1 Year',
+    'Total Fleet',
+  ];
   const modelSheetData = modelRows.map((r, idx) => ({
     'No.': idx + 1,
     'POS Model': r.posType,
@@ -632,14 +880,25 @@ export function exportTerminalReportToFile(
     'Total Fleet': r.totalFleet,
   }));
 
-  const wb = XLSX.utils.book_new();
-  const modelWs = XLSX.utils.json_to_sheet(modelSheetData);
-  XLSX.utils.book_append_sheet(wb, modelWs, 'By POS Model');
-
   const dateTag = new Date().toISOString().slice(0, 10);
   if (format === 'csv') {
+    const wb = XLSX.utils.book_new();
+    const modelWs =
+      modelSheetData.length > 0
+        ? XLSX.utils.json_to_sheet(modelSheetData, { header: modelHeaders })
+        : XLSX.utils.aoa_to_sheet([modelHeaders]);
+    XLSX.utils.book_append_sheet(wb, modelWs, 'By POS Model');
     XLSX.writeFile(wb, `Terminal_Report_${dateTag}.csv`, { bookType: 'csv' });
   } else {
+    const branchHeaders = [
+      'No.',
+      'BRANCH CODE',
+      'BRANCHES NAME',
+      'Live Terminals',
+      'UAT Testing',
+      'UAT Returned',
+      'Total Handled',
+    ];
     const branchSheetData = branchRows.map((b, idx) => ({
       'No.': idx + 1,
       'BRANCH CODE': b.branchCode,
@@ -649,16 +908,56 @@ export function exportTerminalReportToFile(
       'UAT Returned': b.uatReturned,
       'Total Handled': b.totalHandled,
     }));
-    const branchWs = XLSX.utils.json_to_sheet(branchSheetData);
-    XLSX.utils.book_append_sheet(wb, branchWs, 'By Branch');
-    XLSX.writeFile(wb, `Terminal_Report_${dateTag}.xlsx`);
+
+    const wb = createBrandedWorkbook();
+    addStyledDataSheet(wb, 'By POS Model', {
+      title: 'Terminal Fleet Report — By POS Model',
+      subtitle: 'Live & UAT Fleet Distribution by Hardware Model',
+      headers: modelHeaders,
+      rows: modelSheetData,
+      tabColor: 'FF005D7B',
+      includeTotalsRow: true,
+      totalsLabel: 'Total',
+    });
+    addStyledDataSheet(wb, 'By Branch', {
+      title: 'Terminal Fleet Report — By Branch',
+      subtitle: 'Live & UAT Distribution Across Branches',
+      headers: branchHeaders,
+      rows: branchSheetData,
+      tabColor: 'FF00A3C7',
+      includeTotalsRow: true,
+      totalsLabel: 'Total',
+    });
+    void downloadStyledWorkbook(wb, `Terminal_Report_${dateTag}.xlsx`);
   }
 }
 
 export function exportFullWorkbook(state: PosWorkspaceState) {
-  const wb = XLSX.utils.book_new();
+  const wb = createBrandedWorkbook();
   const installByList = state.masterLists.installBy;
 
+  const uatHeaders = [
+    'No.',
+    'Serial Number',
+    'MID',
+    'Terminal Type',
+    'Terminal Name',
+    'System Name',
+    'POS Test Status',
+    'POS Type',
+    'Testing Reason',
+    'Integration Method',
+    'Install Date',
+    'Return Date',
+    'Staff ID',
+    'Install By',
+    'BRANCH CODE',
+    'BRANCHES NAME',
+    'Telegram Group / Channel',
+    'Remarks',
+    'Days Pending',
+    'Aging Status',
+  ];
   const uatRows = state.uatTerminals.map((r, idx) => ({
     'No.': idx + 1,
     'Serial Number': r.serialNumber,
@@ -682,6 +981,27 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
     'Aging Status': getAgingStatus(r),
   }));
 
+  const liveHeaders = [
+    'No.',
+    'Month',
+    'POS Type',
+    'Outlet Name',
+    'Address',
+    'MID',
+    'TID',
+    'Location',
+    'Service Type',
+    'Merchant Type',
+    'System Company',
+    'Status',
+    'Integrated Date',
+    'Staff ID',
+    'Install By',
+    'BRANCH CODE',
+    'BRANCHES NAME',
+    'Group Telegram',
+    'Remark',
+  ];
   const liveRows = state.liveTerminals.map((r, idx) => ({
     'No.': idx + 1,
     Month: normalizeLiveMonthLabel(r.month, r.integratedDate),
@@ -704,53 +1024,29 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
     Remark: r.remark,
   }));
 
-  const vendorRows = state.vendors.map((v) => ({
-    'Vendor / System Name': v.vendorName,
-    'QD6 Support': v.qd6Support,
-    'Q2Pro Support': v.q2ProSupport,
-    'Readiness Status': v.readinessStatus,
-    'Contact Person': v.contactPerson,
-    'Contact Number': v.contactNumber,
-    'Terminal Support': v.terminalSupport,
-    'Integration Method': v.integrationMethod,
-    Remark: v.remark ?? '',
-  }));
-
-  const installByRows = installByList.map((raw) => {
-    const parsed = parseInstallByEntry(raw);
-    return {
-      'Staff ID': parsed.staffId,
-      Name: parsed.name,
-      'BRANCH CODE': parsed.branchCode,
-      'BRANCHES NAME': parsed.branchName,
-    };
-  });
-
-  const branches = state.masterLists.branches ?? [];
-  const zoneLeads = state.masterLists.zoneLead ?? [];
-  const maxLen = Math.max(
-    state.masterLists.systemTeam.length,
-    state.masterLists.installBy.length,
-    zoneLeads.length,
-    state.masterLists.posTestStatus.length,
-    state.masterLists.integrationMethod.length,
-    state.masterLists.merchantType.length,
-    state.masterLists.posType.length,
-    state.masterLists.liveStatus.length,
-    branches.length
-  );
-  const listRows = Array.from({ length: maxLen }, (_, i) => ({
-    'System Team': state.masterLists.systemTeam[i] ?? '',
-    'Install By': state.masterLists.installBy[i] ?? '',
-    'Zone Lead': zoneLeads[i] ?? '',
-    'POS Test Status': state.masterLists.posTestStatus[i] ?? '',
-    'Integration Method': state.masterLists.integrationMethod[i] ?? '',
-    'Merchant Type': state.masterLists.merchantType[i] ?? '',
-    'POS Type': state.masterLists.posType[i] ?? '',
-    'Live Status': state.masterLists.liveStatus[i] ?? '',
-    Branches: branches[i] ?? '',
-  }));
-
+  const installerHeaders = [
+    'No.',
+    'TYPES',
+    'Serial Number',
+    'TID',
+    'MID',
+    'Merchant Outlet',
+    'Install Type',
+    'Location',
+    'Status',
+    'Address',
+    'POS STAND',
+    'INSTALL DATE (POS STAND)',
+    'Charging Dock',
+    'Sim CARD',
+    'MERCHANT STATUS',
+    'Install date',
+    'Install by',
+    'Zone Lead',
+    'Branch Code',
+    'Branch Name',
+    'Remark',
+  ];
   const installerRows = (state.installerReports ?? []).map((r, idx) => ({
     'No.': idx + 1,
     TYPES: r.types,
@@ -774,38 +1070,6 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
     'Branch Name': r.branchName,
     Remark: r.remark ?? '',
   }));
-
-  const onSiteRows = (state.onSiteActions ?? []).map((r, idx) => ({
-    'No.': idx + 1,
-    'Request Date': r.requestDate,
-    'Terminal Name': r.terminalName,
-    'Serial Number': r.serialNumber,
-    Location: r.location,
-    'Issue/Request Type': r.issueRequestType,
-    Status: r.status,
-    'Action date': r.actionDate,
-    'Action By': r.actionBy,
-    'Branch Code': r.branchCode,
-    Remark: r.remark ?? '',
-  }));
-
-  const onSiteHeaders = [
-    'No.',
-    'Request Date',
-    'Terminal Name',
-    'Serial Number',
-    'Location',
-    'Issue/Request Type',
-    'Status',
-    'Action date',
-    'Action By',
-    'Branch Code',
-    'Remark',
-  ];
-  const onSiteSheet =
-    onSiteRows.length > 0
-      ? XLSX.utils.json_to_sheet(onSiteRows, { header: onSiteHeaders })
-      : XLSX.utils.aoa_to_sheet([onSiteHeaders]);
 
   const projectScheduleHeaders = [
     'No.',
@@ -839,24 +1103,317 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
     Status: r.status ?? 'Scheduled',
     Remark: r.remark ?? '',
   }));
-  const projectScheduleSheet =
-    projectScheduleRows.length > 0
-      ? XLSX.utils.json_to_sheet(projectScheduleRows, { header: projectScheduleHeaders })
-      : XLSX.utils.aoa_to_sheet([projectScheduleHeaders]);
 
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(uatRows), 'POS UAT');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(liveRows), 'Integration');
+  const onSiteHeaders = [
+    'No.',
+    'Request Date',
+    'Terminal Name',
+    'Serial Number',
+    'Location',
+    'Issue/Request Type',
+    'Status',
+    'Action date',
+    'Action By',
+    'Branch Code',
+    'Remark',
+  ];
+  const onSiteRows = (state.onSiteActions ?? []).map((r, idx) => ({
+    'No.': idx + 1,
+    'Request Date': r.requestDate,
+    'Terminal Name': r.terminalName,
+    'Serial Number': r.serialNumber,
+    Location: r.location,
+    'Issue/Request Type': r.issueRequestType,
+    Status: r.status,
+    'Action date': r.actionDate,
+    'Action By': r.actionBy,
+    'Branch Code': r.branchCode,
+    Remark: r.remark ?? '',
+  }));
+
+  const pinHeaders = [
+    'No.',
+    'Month',
+    'Change Date',
+    'Outlet Name',
+    'MID',
+    'TID',
+    'POS Type',
+    'PIN Action',
+    'Status',
+    'Staff ID',
+    'Handled By',
+    'BRANCH CODE',
+    'BRANCHES NAME',
+    'Remark',
+  ];
+  const pinRows = (state.merchantPinLogs ?? []).map((r, idx) => ({
+    'No.': idx + 1,
+    Month: normalizeLiveMonthLabel(r.month, r.changeDate),
+    'Change Date': r.changeDate,
+    'Outlet Name': r.outletName,
+    MID: r.mid,
+    TID: r.tid,
+    'POS Type': r.posType,
+    'PIN Action': r.pinAction,
+    Status: r.status,
+    'Staff ID': resolveStaffId(r.handledBy, installByList),
+    'Handled By': r.handledBy,
+    'BRANCH CODE': r.branchCode,
+    'BRANCHES NAME': r.branchName,
+    Remark: r.remark,
+  }));
+
+  const vendorHeaders = [
+    'Vendor / System Name',
+    'QD6 Support',
+    'Q2Pro Support',
+    'Readiness Status',
+    'Contact Person',
+    'Contact Number',
+    'Terminal Support',
+    'Integration Method',
+    'Remark',
+  ];
+  const vendorRows = state.vendors.map((v) => ({
+    'Vendor / System Name': v.vendorName,
+    'QD6 Support': v.qd6Support,
+    'Q2Pro Support': v.q2ProSupport,
+    'Readiness Status': v.readinessStatus,
+    'Contact Person': v.contactPerson,
+    'Contact Number': v.contactNumber,
+    'Terminal Support': v.terminalSupport,
+    'Integration Method': v.integrationMethod,
+    Remark: v.remark ?? '',
+  }));
+
+  const installByHeaders = ['Staff ID', 'Name', 'BRANCH CODE', 'BRANCHES NAME'];
+  const installByRows = installByList.map((raw) => {
+    const parsed = parseInstallByEntry(raw);
+    return {
+      'Staff ID': parsed.staffId,
+      Name: parsed.name,
+      'BRANCH CODE': parsed.branchCode,
+      'BRANCHES NAME': parsed.branchName,
+    };
+  });
+
+  const branches = state.masterLists.branches ?? [];
+  const zoneLeads = state.masterLists.zoneLead ?? [];
+  const maxLen = Math.max(
+    state.masterLists.systemTeam.length,
+    state.masterLists.installBy.length,
+    zoneLeads.length,
+    state.masterLists.posTestStatus.length,
+    state.masterLists.integrationMethod.length,
+    state.masterLists.merchantType.length,
+    state.masterLists.posType.length,
+    state.masterLists.liveStatus.length,
+    branches.length
+  );
+  const listHeaders = [
+    'System Team',
+    'Install By',
+    'Zone Lead',
+    'POS Test Status',
+    'Integration Method',
+    'Merchant Type',
+    'POS Type',
+    'Live Status',
+    'Branches',
+  ];
+  const listRows = Array.from({ length: maxLen }, (_, i) => ({
+    'System Team': state.masterLists.systemTeam[i] ?? '',
+    'Install By': state.masterLists.installBy[i] ?? '',
+    'Zone Lead': zoneLeads[i] ?? '',
+    'POS Test Status': state.masterLists.posTestStatus[i] ?? '',
+    'Integration Method': state.masterLists.integrationMethod[i] ?? '',
+    'Merchant Type': state.masterLists.merchantType[i] ?? '',
+    'POS Type': state.masterLists.posType[i] ?? '',
+    'Live Status': state.masterLists.liveStatus[i] ?? '',
+    Branches: branches[i] ?? '',
+  }));
+
+  // Compute summary stats for cached formula display values
+  const liveActive = liveRows.filter((r) => String(r.Status).trim().toUpperCase() === 'LIVE').length;
+  const livePending = liveRows.filter((r) => String(r.Status).trim().toUpperCase() === 'PENDING').length;
+  const liveInactive = liveRows.filter((r) => String(r.Status).trim().toUpperCase() === 'INACTIVE').length;
+
+  const schedScheduled = projectScheduleRows.filter((r) => String(r.Status).trim().toLowerCase() === 'scheduled').length;
+  const schedProgress = projectScheduleRows.filter((r) => String(r.Status).trim().toLowerCase() === 'in progress').length;
+  const schedCompleted = projectScheduleRows.filter((r) => String(r.Status).trim().toLowerCase() === 'completed').length;
+  const schedHold = projectScheduleRows.filter((r) => String(r.Status).trim().toLowerCase() === 'on hold').length;
+
+  const instNew = installerRows.filter((r) => normalizeMerchantStatus(r['MERCHANT STATUS']).toUpperCase() === 'NEW').length;
+  const instReplace = installerRows.filter((r) => normalizeMerchantStatus(r['MERCHANT STATUS']).toUpperCase() === 'REPLACE').length;
+  const instHold = installerRows.filter((r) => normalizeMerchantStatus(r['MERCHANT STATUS']).toUpperCase() === 'HOLD').length;
+
+  const sheetDirectory: Array<{ name: string; description: string; rowCount: number; tabColor: string }> = [
+    { name: 'POS UAT', description: 'UAT terminal testing tracker & aging status', rowCount: uatRows.length, tabColor: 'FF00A3C7' },
+    { name: 'Integration', description: 'Live production POS terminals registry', rowCount: liveRows.length, tabColor: 'FF137333' },
+    ...(installerRows.length > 0
+      ? [{ name: 'Installer Name', description: 'Installation log, accessories & merchant status', rowCount: installerRows.length, tabColor: 'FF005D7B' }]
+      : []),
+    { name: 'Project Schedule', description: 'Upcoming POS installation schedule & zone plan', rowCount: projectScheduleRows.length, tabColor: 'FF00A3C7' },
+    { name: 'On-Site Action', description: 'On-site field support & terminal requests', rowCount: onSiteRows.length, tabColor: 'FFB45309' },
+    ...(pinRows.length > 0
+      ? [{ name: 'Merchant PIN Change', description: 'Merchant PIN reset & change log', rowCount: pinRows.length, tabColor: 'FF0369A1' }]
+      : []),
+    { name: 'Vendor Information', description: 'POS vendor readiness & device support matrix', rowCount: vendorRows.length, tabColor: 'FF475569' },
+    { name: 'Install by', description: 'Master staff directory with branch codes', rowCount: installByRows.length, tabColor: 'FF005D7B' },
+    { name: 'List', description: 'Dropdown master reference values', rowCount: listRows.length, tabColor: 'FF64748B' },
+  ];
+
+  // 1. Branded Executive Summary Dashboard (First Tab)
+  addExecutiveSummarySheet(wb, {
+    title: 'POS Integration & UAT Operations Report',
+    sheets: sheetDirectory,
+    kpiCards: [
+      {
+        label: 'POS UAT Terminals',
+        formula: "COUNTA('POS UAT'!B5:B10000)",
+        value: uatRows.length,
+        hint: 'Active & returned testing units',
+      },
+      {
+        label: 'Integrations Live',
+        formula: "COUNTA('Integration'!D5:D10000)",
+        value: liveRows.length,
+        hint: `${liveActive.toLocaleString()} LIVE · ${livePending.toLocaleString()} PENDING`,
+      },
+      {
+        label: 'Installation Log',
+        formula: installerRows.length > 0 ? "COUNTA('Installer Name'!D5:D10000)" : undefined,
+        value: installerRows.length,
+        hint: installerRows.length > 0 ? `${instNew} NEW · ${instReplace} REPLACE · ${instHold} HOLD` : 'No records logged yet',
+      },
+      {
+        label: 'Project Schedule',
+        formula: "COUNTA('Project Schedule'!E5:E10000)",
+        value: projectScheduleRows.length,
+        hint: `${schedCompleted} completed · ${schedScheduled} scheduled`,
+      },
+      {
+        label: 'On-Site Actions',
+        formula: "COUNTA('On-Site Action'!C5:C10000)",
+        value: onSiteRows.length,
+        hint: 'Field service & support requests',
+      },
+      {
+        label: 'Vendors & Staff',
+        formula: "COUNTA('Vendor Information'!A5:A10000)",
+        value: vendorRows.length,
+        hint: `${installByRows.length} staff in directory`,
+      },
+    ],
+    breakdowns: [
+      {
+        heading: 'Integrations Live Status',
+        rows: [
+          { label: 'LIVE', formula: `COUNTIF('Integration'!L5:L10000,"LIVE")`, value: liveActive, tone: 'green' },
+          { label: 'PENDING', formula: `COUNTIF('Integration'!L5:L10000,"PENDING")`, value: livePending, tone: 'orange' },
+          { label: 'INACTIVE', formula: `COUNTIF('Integration'!L5:L10000,"INACTIVE")`, value: liveInactive, tone: 'red' },
+        ],
+      },
+      {
+        heading: 'Project Schedule Status',
+        rows: [
+          { label: 'Scheduled', formula: `COUNTIF('Project Schedule'!M5:M10000,"Scheduled")`, value: schedScheduled, tone: 'blue' },
+          { label: 'In Progress', formula: `COUNTIF('Project Schedule'!M5:M10000,"In Progress")`, value: schedProgress, tone: 'orange' },
+          { label: 'Completed', formula: `COUNTIF('Project Schedule'!M5:M10000,"Completed")`, value: schedCompleted, tone: 'green' },
+          { label: 'On Hold', formula: `COUNTIF('Project Schedule'!M5:M10000,"On Hold")`, value: schedHold, tone: 'red' },
+        ],
+      },
+      {
+        heading: 'Installation Log Status',
+        rows: [
+          { label: 'NEW', formula: installerRows.length > 0 ? `COUNTIF('Installer Name'!O5:O10000,"NEW")` : undefined, value: instNew, tone: 'green' },
+          { label: 'REPLACE', formula: installerRows.length > 0 ? `COUNTIF('Installer Name'!O5:O10000,"REPLACE")` : undefined, value: instReplace, tone: 'orange' },
+          { label: 'HOLD', formula: installerRows.length > 0 ? `COUNTIF('Installer Name'!O5:O10000,"HOLD")` : undefined, value: instHold, tone: 'red' },
+        ],
+      },
+    ],
+  });
+
+  // 2. Styled Data Tabs
+  addStyledDataSheet(wb, 'POS UAT', {
+    title: 'POS UAT Tracker',
+    subtitle: 'Terminal Testing, Assignment & Aging Log',
+    headers: uatHeaders,
+    rows: uatRows,
+    tabColor: 'FF00A3C7',
+    statusColumns: ['POS Test Status', 'Aging Status'],
+  });
+  addStyledDataSheet(wb, 'Integration', {
+    title: 'Integrations Live Terminals',
+    subtitle: 'Production Merchant POS Deployment Registry',
+    headers: liveHeaders,
+    rows: liveRows,
+    tabColor: 'FF137333',
+    statusColumns: ['Status'],
+  });
   if (installerRows.length > 0) {
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(installerRows), 'Installer Name');
+    addStyledDataSheet(wb, 'Installer Name', {
+      title: 'Installation Log Report',
+      subtitle: 'Terminal, Accessories & Merchant Deployment Log',
+      headers: installerHeaders,
+      rows: installerRows,
+      tabColor: 'FF005D7B',
+      statusColumns: ['Install Type', 'Status', 'MERCHANT STATUS'],
+    });
   }
-  XLSX.utils.book_append_sheet(wb, projectScheduleSheet, 'Project Schedule');
-  XLSX.utils.book_append_sheet(wb, onSiteSheet, 'On-Site Action');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(vendorRows), 'Vendor Information');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(installByRows), 'Install by');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(listRows), 'List');
+  addStyledDataSheet(wb, 'Project Schedule', {
+    title: 'Project Schedule',
+    subtitle: 'POS Installation Schedule & Zone Lead Plan',
+    headers: projectScheduleHeaders,
+    rows: projectScheduleRows,
+    tabColor: 'FF00A3C7',
+    statusColumns: ['Status'],
+  });
+  addStyledDataSheet(wb, 'On-Site Action', {
+    title: 'On-Site Action Log',
+    subtitle: 'Field Support & Terminal Service Requests',
+    headers: onSiteHeaders,
+    rows: onSiteRows,
+    tabColor: 'FFB45309',
+    statusColumns: ['Status'],
+  });
+  if (pinRows.length > 0) {
+    addStyledDataSheet(wb, 'Merchant PIN Change', {
+      title: 'Merchant PIN Change Log',
+      subtitle: 'PIN Reset & Change Requests History',
+      headers: pinHeaders,
+      rows: pinRows,
+      tabColor: 'FF0369A1',
+      statusColumns: ['PIN Action', 'Status'],
+    });
+  }
+  addStyledDataSheet(wb, 'Vendor Information', {
+    title: 'Vendor Information & Support Matrix',
+    subtitle: 'Terminal Readiness & Integration Contacts',
+    headers: vendorHeaders,
+    rows: vendorRows,
+    tabColor: 'FF475569',
+    statusColumns: ['QD6 Support', 'Q2Pro Support', 'Readiness Status'],
+  });
+  addStyledDataSheet(wb, 'Install by', {
+    title: 'Staff Directory — Install By',
+    subtitle: 'Master Staff & Branch Assignment List',
+    headers: installByHeaders,
+    rows: installByRows,
+    tabColor: 'FF005D7B',
+    landscape: false,
+  });
+  addStyledDataSheet(wb, 'List', {
+    title: 'Master Reference Lists',
+    subtitle: 'Dropdown Values for Workspace Forms',
+    headers: listHeaders,
+    rows: listRows,
+    tabColor: 'FF64748B',
+  });
 
   const dateTag = new Date().toISOString().slice(0, 10);
-  XLSX.writeFile(wb, `POS_Integration_UAT_Report_${dateTag}.xlsx`);
+  void downloadStyledWorkbook(wb, `POS_Integration_UAT_Report_${dateTag}.xlsx`);
 }
 
 function deduplicateCleanStrings(values: string[]): string[] {
