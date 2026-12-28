@@ -1777,7 +1777,7 @@ export function MonthlyInstallerView({
               {/* Tier 1: Easy-to-understand Column Group Bar */}
               <tr className="border-b border-[#cde3ea] dark:border-white/[0.1] text-[10px] font-semibold tracking-wide uppercase">
                 <th
-                  colSpan={9}
+                  colSpan={8}
                   className="py-1.5 px-2.5 bg-[#eff7fa] dark:bg-[#00445b] text-[#005D7B] dark:text-white"
                 >
                   1. Terminal &amp; Merchant
@@ -1835,7 +1835,6 @@ export function MonthlyInstallerView({
                     { key: 'tid', label: 'TID', group: 1, extraClass: 'w-[98px] max-w-[106px]' },
                     { key: 'mid', label: 'MID', group: 1 },
                     { key: 'merchantName', label: 'Merchant Outlet', group: 1 },
-                    { key: 'installType', label: 'Install Type', group: 1, extraClass: 'w-[86px] max-w-[92px] text-center' },
                     { key: 'location', label: 'Location', group: 1 },
                     { key: 'address', label: 'Address', group: 1, extraClass: 'min-w-[260px]' },
                     { key: 'posStand', label: 'POS Stand', group: 2 },
@@ -1856,8 +1855,7 @@ export function MonthlyInstallerView({
                   const isSorted = sortConfig.key === col.key;
                   const isCompactCode = col.key === 'branchCode';
                   const isCompactStatus = col.key === 'merchantStatus';
-                  const isCompactInstallType = col.key === 'installType';
-                  const isCompactWrap = isCompactCode || isCompactStatus || isCompactInstallType;
+                  const isCompactWrap = isCompactCode || isCompactStatus;
                   const isCompactTid = col.key === 'tid';
                   return (
                     <th
@@ -1884,9 +1882,7 @@ export function MonthlyInstallerView({
                               ? 'max-w-[46px] inline-block'
                               : isCompactStatus
                                 ? 'max-w-[58px] inline-block'
-                                : isCompactInstallType
-                                  ? 'max-w-[50px] inline-block'
-                                  : ''
+                                : ''
                           }
                         >
                           {col.label}
@@ -1901,8 +1897,8 @@ export function MonthlyInstallerView({
                           <ArrowUpDown className="h-3 w-3 text-[#006f8c]/60 dark:text-white/65 group-hover:text-[#00384b] dark:group-hover:text-white shrink-0" />
                         )}
                       </button>
-                      {col.key === 'installType' && installTypeFilter && (
-                        <div className="mt-0.5 flex justify-center">
+                      {col.key === 'merchantName' && installTypeFilter && (
+                        <div className="mt-0.5 flex justify-start">
                           <span className="px-1 py-0.5 rounded bg-[#005D7B] text-white text-[9px] leading-none font-semibold whitespace-nowrap">
                             {installTypeFilter === '__none__' ? 'Unset' : installTypeFilter}
                           </span>
@@ -2002,38 +1998,38 @@ export function MonthlyInstallerView({
                     />
                   </th>
                   <th className="py-1 px-1.5 font-normal">
-                    <input
-                      type="text"
-                      value={columnFilters.merchantName}
-                      onChange={(e) => updateColumnFilter('merchantName', e.target.value)}
-                      placeholder="Merchant..."
-                      aria-label="Filter Merchant Outlet column"
-                      className={`w-full min-w-[105px] h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
-                        columnFilters.merchantName
-                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
-                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
-                      }`}
-                    />
-                  </th>
-                  <th className="py-1 px-1 font-normal w-[86px] max-w-[92px] text-center">
-                    <select
-                      value={installTypeFilter}
-                      onChange={(e) => {
-                        setInstallTypeFilter(e.target.value);
-                        setPage(1);
-                      }}
-                      aria-label="Filter Install Type column"
-                      className={`w-full max-w-[80px] min-w-0 h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/45 ${
-                        installTypeFilter
-                          ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#002430] dark:text-[#e6f1fa] font-medium'
-                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
-                      }`}
-                    >
-                      <option value="">All</option>
-                      <option value="New Install">New Install</option>
-                      <option value="Replace">Replace</option>
-                      <option value="__none__">Unset</option>
-                    </select>
+                    <div className="flex flex-col gap-1 min-w-[125px]">
+                      <input
+                        type="text"
+                        value={columnFilters.merchantName}
+                        onChange={(e) => updateColumnFilter('merchantName', e.target.value)}
+                        placeholder="Merchant..."
+                        aria-label="Filter Merchant Outlet column"
+                        className={`w-full h-6.5 px-1.5 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#68C1D5]/45 ${
+                          columnFilters.merchantName
+                            ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#10243a] dark:text-[#e6f1fa] font-medium'
+                            : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
+                        }`}
+                      />
+                      <select
+                        value={installTypeFilter}
+                        onChange={(e) => {
+                          setInstallTypeFilter(e.target.value);
+                          setPage(1);
+                        }}
+                        aria-label="Filter Install Type"
+                        className={`w-full h-5.5 px-1 rounded-md text-[10px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/45 ${
+                          installTypeFilter
+                            ? 'bg-sky-100/90 dark:bg-[#133352]/92 text-[#002430] dark:text-[#e6f1fa] font-medium'
+                            : 'bg-slate-900/[0.04] dark:bg-white/[0.05] text-zinc-600 dark:text-[#9ec3d9]'
+                        }`}
+                      >
+                        <option value="">All Install Types</option>
+                        <option value="New Install">New Install</option>
+                        <option value="Replace">Replace</option>
+                        <option value="__none__">Unset</option>
+                      </select>
+                    </div>
                   </th>
                   <th className="py-1 px-1.5 font-normal">
                     <select
@@ -2350,37 +2346,37 @@ export function MonthlyInstallerView({
                       </div>
                     </td>
                     <td
-                      className="py-2 px-2.5 font-semibold text-[#111111] dark:text-[#e6f1fa] whitespace-nowrap min-w-[160px] max-w-[210px]"
+                      className="py-2 px-2.5 font-semibold text-[#111111] dark:text-[#e6f1fa] whitespace-nowrap min-w-[165px] max-w-[220px]"
                       title={row.merchantName}
                     >
-                      <div className="flex items-center justify-between gap-1 min-w-0">
-                        <span className="truncate">{row.merchantName || '—'}</span>
-                        {renderCopyButton(
-                          `${row.id}:merchant`,
-                          row.merchantName,
-                          'Merchant Outlet'
-                        )}
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <div className="flex items-center justify-between gap-1 min-w-0">
+                          <span className="truncate">{row.merchantName || '—'}</span>
+                          {renderCopyButton(
+                            `${row.id}:merchant`,
+                            row.merchantName,
+                            'Merchant Outlet'
+                          )}
+                        </div>
+                        {(() => {
+                          const normalizedType = normalizeInstallType(row.installType);
+                          if (!normalizedType) return null;
+                          const isReplace = normalizedType === 'Replace';
+                          return (
+                            <div className="leading-none">
+                              <span
+                                className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium leading-none whitespace-nowrap ${
+                                  isReplace
+                                    ? 'bg-blue-50/95 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300'
+                                    : 'bg-emerald-50/95 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                                }`}
+                              >
+                                {normalizedType}
+                              </span>
+                            </div>
+                          );
+                        })()}
                       </div>
-                    </td>
-                    <td className="py-2 px-1.5 whitespace-nowrap text-center w-[86px] max-w-[92px]">
-                      {(() => {
-                        const normalizedType = normalizeInstallType(row.installType);
-                        if (!normalizedType) {
-                          return <span className="text-zinc-600 dark:text-[#96bdd4]">—</span>;
-                        }
-                        const isReplace = normalizedType === 'Replace';
-                        return (
-                          <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium whitespace-nowrap ${
-                              isReplace
-                                ? 'bg-blue-50/95 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300'
-                                : 'bg-emerald-50/95 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                            }`}
-                          >
-                            {normalizedType}
-                          </span>
-                        );
-                      })()}
                     </td>
                     <td className="py-2 px-2.5 text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
                       {row.location || '—'}
@@ -2533,7 +2529,7 @@ export function MonthlyInstallerView({
 
               {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={hideGroup2 ? 17 : 21} className="py-12 text-center text-sm text-[#52525b] dark:text-[#9cbcd4]">
+                  <td colSpan={hideGroup2 ? 16 : 20} className="py-12 text-center text-sm text-[#52525b] dark:text-[#9cbcd4]">
                     No Installation Log records match your current filters.
                   </td>
                 </tr>
