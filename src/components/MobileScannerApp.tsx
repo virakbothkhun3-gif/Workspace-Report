@@ -828,7 +828,7 @@ export function MobileScannerApp({
   );
 
   return (
-    <div className="app-min-h flex flex-col bg-white dark:bg-[#061822] text-[#002430] dark:text-[#e6f4f8]">
+    <div className="app-min-h flex flex-col bg-white dark:bg-[#080B24] text-[#0D1137] dark:text-white">
       {/* Hidden file inputs */}
       <input
         ref={nativeCameraInputRef}
@@ -847,8 +847,8 @@ export function MobileScannerApp({
         className="hidden"
       />
 
-      {/* Compact Mobile Top App Bar (52px) — Dark Blue #005D7B */}
-      <header className="sticky top-0 z-30 min-h-[52px] pt-[var(--tg-safe-top)] shrink-0 bg-[#005D7B] dark:bg-[#00445b] text-white px-2.5 sm:px-5 flex items-center justify-between gap-2 border-b border-[#00465e]/40 dark:border-[#68C1D5]/18">
+      {/* Compact Mobile Top App Bar (52px) — Dark Blue #0D1137 */}
+      <header className="sticky top-0 z-30 min-h-[52px] pt-[var(--tg-safe-top)] shrink-0 bg-[#0D1137] dark:bg-[#0D1137] text-white px-2.5 sm:px-5 flex items-center justify-between gap-2 border-b border-[#0D1137]/40 dark:border-[#2589FF]/18">
         <button
           type="button"
           onClick={onExitToWorkspace}
@@ -900,9 +900,9 @@ export function MobileScannerApp({
             activeTab === 'camera' ? 'flex' : 'hidden lg:flex'
           } lg:col-span-6 flex-col h-[calc(100dvh-52px-4rem-env(safe-area-inset-bottom,0px))] lg:h-[calc(100dvh-100px)] lg:min-h-[560px] lg:max-h-[780px] lg:sticky lg:top-[76px] min-h-0`}
         >
-          <div className="relative flex-1 min-h-0 flex flex-col bg-[#061822] lg:rounded-3xl overflow-hidden lg:border lg:border-[#cde3ea] lg:dark:border-white/[0.1]">
+          <div className="relative flex-1 min-h-0 flex flex-col bg-[#0D1137] lg:rounded-3xl overflow-hidden lg:border lg:border-[#E5E9F0] lg:dark:border-white/[0.1]">
             {/* Viewfinder viewport (strictly constrained so shutter bar is always visible) */}
-            <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-[#061822] flex flex-col">
+            <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-[#0D1137] flex flex-col">
               {/* Live Video Viewfinder */}
               <video
                 ref={videoRef}
@@ -928,10 +928,10 @@ export function MobileScannerApp({
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-6 sm:inset-10 z-10"
                 >
-                  <span className="absolute top-0 left-0 h-8 w-8 border-t-[3px] border-l-[3px] border-[#68C1D5] rounded-tl-xl" />
-                  <span className="absolute top-0 right-0 h-8 w-8 border-t-[3px] border-r-[3px] border-[#68C1D5] rounded-tr-xl" />
-                  <span className="absolute bottom-0 left-0 h-8 w-8 border-b-[3px] border-l-[3px] border-[#68C1D5] rounded-bl-xl" />
-                  <span className="absolute bottom-0 right-0 h-8 w-8 border-b-[3px] border-r-[3px] border-[#68C1D5] rounded-br-xl" />
+                  <span className="absolute top-0 left-0 h-8 w-8 border-t-[3px] border-l-[3px] border-[#2589FF] rounded-tl-xl" />
+                  <span className="absolute top-0 right-0 h-8 w-8 border-t-[3px] border-r-[3px] border-[#2589FF] rounded-tr-xl" />
+                  <span className="absolute bottom-0 left-0 h-8 w-8 border-b-[3px] border-l-[3px] border-[#2589FF] rounded-bl-xl" />
+                  <span className="absolute bottom-0 right-0 h-8 w-8 border-b-[3px] border-r-[3px] border-[#2589FF] rounded-br-xl" />
                 </div>
               )}
 
@@ -969,11 +969,11 @@ export function MobileScannerApp({
               {/* Idle / fallback capture launchpad — waits for user choice on mobile */}
               {cameraState !== 'active' && (
                 <div className="relative z-10 flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center px-6 py-6 text-center text-white bg-[linear-gradient(160deg,#062230_0%,#00445b_60%,#002d3d_100%)]">
-                  <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-white/10 border border-[#68C1D5]/30 flex items-center justify-center mb-3.5 shrink-0">
+                  <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-white/10 border border-[#2589FF]/30 flex items-center justify-center mb-3.5 shrink-0">
                     {isProcessing ? (
-                      <Loader2 className="h-7 w-7 sm:h-8 sm:w-8 text-[#68C1D5] animate-spin" />
+                      <Loader2 className="h-7 w-7 sm:h-8 sm:w-8 text-[#0D1137] animate-spin" />
                     ) : (
-                      <ScanLine className="h-7 w-7 sm:h-8 sm:w-8 text-[#68C1D5]" />
+                      <ScanLine className="h-7 w-7 sm:h-8 sm:w-8 text-[#0D1137]" />
                     )}
                   </div>
                   <h2 className="text-lg font-semibold text-white tracking-[-0.01em]">
@@ -983,7 +983,7 @@ export function MobileScannerApp({
                         ? 'Starting camera...'
                         : 'Ready to scan'}
                   </h2>
-                  <p className="mt-1.5 text-sm text-[#c7e6f0] max-w-xs leading-relaxed">
+                  <p className="mt-1.5 text-sm text-[#ffffff] max-w-xs leading-relaxed">
                     {cameraState === 'error'
                       ? cameraError
                       : 'Tap Take Photo or Upload from Gallery to start scanning documents.'}
@@ -994,7 +994,7 @@ export function MobileScannerApp({
                       type="button"
                       onClick={() => nativeCameraInputRef.current?.click()}
                       disabled={isProcessing}
-                      className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#00A3C7] hover:bg-[#008fad] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                      className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#0D1137] hover:bg-[#1a205c] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
                     >
                       <Camera className="h-4 w-4" />
                       Take Photo
@@ -1013,7 +1013,7 @@ export function MobileScannerApp({
                         type="button"
                         onClick={() => setCameraRequested(true)}
                         disabled={isProcessing}
-                        className="min-h-[44px] text-xs font-medium text-[#8fd9e8] hover:text-white underline underline-offset-4 disabled:opacity-50"
+                        className="min-h-[44px] text-xs font-medium text-[#8E95A5] hover:text-white underline underline-offset-4 disabled:opacity-50"
                       >
                         Use live camera viewfinder
                       </button>
@@ -1022,7 +1022,7 @@ export function MobileScannerApp({
                       <button
                         type="button"
                         onClick={() => void startCamera(facingMode)}
-                        className="min-h-[44px] text-xs font-medium text-[#8fd9e8] hover:text-white underline underline-offset-4"
+                        className="min-h-[44px] text-xs font-medium text-[#8E95A5] hover:text-white underline underline-offset-4"
                       >
                         Retry live camera
                       </button>
@@ -1033,13 +1033,13 @@ export function MobileScannerApp({
             </div>
 
             {/* Pinned Bottom Camera Thumb-Zone Controls — ALWAYS visible above bottom nav */}
-            <div className="shrink-0 z-20 bg-[#041219] px-5 py-3 flex items-center justify-between gap-4 border-t border-white/15">
+            <div className="shrink-0 z-20 bg-[#0D1137] px-5 py-3 flex items-center justify-between gap-4 border-t border-white/15">
               <button
                 type="button"
                 onClick={() => galleryInputRef.current?.click()}
                 disabled={isProcessing}
                 aria-label="Import photos from gallery"
-                className="min-h-[48px] min-w-[60px] flex flex-col items-center justify-center gap-1 rounded-xl text-[#d6edf4] hover:bg-white/10 active:bg-white/15 transition-colors disabled:opacity-45"
+                className="min-h-[48px] min-w-[60px] flex flex-col items-center justify-center gap-1 rounded-xl text-[#ffffff] hover:bg-white/10 active:bg-white/15 transition-colors disabled:opacity-45"
               >
                 <ImagePlus className="h-5 w-5" />
                 <span className="text-[11px] font-medium">Gallery</span>
@@ -1056,12 +1056,12 @@ export function MobileScannerApp({
                 aria-label={cameraState === 'active' ? 'Capture page' : 'Open camera to capture'}
                 className="flex flex-col items-center gap-1 active:scale-95 transition-transform disabled:opacity-50"
               >
-                <span className="h-[64px] w-[64px] rounded-full border-[4px] border-[#68C1D5] bg-transparent p-1 flex items-center justify-center shadow-[0_0_20px_rgba(0,163,199,0.45)]">
+                <span className="h-[64px] w-[64px] rounded-full border-[4px] border-[#2589FF] bg-transparent p-1 flex items-center justify-center shadow-[0_0_20px_rgba(0,93,123,0.45)]">
                   <span className="h-full w-full rounded-full bg-white flex items-center justify-center">
                     {isProcessing ? (
-                      <Loader2 className="h-6 w-6 text-[#005D7B] animate-spin" />
+                      <Loader2 className="h-6 w-6 text-[#0D1137] animate-spin" />
                     ) : (
-                      <Camera className="h-6 w-6 text-[#005D7B]" />
+                      <Camera className="h-6 w-6 text-[#0D1137]" />
                     )}
                   </span>
                 </span>
@@ -1074,13 +1074,13 @@ export function MobileScannerApp({
                 type="button"
                 onClick={() => setActiveTab('pages')}
                 aria-label={`Review ${pages.length} scanned pages`}
-                className="min-h-[48px] min-w-[60px] flex flex-col items-center justify-center gap-1 rounded-xl text-[#d6edf4] hover:bg-white/10 active:bg-white/15 transition-colors"
+                className="min-h-[48px] min-w-[60px] flex flex-col items-center justify-center gap-1 rounded-xl text-[#ffffff] hover:bg-white/10 active:bg-white/15 transition-colors"
               >
                 {pages.length > 0 ? (
                   <img
                     src={pages[pages.length - 1].processedDataUrl}
                     alt="Latest scanned page"
-                    className="h-7 w-7 rounded object-cover border border-[#68C1D5]"
+                    className="h-7 w-7 rounded object-cover border border-[#2589FF]"
                   />
                 ) : (
                   <FileText className="h-5 w-5" />
@@ -1100,14 +1100,14 @@ export function MobileScannerApp({
           } lg:col-span-6 flex-col gap-4 px-4 pt-4 lg:p-0`}
         >
           {/* Desktop panel switcher between Pages and Saved */}
-          <div className="hidden lg:flex items-center gap-1 p-1 bg-[#eff7fa] dark:bg-white/[0.06] rounded-xl w-fit">
+          <div className="hidden lg:flex items-center gap-1 p-1 bg-[#F4F6FA] dark:bg-white/[0.06] rounded-xl w-fit">
             <button
               type="button"
               onClick={() => setActiveTab('pages')}
               className={`min-h-[40px] px-4 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 activeTab !== 'saved'
-                  ? 'bg-white dark:bg-[#005D7B] text-[#005D7B] dark:text-white shadow-sm'
-                  : 'text-[#385360] dark:text-[#a2c7dc] hover:text-[#002430] dark:hover:text-white'
+                  ? 'bg-white dark:bg-[#0D1137] text-[#0D1137] dark:text-white shadow-sm'
+                  : 'text-[#8E95A5] dark:text-[#C7D0E4] hover:text-[#0D1137] dark:hover:text-white'
               }`}
             >
               Current Scan · {pages.length}
@@ -1117,8 +1117,8 @@ export function MobileScannerApp({
               onClick={() => setActiveTab('saved')}
               className={`min-h-[40px] px-4 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 activeTab === 'saved'
-                  ? 'bg-white dark:bg-[#005D7B] text-[#005D7B] dark:text-white shadow-sm'
-                  : 'text-[#385360] dark:text-[#a2c7dc] hover:text-[#002430] dark:hover:text-white'
+                  ? 'bg-white dark:bg-[#0D1137] text-[#0D1137] dark:text-white shadow-sm'
+                  : 'text-[#8E95A5] dark:text-[#C7D0E4] hover:text-[#0D1137] dark:hover:text-white'
               }`}
             >
               Saved Library · {savedScans.length}
@@ -1129,21 +1129,21 @@ export function MobileScannerApp({
           {activeTab !== 'saved' && (
             <div className="flex flex-col gap-4">
               {pages.length === 0 ? (
-                <div className="rounded-2xl border border-[#cde3ea] dark:border-white/[0.1] bg-[#f7fbfd] dark:bg-[#0b2735] p-8 text-center">
-                  <div className="mx-auto h-12 w-12 rounded-2xl bg-[#dff2f7] dark:bg-[#005D7B]/40 text-[#005D7B] dark:text-[#68C1D5] flex items-center justify-center mb-3">
+                <div className="rounded-2xl border border-[#E5E9F0] dark:border-white/[0.1] bg-[#F4F6FA] dark:bg-[#0D1137] p-8 text-center">
+                  <div className="mx-auto h-12 w-12 rounded-2xl bg-[#E1F0FF] dark:bg-[#2589FF]/40 text-[#0D1137] dark:text-white flex items-center justify-center mb-3">
                     <FileText className="h-6 w-6" />
                   </div>
-                  <h2 className="text-base font-semibold text-[#002430] dark:text-white">
+                  <h2 className="text-base font-semibold text-[#0D1137] dark:text-white">
                     No scanned pages yet
                   </h2>
-                  <p className="mt-1 text-sm text-[#385360] dark:text-[#a4cad9]">
+                  <p className="mt-1 text-sm text-[#8E95A5] dark:text-[#C7D0E4]">
                     Capture a document with your camera or upload images to enhance, read text, and export as PDF.
                   </p>
                   <div className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => nativeCameraInputRef.current?.click()}
-                      className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-[#005D7B] hover:bg-[#004a63] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                      className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0D1137] hover:bg-[#1a205c] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
                     >
                       <Camera className="h-4 w-4" />
                       Take Photo
@@ -1151,7 +1151,7 @@ export function MobileScannerApp({
                     <button
                       type="button"
                       onClick={() => galleryInputRef.current?.click()}
-                      className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl border border-[#b8dce6] dark:border-white/15 text-[#005D7B] dark:text-[#68C1D5] text-sm font-medium inline-flex items-center justify-center gap-2 hover:bg-[#eff7fa] dark:hover:bg-white/[0.06] transition-colors"
+                      className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl border border-[#E5E9F0] dark:border-white/15 text-[#0D1137] dark:text-white text-sm font-medium inline-flex items-center justify-center gap-2 hover:bg-[#F4F6FA] dark:hover:bg-white/[0.06] transition-colors"
                     >
                       <ImagePlus className="h-4 w-4" />
                       Upload Photos
@@ -1171,12 +1171,12 @@ export function MobileScannerApp({
                       value={docTitle}
                       onChange={(e) => setDocTitle(e.target.value)}
                       placeholder="Document title"
-                      className="flex-1 min-h-[44px] rounded-xl border border-[#cde3ea] dark:border-white/15 bg-white dark:bg-[#0b2735] px-3.5 text-sm font-medium text-[#002430] dark:text-white placeholder:text-zinc-500 dark:placeholder:text-[#89b1c9] focus:outline-none focus:ring-2 focus:ring-[#00A3C7]/40"
+                      className="flex-1 min-h-[44px] rounded-xl border border-[#E5E9F0] dark:border-white/15 bg-white dark:bg-[#0D1137] px-3.5 text-sm font-medium text-[#0D1137] dark:text-white placeholder:text-zinc-500 dark:placeholder:text-[#9BA3B8] focus:outline-none focus:ring-2 focus:ring-[#2589FF]/40"
                     />
                     <button
                       type="button"
                       onClick={handleStartNewBatch}
-                      className="min-h-[44px] px-3.5 rounded-xl border border-[#cde3ea] dark:border-white/15 text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] hover:bg-[#eff7fa] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap shrink-0"
+                      className="min-h-[44px] px-3.5 rounded-xl border border-[#E5E9F0] dark:border-white/15 text-xs font-medium text-[#0D1137] dark:text-white hover:bg-[#F4F6FA] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap shrink-0"
                     >
                       New Scan
                     </button>
@@ -1184,7 +1184,7 @@ export function MobileScannerApp({
 
                   {/* Active Page Preview */}
                   {activePage && (
-                    <div className="relative rounded-2xl overflow-hidden border border-[#cde3ea] dark:border-white/[0.1] bg-[#f2f7f9] dark:bg-[#04141d]">
+                    <div className="relative rounded-2xl overflow-hidden border border-[#E5E9F0] dark:border-white/[0.1] bg-[#F4F6FA] dark:bg-[#080B24]">
                       <div className="aspect-[3/4] max-h-[420px] w-full flex items-center justify-center p-3">
                         <img
                           src={activePage.processedDataUrl}
@@ -1194,10 +1194,10 @@ export function MobileScannerApp({
                       </div>
                       {isProcessing && (
                         <div className="absolute inset-0 bg-white/60 dark:bg-black/45 backdrop-blur-[1px] flex items-center justify-center">
-                          <Loader2 className="h-6 w-6 text-[#005D7B] dark:text-[#68C1D5] animate-spin" />
+                          <Loader2 className="h-6 w-6 text-[#0D1137] dark:text-white animate-spin" />
                         </div>
                       )}
-                      <div className="px-3.5 py-2 border-t border-[#d8eaf0] dark:border-white/[0.08] bg-white/90 dark:bg-[#0b2735]/90 flex items-center justify-between gap-2 text-xs text-[#385360] dark:text-[#a4cad9]">
+                      <div className="px-3.5 py-2 border-t border-[#E5E9F0] dark:border-white/[0.08] bg-white/90 dark:bg-[#0D1137]/90 flex items-center justify-between gap-2 text-xs text-[#8E95A5] dark:text-[#C7D0E4]">
                         <span className="tabular-nums font-medium">
                           Page {activePageIndex + 1} of {pages.length}
                           <span className="mx-1.5" aria-hidden="true">·</span>
@@ -1209,7 +1209,7 @@ export function MobileScannerApp({
                             onClick={() => handleMovePage(activePage.id, -1)}
                             disabled={activePageIndex <= 0}
                             aria-label="Move page earlier"
-                            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg hover:bg-[#e7f4f8] dark:hover:bg-white/10 disabled:opacity-35"
+                            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg hover:bg-[#F4F6FA] dark:hover:bg-white/10 disabled:opacity-35"
                           >
                             <ChevronLeft className="h-4 w-4" />
                           </button>
@@ -1218,7 +1218,7 @@ export function MobileScannerApp({
                             onClick={() => handleMovePage(activePage.id, 1)}
                             disabled={activePageIndex >= pages.length - 1}
                             aria-label="Move page later"
-                            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg hover:bg-[#e7f4f8] dark:hover:bg-white/10 disabled:opacity-35"
+                            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg hover:bg-[#F4F6FA] dark:hover:bg-white/10 disabled:opacity-35"
                           >
                             <ChevronRight className="h-4 w-4" />
                           </button>
@@ -1230,7 +1230,7 @@ export function MobileScannerApp({
                   {/* Enhancement Filter Strip & Quick Actions */}
                   {activePage && (
                     <div className="space-y-2.5">
-                      <div className="flex items-center gap-1.5 p-1 bg-[#eff7fa] dark:bg-white/[0.06] rounded-xl">
+                      <div className="flex items-center gap-1.5 p-1 bg-[#F4F6FA] dark:bg-white/[0.06] rounded-xl">
                         {FILTER_OPTIONS.map((opt) => {
                           const isSelected = activePage.filter === opt.id;
                           return (
@@ -1241,8 +1241,8 @@ export function MobileScannerApp({
                               onClick={() => void updatePageTransform(activePage.id, { filter: opt.id })}
                               className={`flex-1 min-h-[40px] px-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                                 isSelected
-                                  ? 'bg-[#005D7B] text-white shadow-sm'
-                                  : 'text-[#385360] dark:text-[#a4cad9] hover:text-[#002430] dark:hover:text-white'
+                                  ? 'bg-[#0D1137] text-white shadow-sm'
+                                  : 'text-[#8E95A5] dark:text-[#C7D0E4] hover:text-[#0D1137] dark:hover:text-white'
                               }`}
                             >
                               {opt.label}
@@ -1260,7 +1260,7 @@ export function MobileScannerApp({
                               rotation: (activePage.rotation + 90) % 360,
                             })
                           }
-                          className="min-h-[44px] px-2 rounded-xl border border-[#cde3ea] dark:border-white/12 text-xs font-medium text-[#00384b] dark:text-[#d9eef5] hover:bg-[#eff7fa] dark:hover:bg-white/[0.06] inline-flex flex-col sm:flex-row items-center justify-center gap-1 transition-colors"
+                          className="min-h-[44px] px-2 rounded-xl border border-[#E5E9F0] dark:border-white/12 text-xs font-medium text-[#0D1137] dark:text-[#C7D0E4] hover:bg-[#F4F6FA] dark:hover:bg-white/[0.06] inline-flex flex-col sm:flex-row items-center justify-center gap-1 transition-colors"
                         >
                           <RotateCw className="h-4 w-4" />
                           <span>Rotate</span>
@@ -1270,8 +1270,8 @@ export function MobileScannerApp({
                           onClick={() => setShowCropPanel((open) => !open)}
                           className={`min-h-[44px] px-2 rounded-xl border text-xs font-medium inline-flex flex-col sm:flex-row items-center justify-center gap-1 transition-colors ${
                             showCropPanel || hasCropApplied
-                              ? 'border-[#00A3C7] bg-[#dff2f7] text-[#00384b] dark:bg-[#005D7B]/40 dark:text-[#68C1D5]'
-                              : 'border-[#cde3ea] dark:border-white/12 text-[#00384b] dark:text-[#d9eef5] hover:bg-[#eff7fa] dark:hover:bg-white/[0.06]'
+                              ? 'border-[#2589FF] bg-[#E1F0FF] text-[#0D1137] dark:bg-[#2589FF]/40 dark:text-[#F4F6FA]'
+                              : 'border-[#E5E9F0] dark:border-white/12 text-[#0D1137] dark:text-[#C7D0E4] hover:bg-[#F4F6FA] dark:hover:bg-white/[0.06]'
                           }`}
                         >
                           <Crop className="h-4 w-4" />
@@ -1280,7 +1280,7 @@ export function MobileScannerApp({
                         <button
                           type="button"
                           onClick={handleDownloadJpg}
-                          className="min-h-[44px] px-2 rounded-xl border border-[#cde3ea] dark:border-white/12 text-xs font-medium text-[#00384b] dark:text-[#d9eef5] hover:bg-[#eff7fa] dark:hover:bg-white/[0.06] inline-flex flex-col sm:flex-row items-center justify-center gap-1 transition-colors"
+                          className="min-h-[44px] px-2 rounded-xl border border-[#E5E9F0] dark:border-white/12 text-xs font-medium text-[#0D1137] dark:text-[#C7D0E4] hover:bg-[#F4F6FA] dark:hover:bg-white/[0.06] inline-flex flex-col sm:flex-row items-center justify-center gap-1 transition-colors"
                         >
                           <Download className="h-4 w-4" />
                           <span>JPG</span>
@@ -1288,7 +1288,7 @@ export function MobileScannerApp({
                         <button
                           type="button"
                           onClick={() => handleDeletePage(activePage.id)}
-                          className="min-h-[44px] px-2 rounded-xl border border-red-200 dark:border-red-500/30 text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/15 inline-flex flex-col sm:flex-row items-center justify-center gap-1 transition-colors"
+                          className="min-h-[44px] px-2 rounded-xl border border-[#E5E9F0] dark:border-[#2589FF]/30 text-xs font-medium text-[#0D1137] dark:text-white hover:bg-[#E1F0FF] dark:hover:bg-[#2589FF]/15 inline-flex flex-col sm:flex-row items-center justify-center gap-1 transition-colors"
                         >
                           <Trash2 className="h-4 w-4" />
                           <span>Delete</span>
@@ -1300,7 +1300,7 @@ export function MobileScannerApp({
                           type="button"
                           disabled={isProcessing}
                           onClick={() => void handleApplyFilterAll(activePage.filter)}
-                          className="min-h-[36px] text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] hover:underline"
+                          className="min-h-[36px] text-xs font-medium text-[#0D1137] dark:text-white hover:underline"
                         >
                           Apply &ldquo;{activePage.filter.toUpperCase()}&rdquo; filter to all {pages.length} pages
                         </button>
@@ -1310,9 +1310,9 @@ export function MobileScannerApp({
 
                   {/* Interactive Edge Crop Controls */}
                   {activePage && showCropPanel && (
-                    <div className="rounded-2xl border border-[#cde3ea] dark:border-white/12 bg-[#f7fbfd] dark:bg-[#0b2735] p-4 space-y-3">
+                    <div className="rounded-2xl border border-[#E5E9F0] dark:border-white/12 bg-[#F4F6FA] dark:bg-[#0D1137] p-4 space-y-3">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-xs font-semibold text-[#00384b] dark:text-white">
+                        <h3 className="text-xs font-semibold text-[#0D1137] dark:text-white">
                           Trim page edges
                         </h3>
                         <button
@@ -1325,7 +1325,7 @@ export function MobileScannerApp({
                             setCropDraft(null);
                             void updatePageTransform(activePage.id, { crop: { ...DEFAULT_CROP } });
                           }}
-                          className="text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] hover:underline"
+                          className="text-xs font-medium text-[#0D1137] dark:text-white hover:underline"
                         >
                           Reset
                         </button>
@@ -1335,7 +1335,7 @@ export function MobileScannerApp({
                           const currentCrop = cropDraft ?? activePage.crop;
                           return (
                             <label key={edge} className="space-y-1">
-                              <span className="flex items-center justify-between text-[#385360] dark:text-[#a4cad9] capitalize">
+                              <span className="flex items-center justify-between text-[#8E95A5] dark:text-[#C7D0E4] capitalize">
                                 <span>{edge}</span>
                                 <span className="tabular-nums font-medium">{currentCrop[edge]}%</span>
                               </span>
@@ -1352,7 +1352,7 @@ export function MobileScannerApp({
                                     [edge]: val,
                                   });
                                 }}
-                                className="w-full accent-[#005D7B]"
+                                className="w-full accent-[#0D1137]"
                               />
                             </label>
                           );
@@ -1375,8 +1375,8 @@ export function MobileScannerApp({
                           }}
                           className={`relative shrink-0 h-20 w-16 rounded-xl overflow-hidden border-2 transition-colors ${
                             active
-                              ? 'border-[#00A3C7] ring-2 ring-[#00A3C7]/25'
-                              : 'border-[#cde3ea] dark:border-white/15 opacity-80 hover:opacity-100'
+                              ? 'border-[#2589FF] ring-2 ring-[#2589FF]/25'
+                              : 'border-[#E5E9F0] dark:border-white/15 opacity-80 hover:opacity-100'
                           }`}
                         >
                           <img
@@ -1393,7 +1393,7 @@ export function MobileScannerApp({
                     <button
                       type="button"
                       onClick={() => galleryInputRef.current?.click()}
-                      className="shrink-0 h-20 w-16 rounded-xl border-2 border-dashed border-[#9cc9d6] dark:border-white/20 text-[#005D7B] dark:text-[#68C1D5] flex flex-col items-center justify-center gap-1 hover:bg-[#eff7fa] dark:hover:bg-white/[0.06] transition-colors"
+                      className="shrink-0 h-20 w-16 rounded-xl border-2 border-dashed border-[#E5E9F0] dark:border-white/20 text-[#0D1137] dark:text-white flex flex-col items-center justify-center gap-1 hover:bg-[#F4F6FA] dark:hover:bg-white/[0.06] transition-colors"
                     >
                       <Plus className="h-4 w-4" />
                       <span className="text-[10px] font-medium">Add</span>
@@ -1406,7 +1406,7 @@ export function MobileScannerApp({
                       type="button"
                       disabled={isExportingPdf || isProcessing}
                       onClick={() => void handleExportPdf()}
-                      className="min-h-[48px] px-3 rounded-xl bg-[#005D7B] hover:bg-[#004a63] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
+                      className="min-h-[48px] px-3 rounded-xl bg-[#0D1137] hover:bg-[#1a205c] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
                     >
                       {isExportingPdf ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -1430,7 +1430,7 @@ export function MobileScannerApp({
                           ? 'Convert all pages to PDF and send to Telegram'
                           : 'View-only account — cannot send to Telegram'
                       }
-                      className="min-h-[48px] px-3 rounded-xl bg-[#00A3C7] hover:bg-[#008fad] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-45 transition-colors"
+                      className="min-h-[48px] px-3 rounded-xl bg-[#0D1137] hover:bg-[#1a205c] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-45 transition-colors"
                     >
                       <Send className="h-4 w-4" />
                       Send to Telegram
@@ -1439,7 +1439,7 @@ export function MobileScannerApp({
                       type="button"
                       disabled={isSaving || isProcessing}
                       onClick={() => void handleSaveCurrentBatch()}
-                      className="min-h-[48px] px-3 rounded-xl border border-[#005D7B] dark:border-[#68C1D5] text-[#005D7B] dark:text-[#68C1D5] text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#eff7fa] dark:hover:bg-white/[0.06] disabled:opacity-50 transition-colors"
+                      className="min-h-[48px] px-3 rounded-xl border border-[#0D1137] dark:border-[#2589FF] text-[#0D1137] dark:text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#F4F6FA] dark:hover:bg-white/[0.06] disabled:opacity-50 transition-colors"
                     >
                       {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                       Save Scan
@@ -1448,7 +1448,7 @@ export function MobileScannerApp({
                       type="button"
                       disabled={isProcessing}
                       onClick={() => void handleSharePdf()}
-                      className="min-h-[48px] px-3 rounded-xl border border-[#cde3ea] dark:border-white/15 text-[#00384b] dark:text-[#e6f4f8] text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#eff7fa] dark:hover:bg-white/[0.06] disabled:opacity-50 transition-colors"
+                      className="min-h-[48px] px-3 rounded-xl border border-[#E5E9F0] dark:border-white/15 text-[#0D1137] dark:text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#F4F6FA] dark:hover:bg-white/[0.06] disabled:opacity-50 transition-colors"
                     >
                       <Share2 className="h-4 w-4" />
                       {canNativeSharePdf ? 'Share PDF' : 'Download PDF'}
@@ -1456,13 +1456,13 @@ export function MobileScannerApp({
                   </div>
 
                   {/* OCR Text Extraction Card */}
-                  <div className="rounded-2xl border border-[#cde3ea] dark:border-white/12 bg-[#f7fbfd] dark:bg-[#0b2735] p-4 space-y-3">
+                  <div className="rounded-2xl border border-[#E5E9F0] dark:border-white/12 bg-[#F4F6FA] dark:bg-[#0D1137] p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-semibold text-[#002430] dark:text-white">
+                        <h3 className="text-sm font-semibold text-[#0D1137] dark:text-white">
                           Read Document Text
                         </h3>
-                        <p className="text-xs text-[#385360] dark:text-[#a4cad9]">
+                        <p className="text-xs text-[#8E95A5] dark:text-[#C7D0E4]">
                           Extract full text and POS fields from page {Math.max(1, activePageIndex + 1)}
                         </p>
                       </div>
@@ -1470,7 +1470,7 @@ export function MobileScannerApp({
                         type="button"
                         disabled={isExtracting || isProcessing}
                         onClick={() => void handleExtractText()}
-                        className="min-h-[44px] px-4 rounded-xl bg-[#005D7B] hover:bg-[#004a63] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-50 transition-colors whitespace-nowrap"
+                        className="min-h-[44px] px-4 rounded-xl bg-[#0D1137] hover:bg-[#1a205c] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-50 transition-colors whitespace-nowrap"
                       >
                         {isExtracting ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -1482,15 +1482,15 @@ export function MobileScannerApp({
                     </div>
 
                     {extractError && (
-                      <p className="text-xs font-medium text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 rounded-xl px-3 py-2">
+                      <p className="text-xs font-medium text-[#0D1137] dark:text-white bg-[#E1F0FF] dark:bg-[#2589FF]/15 border border-[#E5E9F0] dark:border-[#2589FF]/30 rounded-xl px-3 py-2">
                         {extractError}
                       </p>
                     )}
 
                     {extracted && (
-                      <div className="space-y-3 pt-1 border-t border-[#d8eaf0] dark:border-white/[0.08]">
-                        <div className="text-xs text-[#385360] dark:text-[#a4cad9]">
-                          <span className="font-semibold text-[#005D7B] dark:text-[#68C1D5]">
+                      <div className="space-y-3 pt-1 border-t border-[#E5E9F0] dark:border-white/[0.08]">
+                        <div className="text-xs text-[#8E95A5] dark:text-[#C7D0E4]">
+                          <span className="font-semibold text-[#0D1137] dark:text-white">
                             {extracted.documentType}
                           </span>
                           {extracted.summary && (
@@ -1506,13 +1506,13 @@ export function MobileScannerApp({
                             {extractedFields.map((field) => (
                               <div
                                 key={field.key}
-                                className="flex items-center justify-between gap-2 rounded-xl bg-white dark:bg-[#061822] border border-[#d8eaf0] dark:border-white/10 px-3 py-2"
+                                className="flex items-center justify-between gap-2 rounded-xl bg-white dark:bg-[#080B24] border border-[#E5E9F0] dark:border-white/10 px-3 py-2"
                               >
                                 <div className="min-w-0">
-                                  <div className="text-[11px] text-[#385360] dark:text-[#a4cad9]">
+                                  <div className="text-[11px] text-[#8E95A5] dark:text-[#C7D0E4]">
                                     {field.label}
                                   </div>
-                                  <div className="text-xs font-semibold font-mono text-[#002430] dark:text-white truncate">
+                                  <div className="text-xs font-semibold font-mono text-[#0D1137] dark:text-white truncate">
                                     {field.value}
                                   </div>
                                 </div>
@@ -1520,10 +1520,10 @@ export function MobileScannerApp({
                                   type="button"
                                   onClick={() => void handleCopy(field.key, field.value)}
                                   aria-label={`Copy ${field.label}`}
-                                  className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-[#005D7B] dark:text-[#68C1D5] hover:bg-[#eff7fa] dark:hover:bg-white/10 shrink-0"
+                                  className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-[#0D1137] dark:text-white hover:bg-[#F4F6FA] dark:hover:bg-white/10 shrink-0"
                                 >
                                   {copiedKey === field.key ? (
-                                    <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                                    <Check className="h-4 w-4 text-[#0D1137] dark:text-[#C7D0E4]" />
                                   ) : (
                                     <Copy className="h-4 w-4" />
                                   )}
@@ -1536,17 +1536,17 @@ export function MobileScannerApp({
                         {extracted.fullText && (
                           <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-medium text-[#385360] dark:text-[#a4cad9]">
+                              <span className="text-xs font-medium text-[#8E95A5] dark:text-[#C7D0E4]">
                                 Full text
                               </span>
                               <button
                                 type="button"
                                 onClick={() => void handleCopy('fullText', extracted.fullText)}
-                                className="inline-flex items-center gap-1 text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] hover:underline"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-[#0D1137] dark:text-white hover:underline"
                               >
                                 {copiedKey === 'fullText' ? (
                                   <>
-                                    <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                                    <Check className="h-3.5 w-3.5 text-[#0D1137] dark:text-[#C7D0E4]" />
                                     Copied
                                   </>
                                 ) : (
@@ -1557,7 +1557,7 @@ export function MobileScannerApp({
                                 )}
                               </button>
                             </div>
-                            <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-white dark:bg-[#061822] border border-[#d8eaf0] dark:border-white/10 p-3 text-xs leading-relaxed text-[#002430] dark:text-[#e6f4f8] font-mono">
+                            <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-white dark:bg-[#080B24] border border-[#E5E9F0] dark:border-white/10 p-3 text-xs leading-relaxed text-[#0D1137] dark:text-white font-mono">
                               {extracted.fullText}
                             </pre>
                           </div>
@@ -1574,37 +1574,37 @@ export function MobileScannerApp({
           {activeTab === 'saved' && (
             <div className="flex flex-col gap-3">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#385360] dark:text-[#96bdd4]" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8E95A5] dark:text-[#9BA3B8]" />
                 <input
                   type="search"
                   value={savedQuery}
                   onChange={(e) => setSavedQuery(e.target.value)}
                   placeholder="Search saved scans, outlet, MID..."
-                  className="w-full min-h-[44px] rounded-xl border border-[#cde3ea] dark:border-white/15 bg-white dark:bg-[#0b2735] pl-10 pr-3.5 text-sm text-[#002430] dark:text-white placeholder:text-zinc-500 dark:placeholder:text-[#89b1c9] focus:outline-none focus:ring-2 focus:ring-[#00A3C7]/40"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E5E9F0] dark:border-white/15 bg-white dark:bg-[#0D1137] pl-10 pr-3.5 text-sm text-[#0D1137] dark:text-white placeholder:text-zinc-500 dark:placeholder:text-[#9BA3B8] focus:outline-none focus:ring-2 focus:ring-[#2589FF]/40"
                 />
               </div>
 
               {isLoadingLibrary ? (
-                <div className="py-12 flex items-center justify-center gap-2 text-sm text-[#385360] dark:text-[#a4cad9]">
+                <div className="py-12 flex items-center justify-center gap-2 text-sm text-[#8E95A5] dark:text-[#C7D0E4]">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   Loading saved scans...
                 </div>
               ) : filteredSaved.length === 0 ? (
-                <div className="rounded-2xl border border-[#cde3ea] dark:border-white/12 bg-[#f7fbfd] dark:bg-[#0b2735] p-8 text-center">
-                  <div className="mx-auto h-12 w-12 rounded-2xl bg-[#dff2f7] dark:bg-[#005D7B]/40 text-[#005D7B] dark:text-[#68C1D5] flex items-center justify-center mb-3">
+                <div className="rounded-2xl border border-[#E5E9F0] dark:border-white/12 bg-[#F4F6FA] dark:bg-[#0D1137] p-8 text-center">
+                  <div className="mx-auto h-12 w-12 rounded-2xl bg-[#E1F0FF] dark:bg-[#2589FF]/40 text-[#0D1137] dark:text-white flex items-center justify-center mb-3">
                     <FolderOpen className="h-6 w-6" />
                   </div>
-                  <h2 className="text-base font-semibold text-[#002430] dark:text-white">
+                  <h2 className="text-base font-semibold text-[#0D1137] dark:text-white">
                     {savedQuery ? 'No matching scans' : 'No saved scans yet'}
                   </h2>
-                  <p className="mt-1 text-sm text-[#385360] dark:text-[#a4cad9]">
+                  <p className="mt-1 text-sm text-[#8E95A5] dark:text-[#C7D0E4]">
                     {savedQuery
                       ? 'Try searching a different title or merchant name.'
                       : 'Scans you save stay stored on this device for quick PDF export anytime.'}
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-[#d8eaf0] dark:divide-white/[0.08] rounded-2xl border border-[#cde3ea] dark:border-white/12 bg-white dark:bg-[#0b2735] overflow-hidden">
+                <div className="divide-y divide-[#E5E9F0] dark:divide-white/[0.08] rounded-2xl border border-[#E5E9F0] dark:border-white/12 bg-white dark:bg-[#0D1137] overflow-hidden">
                   {filteredSaved.map((scan) => {
                     const thumb = scan.pages[0]?.processedDataUrl;
                     const confirming = confirmDeleteScanId === scan.id;
@@ -1613,7 +1613,7 @@ export function MobileScannerApp({
                         <button
                           type="button"
                           onClick={() => handleOpenSavedScan(scan)}
-                          className="shrink-0 h-16 w-12 rounded-lg overflow-hidden border border-[#cde3ea] dark:border-white/15 bg-[#f2f7f9]"
+                          className="shrink-0 h-16 w-12 rounded-lg overflow-hidden border border-[#E5E9F0] dark:border-white/15 bg-[#F4F6FA]"
                         >
                           {thumb ? (
                             <img
@@ -1622,7 +1622,7 @@ export function MobileScannerApp({
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <FileText className="h-5 w-5 text-[#005D7B] m-auto" />
+                            <FileText className="h-5 w-5 text-[#0D1137] m-auto" />
                           )}
                         </button>
                         <button
@@ -1630,10 +1630,10 @@ export function MobileScannerApp({
                           onClick={() => handleOpenSavedScan(scan)}
                           className="flex-1 min-w-0 text-left"
                         >
-                          <div className="text-sm font-semibold text-[#002430] dark:text-white truncate">
+                          <div className="text-sm font-semibold text-[#0D1137] dark:text-white truncate">
                             {scan.title}
                           </div>
-                          <div className="mt-0.5 text-xs text-[#385360] dark:text-[#a4cad9] truncate">
+                          <div className="mt-0.5 text-xs text-[#8E95A5] dark:text-[#C7D0E4] truncate">
                             <span className="tabular-nums">
                               {scan.pages.length} page{scan.pages.length === 1 ? '' : 's'}
                             </span>
@@ -1653,14 +1653,14 @@ export function MobileScannerApp({
                               <button
                                 type="button"
                                 onClick={() => void handleDeleteSaved(scan.id)}
-                                className="min-h-[36px] px-2.5 rounded-lg bg-red-600 text-white text-xs font-semibold"
+                                className="min-h-[36px] px-2.5 rounded-lg bg-[#0D1137] text-white text-xs font-semibold"
                               >
                                 Delete
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteScanId(null)}
-                                className="min-h-[36px] px-2 rounded-lg text-xs text-[#385360] dark:text-[#a4cad9]"
+                                className="min-h-[36px] px-2 rounded-lg text-xs text-[#8E95A5] dark:text-[#C7D0E4]"
                               >
                                 Cancel
                               </button>
@@ -1683,7 +1683,7 @@ export function MobileScannerApp({
                                     ? 'Send PDF to Telegram'
                                     : 'View-only account — cannot send to Telegram'
                                 }
-                                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#008fad] dark:text-[#68C1D5] hover:bg-[#eff7fa] dark:hover:bg-white/10 disabled:opacity-40"
+                                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#0D1137] dark:text-[#F4F6FA] hover:bg-[#F4F6FA] dark:hover:bg-white/10 disabled:opacity-40"
                               >
                                 <Send className="h-4 w-4" />
                               </button>
@@ -1691,7 +1691,7 @@ export function MobileScannerApp({
                                 type="button"
                                 onClick={() => void handleExportPdf(scan.pages, scan.title)}
                                 aria-label={`Download ${scan.title} as PDF`}
-                                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#005D7B] dark:text-[#68C1D5] hover:bg-[#eff7fa] dark:hover:bg-white/10"
+                                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#0D1137] dark:text-white hover:bg-[#F4F6FA] dark:hover:bg-white/10"
                               >
                                 <Download className="h-4 w-4" />
                               </button>
@@ -1699,7 +1699,7 @@ export function MobileScannerApp({
                                 type="button"
                                 onClick={() => setConfirmDeleteScanId(scan.id)}
                                 aria-label={`Delete ${scan.title}`}
-                                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-zinc-600 dark:text-[#9ec3d9] hover:text-red-600 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/15"
+                                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-zinc-600 dark:text-[#9BA3B8] hover:text-[#0D1137] dark:hover:text-[#F4F6FA] hover:bg-[#E1F0FF] dark:hover:bg-[#2589FF]/15"
                               >
                                 <Trash2 className="h-4 w-4" />
                               </button>
@@ -1711,7 +1711,7 @@ export function MobileScannerApp({
                   })}
                 </div>
               )}
-              <p className="text-[11px] text-center text-[#385360] dark:text-[#8fbccf] pt-1">
+              <p className="text-[11px] text-center text-[#8E95A5] dark:text-[#9BA3B8] pt-1">
                 Signed in as {currentUser.name}
                 <span className="mx-1.5" aria-hidden="true">·</span>
                 Stored locally on this device
@@ -1724,7 +1724,7 @@ export function MobileScannerApp({
       {/* Fixed Mobile Bottom Tab Bar (64px + safe-area inset) */}
       <nav
         aria-label="Scanner navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 pb-[env(safe-area-inset-bottom,0px)] bg-white/[0.97] dark:bg-[#061822]/[0.97] border-t border-[#d8eaf0] dark:border-white/[0.1]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 pb-[env(safe-area-inset-bottom,0px)] bg-white/[0.97] dark:bg-[#080B24]/[0.97] border-t border-[#E5E9F0] dark:border-white/[0.1]"
       >
         <div className="grid grid-cols-3 h-16 max-w-md mx-auto">
           {(
@@ -1752,8 +1752,8 @@ export function MobileScannerApp({
                 aria-current={active ? 'page' : undefined}
                 className={`relative flex flex-col items-center justify-center gap-1 min-h-[44px] transition-colors ${
                   active
-                    ? 'text-[#005D7B] dark:text-[#68C1D5] font-semibold'
-                    : 'text-[#385360] dark:text-[#8fbccf] font-medium'
+                    ? 'text-[#0D1137] dark:text-white font-semibold'
+                    : 'text-[#8E95A5] dark:text-[#9BA3B8] font-medium'
                 }`}
               >
                 <Icon className="h-5 w-5" />
@@ -1763,7 +1763,7 @@ export function MobileScannerApp({
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 inset-x-6 h-0.5 rounded-b-full bg-[#00A3C7] dark:bg-[#68C1D5]"
+                    className="absolute top-0 inset-x-6 h-0.5 rounded-b-full bg-[#0D1137] dark:bg-[#2589FF]"
                   />
                 )}
               </button>
@@ -1784,19 +1784,19 @@ export function MobileScannerApp({
           }}
         >
           <div
-            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#0b2735] border-t sm:border border-[#cde3ea] dark:border-white/15 shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]"
+            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#0D1137] border-t sm:border border-[#E5E9F0] dark:border-white/15 shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sm:hidden w-10 h-1.5 bg-slate-300 dark:bg-white/25 rounded-full mx-auto mt-2.5" />
-            <div className="px-5 py-3.5 border-b border-[#d8eaf0] dark:border-white/10 flex items-center justify-between gap-3">
+            <div className="px-5 py-3.5 border-b border-[#E5E9F0] dark:border-white/10 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2
                   id="telegram-send-pdf-title"
-                  className="text-base font-semibold text-[#002430] dark:text-white truncate"
+                  className="text-base font-semibold text-[#0D1137] dark:text-white truncate"
                 >
                   Send PDF to Telegram
                 </h2>
-                <p className="text-xs text-[#385360] dark:text-[#a4cad9] truncate">
+                <p className="text-xs text-[#8E95A5] dark:text-[#C7D0E4] truncate">
                   {sanitizePdfFilename(telegramTarget.title)}
                   <span className="mx-1.5" aria-hidden="true">·</span>
                   <span className="tabular-nums">
@@ -1809,7 +1809,7 @@ export function MobileScannerApp({
                 disabled={isSendingTelegram}
                 onClick={() => setTelegramTarget(null)}
                 aria-label="Close"
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#385360] dark:text-[#a4cad9] hover:bg-[#eff7fa] dark:hover:bg-white/10 shrink-0"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#8E95A5] dark:text-[#C7D0E4] hover:bg-[#F4F6FA] dark:hover:bg-white/10 shrink-0"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1817,18 +1817,18 @@ export function MobileScannerApp({
 
             <div className="p-5 space-y-4">
               {/* Live Telegram Bot Connection Status */}
-              <div className="rounded-xl border border-[#d8eaf0] dark:border-white/10 bg-[#f7fbfd] dark:bg-[#061822] px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div className="rounded-xl border border-[#E5E9F0] dark:border-white/10 bg-[#F4F6FA] dark:bg-[#080B24] px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="text-[11px] text-[#385360] dark:text-[#a4cad9]">
+                  <div className="text-[11px] text-[#8E95A5] dark:text-[#C7D0E4]">
                     Telegram Bot
                   </div>
                   <div
                     className={`text-xs font-semibold truncate ${
                       loadingBotStatus
-                        ? 'text-[#385360] dark:text-[#a4cad9]'
+                        ? 'text-[#8E95A5] dark:text-[#C7D0E4]'
                         : telegramBotStatus?.configured
-                          ? 'text-emerald-700 dark:text-emerald-300'
-                          : 'text-amber-700 dark:text-amber-300'
+                          ? 'text-[#0D1137] dark:text-[#C7D0E4]'
+                          : 'text-[#0D1137] dark:text-[#C7D0E4]'
                     }`}
                   >
                     {loadingBotStatus
@@ -1846,7 +1846,7 @@ export function MobileScannerApp({
                     setTelegramTarget(null);
                     onOpenTelegramSettings();
                   }}
-                  className="min-h-[38px] px-3 rounded-lg border border-[#cde3ea] dark:border-white/15 text-xs font-semibold text-[#005D7B] dark:text-[#68C1D5] hover:bg-[#eff7fa] dark:hover:bg-white/10 inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+                  className="min-h-[38px] px-3 rounded-lg border border-[#E5E9F0] dark:border-white/15 text-xs font-semibold text-[#0D1137] dark:text-white hover:bg-[#F4F6FA] dark:hover:bg-white/10 inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
                 >
                   <Settings className="h-3.5 w-3.5" />
                   Configure
@@ -1857,7 +1857,7 @@ export function MobileScannerApp({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="scan-tg-group"
-                    className="block text-xs font-semibold text-[#00384b] dark:text-[#d9eef5]"
+                    className="block text-xs font-semibold text-[#0D1137] dark:text-[#C7D0E4]"
                   >
                     Saved Telegram Group
                   </label>
@@ -1874,7 +1874,7 @@ export function MobileScannerApp({
                         setTelegramError('');
                       }
                     }}
-                    className="w-full min-h-[44px] rounded-xl border border-[#cde3ea] dark:border-white/15 bg-white dark:bg-[#061822] px-3 text-sm text-[#002430] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#00A3C7]/40"
+                    className="w-full min-h-[44px] rounded-xl border border-[#E5E9F0] dark:border-white/15 bg-white dark:bg-[#080B24] px-3 text-sm text-[#0D1137] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#2589FF]/40"
                   >
                     <option value="">Use default or custom Chat ID</option>
                     {configuredTelegramGroups.map((g) => (
@@ -1889,7 +1889,7 @@ export function MobileScannerApp({
               <div className="space-y-1.5">
                 <label
                   htmlFor="scan-tg-chat-id"
-                  className="block text-xs font-semibold text-[#00384b] dark:text-[#d9eef5]"
+                  className="block text-xs font-semibold text-[#0D1137] dark:text-[#C7D0E4]"
                 >
                   Telegram Chat ID or @channel
                 </label>
@@ -1902,14 +1902,14 @@ export function MobileScannerApp({
                     setTelegramError('');
                   }}
                   placeholder="Leave blank to use default group"
-                  className="w-full min-h-[44px] rounded-xl border border-[#cde3ea] dark:border-white/15 bg-white dark:bg-[#061822] px-3.5 text-sm font-mono text-[#002430] dark:text-white placeholder:font-sans placeholder:text-zinc-500 dark:placeholder:text-[#89b1c9] focus:outline-none focus:ring-2 focus:ring-[#00A3C7]/40"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E5E9F0] dark:border-white/15 bg-white dark:bg-[#080B24] px-3.5 text-sm font-mono text-[#0D1137] dark:text-white placeholder:font-sans placeholder:text-zinc-500 dark:placeholder:text-[#9BA3B8] focus:outline-none focus:ring-2 focus:ring-[#2589FF]/40"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
                   htmlFor="scan-tg-caption"
-                  className="block text-xs font-semibold text-[#00384b] dark:text-[#d9eef5]"
+                  className="block text-xs font-semibold text-[#0D1137] dark:text-[#C7D0E4]"
                 >
                   Caption (optional)
                 </label>
@@ -1920,12 +1920,12 @@ export function MobileScannerApp({
                   value={telegramCaption}
                   onChange={(e) => setTelegramCaption(e.target.value)}
                   placeholder="Add note, merchant outlet, MID, or TID..."
-                  className="w-full rounded-xl border border-[#cde3ea] dark:border-white/15 bg-white dark:bg-[#061822] p-3 text-sm text-[#002430] dark:text-white placeholder:text-zinc-500 dark:placeholder:text-[#89b1c9] focus:outline-none focus:ring-2 focus:ring-[#00A3C7]/40 resize-none"
+                  className="w-full rounded-xl border border-[#E5E9F0] dark:border-white/15 bg-white dark:bg-[#080B24] p-3 text-sm text-[#0D1137] dark:text-white placeholder:text-zinc-500 dark:placeholder:text-[#9BA3B8] focus:outline-none focus:ring-2 focus:ring-[#2589FF]/40 resize-none"
                 />
               </div>
 
               {telegramError && (
-                <p className="text-xs font-medium text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 rounded-xl px-3 py-2">
+                <p className="text-xs font-medium text-[#0D1137] dark:text-white bg-[#E1F0FF] dark:bg-[#2589FF]/15 border border-[#E5E9F0] dark:border-[#2589FF]/30 rounded-xl px-3 py-2">
                   {telegramError}
                 </p>
               )}
@@ -1934,7 +1934,7 @@ export function MobileScannerApp({
                 type="button"
                 disabled={isSendingTelegram}
                 onClick={() => void handleConfirmSendTelegram()}
-                className="w-full min-h-[48px] px-4 rounded-xl bg-[#005D7B] hover:bg-[#004a63] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-55 transition-colors"
+                className="w-full min-h-[48px] px-4 rounded-xl bg-[#0D1137] hover:bg-[#1a205c] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-55 transition-colors"
               >
                 {isSendingTelegram ? (
                   <>

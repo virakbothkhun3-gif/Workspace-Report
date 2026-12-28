@@ -40,7 +40,7 @@ export function MobileBottomNav({
     label: string;
     icon: typeof LayoutDashboard;
     badge?: number;
-    badgeTone?: 'blue' | 'amber';
+    badgeTone?: 'azure' | 'amber';
   }> = [
     { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
     {
@@ -48,7 +48,7 @@ export function MobileBottomNav({
       label: 'UAT',
       icon: ClipboardCheck,
       badge: uatPendingCount > 0 ? uatPendingCount : undefined,
-      badgeTone: 'blue',
+      badgeTone: 'azure',
     },
     { id: 'live', label: 'Live', icon: Radio },
     {
@@ -63,9 +63,9 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Mobile quick navigation"
-      className="lg:hidden fixed bottom-[max(0.5rem,var(--tg-safe-bottom))] left-[max(0.625rem,var(--tg-safe-left))] right-[max(0.625rem,var(--tg-safe-right))] z-30 glass-dark-shell rounded-2xl overflow-hidden"
+      className="lg:hidden fixed bottom-[max(0.5rem,var(--tg-safe-bottom))] left-[max(0.625rem,var(--tg-safe-left))] right-[max(0.625rem,var(--tg-safe-right))] z-30 bg-[#0D1137] border border-white/10 shadow-[0_14px_34px_-8px_rgba(13,17,55,0.5)] rounded-[22px] overflow-hidden"
     >
-      <div className="grid grid-cols-5 h-14 max-w-lg mx-auto">
+      <div className="grid grid-cols-5 h-[60px] max-w-lg mx-auto px-1.5">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeSection === tab.id;
@@ -75,28 +75,22 @@ export function MobileBottomNav({
               type="button"
               onClick={() => onSelectSection(tab.id)}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] transition-colors ${
-                active
-                  ? 'text-[#005D7B] dark:text-[#68C1D5]'
-                  : 'text-[#385360] hover:text-[#005D7B] dark:text-[#8fbccf] dark:hover:text-[#e6f4f8]'
-              }`}
+              className="relative flex flex-col items-center justify-center gap-1 min-h-[44px] transition-colors"
             >
-              <span className="relative inline-flex items-center justify-center">
-                <span
-                  className={`h-8 w-9 icon-3d-tile ${active ? 'icon-3d-tile-primary' : ''}`}
-                >
-                  <Icon
-                    className={`h-4 w-4 ${
-                      active ? 'stroke-[2.25] text-white' : 'stroke-[1.9]'
-                    }`}
-                  />
-                </span>
+              <span
+                className={`relative inline-flex items-center justify-center h-8 w-11 rounded-full transition-colors ${
+                  active
+                    ? 'bg-white text-[#0D1137] shadow-sm'
+                    : 'text-[#8E95A5] hover:text-white'
+                }`}
+              >
+                <Icon className={`h-[18px] w-[18px] ${active ? 'stroke-[2.25]' : 'stroke-[1.9]'}`} />
                 {tab.badge !== undefined && (
                   <span
-                    className={`absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full text-white text-[9px] font-semibold tabular-nums flex items-center justify-center ${
+                    className={`absolute -top-1 -right-0.5 min-w-[16px] h-4 px-1 rounded-full text-white text-[9px] font-bold tabular-nums flex items-center justify-center ${
                       tab.badgeTone === 'amber'
-                        ? 'bg-orange-500 shadow-[0_2px_6px_rgba(249,115,22,0.45)]'
-                        : 'bg-[#005D7B] shadow-[0_2px_6px_rgba(0,93,123,0.4)]'
+                        ? 'bg-amber-500'
+                        : 'bg-[#2589FF]'
                     }`}
                   >
                     {tab.badge > 99 ? '99+' : tab.badge}
@@ -105,17 +99,11 @@ export function MobileBottomNav({
               </span>
               <span
                 className={`text-[10px] leading-none tracking-tight ${
-                  active ? 'font-semibold text-[#005D7B] dark:text-[#68C1D5]' : 'font-medium'
+                  active ? 'font-semibold text-white' : 'font-medium text-[#8E95A5]'
                 }`}
               >
                 {tab.label}
               </span>
-              {active && (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-[#00A3C7] dark:bg-[#68C1D5]"
-                />
-              )}
             </button>
           );
         })}
@@ -124,34 +112,24 @@ export function MobileBottomNav({
           type="button"
           onClick={onOpenMoreMenu}
           aria-label="Open full workspace menu"
-          className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] transition-colors ${
-            isMoreActive
-              ? 'text-[#005D7B] dark:text-[#68C1D5]'
-              : 'text-[#385360] hover:text-[#005D7B] dark:text-[#8fbccf] dark:hover:text-[#e6f4f8]'
-          }`}
+          className="relative flex flex-col items-center justify-center gap-1 min-h-[44px] transition-colors"
         >
           <span
-            className={`h-8 w-9 icon-3d-tile ${isMoreActive ? 'icon-3d-tile-primary' : ''}`}
+            className={`relative inline-flex items-center justify-center h-8 w-11 rounded-full transition-colors ${
+              isMoreActive
+                ? 'bg-white text-[#0D1137] shadow-sm'
+                : 'text-[#8E95A5] hover:text-white'
+            }`}
           >
-            <Menu
-              className={`h-4 w-4 ${
-                isMoreActive ? 'stroke-[2.25] text-white' : 'stroke-[1.9]'
-              }`}
-            />
+            <Menu className={`h-[18px] w-[18px] ${isMoreActive ? 'stroke-[2.25]' : 'stroke-[1.9]'}`} />
           </span>
           <span
             className={`text-[10px] leading-none tracking-tight ${
-              isMoreActive ? 'font-semibold text-[#005D7B] dark:text-[#68C1D5]' : 'font-medium'
+              isMoreActive ? 'font-semibold text-white' : 'font-medium text-[#8E95A5]'
             }`}
           >
             Menu
           </span>
-          {isMoreActive && (
-            <span
-              aria-hidden="true"
-              className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-[#00A3C7] dark:bg-[#68C1D5]"
-            />
-          )}
         </button>
       </div>
     </nav>

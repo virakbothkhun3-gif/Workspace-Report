@@ -25,23 +25,23 @@ export function BrandLogo({ size = 'md', className = '' }: BrandLogoProps) {
       {/* Outer soft pulsing halo ring */}
       <span
         aria-hidden="true"
-        className="brand-logo-halo pointer-events-none absolute -inset-1 rounded-[12px] border border-[#68C1D5]/65"
+        className="brand-logo-halo pointer-events-none absolute -inset-1 rounded-[12px] border border-[#2589FF]/50"
       />
       <svg
         viewBox="0 0 64 64"
-        className="brand-logo-svg relative h-full w-full drop-shadow-[0_3px_8px_rgba(0,93,123,0.32)]"
+        className="brand-logo-svg relative h-full w-full drop-shadow-[0_3px_10px_rgba(37,137,255,0.35)]"
         role="img"
         aria-label="Operation Workspace logo"
       >
         <defs>
           <linearGradient id={bgId} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#005D7B" />
-            <stop offset="55%" stopColor="#0083A3" />
-            <stop offset="100%" stopColor="#00A3C7" />
+            <stop offset="0%" stopColor="#1B6EF3" />
+            <stop offset="55%" stopColor="#2589FF" />
+            <stop offset="100%" stopColor="#4FA3FF" />
           </linearGradient>
           <linearGradient id={frameId} x1="15" y1="16" x2="49" y2="48" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="100%" stopColor="#D7F2F8" />
+            <stop offset="100%" stopColor="#E1F0FF" />
           </linearGradient>
           <linearGradient id={sheenId} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
@@ -79,7 +79,7 @@ export function BrandLogo({ size = 'md', className = '' }: BrandLogoProps) {
           height="58.5"
           rx="15.25"
           fill="none"
-          stroke="#9EE2F0"
+          stroke="#E1F0FF"
           strokeOpacity="0.55"
           strokeWidth="1.6"
         />
@@ -88,7 +88,7 @@ export function BrandLogo({ size = 'md', className = '' }: BrandLogoProps) {
         <path
           d="M18 4H46C53.732 4 60 10.268 60 18V22C49 16 15 16 4 22V18C4 10.268 10.268 4 18 4Z"
           fill="#FFFFFF"
-          fillOpacity="0.12"
+          fillOpacity="0.14"
         />
 
         {/* Geometric POS terminal frame */}
@@ -105,7 +105,7 @@ export function BrandLogo({ size = 'md', className = '' }: BrandLogoProps) {
 
         {/* Terminal live status bars */}
         <rect className="brand-logo-bar-1" x="22" y="25" width="13" height="3.6" rx="1.8" fill="#FFFFFF" />
-        <rect className="brand-logo-bar-2" x="22" y="33" width="20" height="3.6" rx="1.8" fill="#9EE2F0" />
+        <rect className="brand-logo-bar-2" x="22" y="33" width="20" height="3.6" rx="1.8" fill="#E1F0FF" />
 
         {/* Contactless NFC signal arc */}
         <path
@@ -133,10 +133,10 @@ export function BrandLogo({ size = 'md', className = '' }: BrandLogoProps) {
           cy="26.8"
           r="3.8"
           fill="none"
-          stroke="#9EE2F0"
+          stroke="#E1F0FF"
           strokeWidth="1.4"
         />
-        <circle className="brand-logo-dot" cx="39.5" cy="26.8" r="3.4" fill="#68C1D5" />
+        <circle className="brand-logo-dot" cx="39.5" cy="26.8" r="3.4" fill="#0D1137" />
         <circle cx="39.5" cy="26.8" r="1.5" fill="#FFFFFF" />
       </svg>
     </span>

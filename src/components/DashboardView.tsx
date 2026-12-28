@@ -1,26 +1,37 @@
+import { useMemo, useState } from 'react';
 import {
-  PointerEvent as ReactPointerEvent,
-  ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { createPortal } from 'react-dom';
-import {
+  Activity,
   AlertTriangle,
   ArrowRight,
-  CalendarX,
-  ChevronDown,
-  ChevronUp,
+  ArrowUpRight,
+  Building2,
+  CalendarClock,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardCheck,
   Clock,
   Download,
-  GripHorizontal,
-  RotateCcw,
-  X,
+  FileCheck2,
+  MapPin,
+  Plus,
+  Radio,
+  ScanLine,
+  Sparkles,
+  TrendingDown,
+  TrendingUp,
+  UserCheck,
+  Zap,
 } from 'lucide-react';
-import { LiveTerminal, NavSection, UatTerminal, VendorInfo } from '../types/pos';
+import type { AuthUser } from '../../shared/authCrypto';
+import {
+  ActivityLogEntry,
+  InstallerReportRecord,
+  LiveTerminal,
+  NavSection,
+  UatTerminal,
+  VendorInfo,
+  ZoneScheduleRecord,
+} from '../types/pos';
 import {
   PeriodFilterValue,
   createDefaultPeriodFilter,
@@ -31,12 +42,10 @@ import {
 import { exportMonthlyReportToFile } from '../utils/excelSync';
 import {
   calculateDaysPending,
-  getAgingStatus,
   getTodayIsoDate,
   normalizeLiveMonthLabel,
 } from '../utils/uatHelpers';
 import { PeriodFilterControl } from './PeriodFilterControl';
-import { MoodyBlueFlowBackdrop } from './MoodyBlueFlowBackdrop';
 
 export interface MonthlySummaryRow {
   monthKey: string; // YYYY-MM
@@ -56,7 +65,15 @@ interface DashboardViewProps {
   uatTerminals: UatTerminal[];
   liveTerminals: LiveTerminal[];
   vendors: VendorInfo[];
+  zoneSchedules?: ZoneScheduleRecord[];
+  activityLogs?: ActivityLogEntry[];
+  installerReports?: InstallerReportRecord[];
+  duplicateAlertCount?: number;
+  currentUser?: AuthUser;
+  canEdit?: boolean;
   canExport?: boolean;
+  onOpenScanner?: () => void;
+  onOpenNewUat?: () => void;
   onNotifyExport?: (message: string) => void;
   onNavigate: (
     section: NavSection,
@@ -68,14 +85,27 @@ interface DashboardViewProps {
       liveVendor?: string;
       liveYear?: string;
       liveMonth?: string;
+      liveInstaller?: string;
       editUatId?: string;
       editLiveId?: string;
     }
   ) => void;
 }
 
-type ActionQueueTab = 'gt1y' | 'missingDate' | 'missingCompany';
-type BreakdownTab = 'systems' | 'branches';
+const MONTH_ABBRS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 
 const MONTH_ABBR_TO_NUM: Record<string, string> = {
   jan: '01',
@@ -92,6 +122,8 @@ const MONTH_ABBR_TO_NUM: Record<string, string> = {
   dec: '12',
 };
 
+const WEEK_DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
 function resolveMonthKey(isoDate: string | undefined, monthLabel?: string): string {
   const cleanIso = (isoDate ?? '').trim().replace(/\//g, '-');
   const ymd = cleanIso.match(/^(\d{4})-(\d{1,2})/);
@@ -101,559 +133,269 @@ function resolveMonthKey(isoDate: string | undefined, monthLabel?: string): stri
       return `${ymd[1]}-${String(m).padStart(2, '0')}`;
     }
   }
-  const normalized = normalizeLiveMonthLabel(monthLabel, isoDate);
-  const labelMatch = normalized.match(/^([A-Za-z]{3})\s+(\d{4})$/);
-  if (labelMatch) {
-    const m = MONTH_ABBR_TO_NUM[labelMatch[1].toLowerCase()];
-    if (m) return `${labelMatch[2]}-${m}`;
+  const cleanLabel = (monthLabel ?? '').trim();
+  if (cleanLabel) {
+    const abbrMatch = cleanLabel.match(/([A-Za-z]{3})[a-z]*[\s\-/]*(\d{2,4})/);
+    if (abbrMatch) {
+      const num = MONTH_ABBR_TO_NUM[abbrMatch[1].toLowerCase()];
+      const rawYear = abbrMatch[2];
+      const fullYear = rawYear.length === 2 ? `20${rawYear}` : rawYear;
+      if (num) return `${fullYear}-${num}`;
+    }
   }
-  return '';
+  return 'Unknown';
 }
 
 function formatMonthKeyLabel(monthKey: string): string {
-  const [y, m] = monthKey.split('-');
-  if (!y || !m) return monthKey;
-  const date = new Date(Number(y), Number(m) - 1, 1);
-  if (Number.isNaN(date.getTime())) return monthKey;
-  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  const match = monthKey.match(/^(\d{4})-(\d{2})$/);
+  if (!match) return monthKey;
+  const idx = Number(match[2]) - 1;
+  return `${MONTH_ABBRS[idx] || match[2]} ${match[1]}`;
 }
 
-function getTopItem(counts: Map<string, number>, fallback = '—'): string {
-  let bestKey = '';
-  let bestVal = 0;
-  for (const [k, v] of counts.entries()) {
-    if (v > bestVal) {
-      bestVal = v;
-      bestKey = k;
+function toTopValue(counts: Map<string, number>): string {
+  let bestKey = '—';
+  let bestCount = 0;
+  counts.forEach((val, key) => {
+    if (key && key !== '—' && val > bestCount) {
+      bestKey = key;
+      bestCount = val;
     }
-  }
-  return bestKey || fallback;
+  });
+  return bestKey;
 }
 
-type KpiCardId =
-  | 'totalUat'
-  | 'pendingDev'
-  | 'pendingGt1Y'
-  | 'missingInstallDate'
-  | 'totalLive'
-  | 'ytd2026';
-
-type DashboardSectionId =
-  | 'hero'
-  | 'monthlySummary'
-  | 'trendGrid'
-  | 'needsAction'
-  | 'partners';
-
-type TrendCardId = 'yearlyTrend' | 'posModels' | 'topLocations';
-
-const DEFAULT_KPI_ORDER: KpiCardId[] = [
-  'totalUat',
-  'pendingDev',
-  'pendingGt1Y',
-  'missingInstallDate',
-  'totalLive',
-  'ytd2026',
-];
-
-const DEFAULT_SECTION_ORDER: DashboardSectionId[] = [
-  'hero',
-  'monthlySummary',
-  'trendGrid',
-  'needsAction',
-  'partners',
-];
-
-const DEFAULT_TREND_ORDER: TrendCardId[] = [
-  'yearlyTrend',
-  'posModels',
-  'topLocations',
-];
-
-const KPI_ORDER_STORAGE_KEY = 'operation_workspace_dashboard_kpi_order';
-const SECTION_ORDER_STORAGE_KEY = 'operation_workspace_dashboard_section_order';
-const TREND_ORDER_STORAGE_KEY = 'operation_workspace_dashboard_trend_order';
-
-function readStoredOrder<T extends string>(storageKey: string, defaults: T[]): T[] {
-  try {
-    if (typeof window === 'undefined') return defaults;
-    const raw = window.localStorage.getItem(storageKey);
-    if (!raw) return defaults;
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return defaults;
-    const valid = new Set<T>(defaults);
-    const seen = new Set<T>();
-    const ordered: T[] = [];
-    for (const item of parsed) {
-      if (typeof item === 'string' && valid.has(item as T) && !seen.has(item as T)) {
-        seen.add(item as T);
-        ordered.push(item as T);
-      }
-    }
-    for (const id of defaults) {
-      if (!seen.has(id)) ordered.push(id);
-    }
-    return ordered;
-  } catch {
-    return defaults;
-  }
+function toLocalIso(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
-function isInteractiveTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof Element)) return false;
-  if (target.closest('[data-drag-handle="true"]')) return false;
-  return Boolean(target.closest('button, a, input, select, textarea, label, [role="tab"]'));
+function getMonday(date: Date): Date {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + diff);
+  return d;
 }
 
-function reorderItems<T extends string>(prev: T[], fromId: T, toId: T): T[] {
-  if (fromId === toId) return prev;
-  const fromIdx = prev.indexOf(fromId);
-  const toIdx = prev.indexOf(toId);
-  if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return prev;
-  const next = [...prev];
-  const [moved] = next.splice(fromIdx, 1);
-  next.splice(toIdx, 0, moved);
-  return next;
+function getGreetingPrefix(): string {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function formatRelativeTime(iso: string): string {
+  const parsed = Date.parse(iso);
+  if (Number.isNaN(parsed)) return iso.slice(0, 10);
+  const diffMin = Math.round((Date.now() - parsed) / 60000);
+  if (diffMin < 1) return 'Just now';
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.round(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.round(diffHr / 24);
+  if (diffDay < 7) return `${diffDay}d ago`;
+  return new Date(parsed).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+function SegmentedProgressMeter({
+  percent,
+  tone = 'azure',
+  bars = 14,
+}: {
+  percent: number;
+  tone?: 'azure' | 'green' | 'red';
+  bars?: number;
+}) {
+  const clamped = Math.max(0, Math.min(100, percent));
+  const filled = Math.round((clamped / 100) * bars);
+  const activeColor =
+    tone === 'green'
+      ? 'bg-[#22A06B]'
+      : tone === 'red'
+        ? 'bg-[#D94A4A]'
+        : 'bg-[#2589FF]';
+
+  return (
+    <div
+      className="flex items-end gap-[3px] h-4"
+      role="progressbar"
+      aria-valuenow={Math.round(clamped)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      {Array.from({ length: bars }).map((_, idx) => {
+        const isActive = idx < filled;
+        const heightPx = 9 + ((idx * 3) % 7);
+        return (
+          <span
+            key={idx}
+            className={`w-[3px] rounded-full transition-colors duration-200 ${
+              isActive ? activeColor : 'bg-[#E5E9F0] dark:bg-[#242B5E]'
+            }`}
+            style={{ height: `${heightPx}px` }}
+          />
+        );
+      })}
+    </div>
+  );
 }
 
 export function DashboardView({
   uatTerminals,
   liveTerminals,
   vendors,
+  zoneSchedules = [],
+  activityLogs = [],
+  installerReports = [],
+  duplicateAlertCount = 0,
+  currentUser,
+  canEdit = true,
   canExport = true,
+  onOpenScanner,
+  onOpenNewUat,
   onNotifyExport,
   onNavigate,
 }: DashboardViewProps) {
-  const [actionTab, setActionTab] = useState<ActionQueueTab>('gt1y');
-  const [hoveredYear, setHoveredYear] = useState<number | null>(null);
+  const todayIso = useMemo(() => getTodayIsoDate(), []);
   const [periodFilter, setPeriodFilter] = useState<PeriodFilterValue>(() =>
     createDefaultPeriodFilter()
   );
 
-  // Persistent drag-and-drop orders for ALL Dashboard blocks (KPI cards, trend cards, sections)
-  const [kpiOrder, setKpiOrder] = useState<KpiCardId[]>(() =>
-    readStoredOrder(KPI_ORDER_STORAGE_KEY, DEFAULT_KPI_ORDER)
-  );
-  const [sectionOrder, setSectionOrder] = useState<DashboardSectionId[]>(() =>
-    readStoredOrder(SECTION_ORDER_STORAGE_KEY, DEFAULT_SECTION_ORDER)
-  );
-  const [trendOrder, setTrendOrder] = useState<TrendCardId[]>(() =>
-    readStoredOrder(TREND_ORDER_STORAGE_KEY, DEFAULT_TREND_ORDER)
-  );
+  const availableYears = useMemo(() => {
+    const yrs = extractAvailableYears([
+      ...liveTerminals.map((r) => r.integratedDate || r.month),
+      ...uatTerminals.map((r) => r.installDate),
+    ]);
+    return yrs.length > 0 ? yrs : [String(new Date().getFullYear())];
+  }, [liveTerminals, uatTerminals]);
 
-  type DragScope = 'kpi' | 'trend' | 'section';
-  interface ActiveDragState {
-    scope: DragScope;
-    id: string;
-    width: number;
-    height: number;
-    offsetX: number;
-    offsetY: number;
-    x: number;
-    y: number;
-  }
-  const [activeDrag, setActiveDrag] = useState<ActiveDragState | null>(null);
-  const activeDragRef = useRef<ActiveDragState | null>(null);
-  const pressOriginRef = useRef<{
-    scope: DragScope;
-    id: string;
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-    offsetX: number;
-    offsetY: number;
-    pointerType: string;
-  } | null>(null);
-  const holdTimerRef = useRef<number | null>(null);
-  const suppressClickRef = useRef(false);
-  const rafRef = useRef<number | null>(null);
+  const [chartYear, setChartYear] = useState<string>(() => {
+    const current = String(new Date().getFullYear());
+    return availableYears.includes(current)
+      ? current
+      : availableYears[0] || current;
+  });
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(KPI_ORDER_STORAGE_KEY, JSON.stringify(kpiOrder));
-    } catch {
-      // Ignore storage quota or privacy-mode errors
-    }
-  }, [kpiOrder]);
+  const activeChartYear = useMemo(() => {
+    if (periodFilter.mode === 'year' && periodFilter.year) return periodFilter.year;
+    if (periodFilter.mode === 'month' && periodFilter.month) return periodFilter.month.slice(0, 4);
+    if (availableYears.includes(chartYear)) return chartYear;
+    return availableYears[0] || String(new Date().getFullYear());
+  }, [periodFilter, chartYear, availableYears]);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(SECTION_ORDER_STORAGE_KEY, JSON.stringify(sectionOrder));
-    } catch {
-      // Ignore storage quota or privacy-mode errors
-    }
-  }, [sectionOrder]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(TREND_ORDER_STORAGE_KEY, JSON.stringify(trendOrder));
-    } catch {
-      // Ignore storage quota or privacy-mode errors
-    }
-  }, [trendOrder]);
-
-  const moveKpiCard = useCallback((fromId: KpiCardId, toId: KpiCardId) => {
-    setKpiOrder((prev) => reorderItems(prev, fromId, toId));
-  }, []);
-
-  const moveTrendCard = useCallback((fromId: TrendCardId, toId: TrendCardId) => {
-    setTrendOrder((prev) => reorderItems(prev, fromId, toId));
-  }, []);
-
-  const moveSection = useCallback((fromId: DashboardSectionId, toId: DashboardSectionId) => {
-    setSectionOrder((prev) => reorderItems(prev, fromId, toId));
-  }, []);
-
-  const clearHoldTimer = useCallback(() => {
-    if (holdTimerRef.current !== null) {
-      window.clearTimeout(holdTimerRef.current);
-      holdTimerRef.current = null;
-    }
-  }, []);
-
-  const stopDragging = useCallback(() => {
-    clearHoldTimer();
-    if (rafRef.current !== null) {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    if (activeDragRef.current !== null) {
-      suppressClickRef.current = true;
-      window.setTimeout(() => {
-        suppressClickRef.current = false;
-      }, 150);
-    }
-    activeDragRef.current = null;
-    pressOriginRef.current = null;
-    setActiveDrag(null);
-  }, [clearHoldTimer]);
-
-  const activateDrag = useCallback(
-    (
-      origin: NonNullable<typeof pressOriginRef.current>,
-      clientX: number,
-      clientY: number
-    ) => {
-      try {
-        window.getSelection()?.removeAllRanges();
-      } catch {
-        // Ignore selection clear failures
-      }
-      const next: ActiveDragState = {
-        scope: origin.scope,
-        id: origin.id,
-        width: origin.width,
-        height: origin.height,
-        offsetX: origin.offsetX,
-        offsetY: origin.offsetY,
-        x: clientX,
-        y: clientY,
-      };
-      activeDragRef.current = next;
-      setActiveDrag(next);
-    },
-    []
+  const [hoveredMonthIdx, setHoveredMonthIdx] = useState<number | null>(null);
+  const [selectedMonthIdx, setSelectedMonthIdx] = useState<number>(() =>
+    new Date().getMonth()
   );
 
-  useEffect(() => {
-    const handlePointerMove = (e: PointerEvent) => {
-      const origin = pressOriginRef.current;
-      if (!origin) return;
+  // Calendar week state
+  const [weekAnchor, setWeekAnchor] = useState<Date>(() => getMonday(new Date()));
+  const [selectedDateIso, setSelectedDateIso] = useState<string>(todayIso);
 
-      const dx = e.clientX - origin.x;
-      const dy = e.clientY - origin.y;
-      const movedDist = Math.hypot(dx, dy);
-
-      if (activeDragRef.current === null) {
-        if (origin.pointerType === 'touch') {
-          if (movedDist > 8) {
-            clearHoldTimer();
-            pressOriginRef.current = null;
-          }
-          return;
-        }
-        const threshold = origin.scope === 'section' ? 10 : 6;
-        if (movedDist > threshold) {
-          clearHoldTimer();
-          activateDrag(origin, e.clientX, e.clientY);
-        } else {
-          return;
-        }
-      }
-
-      const current = activeDragRef.current;
-      if (current) {
-        if (e.cancelable) e.preventDefault();
-        current.x = e.clientX;
-        current.y = e.clientY;
-
-        if (rafRef.current === null) {
-          rafRef.current = window.requestAnimationFrame(() => {
-            rafRef.current = null;
-            if (activeDragRef.current) {
-              setActiveDrag({ ...activeDragRef.current });
-            }
-          });
-        }
-
-        // Gentle vertical auto-scroll near viewport edges while dragging sections/cards
-        if (e.clientY < 72) {
-          window.scrollBy({ top: -10, behavior: 'auto' });
-        } else if (window.innerHeight - e.clientY < 72) {
-          window.scrollBy({ top: 10, behavior: 'auto' });
-        }
-
-        const attrMap: Record<DragScope, string> = {
-          kpi: 'kpiId',
-          trend: 'trendId',
-          section: 'sectionId',
-        };
-        const selectorMap: Record<DragScope, string> = {
-          kpi: '[data-kpi-id]',
-          trend: '[data-trend-id]',
-          section: '[data-section-id]',
-        };
-        const hit = document
-          .elementFromPoint(e.clientX, e.clientY)
-          ?.closest(selectorMap[current.scope]) as HTMLElement | null;
-        const targetId = hit?.dataset[attrMap[current.scope]];
-        if (targetId && targetId !== current.id) {
-          if (current.scope === 'kpi') {
-            moveKpiCard(current.id as KpiCardId, targetId as KpiCardId);
-          } else if (current.scope === 'trend') {
-            moveTrendCard(current.id as TrendCardId, targetId as TrendCardId);
-          } else {
-            moveSection(current.id as DashboardSectionId, targetId as DashboardSectionId);
-          }
-        }
-      }
-    };
-
-    const handlePointerUp = () => {
-      if (pressOriginRef.current !== null || activeDragRef.current !== null) {
-        stopDragging();
-      }
-    };
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: false });
-    window.addEventListener('pointerup', handlePointerUp);
-    window.addEventListener('pointercancel', handlePointerUp);
-    return () => {
-      clearHoldTimer();
-      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
-      window.removeEventListener('pointercancel', handlePointerUp);
-    };
-  }, [activateDrag, clearHoldTimer, moveKpiCard, moveSection, moveTrendCard, stopDragging]);
-
-  const startHoldDrag = (
-    scope: DragScope,
-    id: string,
-    e: ReactPointerEvent<HTMLElement>,
-    allowInteractiveCheck = false
-  ) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (allowInteractiveCheck && isInteractiveTarget(e.target)) return;
-    e.stopPropagation();
-    clearHoldTimer();
-    suppressClickRef.current = false;
-
-    const selectorMap: Record<DragScope, string> = {
-      kpi: `[data-kpi-id="${id}"]`,
-      trend: `[data-trend-id="${id}"]`,
-      section: `[data-section-id="${id}"]`,
-    };
-    const boxEl =
-      (e.currentTarget.closest(selectorMap[scope]) as HTMLElement | null) || e.currentTarget;
-    const rect = boxEl.getBoundingClientRect();
-
-    const origin = {
-      scope,
-      id,
-      x: e.clientX,
-      y: e.clientY,
-      width: rect.width,
-      height: rect.height,
-      offsetX: Math.min(Math.max(e.clientX - rect.left, 16), Math.max(rect.width - 16, 16)),
-      offsetY: Math.min(Math.max(e.clientY - rect.top, 16), Math.max(rect.height - 16, 16)),
-      pointerType: e.pointerType,
-    };
-    pressOriginRef.current = origin;
-    holdTimerRef.current = window.setTimeout(() => {
-      activateDrag(origin, origin.x, origin.y);
-    }, 160);
-  };
-
-  const draggingKpiId = activeDrag?.scope === 'kpi' ? (activeDrag.id as KpiCardId) : null;
-  const draggingTrendId = activeDrag?.scope === 'trend' ? (activeDrag.id as TrendCardId) : null;
-  const draggingSectionId =
-    activeDrag?.scope === 'section' ? (activeDrag.id as DashboardSectionId) : null;
-
-  const isCustomLayout = useMemo(
+  const scopedLive = useMemo(
     () =>
-      kpiOrder.some((id, idx) => id !== DEFAULT_KPI_ORDER[idx]) ||
-      sectionOrder.some((id, idx) => id !== DEFAULT_SECTION_ORDER[idx]) ||
-      trendOrder.some((id, idx) => id !== DEFAULT_TREND_ORDER[idx]),
-    [kpiOrder, sectionOrder, trendOrder]
-  );
-
-  const resetAllLayout = () => {
-    setKpiOrder(DEFAULT_KPI_ORDER);
-    setSectionOrder(DEFAULT_SECTION_ORDER);
-    setTrendOrder(DEFAULT_TREND_ORDER);
-  };
-
-  // Monthly Summary interactive preview state
-  const monthlyAvailableYears = useMemo(
-    () =>
-      extractAvailableYears([
-        ...liveTerminals.map((t) => t.integratedDate),
-        ...liveTerminals.map((t) => normalizeLiveMonthLabel(t.month, t.integratedDate)),
-        ...uatTerminals.map((u) => u.installDate),
-      ]),
-    [liveTerminals, uatTerminals]
-  );
-
-  const defaultMonthlyYear = useMemo(() => {
-    const currentYear = getTodayIsoDate().slice(0, 4);
-    if (
-      liveTerminals.some((t) =>
-        resolveMonthKey(t.integratedDate, t.month).startsWith(currentYear)
-      )
-    ) {
-      return currentYear;
-    }
-    return monthlyAvailableYears[0] || '';
-  }, [liveTerminals, monthlyAvailableYears]);
-
-  const [monthlyYearFilter, setMonthlyYearFilter] = useState<string>(defaultMonthlyYear);
-  const [monthlyLocationFilter, setMonthlyLocationFilter] = useState<string>('');
-  const [selectedMonthKey, setSelectedMonthKey] = useState<string>('');
-  const [breakdownTab, setBreakdownTab] = useState<BreakdownTab>('systems');
-  const [showAllMonths, setShowAllMonths] = useState(false);
-
-  const availableYears = useMemo(
-    () =>
-      extractAvailableYears([
-        ...liveTerminals.map((l) => l.integratedDate),
-        ...uatTerminals.map((u) => u.installDate),
-      ]),
-    [liveTerminals, uatTerminals]
-  );
-
-  const filteredUat = useMemo(
-    () =>
-      periodFilter.mode === 'all'
-        ? uatTerminals
-        : uatTerminals.filter((u) => matchesPeriodFilter(u.installDate, periodFilter)),
-    [uatTerminals, periodFilter]
-  );
-
-  const filteredLive = useMemo(
-    () =>
-      periodFilter.mode === 'all'
-        ? liveTerminals
-        : liveTerminals.filter((l) => matchesPeriodFilter(l.integratedDate, periodFilter)),
+      liveTerminals.filter((row) =>
+        matchesPeriodFilter(row.integratedDate, periodFilter, row.month)
+      ),
     [liveTerminals, periodFilter]
   );
 
-  const metrics = useMemo(() => {
-    const totalUat = filteredUat.length;
-    const pendingDev = filteredUat.filter((u) => !u.returnDate?.trim()).length;
-    const pendingGt1Y = filteredUat.filter((u) => getAgingStatus(u) === '> 1 Year');
-    const missingInstallDate = filteredUat.filter(
-      (u) => !u.returnDate?.trim() && !u.installDate?.trim()
-    );
-    const totalLive = filteredLive.length;
-    const ytd2026 = liveTerminals.filter((l) => l.integratedDate?.startsWith('2026-')).length;
-    const missingSystemCompany = filteredLive.filter((l) => !l.systemCompany?.trim());
-
-    const years = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
-    const yearCounts = years.map((year) => ({
-      year,
-      count: liveTerminals.filter((l) => l.integratedDate?.startsWith(`${year}-`)).length,
-    }));
-
-    const modelNames = [
-      'Wizar POS Q2_USB',
-      'Wizar POS Q2 Pro',
-      'Wizar POS Q2_V2',
-      'Wizar POS Q2P',
-    ];
-    const modelCounts = modelNames.map((name) => ({
-      name,
-      count: filteredLive.filter((l) => l.posType === name).length,
-    }));
-    const otherModelCount = filteredLive.filter((l) => !modelNames.includes(l.posType)).length;
-    if (otherModelCount > 0) {
-      modelCounts.push({ name: 'Other Models', count: otherModelCount });
-    }
-
-    const locationNames = [
-      'Phnom Penh',
-      'Sihanoukville',
-      'Kandal',
-      'Siem Reap',
-      'Battambang',
-      'Other Provinces',
-    ];
-    const locationCounts = locationNames.map((loc) => ({
-      location: loc,
-      count:
-        loc === 'Other Provinces'
-          ? filteredLive.filter(
-              (l) =>
-                l.location === 'Other Provinces' ||
-                ![
-                  'Phnom Penh',
-                  'Sihanoukville',
-                  'Kandal',
-                  'Siem Reap',
-                  'Battambang',
-                ].includes(l.location)
-            ).length
-          : filteredLive.filter((l) => l.location === loc).length,
-    }));
-
-    return {
-      totalUat,
-      pendingDev,
-      pendingGt1Y,
-      missingInstallDate,
-      totalLive,
-      ytd2026,
-      allLiveTotal: liveTerminals.length,
-      missingSystemCompany,
-      yearCounts,
-      modelCounts,
-      locationCounts,
-    };
-  }, [filteredUat, filteredLive, liveTerminals]);
-
-  // Monthly Summary calculations
-  const monthlyLocationOptions = useMemo(
-    () => Array.from(new Set(liveTerminals.map((t) => t.location).filter(Boolean))).sort(),
-    [liveTerminals]
+  const scopedUat = useMemo(
+    () =>
+      uatTerminals.filter((row) =>
+        matchesPeriodFilter(row.installDate, periodFilter)
+      ),
+    [uatTerminals, periodFilter]
   );
 
-  const monthlyFilteredLive = useMemo(() => {
-    return liveTerminals.filter((t) => {
-      const mk = resolveMonthKey(t.integratedDate, t.month);
-      if (monthlyYearFilter && !mk.startsWith(`${monthlyYearFilter}-`)) return false;
-      if (monthlyLocationFilter && t.location !== monthlyLocationFilter) return false;
-      return Boolean(mk);
-    });
-  }, [liveTerminals, monthlyYearFilter, monthlyLocationFilter]);
+  const periodLabel = useMemo(
+    () => formatPeriodLabel(periodFilter),
+    [periodFilter]
+  );
 
-  const monthlyFilteredUat = useMemo(() => {
-    if (monthlyLocationFilter) return [];
-    return uatTerminals;
-  }, [uatTerminals, monthlyLocationFilter]);
+  // Core KPI metrics
+  const metrics = useMemo(() => {
+    const liveTotal = scopedLive.length;
+    const liveActive = scopedLive.filter((r) => {
+      const s = (r.status || '').toLowerCase();
+      return s.includes('active') || s.includes('live') || s === '';
+    }).length;
+    const livePending = scopedLive.filter((r) =>
+      (r.status || '').toLowerCase().includes('pending')
+    ).length;
+    const activeRate = liveTotal > 0 ? Math.round((liveActive / liveTotal) * 100) : 0;
 
+    const uatTotal = scopedUat.length;
+    const uatReturned = scopedUat.filter(
+      (r) =>
+        Boolean(r.returnDate) ||
+        (r.posTestStatus || '').toLowerCase().includes('return')
+    ).length;
+    const uatOpen = Math.max(0, uatTotal - uatReturned);
+    const uatOverdue = scopedUat.filter((r) => {
+      if (r.returnDate || (r.posTestStatus || '').toLowerCase().includes('return')) {
+        return false;
+      }
+      const days = calculateDaysPending(r.installDate, todayIso);
+      return days !== null && days > 365;
+    }).length;
+    const uatOverduePct = uatOpen > 0 ? Math.round((uatOverdue / uatOpen) * 100) : 0;
+
+    const vendorTotal = vendors.length;
+    const liveSystemSet = new Set(
+      scopedLive.map((r) => (r.systemCompany || '').trim().toLowerCase()).filter(Boolean)
+    );
+    const vendorActiveCount = vendors.filter((v) =>
+      liveSystemSet.has((v.vendorName || '').trim().toLowerCase())
+    ).length;
+    const vendorActivePct =
+      vendorTotal > 0 ? Math.round((vendorActiveCount / vendorTotal) * 100) : 0;
+
+    const holdCount = installerReports.filter(
+      (r) => (r.merchantStatus || '').trim().toUpperCase() === 'HOLD'
+    ).length;
+    const alertTotal = uatOverdue + duplicateAlertCount + holdCount;
+    const healthPct =
+      liveTotal + uatOpen > 0
+        ? Math.max(
+            0,
+            Math.round(
+              100 -
+                ((uatOverdue + duplicateAlertCount + livePending) /
+                  (liveTotal + uatOpen)) *
+                  100
+            )
+          )
+        : 100;
+
+    return {
+      liveTotal,
+      liveActive,
+      livePending,
+      activeRate,
+      uatTotal,
+      uatOpen,
+      uatReturned,
+      uatOverdue,
+      uatOverduePct,
+      vendorTotal,
+      vendorActiveCount,
+      vendorActivePct,
+      holdCount,
+      alertTotal,
+      healthPct,
+    };
+  }, [scopedLive, scopedUat, vendors, installerReports, duplicateAlertCount, todayIso]);
+
+  // Monthly summary aggregation for export & chart
   const monthlyRows = useMemo<MonthlySummaryRow[]>(() => {
-    const map = new Map<
+    const buckets = new Map<
       string,
       {
         liveTotal: number;
@@ -662,1592 +404,1006 @@ export function DashboardView({
         liveInactive: number;
         uatIssued: number;
         uatReturned: number;
-        posCounts: Map<string, number>;
-        systemCounts: Map<string, number>;
+        posTypeCounts: Map<string, number>;
+        companyCounts: Map<string, number>;
         locationCounts: Map<string, number>;
       }
     >();
 
-    const ensureBucket = (mk: string) => {
-      let bucket = map.get(mk);
-      if (!bucket) {
-        bucket = {
+    const ensureBucket = (key: string) => {
+      let existing = buckets.get(key);
+      if (!existing) {
+        existing = {
           liveTotal: 0,
           liveActive: 0,
           livePending: 0,
           liveInactive: 0,
           uatIssued: 0,
           uatReturned: 0,
-          posCounts: new Map(),
-          systemCounts: new Map(),
+          posTypeCounts: new Map(),
+          companyCounts: new Map(),
           locationCounts: new Map(),
         };
-        map.set(mk, bucket);
+        buckets.set(key, existing);
       }
-      return bucket;
+      return existing;
     };
 
-    for (const t of monthlyFilteredLive) {
-      const mk = resolveMonthKey(t.integratedDate, t.month);
-      if (!mk) continue;
-      const b = ensureBucket(mk);
+    scopedLive.forEach((row) => {
+      const normalized = normalizeLiveMonthLabel(row.month, row.integratedDate);
+      const key = resolveMonthKey(row.integratedDate, normalized || row.month);
+      const b = ensureBucket(key);
       b.liveTotal += 1;
-      const status = (t.status || 'LIVE').toUpperCase();
-      if (status === 'LIVE') b.liveActive += 1;
-      else if (status === 'PENDING') b.livePending += 1;
-      else b.liveInactive += 1;
+      const st = (row.status || '').toLowerCase();
+      if (st.includes('inactive') || st.includes('close')) b.liveInactive += 1;
+      else if (st.includes('pending')) b.livePending += 1;
+      else b.liveActive += 1;
 
-      if (t.posType?.trim()) {
-        b.posCounts.set(t.posType.trim(), (b.posCounts.get(t.posType.trim()) ?? 0) + 1);
-      }
-      if (t.systemCompany?.trim()) {
-        b.systemCounts.set(
-          t.systemCompany.trim(),
-          (b.systemCounts.get(t.systemCompany.trim()) ?? 0) + 1
+      if (row.posType) {
+        b.posTypeCounts.set(
+          row.posType,
+          (b.posTypeCounts.get(row.posType) || 0) + 1
         );
       }
-      if (t.location?.trim()) {
-        b.locationCounts.set(t.location.trim(), (b.locationCounts.get(t.location.trim()) ?? 0) + 1);
+      if (row.systemCompany) {
+        b.companyCounts.set(
+          row.systemCompany,
+          (b.companyCounts.get(row.systemCompany) || 0) + 1
+        );
       }
-    }
+      if (row.location) {
+        b.locationCounts.set(
+          row.location,
+          (b.locationCounts.get(row.location) || 0) + 1
+        );
+      }
+    });
 
-    for (const u of monthlyFilteredUat) {
-      const installMk = resolveMonthKey(u.installDate);
-      if (installMk && (!monthlyYearFilter || installMk.startsWith(`${monthlyYearFilter}-`))) {
-        ensureBucket(installMk).uatIssued += 1;
+    scopedUat.forEach((row) => {
+      const key = resolveMonthKey(row.installDate);
+      const b = ensureBucket(key);
+      b.uatIssued += 1;
+      if (
+        row.returnDate ||
+        (row.posTestStatus || '').toLowerCase().includes('return')
+      ) {
+        b.uatReturned += 1;
       }
-      const returnMk = resolveMonthKey(u.returnDate);
-      if (returnMk && (!monthlyYearFilter || returnMk.startsWith(`${monthlyYearFilter}-`))) {
-        ensureBucket(returnMk).uatReturned += 1;
-      }
-    }
+    });
 
-    return Array.from(map.entries())
+    return Array.from(buckets.entries())
+      .filter(([key]) => key !== 'Unknown')
       .sort(([a], [b]) => b.localeCompare(a))
-      .map(([mk, b]) => ({
-        monthKey: mk,
-        monthLabel: formatMonthKeyLabel(mk),
+      .map(([monthKey, b]) => ({
+        monthKey,
+        monthLabel: formatMonthKeyLabel(monthKey),
         liveTotal: b.liveTotal,
         liveActive: b.liveActive,
         livePending: b.livePending,
         liveInactive: b.liveInactive,
         uatIssued: b.uatIssued,
         uatReturned: b.uatReturned,
-        topPosType: getTopItem(b.posCounts),
-        topSystemCompany: getTopItem(b.systemCounts),
-        topLocation: getTopItem(b.locationCounts),
+        topPosType: toTopValue(b.posTypeCounts),
+        topSystemCompany: toTopValue(b.companyCounts),
+        topLocation: toTopValue(b.locationCounts),
       }));
-  }, [monthlyFilteredLive, monthlyFilteredUat, monthlyYearFilter]);
+  }, [scopedLive, scopedUat]);
 
-  const activeSelectedMonth = useMemo(() => {
-    if (!selectedMonthKey) return '';
-    return monthlyRows.some((r) => r.monthKey === selectedMonthKey) ? selectedMonthKey : '';
-  }, [selectedMonthKey, monthlyRows]);
+  // 12-month bar chart dataset for activeChartYear
+  const chartBars = useMemo(() => {
+    const data = MONTH_ABBRS.map((label, idx) => ({
+      idx,
+      label,
+      monthKey: `${activeChartYear}-${String(idx + 1).padStart(2, '0')}`,
+      liveTotal: 0,
+      liveActive: 0,
+      uatIssued: 0,
+    }));
 
-  const chartRows = useMemo(() => {
-    const chronological = [...monthlyRows].sort((a, b) => a.monthKey.localeCompare(b.monthKey));
-    return chronological.slice(-12);
-  }, [monthlyRows]);
-
-  const maxChartLive = useMemo(
-    () => Math.max(1, ...chartRows.map((r) => r.liveTotal)),
-    [chartRows]
-  );
-
-  const monthlyStats = useMemo(() => {
-    const totalLive = monthlyRows.reduce((sum, r) => sum + r.liveTotal, 0);
-    const totalActive = monthlyRows.reduce((sum, r) => sum + r.liveActive, 0);
-    const totalPending = monthlyRows.reduce((sum, r) => sum + r.livePending, 0);
-    const totalInactive = monthlyRows.reduce((sum, r) => sum + r.liveInactive, 0);
-    const totalUatIssued = monthlyRows.reduce((sum, r) => sum + r.uatIssued, 0);
-    const totalUatReturned = monthlyRows.reduce((sum, r) => sum + r.uatReturned, 0);
-    const activeMonthsCount = monthlyRows.filter((r) => r.liveTotal > 0).length;
-    const avgPerMonth = activeMonthsCount > 0 ? Math.round(totalLive / activeMonthsCount) : 0;
-    const peakMonth = monthlyRows.reduce<MonthlySummaryRow | null>(
-      (best, cur) => (!best || cur.liveTotal > best.liveTotal ? cur : best),
-      null
-    );
-    return {
-      totalLive,
-      totalActive,
-      totalPending,
-      totalInactive,
-      totalUatIssued,
-      totalUatReturned,
-      activeMonthsCount,
-      avgPerMonth,
-      peakMonth,
-    };
-  }, [monthlyRows]);
-
-  const detailLiveRows = useMemo(() => {
-    if (!activeSelectedMonth) return monthlyFilteredLive;
-    return monthlyFilteredLive.filter(
-      (t) => resolveMonthKey(t.integratedDate, t.month) === activeSelectedMonth
-    );
-  }, [monthlyFilteredLive, activeSelectedMonth]);
-
-  const systemBreakdown = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const t of detailLiveRows) {
-      const label = t.systemCompany?.trim() || 'Unassigned System Co.';
-      counts.set(label, (counts.get(label) ?? 0) + 1);
-    }
-    return Array.from(counts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 6);
-  }, [detailLiveRows]);
-
-  const branchBreakdown = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const t of detailLiveRows) {
-      const code = t.branchCode?.trim();
-      const name = t.branchName?.trim();
-      const label = code && name ? `${code} — ${name}` : code || name || 'Unassigned Branch';
-      counts.set(label, (counts.get(label) ?? 0) + 1);
-    }
-    return Array.from(counts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 6);
-  }, [detailLiveRows]);
-
-  const visibleMonthlyRows = useMemo(
-    () => (showAllMonths ? monthlyRows : monthlyRows.slice(0, 6)),
-    [monthlyRows, showAllMonths]
-  );
-
-  const featuredPartners = useMemo(() => {
-    const countMap = new Map<string, number>();
-    for (const row of liveTerminals) {
-      const name = row.systemCompany?.trim();
-      if (name) {
-        countMap.set(name, (countMap.get(name) ?? 0) + 1);
+    liveTerminals.forEach((row) => {
+      const key = resolveMonthKey(row.integratedDate, row.month);
+      const m = key.match(/^(\d{4})-(\d{2})$/);
+      if (!m || m[1] !== activeChartYear) return;
+      const idx = Number(m[2]) - 1;
+      if (idx < 0 || idx > 11) return;
+      data[idx].liveTotal += 1;
+      const st = (row.status || '').toLowerCase();
+      if (!st.includes('pending') && !st.includes('inactive')) {
+        data[idx].liveActive += 1;
       }
+    });
+
+    uatTerminals.forEach((row) => {
+      const key = resolveMonthKey(row.installDate);
+      const m = key.match(/^(\d{4})-(\d{2})$/);
+      if (!m || m[1] !== activeChartYear) return;
+      const idx = Number(m[2]) - 1;
+      if (idx >= 0 && idx <= 11) data[idx].uatIssued += 1;
+    });
+
+    const maxVal = Math.max(
+      ...data.map((d) => d.liveTotal),
+      1
+    );
+    const totalYear = data.reduce((sum, d) => sum + d.liveTotal, 0);
+    const peakIdx = data.reduce(
+      (best, curr, idx) => (curr.liveTotal > data[best].liveTotal ? idx : best),
+      0
+    );
+
+    return { data, maxVal, totalYear, peakIdx };
+  }, [liveTerminals, uatTerminals, activeChartYear]);
+
+  const activeBarIdx = useMemo(() => {
+    if (hoveredMonthIdx !== null) return hoveredMonthIdx;
+    if (chartBars.data[selectedMonthIdx]?.liveTotal > 0) return selectedMonthIdx;
+    return chartBars.peakIdx;
+  }, [hoveredMonthIdx, selectedMonthIdx, chartBars]);
+
+  const activeBar = chartBars.data[activeBarIdx] || chartBars.data[0];
+
+  // Recent Projects summary card (from real zoneSchedules, fallback to top vendors)
+  const recentProjects = useMemo(() => {
+    if (zoneSchedules.length > 0) {
+      return [...zoneSchedules]
+        .sort((a, b) =>
+          (b.scheduleDate || b.actionDate || '').localeCompare(
+            a.scheduleDate || a.actionDate || ''
+          )
+        )
+        .slice(0, 4)
+        .map((s) => {
+          const st = (s.status || 'Scheduled').toLowerCase();
+          const tone: 'green' | 'azure' | 'red' = st.includes('complete')
+            ? 'green'
+            : st.includes('hold') || st.includes('delay') || st.includes('cancel')
+              ? 'red'
+              : 'azure';
+          return {
+            id: s.id,
+            title: s.projectName || s.zoneName || s.merchantOutlet || 'POS Project',
+            subtitle: s.merchantOutlet || s.zoneLead || s.branchName || 'Field rollout',
+            date: s.scheduleDate || s.actionDate || 'TBD',
+            status: s.status || 'Scheduled',
+            tone,
+            targetSection: 'zoneSchedule' as NavSection,
+            vendorName: undefined as string | undefined,
+          };
+        });
     }
-    const ranked = Array.from(countMap.entries())
+
+    const vendorMap = new Map<string, number>();
+    scopedLive.forEach((l) => {
+      const name = (l.systemCompany || '').trim();
+      if (name) vendorMap.set(name, (vendorMap.get(name) || 0) + 1);
+    });
+    return Array.from(vendorMap.entries())
       .sort((a, b) => b[1] - a[1])
-      .map(([name]) => name);
+      .slice(0, 4)
+      .map(([name, count], idx) => ({
+        id: `vendor-${idx}`,
+        title: name,
+        subtitle: `${count.toLocaleString()} live terminals`,
+        date: periodLabel,
+        status: 'Active',
+        tone: 'green' as const,
+        targetSection: 'live' as NavSection,
+        vendorName: name,
+      }));
+  }, [zoneSchedules, scopedLive, periodLabel]);
 
-    for (const v of vendors) {
-      if (v.readinessStatus === 'Ready' && !ranked.includes(v.vendorName)) {
-        ranked.push(v.vendorName);
-      }
+  // Recent Activity summary card (from real activityLogs, fallback to recent live/UAT)
+  const recentActivity = useMemo(() => {
+    if (activityLogs.length > 0) {
+      return [...activityLogs]
+        .sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''))
+        .slice(0, 4)
+        .map((log) => ({
+          id: log.id,
+          title: log.summary || `${log.action} ${log.target}`.trim(),
+          meta: `${log.userName || log.username} · ${log.section}`,
+          time: formatRelativeTime(log.timestamp),
+          kind: log.action === 'deleted' ? 'alert' : log.section === 'live' ? 'live' : 'uat',
+        }));
     }
-    return ranked.slice(0, 6);
-  }, [liveTerminals, vendors]);
 
-  const maxYearCount = Math.max(...metrics.yearCounts.map((y) => y.count), 1);
-  const maxLocationCount = Math.max(...metrics.locationCounts.map((l) => l.count), 1);
-  const activePeriodLabel = formatPeriodLabel(periodFilter);
-  const monthlyScopeLabel = activeSelectedMonth
-    ? formatMonthKeyLabel(activeSelectedMonth)
-    : monthlyYearFilter
-      ? `Year ${monthlyYearFilter}`
-      : 'All Years';
-  const activeYearHighlight =
-    periodFilter.mode === 'year'
-      ? Number(periodFilter.year)
-      : periodFilter.mode === 'month'
-        ? Number(periodFilter.month.slice(0, 4))
-        : periodFilter.mode === 'day'
-          ? Number(periodFilter.day.slice(0, 4))
-          : 2026;
+    const fallback: Array<{
+      id: string;
+      title: string;
+      meta: string;
+      time: string;
+      kind: 'live' | 'uat' | 'alert';
+    }> = [];
 
-  const kpiCardsById: Record<
-    KpiCardId,
-    {
-      id: KpiCardId;
-      label: string;
-      value: number;
-      sub: string;
-      tone: 'neutral' | 'steel' | 'red' | 'amber' | 'green';
-      onClick: () => void;
-    }
-  > = {
-    totalUat: {
-      id: 'totalUat',
-      label: 'Total UAT Terminals',
-      value: metrics.totalUat,
-      sub: `${metrics.totalUat - metrics.pendingDev} returned`,
-      tone: 'neutral',
-      onClick: () => onNavigate('uat', { uatFilter: 'All' }),
-    },
-    pendingDev: {
-      id: 'pendingDev',
-      label: 'Pending Development',
-      value: metrics.pendingDev,
-      sub: 'Active UAT units',
-      tone: 'steel',
-      onClick: () => onNavigate('uat', { uatFilter: 'All' }),
-    },
-    pendingGt1Y: {
-      id: 'pendingGt1Y',
-      label: 'Pending > 1 Year',
-      value: metrics.pendingGt1Y.length,
-      sub: 'Over 365 days aging',
-      tone: metrics.pendingGt1Y.length > 0 ? 'red' : 'green',
-      onClick: () => onNavigate('uat', { uatFilter: 'Pending > 1 Year' }),
-    },
-    missingInstallDate: {
-      id: 'missingInstallDate',
-      label: 'Missing Install Date',
-      value: metrics.missingInstallDate.length,
-      sub: 'Needs date entry',
-      tone: metrics.missingInstallDate.length > 0 ? 'amber' : 'green',
-      onClick: () => onNavigate('uat', { uatFilter: 'No Install Date' }),
-    },
-    totalLive: {
-      id: 'totalLive',
-      label: periodFilter.mode === 'all' ? 'Total Live POS' : `Live POS (${activePeriodLabel})`,
-      value: metrics.totalLive,
-      sub: `${metrics.missingSystemCompany.length.toLocaleString()} missing System Co.`,
-      tone: 'neutral',
-      onClick: () => onNavigate('live'),
-    },
-    ytd2026: {
-      id: 'ytd2026',
-      label: '2026 YTD Live',
-      value: metrics.ytd2026,
-      sub:
-        periodFilter.mode === 'all'
-          ? 'Integrated in 2026'
-          : `of ${metrics.allLiveTotal.toLocaleString()} total Live`,
-      tone: 'steel',
-      onClick: () => onNavigate('live', { liveYear: '2026' }),
-    },
-  };
+    scopedLive.slice(0, 2).forEach((l) => {
+      fallback.push({
+        id: `live-${l.id}`,
+        title: `Live terminal ${l.outletName || l.tid || l.mid || ''}`.trim(),
+        meta: `${l.systemCompany || 'POS'} · ${l.location || 'Field'}`,
+        time: l.integratedDate || l.month || 'Active',
+        kind: 'live',
+      });
+    });
 
-  const kpiCards = kpiOrder.map((id) => kpiCardsById[id]);
+    scopedUat.slice(0, 2).forEach((u) => {
+      fallback.push({
+        id: `uat-${u.id}`,
+        title: `UAT ${u.systemName || u.terminalName || 'Terminal'} (${u.serialNumber || u.posTestStatus || 'Open'})`,
+        meta: `${u.posType || 'Device'} · ${u.posTestStatus || 'Pending'}`,
+        time: u.installDate || 'Open',
+        kind: 'uat',
+      });
+    });
 
-  const activeBreakdownItems = breakdownTab === 'systems' ? systemBreakdown : branchBreakdown;
-  const maxBreakdownCount = Math.max(1, ...activeBreakdownItems.map(([, c]) => c));
+    return fallback.slice(0, 4);
+  }, [activityLogs, scopedLive, scopedUat]);
 
-  const getSectionDragClass = (id: DashboardSectionId) =>
-    draggingSectionId === id
-      ? 'pointer-events-none opacity-35 ring-2 ring-dashed ring-[#00A3C7] dark:ring-[#7bc0ed] scale-[0.99] transition-[transform,opacity] duration-150'
-      : draggingSectionId
-        ? 'opacity-90 transition-[transform,opacity] duration-200'
-        : 'transition-[transform,opacity] duration-200';
+  // Horizontal 7-day week selector
+  const weekDays = useMemo(() => {
+    const scheduleCounts = new Map<string, number>();
+    zoneSchedules.forEach((s) => {
+      const d = (s.scheduleDate || s.actionDate || '').slice(0, 10);
+      if (d) scheduleCounts.set(d, (scheduleCounts.get(d) || 0) + 1);
+    });
 
-  const getTrendDragClass = (id: TrendCardId) =>
-    draggingTrendId === id
-      ? 'pointer-events-none opacity-35 ring-2 ring-dashed ring-[#00A3C7] dark:ring-[#7bc0ed] scale-[0.98] transition-[transform,opacity] duration-150'
-      : draggingTrendId
-        ? 'opacity-90 transition-[transform,opacity] duration-200'
-        : 'transition-[transform,opacity] duration-200';
+    return Array.from({ length: 7 }).map((_, i) => {
+      const d = new Date(
+        weekAnchor.getFullYear(),
+        weekAnchor.getMonth(),
+        weekAnchor.getDate() + i
+      );
+      const iso = toLocalIso(d);
+      return {
+        iso,
+        dayName: WEEK_DAY_LABELS[i],
+        dayNum: d.getDate(),
+        count: scheduleCounts.get(iso) || 0,
+        isToday: iso === todayIso,
+      };
+    });
+  }, [weekAnchor, zoneSchedules, todayIso]);
 
-  const getKpiToneColor = (_tone: 'neutral' | 'steel' | 'red' | 'amber' | 'green') =>
-    'text-[#002430] dark:text-[#e6f4f8]';
-
-  const getKpiStatusBadge = (tone: 'neutral' | 'steel' | 'red' | 'amber' | 'green') =>
-    tone === 'red'
-      ? {
-          dot: 'bg-red-600',
-          chip: 'bg-red-50 border border-red-200/90 text-red-700 dark:border-transparent dark:bg-white/10 dark:text-red-300',
-          label: 'Alert',
-        }
-      : tone === 'amber'
-        ? {
-            dot: 'bg-orange-500',
-            chip: 'bg-orange-50 border border-orange-200/90 text-orange-700 dark:border-transparent dark:bg-white/10 dark:text-orange-300',
-            label: 'Pending',
-          }
-        : tone === 'green'
-          ? {
-              dot: 'bg-green-600',
-              chip: 'bg-green-50 border border-green-200/90 text-green-700 dark:border-transparent dark:bg-white/10 dark:text-green-300',
-              label: 'Active',
-            }
-          : null;
-
-  const renderSectionGrip = (id: DashboardSectionId, lightOnDark = false) => (
-    <button
-      type="button"
-      data-drag-handle="true"
-      aria-label="Hold and drag to move section"
-      title="Hold & drag to move section"
-      onPointerDown={(e) => startHoldDrag('section', id, e, false)}
-      className={`p-1.5 rounded-lg cursor-grab active:cursor-grabbing transition-colors shrink-0 ${
-        lightOnDark
-          ? 'text-[#005D7B]/50 hover:text-[#005D7B] hover:bg-[#00A3C7]/10 dark:text-white/55 dark:hover:text-white dark:hover:bg-white/15'
-          : 'text-[#385360]/80 hover:text-[#00384b] dark:text-[#9ec3d9]/80 dark:hover:text-[#e6f4f8] hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.08]'
-      }`}
-    >
-      <GripHorizontal className="h-4 w-4" />
-    </button>
+  const weekMonthLabel = useMemo(
+    () =>
+      weekAnchor.toLocaleDateString('en-US', {
+        month: 'long',
+        year: 'numeric',
+      }),
+    [weekAnchor]
   );
 
-  const renderTrendGrip = (id: TrendCardId) => (
-    <button
-      type="button"
-      data-drag-handle="true"
-      aria-label="Hold and drag to move card"
-      title="Hold & drag to move card"
-      onPointerDown={(e) => startHoldDrag('trend', id, e, false)}
-      className="p-1 rounded-lg cursor-grab active:cursor-grabbing text-[#004c66]/50 hover:text-[#002430] dark:text-[#9ec3d9]/80 dark:hover:text-[#e6f1fa] hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.08] transition-colors shrink-0"
-    >
-      <GripHorizontal className="h-4 w-4" />
-    </button>
+  const selectedDaySchedules = useMemo(() => {
+    const exact = zoneSchedules.filter(
+      (s) => (s.scheduleDate || s.actionDate || '').slice(0, 10) === selectedDateIso
+    );
+    if (exact.length > 0) {
+      return { isExact: true, items: exact.slice(0, 4) };
+    }
+    const upcoming = [...zoneSchedules]
+      .filter((s) => (s.scheduleDate || s.actionDate || '').slice(0, 10) >= todayIso)
+      .sort((a, b) =>
+        (a.scheduleDate || a.actionDate || '').localeCompare(
+          b.scheduleDate || b.actionDate || ''
+        )
+      )
+      .slice(0, 4);
+    if (upcoming.length > 0) {
+      return { isExact: false, items: upcoming };
+    }
+    return { isExact: false, items: zoneSchedules.slice(0, 4) };
+  }, [zoneSchedules, selectedDateIso, todayIso]);
+
+  const firstName = useMemo(() => {
+    const full = (currentUser?.name || '').trim();
+    if (!full) return 'Team';
+    return full.split(/\s+/)[0];
+  }, [currentUser]);
+
+  const formattedToday = useMemo(
+    () =>
+      new Date().toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }),
+    []
   );
 
-  const sectionElements: Record<DashboardSectionId, ReactNode> = {
-    hero: (
-      <section
-        key="hero"
-        data-section-id="hero"
-        onPointerDown={(e) => startHoldDrag('section', 'hero', e, true)}
-        aria-label="Operations overview and key metrics"
-        className={`hero-mesh relative overflow-hidden rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 text-[#00384b] dark:text-white ${getSectionDragClass(
-          'hero'
-        )}`}
-      >
-        <div className="absolute top-3 right-3 z-20">{renderSectionGrip('hero', true)}</div>
-        <MoodyBlueFlowBackdrop variant="hero" />
-        <div className="relative z-10">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-6 sm:mb-7">
-          <div className="max-w-xl">
-            <h1 className="text-2xl sm:text-[38px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#008fad] dark:text-[#68C1D5] text-balance">
-              POS Integration &amp; UAT Command
-            </h1>
-            <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#385360] dark:text-[#d6f1f7] max-w-md">
-              Executive fleet preview combining live deployments, monthly summary trends, and
-              pending UAT follow-ups in one view.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => onNavigate('uat', { uatFilter: 'All' })}
-                className="min-h-[40px] px-5 py-2 rounded-full bg-[#005D7B] hover:bg-[#004a63] text-white text-xs sm:text-sm font-semibold shadow-[0_8px_20px_-8px_rgba(0,93,123,0.45)] hover:-translate-y-px transition-[transform,background-color] whitespace-nowrap"
-              >
-                Open UAT
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('live')}
-                className="min-h-[40px] px-5 py-2 rounded-full bg-[#eef8fb] hover:bg-[#ddf0f5] text-[#005D7B] border border-[#c7e3ea] dark:border-white/15 dark:bg-white/15 dark:hover:bg-white/25 dark:text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
-              >
-                Inspect Live Terminals
-              </button>
-            </div>
-          </div>
-
-          <div className="glass-surface-strong text-[#00384b] dark:text-[#e6f4f8] rounded-[20px] px-4 py-3.5 flex flex-col gap-2 lg:items-end max-w-full overflow-hidden">
-            <div className="text-xs text-[#385360] dark:text-[#8fbccf] flex flex-wrap items-center gap-1.5">
-              <span className="font-semibold text-[#00384b] dark:text-[#e6f4f8]">Overview Scope:</span>
-              <span className="font-semibold text-[#005D7B] dark:text-[#68C1D5]">{activePeriodLabel}</span>
-              {periodFilter.mode !== 'all' && (
-                <span className="text-[#385360] dark:text-[#a8d2e2] hidden sm:inline">
-                  &middot; Install / Integrated Date
-                </span>
-              )}
-            </div>
-            <PeriodFilterControl
-              value={periodFilter}
-              onChange={setPeriodFilter}
-              availableYears={availableYears}
-            />
-          </div>
-        </div>
-
-        {/* 6-Card Liquid Glass KPI Strip (Hold & drag to reorder) */}
-        <div
-          className={`cards-scroller flex gap-3 overflow-x-auto pb-1 -mx-1 px-1 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 xl:grid-cols-6 md:gap-3.5 md:overflow-visible ${
-            activeDrag ? 'select-none' : ''
-          }`}
-        >
-          {kpiCards.map((card, index) => {
-            const valueColor = getKpiToneColor(card.tone);
-            const isDragging = draggingKpiId === card.id;
-
-            return (
-              <button
-                key={card.id}
-                data-kpi-id={card.id}
-                type="button"
-                draggable={false}
-                onDragStart={(e) => e.preventDefault()}
-                title="Click to open · Hold & drag to move box"
-                onPointerDown={(e) => startHoldDrag('kpi', card.id, e, false)}
-                onClick={(e) => {
-                  if (suppressClickRef.current) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    return;
-                  }
-                  card.onClick();
-                }}
-                onKeyDown={(e) => {
-                  if (!e.altKey) return;
-                  if (e.key === 'ArrowLeft' && index > 0) {
-                    e.preventDefault();
-                    moveKpiCard(card.id, kpiOrder[index - 1]);
-                  } else if (e.key === 'ArrowRight' && index < kpiOrder.length - 1) {
-                    e.preventDefault();
-                    moveKpiCard(card.id, kpiOrder[index + 1]);
-                  }
-                }}
-                className={`group glass-kpi-tile relative flex-[0_0_68%] sm:flex-[0_0_44%] md:flex-initial min-h-[132px] sm:min-h-[146px] text-left text-[#002e3e] dark:text-[#e6f4f8] rounded-[20px] p-4 sm:p-5 flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005D7B] transition-[transform,opacity] duration-150 ${
-                  isDragging
-                    ? 'pointer-events-none opacity-30 border-2 border-dashed border-[#005D7B] dark:border-[#68C1D5] scale-[0.97]'
-                    : draggingKpiId
-                      ? 'cursor-grabbing'
-                      : 'cursor-grab hover:-translate-y-0.5'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`absolute top-3 right-3 text-[#00445a]/55 dark:text-[#9cd4e2]/55 transition-opacity duration-150 ${
-                    isDragging ? 'opacity-100 text-[#005D7B] dark:text-[#68C1D5]' : 'opacity-30 group-hover:opacity-80'
-                  }`}
-                >
-                  <GripHorizontal className="h-3.5 w-3.5" />
-                </span>
-                <div className="flex items-start justify-between gap-2 pr-5">
-                  <div
-                    className={`text-[30px] sm:text-[34px] leading-none font-semibold tracking-[-0.03em] tabular-nums ${valueColor}`}
-                  >
-                    {card.value.toLocaleString()}
-                  </div>
-                </div>
-                {(() => {
-                  const statusMeta = getKpiStatusBadge(card.tone);
-                  return (
-                    <div className="pt-3 sm:pt-4">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        {statusMeta && (
-                          <span
-                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none shrink-0 ${statusMeta.chip}`}
-                          >
-                            <span className={`h-1.5 w-1.5 rounded-full ${statusMeta.dot}`} />
-                            {statusMeta.label}
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-1 text-[13px] font-semibold text-[#002430] dark:text-[#e6f4f8] truncate">{card.label}</div>
-                      <div className="mt-0.5 text-xs text-[#356373] dark:text-[#a8dae6] truncate">{card.sub}</div>
-                    </div>
-                  );
-                })()}
-              </button>
-            );
-          })}
-        </div>
-        </div>
-      </section>
-    ),
-
-    monthlySummary: (
-      <section
-        key="monthlySummary"
-        data-section-id="monthlySummary"
-        onPointerDown={(e) => startHoldDrag('section', 'monthlySummary', e, true)}
-        aria-label="Monthly POS summary and preview"
-        className={`glass-surface relative rounded-[20px] overflow-hidden ${getSectionDragClass(
-          'monthlySummary'
-        )}`}
-      >
-        {/* Header & Controls */}
-        <div className="px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-start gap-2 min-w-0">
-            <div className="mt-0.5">{renderSectionGrip('monthlySummary')}</div>
-            <div className="min-w-0">
-            <h2 className="text-base font-semibold text-[#111111] dark:text-[#e6f1fa]">Monthly POS Summary</h2>
-            <p className="text-xs text-[#52525b] dark:text-[#9cbcd4] mt-0.5 flex flex-wrap items-center gap-1.5">
-              <span>{monthlyScopeLabel}</span>
-              <span aria-hidden="true">&middot;</span>
-              <span>{monthlyLocationFilter || 'All Locations'}</span>
-              <span aria-hidden="true">&middot;</span>
-              <span className="tabular-nums">
-                {monthlyRows.length} month{monthlyRows.length === 1 ? '' : 's'}
-              </span>
-            </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={monthlyYearFilter}
-              onChange={(e) => {
-                setMonthlyYearFilter(e.target.value);
-                setSelectedMonthKey('');
-              }}
-              aria-label="Filter monthly summary by year"
-              className="min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs text-[#111111] dark:text-[#e6f1fa] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
-            >
-              <option value="">All Years</option>
-              {monthlyAvailableYears.map((y) => (
-                <option key={y} value={y}>
-                  Year {y}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={monthlyLocationFilter}
-              onChange={(e) => setMonthlyLocationFilter(e.target.value)}
-              aria-label="Filter monthly summary by location"
-              className="min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/85 dark:bg-[#102d48]/82 hover:bg-white dark:hover:bg-[#163a5c] shadow-xs text-zinc-700 dark:text-[#bdd5e7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/35 dark:focus-visible:ring-[#68C1D5]/45 transition-colors"
-            >
-              <option value="">All Locations</option>
-              {monthlyLocationOptions.map((loc) => (
-                <option key={loc} value={loc}>
-                  {loc}
-                </option>
-              ))}
-            </select>
-
-            {(activeSelectedMonth || monthlyLocationFilter || monthlyYearFilter !== '') && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedMonthKey('');
-                  setMonthlyLocationFilter('');
-                  setMonthlyYearFilter('');
-                }}
-                className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-zinc-600 dark:text-[#9cbcd4] hover:text-[#111111] dark:hover:text-white rounded-full hover:bg-white/60 dark:hover:bg-white/[0.08] whitespace-nowrap"
-              >
-                <X className="h-3.5 w-3.5" />
-                All History
-              </button>
-            )}
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                disabled={!canExport}
-                onClick={() => {
-                  if (!canExport) return;
-                  exportMonthlyReportToFile(monthlyRows, 'csv');
-                  onNotifyExport?.(`Exported ${monthlyRows.length} monthly summary rows to CSV.`);
-                }}
-                title={
-                  canExport ? 'Export summary to CSV' : 'View-only account — cannot export data'
-                }
-                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
-              >
-                <Download className="h-3.5 w-3.5" />
-                CSV
-              </button>
-              <button
-                type="button"
-                disabled={!canExport}
-                onClick={() => {
-                  if (!canExport) return;
-                  exportMonthlyReportToFile(monthlyRows, 'xlsx');
-                  onNotifyExport?.(
-                    `Exported ${monthlyRows.length} monthly summary rows to Excel (.xlsx).`
-                  );
-                }}
-                title={
-                  canExport
-                    ? 'Export summary to XLSX'
-                    : 'View-only account — cannot export data'
-                }
-                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] bg-white/85 dark:bg-[#102d48]/82 shadow-xs rounded-full hover:bg-white dark:hover:bg-[#163a5c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/85 dark:disabled:hover:bg-[#102d48]/82 whitespace-nowrap transition-colors"
-              >
-                <Download className="h-3.5 w-3.5" />
-                XLSX
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Unified 4-Metric Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 bg-white/35 dark:bg-white/[0.035] divide-y lg:divide-y-0 divide-x divide-[#005D7B]/[0.08]">
-          <div className="p-4 sm:px-6 sm:py-4">
-            <p className="text-xs font-medium text-[#52525b] dark:text-[#9cbcd4]">
-              Live Deployed ({monthlyYearFilter || 'All'})
-            </p>
-            <p className="mt-1.5 text-2xl font-semibold text-[#111111] dark:text-[#e6f1fa] tabular-nums tracking-[-0.02em]">
-              {monthlyStats.totalLive.toLocaleString()}
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-600 dark:text-[#9ec3d9] tabular-nums">
-              {monthlyStats.totalActive.toLocaleString()} Live &middot;{' '}
-              {monthlyStats.totalPending.toLocaleString()} Pending &middot;{' '}
-              {monthlyStats.totalInactive.toLocaleString()} Inactive
-            </p>
-          </div>
-
-          <div className="p-4 sm:px-6 sm:py-4">
-            <p className="text-xs font-medium text-[#52525b] dark:text-[#9cbcd4]">Monthly Run Rate</p>
-            <p className="mt-1.5 text-2xl font-semibold text-[#005D7B] dark:text-[#68C1D5] tabular-nums tracking-[-0.02em]">
-              {monthlyStats.avgPerMonth.toLocaleString()}
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-600 dark:text-[#9ec3d9] tabular-nums">
-              Avg / month across {monthlyStats.activeMonthsCount} active months
-            </p>
-          </div>
-
-          <div className="p-4 sm:px-6 sm:py-4">
-            <p className="text-xs font-medium text-[#52525b] dark:text-[#9cbcd4]">Peak Deployment Month</p>
-            <p className="mt-1.5 text-2xl font-semibold text-[#111111] dark:text-[#e6f1fa] tabular-nums tracking-[-0.02em]">
-              {monthlyStats.peakMonth && monthlyStats.peakMonth.liveTotal > 0
-                ? monthlyStats.peakMonth.monthLabel
-                : '—'}
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-600 dark:text-[#9ec3d9] tabular-nums">
-              {monthlyStats.peakMonth && monthlyStats.peakMonth.liveTotal > 0
-                ? `${monthlyStats.peakMonth.liveTotal.toLocaleString()} Live deployed`
-                : 'No deployments in range'}
-            </p>
-          </div>
-
-          <div className="p-4 sm:px-6 sm:py-4">
-            <p className="text-xs font-medium text-[#52525b] dark:text-[#9cbcd4]">
-              UAT Movement ({monthlyYearFilter || 'All'})
-            </p>
-            <p className="mt-1.5 text-2xl font-semibold text-[#111111] dark:text-[#e6f1fa] tabular-nums tracking-[-0.02em]">
-              {monthlyStats.totalUatIssued.toLocaleString()}
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-600 dark:text-[#9ec3d9] tabular-nums">
-              Issued &middot; {monthlyStats.totalUatReturned.toLocaleString()} Returned to Stock
-            </p>
-          </div>
-        </div>
-
-        {/* Interactive Chart + Focused Breakdown Split */}
-        <div className="grid grid-cols-1 xl:grid-cols-12">
-          {/* Monthly Live Deployment Bar Chart */}
-          <div className="xl:col-span-7 p-4 sm:p-6 flex flex-col justify-between">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div>
-                <h3 className="text-sm font-semibold text-[#111111] dark:text-[#e6f1fa]">
-                  Monthly Live Deployment Trend
-                </h3>
-                <p className="text-xs text-[#52525b] dark:text-[#9cbcd4] mt-0.5">
-                  Tap any month bar to preview its System Companies &amp; Branches
-                </p>
-              </div>
-              {activeSelectedMonth && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedMonthKey('')}
-                  className="text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] hover:underline whitespace-nowrap"
-                >
-                  Clear focus ({formatMonthKeyLabel(activeSelectedMonth)})
-                </button>
-              )}
-            </div>
-
-            {chartRows.length > 0 ? (
-              <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5 sm:gap-2 items-end pt-2">
-                {chartRows.map((row) => {
-                  const heightPct = Math.max(8, Math.round((row.liveTotal / maxChartLive) * 100));
-                  const isSelected = activeSelectedMonth === row.monthKey;
-                  return (
-                    <button
-                      key={row.monthKey}
-                      type="button"
-                      onClick={() =>
-                        setSelectedMonthKey((prev) => (prev === row.monthKey ? '' : row.monthKey))
-                      }
-                      className={`group flex flex-col items-center gap-1.5 py-2 px-1 rounded-xl transition-colors ${
-                        isSelected ? 'bg-[#68C1D5]/25' : 'hover:bg-[#eef7fa] dark:hover:bg-white/[0.08]'
-                      }`}
-                      title={`${row.monthLabel}: ${row.liveTotal} Live terminals`}
-                    >
-                      <span
-                        className={`text-[11px] font-medium tabular-nums ${
-                          isSelected ? 'text-[#005D7B] dark:text-[#68C1D5] font-semibold' : 'text-[#385360] dark:text-[#8fbccf]'
-                        }`}
-                      >
-                        {row.liveTotal}
-                      </span>
-                      <div className="w-full h-32 flex items-end justify-center">
-                        <div
-                          className={`w-5 sm:w-6 rounded-t-lg transition-colors ${
-                            isSelected
-                              ? 'bg-[#005D7B] shadow-[0_6px_14px_rgba(0,93,123,0.3)]'
-                              : 'bg-gradient-to-t from-[#00A3C7] to-[#68C1D5] group-hover:from-[#005D7B] group-hover:to-[#00A3C7]'
-                          }`}
-                          style={{ height: `${row.liveTotal === 0 ? 4 : heightPct}%` }}
-                        />
-                      </div>
-                      <span
-                        className={`text-[11px] whitespace-nowrap tabular-nums ${
-                          isSelected ? 'font-semibold text-[#005D7B] dark:text-[#68C1D5]' : 'text-[#385360] dark:text-[#8fbccf]'
-                        }`}
-                      >
-                        {row.monthLabel.split(' ')[0]}
-                        {!monthlyYearFilter ? ` '${row.monthKey.slice(2, 4)}` : ''}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="py-12 text-center text-xs text-[#52525b] dark:text-[#9cbcd4]">
-                No monthly live deployment activity found for the selected filter.
-              </div>
-            )}
-          </div>
-
-          {/* Focused Period Breakdown (System Companies / Top Branches Toggle) */}
-          <div className="xl:col-span-5 p-4 sm:p-6 flex flex-col">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-[#111111] dark:text-[#e6f1fa] truncate">
-                  {breakdownTab === 'systems' ? 'System Companies' : 'Top Branches'} (
-                  {monthlyScopeLabel})
-                </h3>
-                <p className="text-xs text-[#52525b] dark:text-[#9cbcd4] tabular-nums mt-0.5">
-                  {detailLiveRows.length.toLocaleString()} live terminals in focus
-                </p>
-              </div>
-
-              <div className="flex items-center gap-1 p-1 bg-[#e8f5f8] dark:bg-white/[0.07] rounded-full shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setBreakdownTab('systems')}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
-                    breakdownTab === 'systems'
-                      ? 'bg-[#005D7B] text-white shadow-xs'
-                      : 'text-[#385360] dark:text-[#8fbccf] hover:text-[#005D7B] dark:hover:text-white'
-                  }`}
-                >
-                  Systems
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBreakdownTab('branches')}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
-                    breakdownTab === 'branches'
-                      ? 'bg-[#005D7B] text-white shadow-xs'
-                      : 'text-[#385360] dark:text-[#8fbccf] hover:text-[#005D7B] dark:hover:text-white'
-                  }`}
-                >
-                  Branches
-                </button>
-              </div>
-            </div>
-
-            {activeBreakdownItems.length === 0 ? (
-              <div className="py-10 text-center text-xs text-[#385360] dark:text-[#8fbccf]">
-                No deployments in this period.
-              </div>
-            ) : (
-              <div className="space-y-2.5 flex-1">
-                {activeBreakdownItems.map(([label, count]) => {
-                  const sharePct =
-                    detailLiveRows.length > 0
-                      ? Math.round((count / detailLiveRows.length) * 100)
-                      : 0;
-                  const barPct = Math.max(5, Math.round((count / maxBreakdownCount) * 100));
-                  return (
-                    <div key={label} className="space-y-1">
-                      <div className="flex items-center justify-between gap-3 text-xs">
-                        <span className="font-medium text-[#00384b] dark:text-[#e6f4f8] truncate">{label}</span>
-                        <span className="text-[#385360] dark:text-[#8fbccf] tabular-nums shrink-0">
-                          <span className="font-semibold text-[#00384b] dark:text-[#e6f4f8]">
-                            {count.toLocaleString()}
-                          </span>{' '}
-                          ({sharePct}%)
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full bg-[#e6f4f7] dark:bg-[#123d4e] rounded-full overflow-hidden">
-                        <div
-                          style={{ width: `${barPct}%` }}
-                          className="h-full bg-gradient-to-r from-[#00A3C7] to-[#68C1D5] rounded-full"
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Monthly POS Summary Table (Desktop) & Cards (Mobile) */}
-        <div>
-          {/* Mobile Cards (< md) */}
-          <div className="md:hidden divide-y divide-slate-200/60">
-            {visibleMonthlyRows.map((row) => {
-              const isSelected = activeSelectedMonth === row.monthKey;
-              return (
-                <div
-                  key={`card-${row.monthKey}`}
-                  onClick={() =>
-                    setSelectedMonthKey((prev) => (prev === row.monthKey ? '' : row.monthKey))
-                  }
-                  className={`p-4 space-y-2.5 transition-colors ${
-                    isSelected ? 'bg-[#005D7B]/10 dark:bg-[#00A3C7]/18' : 'bg-white/35 dark:bg-white/[0.035]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <h4 className="text-sm font-semibold text-[#111111] dark:text-[#e6f1fa]">{row.monthLabel}</h4>
-                      <p className="text-[11px] text-zinc-600 dark:text-[#9ec3d9] truncate">
-                        {row.topSystemCompany !== '—' ? row.topSystemCompany : row.topPosType}{' '}
-                        &middot; {row.topLocation}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <span className="text-lg font-semibold text-[#111111] dark:text-[#e6f1fa] tabular-nums">
-                        {row.liveTotal.toLocaleString()}
-                      </span>
-                      <span className="block text-[10px] text-zinc-600 dark:text-[#9ec3d9]">Live added</span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-2 text-center bg-white/70 dark:bg-[#102d48]/66 rounded-xl p-2 text-xs tabular-nums">
-                    <div>
-                      <span className="block font-semibold text-emerald-700 dark:text-emerald-300">
-                        {row.liveActive}
-                      </span>
-                      <span className="text-[10px] text-zinc-600 dark:text-[#9ec3d9]">Live</span>
-                    </div>
-                    <div>
-                      <span className="block font-semibold text-amber-700 dark:text-amber-300">{row.livePending}</span>
-                      <span className="text-[10px] text-zinc-600 dark:text-[#9ec3d9]">Pending</span>
-                    </div>
-                    <div>
-                      <span className="block font-semibold text-zinc-700 dark:text-[#bdd5e7]">{row.uatIssued}</span>
-                      <span className="text-[10px] text-zinc-600 dark:text-[#9ec3d9]">UAT Out</span>
-                    </div>
-                    <div>
-                      <span className="block font-semibold text-zinc-700 dark:text-[#bdd5e7]">{row.uatReturned}</span>
-                      <span className="text-[10px] text-zinc-600 dark:text-[#9ec3d9]">UAT Ret</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="text-[11px] text-zinc-600 dark:text-[#9ec3d9] truncate">
-                      Top: {row.topPosType}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onNavigate('live', { liveMonth: row.monthKey });
-                      }}
-                      className="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] bg-[#005D7B]/10 dark:bg-[#00A3C7]/18"
-                    >
-                      View Live
-                      <ArrowRight className="h-3 w-3" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-            {monthlyRows.length === 0 && (
-              <div className="py-10 px-4 text-center text-sm text-[#52525b] dark:text-[#9cbcd4]">
-                No monthly terminal activity found for the selected filter.
-              </div>
-            )}
-          </div>
-
-          {/* Desktop Table (md+) */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-[#dff2f7] dark:bg-[#006d88] border-b-2 border-[#00A3C7] dark:border-b dark:border-white/[0.1] text-[#00384b] dark:text-white font-semibold">
-                  <th className="py-2.5 px-4 whitespace-nowrap">Month</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap text-right">Live Added</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap text-right">LIVE</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap text-right">PENDING</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap text-right">INACTIVE</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap text-right">UAT Issued</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap text-right">UAT Returned</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Top POS Type</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Top System Co.</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Top Location</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap text-right">Open</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
-                {visibleMonthlyRows.map((row) => {
-                  const isSelected = activeSelectedMonth === row.monthKey;
-                  return (
-                    <tr
-                      key={row.monthKey}
-                      onClick={() =>
-                        setSelectedMonthKey((prev) => (prev === row.monthKey ? '' : row.monthKey))
-                      }
-                      className={`cursor-pointer transition-colors ${
-                        isSelected ? 'bg-[#005D7B]/10 dark:bg-[#00A3C7]/18' : 'hover:bg-white/60 dark:hover:bg-white/[0.08]'
-                      }`}
-                    >
-                      <td className="py-2.5 px-4 font-semibold text-[#111111] dark:text-[#e6f1fa] whitespace-nowrap">
-                        {row.monthLabel}
-                      </td>
-                      <td className="py-2.5 px-4 text-right font-semibold text-[#111111] dark:text-[#e6f1fa] tabular-nums">
-                        {row.liveTotal.toLocaleString()}
-                      </td>
-                      <td className="py-2.5 px-4 text-right text-emerald-700 dark:text-emerald-300 font-medium tabular-nums">
-                        {row.liveActive.toLocaleString()}
-                      </td>
-                      <td className="py-2.5 px-4 text-right text-amber-700 dark:text-amber-300 font-medium tabular-nums">
-                        {row.livePending.toLocaleString()}
-                      </td>
-                      <td className="py-2.5 px-4 text-right text-red-700 dark:text-red-300 font-medium tabular-nums">
-                        {row.liveInactive.toLocaleString()}
-                      </td>
-                      <td className="py-2.5 px-4 text-right text-zinc-700 dark:text-[#bdd5e7] tabular-nums">
-                        {row.uatIssued.toLocaleString()}
-                      </td>
-                      <td className="py-2.5 px-4 text-right text-zinc-700 dark:text-[#bdd5e7] tabular-nums">
-                        {row.uatReturned.toLocaleString()}
-                      </td>
-                      <td className="py-2.5 px-4 whitespace-nowrap text-zinc-700 dark:text-[#bdd5e7]">
-                        {row.topPosType}
-                      </td>
-                      <td className="py-2.5 px-4 whitespace-nowrap text-zinc-700 dark:text-[#bdd5e7]">
-                        {row.topSystemCompany}
-                      </td>
-                      <td className="py-2.5 px-4 whitespace-nowrap text-zinc-600 dark:text-[#9cbcd4]">
-                        {row.topLocation}
-                      </td>
-                      <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onNavigate('live', { liveMonth: row.monthKey });
-                          }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] hover:bg-[#005D7B]/10 dark:hover:bg-[#005D7B]/24 transition-colors"
-                        >
-                          View Live
-                          <ArrowRight className="h-3 w-3" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-
-                {monthlyRows.length === 0 && (
-                  <tr>
-                    <td colSpan={11} className="py-10 text-center text-sm text-[#52525b] dark:text-[#9cbcd4]">
-                      No monthly terminal activity found for the selected filter.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {monthlyRows.length > 6 && (
-            <div className="px-4 sm:px-6 py-3 bg-white/45 dark:bg-white/[0.05] flex items-center justify-between gap-2 text-xs">
-              <span className="text-[#52525b] dark:text-[#9cbcd4] tabular-nums">
-                Showing {visibleMonthlyRows.length} of {monthlyRows.length} months
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowAllMonths((v) => !v)}
-                className="inline-flex items-center gap-1 font-medium text-[#005D7B] dark:text-[#68C1D5] hover:text-[#111111] dark:hover:text-white whitespace-nowrap"
-              >
-                {showAllMonths ? (
-                  <>
-                    Show latest 6 <ChevronUp className="h-3.5 w-3.5" />
-                  </>
-                ) : (
-                  <>
-                    Show all {monthlyRows.length} months <ChevronDown className="h-3.5 w-3.5" />
-                  </>
-                )}
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
-    ),
-
-    trendGrid: (
-      <div
-        key="trendGrid"
-        data-section-id="trendGrid"
-        onPointerDown={(e) => startHoldDrag('section', 'trendGrid', e, true)}
-        className={`relative grid grid-cols-1 xl:grid-cols-12 gap-6 rounded-[22px] ${getSectionDragClass(
-          'trendGrid'
-        )}`}
-      >
-        {trendOrder.map((trendId) => {
-          if (trendId === 'yearlyTrend') {
-            return (
-        <section
-          key="yearlyTrend"
-          data-trend-id="yearlyTrend"
-          onPointerDown={(e) => startHoldDrag('trend', 'yearlyTrend', e, true)}
-          className={`xl:col-span-6 glass-surface rounded-[20px] p-4 sm:p-6 flex flex-col justify-between ${getTrendDragClass(
-            'yearlyTrend'
-          )}`}
-        >
-          <div className="flex flex-wrap items-start justify-between gap-2 mb-4 sm:mb-5">
-            <div className="flex items-start gap-2 min-w-0">
-              <div className="mt-0.5">{renderTrendGrip('yearlyTrend')}</div>
-            <div>
-              <h2 className="text-base font-semibold text-[#111111] dark:text-[#e6f1fa]">
-                Yearly Live Integrations (2017–2026)
-              </h2>
-              <p className="text-xs text-[#52525b] dark:text-[#9cbcd4] mt-0.5">
-                Annual terminal deployments totaling{' '}
-                <span className="font-medium text-[#111111] dark:text-[#e6f1fa] tabular-nums">
-                  {metrics.allLiveTotal.toLocaleString()}
-                </span>{' '}
-                records &middot; Tap any year to filter
-              </p>
-            </div>
-            </div>
-            <div className="text-xs text-[#52525b] dark:text-[#9cbcd4] tabular-nums">
-              2026 YTD:{' '}
-              <span className="font-semibold text-[#005D7B] dark:text-[#68C1D5]">
-                {metrics.ytd2026.toLocaleString()}
-              </span>
-            </div>
-          </div>
-
-          <div className="h-44 sm:h-52 flex items-end gap-1.5 sm:gap-2.5 pt-4 pb-1">
-            {metrics.yearCounts.map((item) => {
-              const heightPct = Math.max(6, Math.round((item.count / maxYearCount) * 100));
-              const isHighlighted = item.year === activeYearHighlight;
-              const isHovered = hoveredYear === item.year;
-              return (
-                <button
-                  key={item.year}
-                  type="button"
-                  onClick={() => onNavigate('live', { liveYear: String(item.year) })}
-                  className="flex-1 min-w-0 flex flex-col items-center justify-end h-full group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7] rounded"
-                  onMouseEnter={() => setHoveredYear(item.year)}
-                  onMouseLeave={() => setHoveredYear(null)}
-                  title={`View ${item.year} Live Terminals (${item.count.toLocaleString()})`}
-                >
-                  <div
-                    className={`text-[10px] sm:text-[11px] font-medium tabular-nums mb-1 transition-colors ${
-                      isHighlighted || isHovered
-                        ? 'text-[#005D7B] dark:text-[#68C1D5] font-semibold'
-                        : 'text-zinc-600 dark:text-[#9ec3d9]'
-                    }`}
-                  >
-                    {item.count}
-                  </div>
-                  <div className="w-full flex-1 flex items-end">
-                    <div
-                      style={{ height: `${heightPct}%` }}
-                      className={`w-full rounded-t-lg transition-colors ${
-                        isHighlighted
-                          ? 'bg-gradient-to-t from-[#005D7B] to-[#00A3C7] shadow-[0_6px_16px_rgba(0,93,123,0.28)]'
-                          : 'bg-[#68C1D5]/55 group-hover:bg-gradient-to-t group-hover:from-[#005D7B] group-hover:to-[#00A3C7]'
-                      }`}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2.5 pt-2">
-            {metrics.yearCounts.map((item) => (
-              <div
-                key={item.year}
-                className={`flex-1 min-w-0 text-center text-[11px] sm:text-xs tabular-nums ${
-                  item.year === activeYearHighlight
-                    ? 'font-semibold text-[#005D7B] dark:text-[#68C1D5]'
-                    : 'text-[#004c66] dark:text-[#8db2cf]'
-                }`}
-              >
-                <span className="sm:hidden">&apos;{String(item.year).slice(2)}</span>
-                <span className="hidden sm:inline">{item.year}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-            );
-          }
-
-          if (trendId === 'posModels') {
-            return (
-        <section
-          key="posModels"
-          data-trend-id="posModels"
-          onPointerDown={(e) => startHoldDrag('trend', 'posModels', e, true)}
-          className={`xl:col-span-3 glass-surface rounded-[20px] p-5 sm:p-6 ${getTrendDragClass(
-            'posModels'
-          )}`}
-        >
-          <div className="flex items-center justify-between gap-2 mb-4">
-            <div className="flex items-center gap-1.5 min-w-0">
-              {renderTrendGrip('posModels')}
-              <h2 className="text-base font-semibold text-[#002430] dark:text-[#e6f1fa] truncate">POS Models</h2>
-            </div>
-            <span className="text-xs text-[#004c66] dark:text-[#8db2cf] shrink-0">{activePeriodLabel}</span>
-          </div>
-          <div className="space-y-3">
-            {metrics.modelCounts.map((model, i) => {
-              const pct =
-                metrics.totalLive > 0 ? Math.round((model.count / metrics.totalLive) * 100) : 0;
-              const barColors = [
-                'bg-[#005D7B]',
-                'bg-[#00A3C7]',
-                'bg-[#68C1D5]',
-                'bg-[#3897ad]',
-                'bg-[#9dd8e5]',
-              ];
-              return (
-                <button
-                  key={model.name}
-                  type="button"
-                  onClick={() =>
-                    onNavigate('live', {
-                      livePosType: model.name === 'Other Models' ? '' : model.name,
-                    })
-                  }
-                  className="w-full text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7] rounded"
-                >
-                  <div className="flex items-center justify-between text-xs mb-1 gap-2">
-                    <span className="font-medium text-[#00384b] dark:text-[#e6f4f8] group-hover:text-[#00A3C7] dark:group-hover:text-[#68C1D5] transition-colors truncate">
-                      {model.name}
-                    </span>
-                    <span className="tabular-nums text-[#385360] dark:text-[#8fbccf] shrink-0">
-                      <span className="font-semibold text-[#00384b] dark:text-[#e6f4f8]">
-                        {model.count.toLocaleString()}
-                      </span>{' '}
-                      ({pct}%)
-                    </span>
-                  </div>
-                  <div className="h-2 w-full bg-[#e6f4f7] dark:bg-[#123d4e] rounded-full overflow-hidden">
-                    <div
-                      style={{ width: `${pct}%` }}
-                      className={`h-full rounded-full ${barColors[i % barColors.length]}`}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-            );
-          }
-
-          return (
-        <section
-          key="topLocations"
-          data-trend-id="topLocations"
-          onPointerDown={(e) => startHoldDrag('trend', 'topLocations', e, true)}
-          className={`xl:col-span-3 glass-surface rounded-[20px] p-5 sm:p-6 ${getTrendDragClass(
-            'topLocations'
-          )}`}
-        >
-          <div className="flex items-center justify-between gap-2 mb-4">
-            <div className="flex items-center gap-1.5 min-w-0">
-              {renderTrendGrip('topLocations')}
-              <h2 className="text-base font-semibold text-[#002430] dark:text-[#e6f1fa] truncate">Top Locations</h2>
-            </div>
-            <span className="text-xs text-[#004c66] dark:text-[#8db2cf] shrink-0">Live fleet</span>
-          </div>
-          <div className="space-y-2.5">
-            {metrics.locationCounts.map((loc) => {
-              const widthPct = Math.max(4, Math.round((loc.count / maxLocationCount) * 100));
-              return (
-                <button
-                  key={loc.location}
-                  type="button"
-                  onClick={() => onNavigate('live', { liveLocation: loc.location })}
-                  className="w-full flex items-center gap-2.5 text-xs group hover:bg-white/60 dark:hover:bg-white/[0.08] py-1 px-1.5 -mx-1.5 rounded transition-colors"
-                >
-                  <span className="w-24 shrink-0 text-left font-medium text-[#00384b] dark:text-[#e6f4f8] group-hover:text-[#00A3C7] dark:group-hover:text-[#68C1D5] truncate">
-                    {loc.location}
-                  </span>
-                  <div className="flex-1 h-2 bg-[#e6f4f7] dark:bg-[#123d4e] rounded-full overflow-hidden">
-                    <div
-                      style={{ width: `${widthPct}%` }}
-                      className="h-full bg-gradient-to-r from-[#00A3C7] to-[#68C1D5] rounded-full"
-                    />
-                  </div>
-                  <span className="w-10 text-right tabular-nums font-semibold text-[#00384b] dark:text-[#e6f4f8] shrink-0">
-                    {loc.count.toLocaleString()}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-          );
-        })}
-      </div>
-    ),
-
-    needsAction: (
-      <section
-        key="needsAction"
-        data-section-id="needsAction"
-        onPointerDown={(e) => startHoldDrag('section', 'needsAction', e, true)}
-        className={`glass-surface relative rounded-[20px] overflow-hidden ${getSectionDragClass(
-          'needsAction'
-        )}`}
-      >
-        <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-2 min-w-0">
-            <div className="mt-0.5">{renderSectionGrip('needsAction')}</div>
-            <div>
-              <h2 className="text-base font-semibold text-[#111111] dark:text-[#e6f1fa]">Needs Action Today</h2>
-              <p className="text-xs text-[#52525b] dark:text-[#9cbcd4] mt-0.5">
-                High-priority data gaps and aging UAT devices requiring team follow-up
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1 p-1 bg-[#e6f4f7] dark:bg-white/[0.07] rounded-full max-w-full overflow-x-auto cards-scroller flex-nowrap">
-            <button
-              type="button"
-              onClick={() => setActionTab('gt1y')}
-              className={`min-h-[34px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
-                actionTab === 'gt1y'
-                  ? 'bg-[#005D7B] text-white shadow-[0_4px_12px_rgba(0,93,123,0.28)]'
-                  : 'text-[#004c66] dark:text-[#8db2cf] hover:text-[#002430] dark:hover:text-white'
-              }`}
-            >
-              UAT &gt; 1 Year ({metrics.pendingGt1Y.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActionTab('missingDate')}
-              className={`min-h-[34px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
-                actionTab === 'missingDate'
-                  ? 'bg-[#005D7B] text-white shadow-[0_4px_12px_rgba(0,93,123,0.28)]'
-                  : 'text-[#004c66] dark:text-[#8db2cf] hover:text-[#002430] dark:hover:text-white'
-              }`}
-            >
-              Missing Install Date ({metrics.missingInstallDate.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActionTab('missingCompany')}
-              className={`min-h-[34px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
-                actionTab === 'missingCompany'
-                  ? 'bg-[#005D7B] text-white shadow-[0_4px_12px_rgba(0,93,123,0.28)]'
-                  : 'text-[#004c66] dark:text-[#8db2cf] hover:text-[#002430] dark:hover:text-white'
-              }`}
-            >
-              Missing System Co. ({metrics.missingSystemCompany.length.toLocaleString()})
-            </button>
-          </div>
-        </div>
-
-        <div className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
-          {actionTab === 'gt1y' && (
-            <>
-              {metrics.pendingGt1Y.slice(0, 6).map((item) => {
-                const days = calculateDaysPending(item.installDate, item.returnDate);
-                return (
-                  <div
-                    key={item.id}
-                    className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-white/60 dark:hover:bg-white/[0.08] transition-colors"
-                  >
-                    <div className="flex items-start gap-3 min-w-0">
-                      <Clock className="h-4 w-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
-                      <div className="min-w-0">
-                        <div className="text-sm font-medium text-[#111111] dark:text-[#e6f1fa] truncate">
-                          {item.terminalName}
-                        </div>
-                        <div className="text-xs text-[#52525b] dark:text-[#9cbcd4] flex flex-wrap items-center gap-1.5 mt-0.5">
-                          <span className="font-mono tabular-nums text-zinc-700 dark:text-[#bdd5e7]">
-                            {item.serialNumber}
-                          </span>
-                          <span aria-hidden="true">&middot;</span>
-                          <span>{item.systemName || 'Unassigned System'}</span>
-                          <span aria-hidden="true">&middot;</span>
-                          <span>Installed {item.installDate}</span>
-                          {item.installBy && (
-                            <>
-                              <span aria-hidden="true">&middot;</span>
-                              <span>By {item.installBy}</span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between sm:justify-end gap-3 pl-7 sm:pl-0 shrink-0">
-                      <span className="text-xs font-medium text-red-700 dark:text-red-300 tabular-nums">
-                        {days} days pending
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onNavigate('uat', {
-                            uatFilter: 'Pending > 1 Year',
-                            editUatId: item.id,
-                          })
-                        }
-                        className="min-h-[36px] text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] hover:text-[#111111] dark:hover:text-white inline-flex items-center gap-1 whitespace-nowrap"
-                      >
-                        Resolve <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-              {metrics.pendingGt1Y.length === 0 && (
-                <div className="px-5 py-8 text-center text-sm text-[#52525b] dark:text-[#9cbcd4]">
-                  No UAT devices are pending over 1 year.
-                </div>
-              )}
-              {metrics.pendingGt1Y.length > 0 && (
-                <div className="px-4 sm:px-6 py-3 bg-white/45 dark:bg-white/[0.05] flex flex-wrap justify-between items-center gap-2 text-xs">
-                  <span className="text-[#52525b] dark:text-[#9cbcd4]">
-                    Showing 6 of {metrics.pendingGt1Y.length} overdue UAT terminals
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('uat', { uatFilter: 'Pending > 1 Year' })}
-                    className="font-medium text-[#005D7B] dark:text-[#68C1D5] hover:text-[#111111] dark:hover:text-white inline-flex items-center gap-1"
-                  >
-                    View all in UAT <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-
-          {actionTab === 'missingDate' && (
-            <>
-              {metrics.missingInstallDate.slice(0, 6).map((item) => (
-                <div
-                  key={item.id}
-                  className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-white/60 dark:hover:bg-white/[0.08] transition-colors"
-                >
-                  <div className="flex items-start gap-3 min-w-0">
-                    <CalendarX className="h-4 w-4 text-amber-700 dark:text-amber-400 mt-0.5 shrink-0" />
-                    <div className="min-w-0">
-                      <div className="text-sm font-medium text-[#111111] dark:text-[#e6f1fa] truncate">
-                        {item.terminalName}
-                      </div>
-                      <div className="text-xs text-[#52525b] dark:text-[#9cbcd4] flex flex-wrap items-center gap-1.5 mt-0.5">
-                        <span className="font-mono tabular-nums text-zinc-700 dark:text-[#bdd5e7]">
-                          {item.serialNumber}
-                        </span>
-                        <span aria-hidden="true">&middot;</span>
-                        <span>{item.systemName || 'No System'}</span>
-                        <span aria-hidden="true">&middot;</span>
-                        <span>Installer: {item.installBy || 'Missing Install By'}</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between sm:justify-end gap-3 pl-7 sm:pl-0 shrink-0">
-                    <span className="text-xs font-medium text-amber-700 dark:text-amber-300">No Install Date</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onNavigate('uat', {
-                          uatFilter: 'No Install Date',
-                          editUatId: item.id,
-                        })
-                      }
-                      className="min-h-[36px] text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] hover:text-[#111111] dark:hover:text-white inline-flex items-center gap-1 whitespace-nowrap"
-                    >
-                      Add Date <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-              {metrics.missingInstallDate.length === 0 && (
-                <div className="px-5 py-8 text-center text-sm text-[#52525b] dark:text-[#9cbcd4]">
-                  All active UAT terminals have an install date recorded.
-                </div>
-              )}
-              {metrics.missingInstallDate.length > 0 && (
-                <div className="px-4 sm:px-6 py-3 bg-white/45 dark:bg-white/[0.05] flex flex-wrap justify-between items-center gap-2 text-xs">
-                  <span className="text-[#52525b] dark:text-[#9cbcd4]">
-                    Showing 6 of {metrics.missingInstallDate.length} UAT rows missing install date
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('uat', { uatFilter: 'No Install Date' })}
-                    className="font-medium text-[#005D7B] dark:text-[#68C1D5] hover:text-[#111111] dark:hover:text-white inline-flex items-center gap-1"
-                  >
-                    Fix all in UAT <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-
-          {actionTab === 'missingCompany' && (
-            <>
-              {metrics.missingSystemCompany.slice(0, 6).map((item) => (
-                <div
-                  key={item.id}
-                  className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-white/60 dark:hover:bg-white/[0.08] transition-colors"
-                >
-                  <div className="flex items-start gap-3 min-w-0">
-                    <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400 mt-0.5 shrink-0" />
-                    <div className="min-w-0">
-                      <div className="text-sm font-medium text-[#111111] dark:text-[#e6f1fa] truncate">
-                        {item.outletName}
-                      </div>
-                      <div className="text-xs text-[#52525b] dark:text-[#9cbcd4] flex flex-wrap items-center gap-1.5 mt-0.5">
-                        <span className="font-mono tabular-nums text-zinc-700 dark:text-[#bdd5e7]">
-                          TID: {item.tid}
-                        </span>
-                        <span aria-hidden="true">&middot;</span>
-                        <span>{item.posType}</span>
-                        <span aria-hidden="true">&middot;</span>
-                        <span>{item.location}</span>
-                        <span aria-hidden="true">&middot;</span>
-                        <span>{item.integratedDate}</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between sm:justify-end gap-3 pl-7 sm:pl-0 shrink-0">
-                    <span className="text-xs font-medium text-amber-700 dark:text-amber-300">Missing System Co.</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onNavigate('live', {
-                          liveMissingCompany: true,
-                          editLiveId: item.id,
-                        })
-                      }
-                      className="min-h-[36px] text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] hover:text-[#111111] dark:hover:text-white inline-flex items-center gap-1 whitespace-nowrap"
-                    >
-                      Assign System <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-              {metrics.missingSystemCompany.length === 0 && (
-                <div className="px-5 py-8 text-center text-sm text-[#52525b] dark:text-[#9cbcd4]">
-                  Every Live terminal has a System Company assigned.
-                </div>
-              )}
-              {metrics.missingSystemCompany.length > 0 && (
-                <div className="px-4 sm:px-6 py-3 bg-white/45 dark:bg-white/[0.05] flex flex-wrap justify-between items-center gap-2 text-xs">
-                  <span className="text-[#52525b] dark:text-[#9cbcd4]">
-                    Showing 6 of {metrics.missingSystemCompany.length.toLocaleString()} live records
-                    missing System Company
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('live', { liveMissingCompany: true })}
-                    className="font-medium text-[#005D7B] dark:text-[#68C1D5] hover:text-[#111111] dark:hover:text-white inline-flex items-center gap-1"
-                  >
-                    Filter in Live Terminals <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </section>
-    ),
-
-    partners:
-      featuredPartners.length > 0 ? (
-        <section
-          key="partners"
-          data-section-id="partners"
-          onPointerDown={(e) => startHoldDrag('section', 'partners', e, true)}
-          aria-label="Top integrated POS partners"
-          className={`glass-surface relative rounded-[20px] px-6 py-6 flex flex-wrap items-center justify-around gap-x-8 gap-y-4 ${getSectionDragClass(
-            'partners'
-          )}`}
-        >
-          <div className="absolute top-2.5 right-2.5">{renderSectionGrip('partners')}</div>
-          {featuredPartners.map((partner) => (
-            <button
-              key={partner}
-              type="button"
-              onClick={() => onNavigate('live', { liveVendor: partner })}
-              title={`Filter Live Terminals by ${partner}`}
-              className="text-slate-600 hover:text-[#10243a] dark:hover:text-white text-base sm:text-lg font-semibold tracking-[0.02em] transition-colors"
-            >
-              {partner}
-            </button>
-          ))}
-        </section>
-      ) : null,
-  };
-
-  const floatingKpiCard =
-    activeDrag?.scope === 'kpi' ? kpiCardsById[activeDrag.id as KpiCardId] : null;
-
-  const dragBlockLabels: Record<string, string> = {
-    hero: 'Operations Overview & KPIs',
-    monthlySummary: 'Monthly POS Summary',
-    trendGrid: 'Trend & Fleet Breakdown Grid',
-    needsAction: 'Needs Action Today',
-    partners: 'Top Integrated POS Partners',
-    yearlyTrend: 'Yearly Live Integrations',
-    posModels: 'POS Models',
-    topLocations: 'Top Locations',
+  const handleExportMonthly = () => {
+    if (!canExport) return;
+    exportMonthlyReportToFile(monthlyRows, 'xlsx');
+    onNotifyExport?.(`Exported ${monthlyRows.length} monthly summary rows.`);
   };
 
   return (
-    <div
-      className={`space-y-6 ${activeDrag ? 'select-none cursor-grabbing' : ''}`}
-      onDragStart={(e) => {
-        if (activeDrag) e.preventDefault();
-      }}
-    >
-      {isCustomLayout && (
-        <div className="flex justify-end -mb-3">
-          <button
-            type="button"
-            onClick={resetAllLayout}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[#005D7B] dark:text-[#68C1D5] bg-white/90 dark:bg-[#0d2d3a]/90 hover:bg-white dark:hover:bg-[#133d4f] shadow-sm transition-colors whitespace-nowrap"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset dashboard layout
-          </button>
-        </div>
-      )}
-      {sectionOrder.map((id) => sectionElements[id])}
+    <div className="space-y-5">
+      {/* 2-Column Asymmetric Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* LEFT / CENTER COLUMN */}
+        <div className="lg:col-span-8 space-y-5 min-w-0">
+          {/* Greeting Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-1">
+            <div className="min-w-0">
+              <h1 className="text-2xl sm:text-[28px] font-bold tracking-[-0.03em] text-[#0D1137] dark:text-white leading-tight">
+                {getGreetingPrefix()}, {firstName}
+              </h1>
+              <p className="text-[13px] font-medium text-[#8E95A5] dark:text-[#9BA3B8] mt-1">
+                {formattedToday} · Here&rsquo;s your POS operations snapshot for {periodLabel}.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              <PeriodFilterControl
+                value={periodFilter}
+                onChange={setPeriodFilter}
+                availableYears={availableYears}
+                compact
+              />
+            </div>
+          </div>
 
-      {/* Floating box clone following cursor/finger 1:1 while dragging */}
-      {typeof document !== 'undefined' &&
-        activeDrag &&
-        createPortal(
-          floatingKpiCard ? (
-            <div
-              aria-hidden="true"
-              style={{
-                position: 'fixed',
-                left: activeDrag.x - activeDrag.offsetX,
-                top: activeDrag.y - activeDrag.offsetY,
-                width: activeDrag.width,
-                height: activeDrag.height,
-                pointerEvents: 'none',
-                zIndex: 9999,
-                transform: 'scale(1.045) rotate(-1.5deg)',
-              }}
-              className="glass-kpi-tile rounded-[20px] p-4 sm:p-5 flex flex-col justify-between text-left text-[#002430] dark:text-[#e6f4f8] ring-2 ring-[#005D7B] dark:ring-[#68C1D5] shadow-[0_28px_56px_-12px_rgba(0,93,123,0.42)] select-none"
+          {/* 4-Column Row of KPI Stat Cards with Segmented Vertical-Bar Progress Meters */}
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
+            {/* KPI 1: Live Terminals */}
+            <button
+              type="button"
+              onClick={() => onNavigate('live')}
+              className="group text-left bg-white dark:bg-[#131847] rounded-[22px] border border-[#E5E9F0] dark:border-[#242B5E] p-4 sm:p-5 shadow-[0_8px_28px_-18px_rgba(13,17,55,0.1)] hover:border-[#2589FF]/45 hover:shadow-[0_14px_32px_-16px_rgba(37,137,255,0.18)] transition-all"
             >
-              <span className="absolute top-3 right-3 text-[#005D7B] dark:text-[#68C1D5]">
-                <GripHorizontal className="h-3.5 w-3.5" />
-              </span>
-              <div
-                className={`text-[30px] sm:text-[34px] leading-none font-semibold tracking-[-0.03em] tabular-nums pr-5 ${getKpiToneColor(
-                  floatingKpiCard.tone
-                )}`}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-semibold text-[#8E95A5] dark:text-[#9BA3B8] truncate">
+                  Live Terminals
+                </span>
+                <span className="h-8 w-8 rounded-full bg-[#E1F0FF] dark:bg-[#2589FF]/20 text-[#2589FF] inline-flex items-center justify-center shrink-0">
+                  <Radio className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="mt-3 flex items-baseline justify-between gap-2">
+                <span className="text-2xl sm:text-[28px] font-bold tracking-[-0.03em] text-[#0D1137] dark:text-white tabular-nums leading-none">
+                  {metrics.liveTotal.toLocaleString()}
+                </span>
+                <span className="inline-flex items-center gap-0.5 text-[11.5px] font-bold text-[#22A06B] tabular-nums shrink-0">
+                  <TrendingUp className="h-3.5 w-3.5" />
+                  {metrics.activeRate}%
+                </span>
+              </div>
+              <div className="mt-3.5 flex items-center justify-between gap-2">
+                <SegmentedProgressMeter percent={metrics.activeRate} tone="azure" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#8E95A5] group-hover:text-[#2589FF] transition-colors shrink-0" />
+              </div>
+            </button>
+
+            {/* KPI 2: Open UAT */}
+            <button
+              type="button"
+              onClick={() => onNavigate('uat', { uatFilter: 'All' })}
+              className="group text-left bg-white dark:bg-[#131847] rounded-[22px] border border-[#E5E9F0] dark:border-[#242B5E] p-4 sm:p-5 shadow-[0_8px_28px_-18px_rgba(13,17,55,0.1)] hover:border-[#2589FF]/45 hover:shadow-[0_14px_32px_-16px_rgba(37,137,255,0.18)] transition-all"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-semibold text-[#8E95A5] dark:text-[#9BA3B8] truncate">
+                  Open UAT
+                </span>
+                <span className="h-8 w-8 rounded-full bg-[#E1F0FF] dark:bg-[#2589FF]/20 text-[#2589FF] inline-flex items-center justify-center shrink-0">
+                  <ClipboardCheck className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="mt-3 flex items-baseline justify-between gap-2">
+                <span className="text-2xl sm:text-[28px] font-bold tracking-[-0.03em] text-[#0D1137] dark:text-white tabular-nums leading-none">
+                  {metrics.uatOpen.toLocaleString()}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-0.5 text-[11.5px] font-bold tabular-nums shrink-0 ${
+                    metrics.uatOverdue > 0 ? 'text-[#D94A4A]' : 'text-[#22A06B]'
+                  }`}
+                >
+                  {metrics.uatOverdue > 0 ? (
+                    <TrendingDown className="h-3.5 w-3.5" />
+                  ) : (
+                    <TrendingUp className="h-3.5 w-3.5" />
+                  )}
+                  {metrics.uatOverdue > 0
+                    ? `${metrics.uatOverduePct}% >1Y`
+                    : `${metrics.uatReturned} ret`}
+                </span>
+              </div>
+              <div className="mt-3.5 flex items-center justify-between gap-2">
+                <SegmentedProgressMeter
+                  percent={
+                    metrics.uatTotal > 0
+                      ? ((metrics.uatTotal - metrics.uatOverdue) / metrics.uatTotal) * 100
+                      : 100
+                  }
+                  tone={metrics.uatOverdue > 0 ? 'red' : 'green'}
+                />
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#8E95A5] group-hover:text-[#2589FF] transition-colors shrink-0" />
+              </div>
+            </button>
+
+            {/* KPI 3: Partner Vendors */}
+            <button
+              type="button"
+              onClick={() => onNavigate('vendors')}
+              className="group text-left bg-white dark:bg-[#131847] rounded-[22px] border border-[#E5E9F0] dark:border-[#242B5E] p-4 sm:p-5 shadow-[0_8px_28px_-18px_rgba(13,17,55,0.1)] hover:border-[#2589FF]/45 hover:shadow-[0_14px_32px_-16px_rgba(37,137,255,0.18)] transition-all"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-semibold text-[#8E95A5] dark:text-[#9BA3B8] truncate">
+                  Active Vendors
+                </span>
+                <span className="h-8 w-8 rounded-full bg-[#E1F0FF] dark:bg-[#2589FF]/20 text-[#2589FF] inline-flex items-center justify-center shrink-0">
+                  <Building2 className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="mt-3 flex items-baseline justify-between gap-2">
+                <span className="text-2xl sm:text-[28px] font-bold tracking-[-0.03em] text-[#0D1137] dark:text-white tabular-nums leading-none">
+                  {metrics.vendorTotal.toLocaleString()}
+                </span>
+                <span className="inline-flex items-center gap-0.5 text-[11.5px] font-bold text-[#22A06B] tabular-nums shrink-0">
+                  <TrendingUp className="h-3.5 w-3.5" />
+                  {metrics.vendorActivePct}%
+                </span>
+              </div>
+              <div className="mt-3.5 flex items-center justify-between gap-2">
+                <SegmentedProgressMeter percent={metrics.vendorActivePct} tone="green" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#8E95A5] group-hover:text-[#2589FF] transition-colors shrink-0" />
+              </div>
+            </button>
+
+            {/* KPI 4: Alerts & Attention */}
+            <button
+              type="button"
+              onClick={() =>
+                onNavigate(
+                  duplicateAlertCount > 0 ? 'duplicateAlerts' : 'uat',
+                  duplicateAlertCount > 0 ? undefined : { uatFilter: 'Pending > 1 Year' }
+                )
+              }
+              className="group text-left bg-white dark:bg-[#131847] rounded-[22px] border border-[#E5E9F0] dark:border-[#242B5E] p-4 sm:p-5 shadow-[0_8px_28px_-18px_rgba(13,17,55,0.1)] hover:border-[#2589FF]/45 hover:shadow-[0_14px_32px_-16px_rgba(37,137,255,0.18)] transition-all"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-semibold text-[#8E95A5] dark:text-[#9BA3B8] truncate">
+                  Attention Items
+                </span>
+                <span
+                  className={`h-8 w-8 rounded-full inline-flex items-center justify-center shrink-0 ${
+                    metrics.alertTotal > 0
+                      ? 'bg-[#D94A4A]/12 text-[#D94A4A]'
+                      : 'bg-[#22A06B]/12 text-[#22A06B]'
+                  }`}
+                >
+                  <AlertTriangle className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="mt-3 flex items-baseline justify-between gap-2">
+                <span className="text-2xl sm:text-[28px] font-bold tracking-[-0.03em] text-[#0D1137] dark:text-white tabular-nums leading-none">
+                  {metrics.alertTotal.toLocaleString()}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-0.5 text-[11.5px] font-bold tabular-nums shrink-0 ${
+                    metrics.alertTotal > 0 ? 'text-[#D94A4A]' : 'text-[#22A06B]'
+                  }`}
+                >
+                  {metrics.healthPct}% ok
+                </span>
+              </div>
+              <div className="mt-3.5 flex items-center justify-between gap-2">
+                <SegmentedProgressMeter
+                  percent={metrics.healthPct}
+                  tone={metrics.alertTotal > 0 ? 'red' : 'green'}
+                />
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#8E95A5] group-hover:text-[#2589FF] transition-colors shrink-0" />
+              </div>
+            </button>
+          </div>
+
+          {/* Full-Width Pill-Bar Chart Card with Floating #2589FF Tooltip */}
+          <div className="bg-white dark:bg-[#131847] rounded-[24px] border border-[#E5E9F0] dark:border-[#242B5E] p-5 sm:p-6 shadow-[0_10px_32px_-20px_rgba(13,17,55,0.12)]">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+              <div>
+                <h2 className="text-[16px] sm:text-[17px] font-bold text-[#0D1137] dark:text-white tracking-[-0.02em]">
+                  Deployment Velocity
+                </h2>
+                <p className="text-xs font-medium text-[#8E95A5] dark:text-[#9BA3B8] mt-0.5">
+                  <span className="font-bold text-[#0D1137] dark:text-white tabular-nums">
+                    {chartBars.totalYear.toLocaleString()}
+                  </span>{' '}
+                  live terminals deployed in {activeChartYear}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                {availableYears.length > 1 && periodFilter.mode === 'all' && (
+                  <div className="inline-flex items-center p-1 rounded-full bg-[#F4F6FA] dark:bg-[#0D1137] border border-[#E5E9F0] dark:border-[#242B5E]">
+                    {availableYears.slice(0, 3).map((yr) => (
+                      <button
+                        key={yr}
+                        type="button"
+                        onClick={() => setChartYear(yr)}
+                        className={`px-3 py-1 rounded-full text-[11px] font-bold tabular-nums transition-colors ${
+                          activeChartYear === yr
+                            ? 'bg-[#0D1137] text-white dark:bg-[#2589FF]'
+                            : 'text-[#8E95A5] hover:text-[#0D1137] dark:hover:text-white'
+                        }`}
+                      >
+                        {yr}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {canExport && (
+                  <button
+                    type="button"
+                    onClick={handleExportMonthly}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#E1F0FF] hover:bg-[#cde5ff] dark:bg-[#2589FF]/20 dark:hover:bg-[#2589FF]/30 text-[11.5px] font-semibold text-[#0D1137] dark:text-[#E1F0FF] transition-colors whitespace-nowrap"
+                  >
+                    <Download className="h-3.5 w-3.5 text-[#2589FF]" />
+                    Monthly Report
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Chart Plot Area */}
+            <div className="relative pt-14 pb-2">
+              <div className="grid grid-cols-12 gap-1.5 sm:gap-3 items-end h-[210px]">
+                {chartBars.data.map((bar) => {
+                  const isHighlighted = bar.idx === activeBarIdx;
+                  const heightPct =
+                    bar.liveTotal > 0
+                      ? Math.max(18, Math.round((bar.liveTotal / chartBars.maxVal) * 100))
+                      : 10;
+
+                  return (
+                    <div
+                      key={bar.monthKey}
+                      className="relative flex flex-col items-center justify-end h-full group cursor-pointer"
+                      onMouseEnter={() => setHoveredMonthIdx(bar.idx)}
+                      onMouseLeave={() => setHoveredMonthIdx(null)}
+                      onClick={() => {
+                        setSelectedMonthIdx(bar.idx);
+                        if (bar.liveTotal > 0) {
+                          onNavigate('live', {
+                            liveYear: String(activeChartYear),
+                            liveMonth: bar.label,
+                          });
+                        }
+                      }}
+                      title={`${bar.label} ${activeChartYear}: ${bar.liveTotal} live, ${bar.uatIssued} UAT issued`}
+                    >
+                      {/* Floating #2589FF Azure Tooltip on Highlighted Bar */}
+                      {isHighlighted && (
+                        <div className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap">
+                          <div className="rounded-full bg-[#2589FF] text-white px-3 py-1.5 shadow-[0_10px_22px_-6px_rgba(37,137,255,0.65)] text-center">
+                            <div className="text-[11px] font-bold tabular-nums leading-none">
+                              {bar.liveTotal.toLocaleString()} live
+                            </div>
+                            <div className="text-[9.5px] font-medium text-white/85 tabular-nums leading-tight mt-0.5">
+                              {bar.label} · {bar.uatIssued} UAT
+                            </div>
+                          </div>
+                          <div className="mx-auto w-2 h-2 bg-[#2589FF] rotate-45 -mt-1 rounded-[1px]" />
+                        </div>
+                      )}
+
+                      {/* Top Dot Marker */}
+                      <span
+                        aria-hidden="true"
+                        className={`mb-2 h-2 w-2 rounded-full transition-all shrink-0 ${
+                          isHighlighted
+                            ? 'bg-[#2589FF] ring-4 ring-[#2589FF]/20 scale-110'
+                            : bar.liveTotal > 0
+                              ? 'bg-[#2589FF]/55 group-hover:bg-[#2589FF]'
+                              : 'bg-[#E5E9F0] dark:bg-[#242B5E]'
+                        }`}
+                      />
+
+                      {/* Pill-Shaped Vertical Bar */}
+                      <div className="w-full max-w-[34px] flex-1 flex items-end justify-center">
+                        <div
+                          className={`w-full rounded-full transition-all duration-300 ${
+                            isHighlighted
+                              ? 'bg-[#0D1137] dark:bg-[#2589FF] shadow-[0_10px_24px_-8px_rgba(13,17,55,0.5)]'
+                              : bar.liveTotal > 0
+                                ? 'bg-[#E1F0FF] dark:bg-[#2589FF]/22 group-hover:bg-[#c8e3ff] dark:group-hover:bg-[#2589FF]/40'
+                                : 'bg-[#F4F6FA] dark:bg-[#1B2158]'
+                          }`}
+                          style={{ height: `${heightPct}%` }}
+                        />
+                      </div>
+
+                      {/* Month Label */}
+                      <span
+                        className={`mt-2.5 text-[10.5px] sm:text-[11px] leading-none transition-colors ${
+                          isHighlighted
+                            ? 'font-bold text-[#0D1137] dark:text-white'
+                            : 'font-medium text-[#8E95A5] dark:text-[#9BA3B8]'
+                        }`}
+                      >
+                        {bar.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Subtle Chart Legend Footer */}
+            <div className="mt-4 pt-4 border-t border-[#E5E9F0] dark:border-[#242B5E] flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+              <div className="flex items-center gap-4 text-[#8E95A5] dark:text-[#9BA3B8]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#0D1137] dark:bg-[#2589FF]" />
+                  Selected ({activeBar.label})
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#E1F0FF] border border-[#2589FF]/25 dark:bg-[#2589FF]/25" />
+                  Monthly Deployments
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('live', { liveYear: String(activeChartYear) })}
+                className="inline-flex items-center gap-1 font-semibold text-[#2589FF] hover:text-[#0D1137] dark:hover:text-white transition-colors"
               >
-                {floatingKpiCard.value.toLocaleString()}
+                Explore {activeChartYear} Live
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Two Side-by-Side Summary Cards: Recent Projects & Recent Activity */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Recent Projects */}
+            <div className="bg-white dark:bg-[#131847] rounded-[24px] border border-[#E5E9F0] dark:border-[#242B5E] p-5 shadow-[0_10px_30px_-20px_rgba(13,17,55,0.1)] flex flex-col">
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <h2 className="text-[15.5px] font-bold text-[#0D1137] dark:text-white tracking-[-0.015em]">
+                  Recent Projects
+                </h2>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate(zoneSchedules.length > 0 ? 'zoneSchedule' : 'live')
+                  }
+                  className="text-[11.5px] font-semibold text-[#2589FF] hover:underline whitespace-nowrap"
+                >
+                  View all
+                </button>
               </div>
-              <div className="pt-3 sm:pt-4">
-                <div className="text-[13px] font-semibold text-[#002430] dark:text-[#e6f4f8] truncate">
-                  {floatingKpiCard.label}
-                </div>
-                <div className="mt-0.5 text-xs text-[#356373] dark:text-[#a8dae6] truncate">
-                  {floatingKpiCard.sub}
-                </div>
+              <div className="space-y-2.5 flex-1">
+                {recentProjects.length === 0 ? (
+                  <div className="py-8 text-center text-xs text-[#8E95A5]">
+                    No projects recorded yet.
+                  </div>
+                ) : (
+                  recentProjects.map((proj) => {
+                    const badgeCls =
+                      proj.tone === 'green'
+                        ? 'bg-[#22A06B]/12 text-[#22A06B]'
+                        : proj.tone === 'red'
+                          ? 'bg-[#D94A4A]/12 text-[#D94A4A]'
+                          : 'bg-[#E1F0FF] text-[#2589FF] dark:bg-[#2589FF]/20 dark:text-[#E1F0FF]';
+                    return (
+                      <button
+                        key={proj.id}
+                        type="button"
+                        onClick={() =>
+                          onNavigate(
+                            proj.targetSection,
+                            proj.vendorName ? { liveVendor: proj.vendorName } : undefined
+                          )
+                        }
+                        className="w-full flex items-center justify-between gap-3 p-3 rounded-[16px] bg-[#F4F6FA] hover:bg-[#E1F0FF]/65 dark:bg-[#0D1137]/70 dark:hover:bg-[#2589FF]/15 transition-colors text-left"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="h-9 w-9 rounded-full bg-white dark:bg-[#131847] text-[#0D1137] dark:text-[#E1F0FF] border border-[#E5E9F0] dark:border-[#242B5E] inline-flex items-center justify-center shrink-0">
+                            <FileCheck2 className="h-4 w-4 text-[#2589FF]" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-[13px] font-semibold text-[#0D1137] dark:text-white truncate">
+                              {proj.title}
+                            </div>
+                            <div className="text-[11px] font-medium text-[#8E95A5] dark:text-[#9BA3B8] truncate">
+                              {proj.subtitle}
+                            </div>
+                          </div>
+                        </div>
+                        <span
+                          className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold whitespace-nowrap shrink-0 ${badgeCls}`}
+                        >
+                          {proj.status}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}
               </div>
             </div>
-          ) : (
-            <div
-              aria-hidden="true"
-              style={{
-                position: 'fixed',
-                left: Math.min(Math.max(activeDrag.x - 110, 12), window.innerWidth - 260),
-                top: Math.min(Math.max(activeDrag.y - 26, 12), window.innerHeight - 64),
-                pointerEvents: 'none',
-                zIndex: 9999,
-                transform: 'scale(1.03) rotate(-1deg)',
-              }}
-              className="glass-surface-strong rounded-2xl px-4 py-3 flex items-center gap-2.5 text-sm font-semibold text-[#002430] dark:text-[#e6f4f8] ring-2 ring-[#005D7B] dark:ring-[#68C1D5] shadow-[0_24px_48px_-10px_rgba(0,93,123,0.42)] select-none whitespace-nowrap"
+
+            {/* Recent Activity */}
+            <div className="bg-white dark:bg-[#131847] rounded-[24px] border border-[#E5E9F0] dark:border-[#242B5E] p-5 shadow-[0_10px_30px_-20px_rgba(13,17,55,0.1)] flex flex-col">
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <h2 className="text-[15.5px] font-bold text-[#0D1137] dark:text-white tracking-[-0.015em]">
+                  Recent Activity
+                </h2>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate(currentUser?.role === 'admin' ? 'activityLog' : 'monthlyInstaller')
+                  }
+                  className="text-[11.5px] font-semibold text-[#2589FF] hover:underline whitespace-nowrap"
+                >
+                  View all
+                </button>
+              </div>
+              <div className="space-y-3 flex-1">
+                {recentActivity.length === 0 ? (
+                  <div className="py-8 text-center text-xs text-[#8E95A5]">
+                    No recent activity yet.
+                  </div>
+                ) : (
+                  recentActivity.map((item) => {
+                    const iconWrap =
+                      item.kind === 'alert'
+                        ? 'bg-[#D94A4A]/12 text-[#D94A4A]'
+                        : item.kind === 'live'
+                          ? 'bg-[#22A06B]/12 text-[#22A06B]'
+                          : 'bg-[#E1F0FF] text-[#2589FF] dark:bg-[#2589FF]/20 dark:text-[#E1F0FF]';
+                    const Icon =
+                      item.kind === 'alert'
+                        ? AlertTriangle
+                        : item.kind === 'live'
+                          ? Radio
+                          : Activity;
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex items-start gap-3 pb-3 last:pb-0 border-b border-[#E5E9F0]/70 last:border-b-0 dark:border-[#242B5E]"
+                      >
+                        <span
+                          className={`h-8 w-8 rounded-full inline-flex items-center justify-center shrink-0 mt-0.5 ${iconWrap}`}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[12.5px] font-semibold text-[#0D1137] dark:text-white leading-snug line-clamp-1">
+                            {item.title}
+                          </p>
+                          <p className="text-[11px] font-medium text-[#8E95A5] dark:text-[#9BA3B8] mt-0.5 truncate">
+                            {item.meta}
+                          </p>
+                        </div>
+                        <span className="text-[10.5px] font-medium text-[#8E95A5] tabular-nums shrink-0 mt-0.5">
+                          {item.time}
+                        </span>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: Compact Schedule Calendar + Quick Actions */}
+        <div className="lg:col-span-4 space-y-5 min-w-0">
+          {/* Compact Calendar / Schedule Card */}
+          <div className="bg-white dark:bg-[#131847] rounded-[24px] border border-[#E5E9F0] dark:border-[#242B5E] p-5 shadow-[0_10px_32px_-20px_rgba(13,17,55,0.12)]">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 className="text-[15.5px] font-bold text-[#0D1137] dark:text-white tracking-[-0.015em]">
+                  Schedule
+                </h2>
+                <p className="text-[11.5px] font-medium text-[#8E95A5] dark:text-[#9BA3B8]">
+                  {weekMonthLabel}
+                </p>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setWeekAnchor(
+                      (prev) =>
+                        new Date(prev.getFullYear(), prev.getMonth(), prev.getDate() - 7)
+                    )
+                  }
+                  aria-label="Previous week"
+                  className="h-8 w-8 rounded-full bg-[#F4F6FA] hover:bg-[#E1F0FF] dark:bg-[#0D1137] dark:hover:bg-[#2589FF]/25 text-[#0D1137] dark:text-[#E1F0FF] inline-flex items-center justify-center transition-colors"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setWeekAnchor(
+                      (prev) =>
+                        new Date(prev.getFullYear(), prev.getMonth(), prev.getDate() + 7)
+                    )
+                  }
+                  aria-label="Next week"
+                  className="h-8 w-8 rounded-full bg-[#F4F6FA] hover:bg-[#E1F0FF] dark:bg-[#0D1137] dark:hover:bg-[#2589FF]/25 text-[#0D1137] dark:text-[#E1F0FF] inline-flex items-center justify-center transition-colors"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Horizontal 7-Day Week Selector */}
+            <div className="grid grid-cols-7 gap-1 mb-5">
+              {weekDays.map((day) => {
+                const isSelected = day.iso === selectedDateIso;
+                return (
+                  <button
+                    key={day.iso}
+                    type="button"
+                    onClick={() => setSelectedDateIso(day.iso)}
+                    className={`flex flex-col items-center justify-center py-2 px-1 rounded-full transition-all ${
+                      isSelected
+                        ? 'bg-[#2589FF] text-white shadow-[0_8px_18px_-6px_rgba(37,137,255,0.65)]'
+                        : day.isToday
+                          ? 'bg-[#E1F0FF] text-[#0D1137] dark:bg-[#2589FF]/20 dark:text-white'
+                          : 'text-[#8E95A5] hover:bg-[#F4F6FA] dark:hover:bg-white/5 hover:text-[#0D1137] dark:hover:text-white'
+                    }`}
+                  >
+                    <span className="text-[10px] font-semibold uppercase leading-none">
+                      {day.dayName.slice(0, 2)}
+                    </span>
+                    <span
+                      className={`mt-1.5 text-[12.5px] font-bold tabular-nums leading-none ${
+                        isSelected ? 'text-white' : 'text-[#0D1137] dark:text-[#F4F6FA]'
+                      }`}
+                    >
+                      {day.dayNum}
+                    </span>
+                    <span
+                      className={`mt-1 h-1 w-1 rounded-full ${
+                        day.count > 0
+                          ? isSelected
+                            ? 'bg-white'
+                            : 'bg-[#2589FF]'
+                          : 'bg-transparent'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Time-Slotted Event Rows */}
+            <div className="space-y-2.5 mb-5">
+              {!selectedDaySchedules.isExact && selectedDaySchedules.items.length > 0 && (
+                <div className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#8E95A5] px-1">
+                  Upcoming Assignments
+                </div>
+              )}
+              {selectedDaySchedules.items.length === 0 ? (
+                <div className="rounded-[18px] bg-[#F4F6FA] dark:bg-[#0D1137]/70 p-4 text-center">
+                  <CalendarClock className="h-5 w-5 text-[#2589FF] mx-auto mb-1.5" />
+                  <p className="text-xs font-semibold text-[#0D1137] dark:text-white">
+                    No schedules for this day
+                  </p>
+                  <p className="text-[11px] text-[#8E95A5] mt-0.5">
+                    Add assignments inside Project Schedule.
+                  </p>
+                </div>
+              ) : (
+                selectedDaySchedules.items.map((sched, idx) => {
+                  const Icon = idx % 2 === 0 ? MapPin : UserCheck;
+                  return (
+                    <button
+                      key={sched.id}
+                      type="button"
+                      onClick={() => onNavigate('zoneSchedule')}
+                      className="w-full flex items-center gap-3 p-3 rounded-[18px] bg-[#F4F6FA] hover:bg-[#E1F0FF]/70 dark:bg-[#0D1137]/75 dark:hover:bg-[#2589FF]/18 transition-colors text-left"
+                    >
+                      <span className="h-10 w-10 rounded-full bg-[#E1F0FF] dark:bg-[#2589FF]/20 text-[#2589FF] inline-flex items-center justify-center shrink-0">
+                        <Icon className="h-4.5 w-4.5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[12.5px] font-bold text-[#0D1137] dark:text-white truncate">
+                          {sched.projectName || sched.merchantOutlet || sched.zoneName || 'Scheduled Job'}
+                        </div>
+                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#8E95A5] dark:text-[#9BA3B8] mt-0.5 truncate">
+                          <Clock className="h-3 w-3 shrink-0" />
+                          <span className="truncate">
+                            {sched.timeSlot || 'Full Day'} · {sched.scheduleDate || sched.actionDate}
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Full-Width Deep Midnight Navy Pill Button */}
+            <button
+              type="button"
+              onClick={() => onNavigate('zoneSchedule')}
+              className="w-full h-11 rounded-full bg-[#0D1137] hover:bg-[#1a205c] dark:bg-[#2589FF] dark:hover:bg-[#1a78eb] text-white text-[13px] font-semibold shadow-[0_10px_22px_-10px_rgba(13,17,55,0.55)] transition-all inline-flex items-center justify-center gap-2"
             >
-              <GripHorizontal className="h-4 w-4 text-[#005D7B] dark:text-[#68C1D5] shrink-0" />
-              <span>{dragBlockLabels[activeDrag.id] || 'Moving box'}</span>
+              <span>View Full Schedule</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Quick Actions Card (Pale Sky Blue #E1F0FF Pill Chips) */}
+          <div className="bg-white dark:bg-[#131847] rounded-[24px] border border-[#E5E9F0] dark:border-[#242B5E] p-5 shadow-[0_10px_32px_-20px_rgba(13,17,55,0.12)]">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="h-10 w-10 rounded-full bg-[#E1F0FF] dark:bg-[#2589FF]/20 text-[#2589FF] inline-flex items-center justify-center shrink-0">
+                <Zap className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-[15.5px] font-bold text-[#0D1137] dark:text-white tracking-[-0.015em]">
+                  Quick Actions
+                </h2>
+                <p className="text-[11.5px] font-medium text-[#8E95A5] dark:text-[#9BA3B8]">
+                  Jump straight into daily POS workflows
+                </p>
+              </div>
             </div>
-          ),
-          document.body
-        )}
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => onNavigate('uat', { uatFilter: 'Pending > 1 Year' })}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#E1F0FF] hover:bg-[#2589FF] text-[#0D1137] hover:text-white dark:bg-[#2589FF]/18 dark:text-[#E1F0FF] dark:hover:bg-[#2589FF] text-[12px] font-semibold transition-colors"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Overdue UAT ({metrics.uatOverdue})
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('duplicateAlerts')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#E1F0FF] hover:bg-[#2589FF] text-[#0D1137] hover:text-white dark:bg-[#2589FF]/18 dark:text-[#E1F0FF] dark:hover:bg-[#2589FF] text-[12px] font-semibold transition-colors"
+              >
+                <AlertTriangle className="h-3.5 w-3.5" />
+                Duplicate Alerts ({duplicateAlertCount})
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('monthlyInstaller')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#E1F0FF] hover:bg-[#2589FF] text-[#0D1137] hover:text-white dark:bg-[#2589FF]/18 dark:text-[#E1F0FF] dark:hover:bg-[#2589FF] text-[12px] font-semibold transition-colors"
+              >
+                <UserCheck className="h-3.5 w-3.5" />
+                Installation Log
+              </button>
+
+              {canEdit && onOpenNewUat && (
+                <button
+                  type="button"
+                  onClick={onOpenNewUat}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#E1F0FF] hover:bg-[#2589FF] text-[#0D1137] hover:text-white dark:bg-[#2589FF]/18 dark:text-[#E1F0FF] dark:hover:bg-[#2589FF] text-[12px] font-semibold transition-colors"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Issue UAT
+                </button>
+              )}
+
+              {onOpenScanner && (
+                <button
+                  type="button"
+                  onClick={onOpenScanner}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#E1F0FF] hover:bg-[#2589FF] text-[#0D1137] hover:text-white dark:bg-[#2589FF]/18 dark:text-[#E1F0FF] dark:hover:bg-[#2589FF] text-[12px] font-semibold transition-colors"
+                >
+                  <ScanLine className="h-3.5 w-3.5" />
+                  Scan Document
+                </button>
+              )}
+
+              {canExport && (
+                <button
+                  type="button"
+                  onClick={handleExportMonthly}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#E1F0FF] hover:bg-[#2589FF] text-[#0D1137] hover:text-white dark:bg-[#2589FF]/18 dark:text-[#E1F0FF] dark:hover:bg-[#2589FF] text-[12px] font-semibold transition-colors"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Export Summary
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

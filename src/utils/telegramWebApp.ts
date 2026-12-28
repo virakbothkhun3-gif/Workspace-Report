@@ -94,8 +94,8 @@ export function syncTelegramThemeColors(isDark: boolean): void {
   const tg = getTelegramWebApp();
   if (!tg) return;
   try {
-    tg.setHeaderColor?.(isDark ? '#061822' : '#005D7B');
-    tg.setBackgroundColor?.(isDark ? '#061822' : '#FFFFFF');
+    tg.setHeaderColor?.(isDark ? '#080B24' : '#0D1137');
+    tg.setBackgroundColor?.(isDark ? '#080B24' : '#F4F6FA');
   } catch {
     // Ignore unsupported Telegram client versions
   }

@@ -9,17 +9,19 @@
 
 :root {
   color-scheme: light;
-  --header-dark: #005d7b;
-  --primary-blue: #00a3c7;
-  --kpi-light-blue: #68c1d5;
+  --header-dark: #0d1137;
+  --primary-blue: #2589ff;
+  --kpi-light-blue: #e1f0ff;
   --alice-blue: #ffffff;
-  --pale-sky: #d9eaef;
-  --sky-reflection: #68c1d5;
-  --blue-bell: #00a3c7;
-  --blue-bell-deep: #005d7b;
-  --ink-navy: #00384b;
-  --ink-muted: #385360;
-  --canvas-bg: #ffffff;
+  --pale-sky: #e5e9f0;
+  --sky-reflection: #e1f0ff;
+  --blue-bell: #2589ff;
+  --blue-bell-deep: #0d1137;
+  --ink-navy: #0d1137;
+  --ink-muted: #8e95a5;
+  --status-positive: #22a06b;
+  --status-negative: #d94a4a;
+  --canvas-bg: #f4f6fa;
   --app-height: 100dvh;
   --tg-safe-top: env(safe-area-inset-top, 0px);
   --tg-safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -29,11 +31,12 @@
 
 .dark {
   color-scheme: dark;
-  --canvas-bg: #061822;
-  --ink-navy: #e6f4f8;
-  --ink-muted: #a4cad9;
-  --blue-bell: #00a3c7;
-  --blue-bell-deep: #68c1d5;
+  --canvas-bg: #080b24;
+  --ink-navy: #f4f6fa;
+  --ink-muted: #9ba3b8;
+  --blue-bell: #2589ff;
+  --blue-bell-deep: #e1f0ff;
+  --pale-sky: #242b5e;
 }
 
 @layer base {
@@ -57,8 +60,8 @@
   }
 
   .dark select option {
-    background-color: #0b2634;
-    color: #e6f4f8;
+    background-color: #131847;
+    color: #f4f6fa;
   }
 }
 
@@ -73,37 +76,33 @@
   min-height: var(--app-height, 100dvh);
 }
 
-/* Crisp White Workspace Canvas (light) / Deep Ocean-Teal Canvas (dark) */
+/* Soft Cool Gray Canvas (light) / Deep Midnight Canvas (dark) */
 .shell-navy-mesh {
-  background-color: #ffffff;
+  background-color: #f4f6fa;
 }
 
 .dark .shell-navy-mesh {
-  background-color: #061822;
+  background-color: #080b24;
   background-image:
-    radial-gradient(ellipse 68% 60% at 8% 10%, rgba(0, 93, 123, 0.42) 0%, transparent 66%),
-    radial-gradient(ellipse 62% 58% at 92% 14%, rgba(0, 163, 199, 0.22) 0%, transparent 66%),
-    radial-gradient(ellipse 60% 56% at 76% 88%, rgba(0, 93, 123, 0.28) 0%, transparent 68%),
-    linear-gradient(148deg, #061822 0%, #082331 50%, #061a26 100%);
+    radial-gradient(ellipse 68% 60% at 8% 10%, rgba(13, 17, 55, 0.72) 0%, transparent 66%),
+    radial-gradient(ellipse 62% 58% at 92% 14%, rgba(37, 137, 255, 0.14) 0%, transparent 66%),
+    radial-gradient(ellipse 60% 56% at 76% 88%, rgba(37, 137, 255, 0.08) 0%, transparent 68%);
 }
 
-/* Clean White Hero Surface so Primary Blue #00A3C7 Dashboard Title & #68C1D5 KPI Cards stand out */
+/* Elevated White Hero Surface */
 .hero-mesh {
   background-color: #ffffff;
-  border: 1px solid #d9eaef;
-  box-shadow: 0 8px 28px -18px rgba(0, 93, 123, 0.16);
+  border: 1px solid #e5e9f0;
+  box-shadow: 0 10px 30px -18px rgba(13, 17, 55, 0.08);
 }
 
 .dark .hero-mesh {
-  background-color: rgba(8, 38, 52, 0.88);
+  background-color: #131847;
   background-image:
-    radial-gradient(ellipse 66% 78% at 10% 18%, rgba(0, 163, 199, 0.22) 0%, transparent 60%),
-    radial-gradient(ellipse 62% 60% at 62% 96%, rgba(0, 93, 123, 0.36) 0%, transparent 60%),
-    linear-gradient(132deg, rgba(6, 30, 42, 0.96) 0%, rgba(0, 68, 92, 0.9) 55%, rgba(0, 93, 123, 0.82) 100%);
-  border: 1px solid rgba(104, 193, 213, 0.18);
-  box-shadow:
-    inset 0 1px 0 rgba(104, 193, 213, 0.14),
-    0 24px 56px -18px rgba(2, 10, 16, 0.62);
+    radial-gradient(ellipse 66% 78% at 10% 18%, rgba(37, 137, 255, 0.16) 0%, transparent 60%),
+    linear-gradient(132deg, rgba(19, 24, 71, 0.98) 0%, rgba(13, 17, 55, 0.96) 100%);
+  border: 1px solid #242b5e;
+  box-shadow: 0 20px 48px -20px rgba(3, 5, 18, 0.68);
 }
 
 /* Main Workspace Canvas */
@@ -111,87 +110,62 @@
   background-color: transparent;
 }
 
-/* Shell Surface (Sidebar, Mobile Dock) */
+/* Deep Midnight Navy Sidebar / Shell Surface */
 .glass-dark-shell {
-  background-color: #ffffff;
-  border: 1px solid #d9eaef;
-  box-shadow: 0 10px 30px -18px rgba(0, 93, 123, 0.16);
+  background-color: #0d1137;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 20px 50px -24px rgba(13, 17, 55, 0.45);
 }
 
 .dark .glass-dark-shell {
-  background: linear-gradient(
-    165deg,
-    rgba(9, 32, 44, 0.9) 0%,
-    rgba(6, 22, 32, 0.86) 100%
-  );
-  border: 1px solid rgba(104, 193, 213, 0.12);
-  box-shadow:
-    inset 0 1px 0 rgba(104, 193, 213, 0.08),
-    0 20px 48px -16px rgba(1, 8, 14, 0.65);
+  background-color: #0d1137;
+  border: 1px solid #242b5e;
+  box-shadow: 0 24px 56px -22px rgba(2, 4, 16, 0.78);
 }
 
-/* Primary Card / Toolbar / Table Shell */
+/* Primary Pure White Card / Toolbar / Table Shell (20px–24px clean elevation) */
 .glass-surface {
   background-color: #ffffff;
-  border: 1px solid #d9eaef;
-  box-shadow: 0 6px 24px -16px rgba(0, 93, 123, 0.14);
+  border: 1px solid #e5e9f0;
+  box-shadow: 0 8px 28px -18px rgba(13, 17, 55, 0.08), 0 1px 2px rgba(13, 17, 55, 0.03);
 }
 
 .dark .glass-surface {
-  background: linear-gradient(
-    165deg,
-    rgba(10, 36, 50, 0.86) 0%,
-    rgba(7, 26, 36, 0.78) 100%
-  );
-  border: 1px solid rgba(104, 193, 213, 0.12);
-  box-shadow:
-    inset 0 1px 0 rgba(104, 193, 213, 0.07),
-    0 18px 44px -18px rgba(1, 8, 14, 0.58);
+  background-color: #131847;
+  border: 1px solid #242b5e;
+  box-shadow: 0 14px 36px -18px rgba(2, 4, 16, 0.6);
 }
 
 /* Elevated Surface for Modals, Scope Controls & Popovers */
 .glass-surface-strong {
   background-color: #ffffff;
-  border: 1px solid #c6e2ea;
-  box-shadow: 0 16px 40px -16px rgba(0, 93, 123, 0.22);
+  border: 1px solid #e5e9f0;
+  box-shadow: 0 20px 50px -18px rgba(13, 17, 55, 0.16), 0 2px 8px rgba(13, 17, 55, 0.04);
 }
 
 .dark .glass-surface-strong {
-  background: linear-gradient(
-    160deg,
-    rgba(10, 36, 50, 0.96) 0%,
-    rgba(7, 24, 34, 0.94) 100%
-  );
-  border: 1px solid rgba(104, 193, 213, 0.18);
-  box-shadow:
-    inset 0 1px 0 rgba(104, 193, 213, 0.12),
-    0 28px 60px -16px rgba(0, 6, 12, 0.72);
+  background-color: #131847;
+  border: 1px solid #2a3370;
+  box-shadow: 0 28px 60px -16px rgba(2, 4, 16, 0.78);
 }
 
 /* Subtle Recessed Panel for Nested Controls & Filter Strips */
 .glass-subpanel {
-  background-color: #f3fafc;
-  border: 1px solid #deedf2;
+  background-color: #f4f6fa;
+  border: 1px solid #e5e9f0;
   box-shadow: none;
 }
 
 .dark .glass-subpanel {
-  background: linear-gradient(
-    180deg,
-    rgba(14, 48, 66, 0.55) 0%,
-    rgba(8, 30, 42, 0.42) 100%
-  );
-  border: 1px solid rgba(104, 193, 213, 0.1);
+  background-color: rgba(13, 17, 55, 0.68);
+  border: 1px solid #242b5e;
 }
 
-/* KPI Cards: Soft airy Light Blue #68C1D5 tint with crisp top accent (light) / Rich Ocean Teal (dark) */
+/* KPI Cards: Pure White elevated card with subtle shadow and crisp hover */
 .glass-kpi-tile {
-  background: linear-gradient(155deg, #f6fcfe 0%, #e7f6fa 58%, #d9f0f6 100%);
-  border: 1px solid #b8e0ea;
-  box-shadow:
-    inset 0 3px 0 #68c1d5,
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 6px 20px -12px rgba(0, 93, 123, 0.22);
+  background-color: #ffffff;
+  border: 1px solid #e5e9f0;
+  box-shadow: 0 8px 26px -16px rgba(13, 17, 55, 0.09), 0 1px 2px rgba(13, 17, 55, 0.03);
   transition:
     transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -199,30 +173,22 @@
 }
 
 .glass-kpi-tile:hover {
-  background: linear-gradient(155deg, #ffffff 0%, #edf9fc 58%, #dff3f8 100%);
-  border-color: #68c1d5;
-  box-shadow:
-    inset 0 3px 0 #00a3c7,
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 12px 28px -12px rgba(0, 93, 123, 0.28);
+  border-color: #bfd9ff;
+  box-shadow: 0 14px 34px -16px rgba(37, 137, 255, 0.18), 0 2px 6px rgba(13, 17, 55, 0.04);
 }
 
 .dark .glass-kpi-tile {
-  background: linear-gradient(155deg, #0f4c61 0%, #0b3c4d 100%);
-  border: 1px solid rgba(104, 193, 213, 0.28);
-  box-shadow:
-    inset 0 1px 0 rgba(104, 193, 213, 0.16),
-    0 12px 30px -14px rgba(1, 8, 14, 0.62);
+  background-color: #131847;
+  border: 1px solid #242b5e;
+  box-shadow: 0 12px 30px -16px rgba(2, 4, 16, 0.65);
 }
 
 .dark .glass-kpi-tile:hover {
-  background: linear-gradient(155deg, #145b73 0%, #0f495d 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(104, 193, 213, 0.24),
-    0 18px 38px -14px rgba(1, 8, 14, 0.74);
+  border-color: rgba(37, 137, 255, 0.45);
+  box-shadow: 0 18px 38px -16px rgba(37, 137, 255, 0.18);
 }
 
-/* Static Compositor-Friendly Atmospheric Layers (zero continuous GPU blur churn) */
+/* Static Compositor-Friendly Atmospheric Layers */
 .moody-flow-orb,
 .moody-flow-wave {
   transform: translate3d(0, 0, 0);
@@ -236,17 +202,14 @@
   animation: none;
 }
 
-/* Warm Copper-Bronze Brand Gradient */
+/* Subtle Accent Text */
 .bronze-gradient-text {
-  background: linear-gradient(135deg, #f3d6be, #f8ebe0, #c89172);
+  background: linear-gradient(135deg, #2589ff, #0d1137);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/*
- * From Uiverse.io by PriyanshuGupta28 - https://uiverse.io/PriyanshuGupta28/chilly-eagle-55
- * MIT License, Copyright (c) PriyanshuGupta28 (Priyanshu Gupta)
- */
+/* Circular Top Bar Utility Icon Buttons */
 .uiverse-icon-item {
   position: relative;
 }
@@ -257,17 +220,18 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 9999px;
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow: 0 2px 8px rgba(0, 32, 46, 0.18);
+  color: #0d1137;
+  background: #f4f6fa;
+  border: 1px solid #e5e9f0;
+  box-shadow: 0 1px 2px rgba(13, 17, 55, 0.04);
   transition:
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 160ms ease,
-    border-color 160ms ease;
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
 @media (max-width: 639px) {
@@ -278,27 +242,14 @@
 }
 
 .uiverse-icon-btn::before {
-  content: "";
-  position: absolute;
-  top: 1px;
-  left: 6px;
-  right: 6px;
-  height: 40%;
-  border-radius: 9999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 100%);
-  pointer-events: none;
-  z-index: 2;
+  display: none;
 }
 
 .dark .uiverse-icon-btn {
-  color: #e6f4f8;
-  background: rgba(104, 193, 213, 0.14);
-  border-color: rgba(104, 193, 213, 0.3);
-  box-shadow: 0 4px 12px rgba(0, 8, 14, 0.36);
-}
-
-.dark .uiverse-icon-btn::before {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 100%);
+  color: #e1f0ff;
+  background: #0d1137;
+  border-color: #242b5e;
+  box-shadow: 0 2px 8px rgba(2, 4, 16, 0.35);
 }
 
 .uiverse-icon-btn svg {
@@ -313,25 +264,25 @@
   left: 0;
   width: 100%;
   height: 0;
-  background-color: #00a3c7;
-  transition: height 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  background-color: #0d1137;
+  transition: height 220ms cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 1;
 }
 
 .uiverse-icon-item:hover .uiverse-icon-btn,
 .uiverse-icon-btn:focus-visible {
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.6);
+  border-color: transparent;
   transform: translateY(-1px);
-  box-shadow: 0 6px 14px rgba(0, 26, 38, 0.28);
+  box-shadow: 0 6px 14px -4px rgba(13, 17, 55, 0.28);
   outline: none;
 }
 
 .dark .uiverse-icon-item:hover .uiverse-icon-btn,
 .dark .uiverse-icon-btn:focus-visible {
   color: #ffffff;
-  border-color: rgba(104, 193, 213, 0.6);
-  box-shadow: 0 6px 16px rgba(0, 8, 14, 0.5);
+  border-color: rgba(37, 137, 255, 0.5);
+  box-shadow: 0 6px 16px -4px rgba(37, 137, 255, 0.3);
 }
 
 .uiverse-icon-item:active .uiverse-icon-btn,
@@ -350,18 +301,19 @@
   left: 50%;
   transform: translateX(-50%);
   color: #ffffff;
+  background-color: #0d1137;
   padding: 5px 10px;
-  border-radius: 6px;
+  border-radius: 9999px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
-  z-index: 30;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+  z-index: 40;
+  box-shadow: 0 8px 18px rgba(13, 17, 55, 0.2);
+  transition: opacity 0.18s ease, top 0.18s ease, visibility 0.18s ease;
 }
 
 .uiverse-icon-item:hover .uiverse-icon-tooltip,
@@ -373,32 +325,32 @@
 
 .uiverse-icon-btn[data-action="theme"] .uiverse-filled,
 .uiverse-icon-btn[data-action="theme"] ~ .uiverse-icon-tooltip {
-  background-color: #003e52;
+  background-color: #0d1137;
 }
 
 .dark .uiverse-icon-btn[data-action="theme"] .uiverse-filled,
 .dark .uiverse-icon-btn[data-action="theme"] ~ .uiverse-icon-tooltip {
-  background-color: #ea580c;
+  background-color: #2589ff;
 }
 
 .uiverse-icon-btn[data-action="telegram"] .uiverse-filled,
 .uiverse-icon-btn[data-action="telegram"] ~ .uiverse-icon-tooltip {
-  background-color: #00a3c7;
+  background-color: #2589ff;
 }
 
 .uiverse-icon-btn[data-action="reset"] .uiverse-filled,
 .uiverse-icon-btn[data-action="reset"] ~ .uiverse-icon-tooltip {
-  background-color: #475569;
+  background-color: #4b5563;
 }
 
 .uiverse-icon-btn[data-action="import"] .uiverse-filled,
 .uiverse-icon-btn[data-action="import"] ~ .uiverse-icon-tooltip {
-  background-color: #00a3c7;
+  background-color: #2589ff;
 }
 
 .uiverse-icon-btn[data-action="logout"] .uiverse-filled,
 .uiverse-icon-btn[data-action="logout"] ~ .uiverse-icon-tooltip {
-  background-color: #dc2626;
+  background-color: #d94a4a;
 }
 
 /* ============================================================================
@@ -570,14 +522,14 @@
 }
 
 .icon-3d-tile-primary {
-  background: linear-gradient(145deg, #00a3c7 0%, #007fa0 55%, #005d7b 100%);
-  border-color: rgba(255, 255, 255, 0.42);
+  background: linear-gradient(145deg, #2589ff 0%, #1766d8 55%, #0d1137 100%);
+  border-color: rgba(255, 255, 255, 0.35);
   color: #ffffff;
   box-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.58),
-    inset 0 -2px 4px rgba(0, 56, 75, 0.38),
-    0 2.5px 0 rgba(0, 70, 94, 0.65),
-    0 8px 16px -4px rgba(0, 93, 123, 0.44);
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 4px rgba(13, 17, 55, 0.35),
+    0 2.5px 0 rgba(13, 17, 55, 0.65),
+    0 8px 16px -4px rgba(37, 137, 255, 0.4);
 }
 
 .icon-3d-tile-primary::before {
@@ -724,20 +676,20 @@ svg.lucide {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
-  border-radius: 4px;
+  background: rgba(142, 149, 165, 0.38);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.55);
+  background: rgba(13, 17, 55, 0.45);
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(141, 190, 220, 0.25);
+  background: rgba(155, 163, 184, 0.25);
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(141, 190, 220, 0.42);
+  background: rgba(37, 137, 255, 0.45);
 }
 
 /* Suppress floating hover tooltips on touch screens so taps don't leave stuck pills */
