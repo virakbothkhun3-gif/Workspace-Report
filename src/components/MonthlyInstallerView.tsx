@@ -61,6 +61,9 @@ interface MonthlyInstallerViewProps {
   canImportExport?: boolean;
   canExport?: boolean;
   canEdit?: boolean;
+  refreshVersion?: number;
+  isRefreshing?: boolean;
+  onRefresh?: () => void;
 }
 
 const PAGE_SIZE = 50;
@@ -257,6 +260,9 @@ export function MonthlyInstallerView({
   canImportExport = true,
   canExport,
   canEdit = true,
+  refreshVersion = 0,
+  isRefreshing = false,
+  onRefresh,
 }: MonthlyInstallerViewProps) {
   const allowCsvXlsxExport = canExport ?? canImportExport;
   const [search, setSearch] = useState('');
@@ -282,7 +288,7 @@ export function MonthlyInstallerView({
 
   useEffect(() => {
     setPinnedRowIds([]);
-  }, [merchantStatusFilter]);
+  }, [merchantStatusFilter, refreshVersion]);
 
   useEffect(() => {
     try {
@@ -1592,6 +1598,33 @@ export function MonthlyInstallerView({
               {hideGroup2
                 ? 'Unhide 2. Accessories & SIM (4)'
                 : 'Hide 2. Accessories & SIM'}
+            </button>
+            <button
+              type="button"
+              disabled={isRefreshing}
+              onClick={() => {
+                setPinnedRowIds([]);
+                onRefresh?.();
+              }}
+              title={
+                pinnedRowIds.length > 0
+                  ? 'Refresh list to apply updated status filters and sync latest data'
+                  : 'Refresh table and sync latest updates'
+              }
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all disabled:opacity-65 disabled:cursor-wait ${
+                pinnedRowIds.length > 0
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm ring-2 ring-emerald-500/25'
+                  : 'bg-white/85 dark:bg-[#133250]/82 text-[#00384b] dark:text-[#bdd5e7] hover:bg-[#e0f3f8] dark:hover:bg-[#133250] shadow-xs'
+              }`}
+            >
+              <RefreshCw className={`h-3 w-3 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span>
+                {isRefreshing
+                  ? 'Refreshing...'
+                  : pinnedRowIds.length > 0
+                    ? `Refresh (${pinnedRowIds.length} updated)`
+                    : 'Refresh'}
+              </span>
             </button>
             <button
               type="button"

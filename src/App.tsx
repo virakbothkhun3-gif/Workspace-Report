@@ -4,11 +4,10 @@ import {
   FileSpreadsheet,
   LogOut,
   Menu,
-  Moon,
+  RefreshCw,
   RotateCcw,
   ScanLine,
   Send,
-  Sun,
   Upload,
 } from 'lucide-react';
 import type { AuthUser } from '../shared/authCrypto';
@@ -312,6 +311,8 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [cloudflareSyncEnabled, setCloudflareSyncEnabled] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [refreshVersion, setRefreshVersion] = useState(0);
 
   // Cross-view filters
   const [uatQuickFilter, setUatQuickFilter] = useState<UatQuickFilter>('All');
@@ -337,6 +338,7 @@ export default function App() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const hasMutatedRef = useRef(false);
+  const pendingCloudSyncRef = useRef(false);
   const skipNextAutoSyncRef = useRef(false);
 
   const addToast = useCallback(
@@ -485,9 +487,12 @@ export default function App() {
     }
     if (skipNextAutoSyncRef.current) {
       skipNextAutoSyncRef.current = false;
+      pendingCloudSyncRef.current = false;
       return;
     }
+    pendingCloudSyncRef.current = true;
     const timer = setTimeout(() => {
+      pendingCloudSyncRef.current = false;
       void saveCloudflareWorkspace(workspace).catch((error) => {
         addToast(
           'error',
@@ -499,9 +504,49 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [authUser, cloudflareSyncEnabled, workspace, addToast]);
 
+  const handleRefreshWorkspace = useCallback(async () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    setRefreshVersion((prev) => prev + 1);
+    persistLocalWorkspaceNow(latestWorkspaceRef.current);
+
+    try {
+      if (cloudflareSyncEnabled) {
+        if (
+          pendingCloudSyncRef.current &&
+          hasMutatedRef.current &&
+          authUser &&
+          authUser.role !== 'viewer'
+        ) {
+          pendingCloudSyncRef.current = false;
+          await saveCloudflareWorkspace(latestWorkspaceRef.current);
+        }
+        const res = await fetchCloudflareWorkspace();
+        if (res.enabled && res.workspace) {
+          skipNextAutoSyncRef.current = true;
+          setWorkspace(res.workspace);
+          persistLocalWorkspaceNow(res.workspace);
+        }
+        addToast('success', 'Workspace refreshed', 'Synced latest updates and updated table view.');
+      } else {
+        await new Promise((resolve) => window.setTimeout(resolve, 320));
+        addToast('success', 'View refreshed', 'Status changes and filtered rows are up to date.');
+      }
+    } catch (error) {
+      addToast(
+        'error',
+        'Refresh failed',
+        error instanceof Error ? error.message : 'Could not refresh workspace data right now.'
+      );
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [authUser, cloudflareSyncEnabled, isRefreshing, persistLocalWorkspaceNow, addToast]);
+
   const handleSignOut = useCallback(async () => {
     await signOutAccount();
     hasMutatedRef.current = false;
+    pendingCloudSyncRef.current = false;
     setCloudflareSyncEnabled(false);
     setAuthUser(null);
     setMobileMenuOpen(false);
@@ -2224,6 +2269,8 @@ export default function App() {
         counts={counts}
         currentUser={authUser}
         onSignOut={() => void handleSignOut()}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
       />
 
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
@@ -2281,6 +2328,24 @@ export default function App() {
               <div className="uiverse-icon-item inline-flex items-center justify-center">
                 <button
                   type="button"
+                  data-action="refresh"
+                  disabled={isRefreshing}
+                  onClick={() => void handleRefreshWorkspace()}
+                  aria-label="Refresh workspace"
+                  title="Refresh & sync latest updates"
+                  className="uiverse-icon-btn disabled:opacity-65 disabled:cursor-wait"
+                >
+                  <span className="uiverse-filled" aria-hidden="true" />
+                  <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+                </button>
+                <span className="uiverse-icon-tooltip" role="tooltip">
+                  {isRefreshing ? 'Refreshing...' : 'Refresh'}
+                </span>
+              </div>
+
+              <div className="uiverse-icon-item inline-flex items-center justify-center">
+                <button
+                  type="button"
                   data-action="scanner"
                   onClick={() => switchUiMode('scanner')}
                   aria-label="Open Mobile Document Scanner"
@@ -2292,24 +2357,6 @@ export default function App() {
                 </button>
                 <span className="uiverse-icon-tooltip" role="tooltip">
                   Scan Docs
-                </span>
-              </div>
-
-              <div className="uiverse-icon-item inline-flex items-center justify-center">
-                <button
-                  type="button"
-                  data-action="theme"
-                  onClick={toggleTheme}
-                  aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                  aria-pressed={isDark}
-                  title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                  className="uiverse-icon-btn"
-                >
-                  <span className="uiverse-filled" aria-hidden="true" />
-                  {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                </button>
-                <span className="uiverse-icon-tooltip" role="tooltip">
-                  {isDark ? 'Light Mode' : 'Dark Mode'}
                 </span>
               </div>
 
@@ -2533,6 +2580,9 @@ export default function App() {
               onDeduplicateRecords={handleDeduplicateInstallerReports}
               onNotifyExport={(msg) => addToast('success', 'Export complete', msg)}
               onValidationError={(msg) => addToast('error', 'Validation error', msg)}
+              refreshVersion={refreshVersion}
+              isRefreshing={isRefreshing}
+              onRefresh={() => void handleRefreshWorkspace()}
             />
           )}
 

@@ -14,8 +14,10 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
+  Moon,
   Radio,
   Shield,
+  Sun,
   UserCheck,
   Wrench,
   X,
@@ -63,6 +65,8 @@ interface SidebarProps {
   };
   currentUser: AuthUser;
   onSignOut: () => void;
+  isDark: boolean;
+  onToggleTheme: () => void;
 }
 
 function getGroupForSection(section: NavSection): AccordionGroupId {
@@ -97,6 +101,8 @@ export function Sidebar({
   counts,
   currentUser,
   onSignOut,
+  isDark,
+  onToggleTheme,
 }: SidebarProps) {
   const initials =
     currentUser.name
@@ -496,6 +502,16 @@ export function Sidebar({
           <div className="p-3 border-t border-[#d9eaef] dark:border-white/[0.08] flex flex-col items-center gap-2">
             <button
               type="button"
+              onClick={onToggleTheme}
+              className="p-2 rounded-xl text-[#385360] hover:text-[#005D7B] hover:bg-[#e8f5f8] dark:text-[#9ec7d4] dark:hover:text-[#68C1D5] dark:hover:bg-white/10 transition-colors"
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-pressed={isDark}
+              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button
+              type="button"
               onClick={onSignOut}
               className="p-2 rounded-xl text-[#385360] hover:text-[#005D7B] hover:bg-[#e8f5f8] dark:text-[#9ec7d4] dark:hover:text-white dark:hover:bg-white/10 transition-colors"
               aria-label={`Sign out (${currentUser.name})`}
@@ -529,20 +545,32 @@ export function Sidebar({
                   <div className="text-xs font-semibold text-[#00384b] dark:text-[#e6f4f8] truncate">
                     {currentUser.name}
                   </div>
-                  <div className="text-[11px] text-[#385360] dark:text-[#8fbccf] truncate">
+                  <div className="text-[11px] text-[#385360] dark:text-[#8fbccf] truncate capitalize">
                     {currentUser.role}
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={onSignOut}
-                title="Sign Out"
-                aria-label="Sign Out"
-                className="p-2 rounded-xl text-[#385360] hover:text-red-600 hover:bg-red-50 dark:text-[#9ec7d4] dark:hover:text-red-400 dark:hover:bg-white/10 transition-colors shrink-0"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-0.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={onToggleTheme}
+                  title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  aria-pressed={isDark}
+                  className="p-2 rounded-xl text-[#385360] hover:text-[#005D7B] hover:bg-[#e8f5f8] dark:text-[#9ec7d4] dark:hover:text-[#68C1D5] dark:hover:bg-white/10 transition-colors shrink-0"
+                >
+                  {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  title="Sign Out"
+                  aria-label="Sign Out"
+                  className="p-2 rounded-xl text-[#385360] hover:text-red-600 hover:bg-red-50 dark:text-[#9ec7d4] dark:hover:text-red-400 dark:hover:bg-white/10 transition-colors shrink-0"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           </div>
         )}
