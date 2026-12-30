@@ -1924,8 +1924,8 @@ export function MonthlyInstallerView({
                     { key: 'no', label: 'No.', group: 1 },
                     { key: 'types', label: 'Types', group: 1 },
                     { key: 'serialNumber', label: 'Serial Number', group: 1 },
-                    { key: 'tid', label: 'TID', group: 1, extraClass: 'w-[98px] max-w-[106px]' },
-                    { key: 'mid', label: 'MID', group: 1, extraClass: 'w-[126px] max-w-[140px]' },
+                    { key: 'tid', label: 'TID', group: 1, extraClass: 'w-[98px] max-w-[106px] 2xl:w-auto 2xl:max-w-none' },
+                    { key: 'mid', label: 'MID', group: 1, extraClass: 'w-[126px] max-w-[140px] 2xl:w-auto 2xl:max-w-none' },
                     { key: 'merchantName', label: 'Merchant Outlet', group: 1 },
                     { key: 'location', label: 'Location', group: 1 },
                     { key: 'address', label: 'Address', group: 1, extraClass: 'min-w-[260px]' },
@@ -2089,28 +2089,28 @@ export function MonthlyInstallerView({
                       }`}
                     />
                   </th>
-                  <th className="py-1 px-1 font-normal w-[98px] max-w-[106px]">
+                  <th className="py-1 px-1 font-normal w-[98px] max-w-[106px] 2xl:w-auto 2xl:max-w-none">
                     <input
                       type="text"
                       value={columnFilters.tid}
                       onChange={(e) => updateColumnFilter('tid', e.target.value)}
                       placeholder="TID"
                       aria-label="Filter TID column"
-                      className={`w-full max-w-[70px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#00A3C7]/45 ${
+                      className={`w-full max-w-[70px] 2xl:max-w-[110px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#00A3C7]/45 ${
                         columnFilters.tid
                           ? 'bg-[#e0f3f8]/90 dark:bg-[#133250]/92 text-[#00384b] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     />
                   </th>
-                  <th className="py-1 px-1 font-normal w-[126px] max-w-[140px]">
+                  <th className="py-1 px-1 font-normal w-[126px] max-w-[140px] 2xl:w-auto 2xl:max-w-none">
                     <input
                       type="text"
                       value={columnFilters.mid}
                       onChange={(e) => updateColumnFilter('mid', e.target.value)}
                       placeholder="MID"
                       aria-label="Filter MID column"
-                      className={`w-full max-w-[116px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#00A3C7]/45 ${
+                      className={`w-full max-w-[116px] 2xl:max-w-[160px] min-w-0 h-6.5 px-1 rounded-md text-[11px] font-mono focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#00A3C7]/45 ${
                         columnFilters.mid
                           ? 'bg-[#e0f3f8]/90 dark:bg-[#133250]/92 text-[#00384b] dark:text-[#e6f1fa] font-medium'
                           : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
@@ -2445,7 +2445,7 @@ export function MonthlyInstallerView({
                             }
                             aria-label={`Select battery type for ${row.merchantName || row.types || 'terminal'}`}
                             title="Select Standard or Non-Battery"
-                            className={`h-[19px] rounded px-1 py-0 text-[10px] font-semibold leading-none cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#00A3C7]/45 transition-colors ${
+                            className={`h-[1.25rem] rounded px-1.5 py-0 text-[10px] font-semibold leading-none cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#00A3C7]/45 transition-colors ${
                               normalizeBatteryType(row.batteryType) === 'Non-Battery'
                                 ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-400/30 hover:bg-amber-100/80 dark:hover:bg-amber-500/30'
                                 : 'bg-slate-900/[0.04] dark:bg-white/[0.06] text-zinc-500 dark:text-[#9cbcd4] border border-transparent hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] hover:text-zinc-700 dark:hover:text-[#e6f1fa]'
@@ -2473,7 +2473,7 @@ export function MonthlyInstallerView({
                         </span>
                       )}
                     </td>
-                    <td className="py-2 px-1.5 font-mono text-zinc-800 dark:text-[#bdd5e7] whitespace-nowrap w-[98px] max-w-[106px]">
+                    <td className="py-2 px-1.5 font-mono text-zinc-800 dark:text-[#bdd5e7] whitespace-nowrap w-[98px] max-w-[106px] 2xl:w-auto 2xl:max-w-none">
                       <div className="inline-flex items-center gap-1 max-w-full">
                         <span className="truncate">{row.tid || '—'}</span>
                         {renderCopyButton(`${row.id}:tid`, row.tid, 'TID')}
@@ -2484,7 +2484,7 @@ export function MonthlyInstallerView({
                         </span>
                       )}
                     </td>
-                    <td className="py-2 px-1.5 font-mono text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap w-[126px] max-w-[140px]">
+                    <td className="py-2 px-1.5 font-mono text-zinc-600 dark:text-[#9cbcd4] whitespace-nowrap w-[126px] max-w-[140px] 2xl:w-auto 2xl:max-w-none">
                       <div className="inline-flex items-center gap-0.5 max-w-full">
                         <span className="truncate">{row.mid || '—'}</span>
                         {renderCopyButton(`${row.id}:mid`, row.mid, 'MID')}
@@ -2499,7 +2499,7 @@ export function MonthlyInstallerView({
                       )}
                     </td>
                     <td
-                      className="py-2 px-2.5 font-semibold text-[#00384b] dark:text-white whitespace-nowrap min-w-[165px] max-w-[220px]"
+                      className="py-2 px-2.5 font-semibold text-[#00384b] dark:text-white whitespace-nowrap min-w-[165px] max-w-[220px] 2xl:max-w-[300px]"
                       title={row.merchantName}
                     >
                       <div className="flex flex-col gap-0.5 min-w-0">

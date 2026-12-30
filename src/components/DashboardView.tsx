@@ -749,11 +749,11 @@ export function DashboardView({
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 2xl:gap-5 items-start">
         {/* LEFT / CENTER COLUMN */}
-        <div className="lg:col-span-8 space-y-4 min-w-0">
+        <div className="lg:col-span-8 space-y-4 2xl:space-y-5 min-w-0">
           {/* 4-Column Row of KPI Stat Cards */}
-          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 2xl:gap-4">
             {/* KPI 1: Live Terminals */}
             <button
               type="button"
@@ -947,7 +947,7 @@ export function DashboardView({
 
             {/* Chart Plot Area */}
             <div className="relative pt-14 pb-2">
-              <div className="grid grid-cols-12 gap-1.5 sm:gap-2.5 items-end h-[200px]">
+              <div className="grid grid-cols-12 gap-1.5 sm:gap-2.5 2xl:gap-3.5 items-end dashboard-chart-plot">
                 {chartBars.data.map((bar) => {
                   const isHighlighted = bar.idx === activeBarIdx;
                   const heightPct =
@@ -1000,7 +1000,7 @@ export function DashboardView({
                       />
 
                       {/* Vertical Bar */}
-                      <div className="w-full max-w-[34px] flex-1 flex items-end justify-center">
+                      <div className="w-full dashboard-chart-bar flex-1 flex items-end justify-center">
                         <div
                           className={`w-full rounded-t-lg rounded-b-sm transition-all duration-300 ${
                             isHighlighted
@@ -1053,7 +1053,7 @@ export function DashboardView({
           </div>
 
           {/* Two Side-by-Side Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 2xl:gap-5">
             {/* Recent Projects */}
             <div className="glass-surface rounded-2xl border border-[#d9eaef] dark:border-[#163a5c] p-4 flex flex-col">
               <div className="flex items-center justify-between gap-2 mb-3">
@@ -1186,7 +1186,7 @@ export function DashboardView({
         </div>
 
         {/* RIGHT COLUMN: Compact Schedule Calendar + Quick Actions */}
-        <div className="lg:col-span-4 space-y-4 min-w-0">
+        <div className="lg:col-span-4 space-y-4 2xl:space-y-5 min-w-0">
           {/* Compact Calendar / Schedule Card */}
           <div className="glass-surface rounded-2xl border border-[#d9eaef] dark:border-[#163a5c] p-4">
             <div className="flex items-center justify-between gap-2 mb-3.5">

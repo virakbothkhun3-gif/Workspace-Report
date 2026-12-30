@@ -588,11 +588,11 @@ export function Sidebar({
         onMouseLeave={() => setIsHovered(false)}
         className={`relative hidden lg:block shrink-0 transition-[width] duration-200 ease-out ${
           collapsed && isHovered ? 'z-30' : 'z-10'
-        } ${collapsed ? 'w-[80px]' : 'w-[272px]'}`}
+        } ${collapsed ? 'sidebar-desktop-collapsed-w' : 'sidebar-desktop-w'}`}
       >
         <div
           className={`sticky top-0 h-screen p-3 pr-0 transition-[width] duration-200 ease-out ${
-            collapsed && isHovered ? 'w-[272px]' : 'w-full'
+            collapsed && isHovered ? 'sidebar-desktop-w' : 'w-full'
           }`}
         >
           {renderContent(false)}

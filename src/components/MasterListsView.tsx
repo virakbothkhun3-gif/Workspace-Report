@@ -307,7 +307,7 @@ export function MasterListsView({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
       {/* Left List Categories (horizontal pill strip on < lg, vertical list on desktop) */}
-      <div className="lg:col-span-4 glass-surface rounded-[20px] p-3 lg:p-4 h-fit">
+      <div className="lg:col-span-4 2xl:col-span-3 glass-surface rounded-[20px] p-3 lg:p-4 h-fit">
         <div className="px-2 pb-2 text-xs font-semibold text-zinc-600 dark:text-[#9cbcd4]">
           Dropdown Categories
         </div>
@@ -335,7 +335,7 @@ export function MasterListsView({
       </div>
 
       {/* Right Selected List Editor */}
-      <div className="lg:col-span-8 glass-surface rounded-[20px] overflow-hidden">
+      <div className="lg:col-span-8 2xl:col-span-9 glass-surface rounded-[20px] overflow-hidden">
         <div className="px-4 sm:px-6 py-4 bg-white/45 dark:bg-white/[0.05] flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-[#00384b] dark:text-white">{activeDef.label}</h2>

@@ -2322,7 +2322,7 @@ export default function App() {
         {/* Seamless Glass Workspace Area */}
         <div className="flex-1 flex flex-col relative glass-canvas overflow-x-clip">
           {/* Dark Blue #005D7B Top Header Bar */}
-          <header className="sticky top-[max(0.5rem,var(--tg-safe-top))] sm:top-2.5 z-20 ml-[max(0.5rem,var(--tg-safe-left))] mr-[max(0.5rem,var(--tg-safe-right))] sm:mx-2.5 lg:mx-3 mt-[max(0.5rem,var(--tg-safe-top))] sm:mt-2.5 min-h-[54px] bg-[linear-gradient(135deg,#005D7B_0%,#066e90_58%,#00526d_100%)] dark:bg-none dark:bg-[#00445b] border border-white/15 dark:border-[#68C1D5]/20 rounded-2xl px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2 text-white shadow-[0_12px_30px_-14px_rgba(0,56,75,0.48)] dark:shadow-[0_14px_34px_-16px_rgba(2,10,16,0.72)]">
+          <header className="sticky top-[max(0.5rem,var(--tg-safe-top))] sm:top-2.5 z-20 ml-[max(0.5rem,var(--tg-safe-left))] mr-[max(0.5rem,var(--tg-safe-right))] sm:mx-2.5 workspace-header-frame mt-[max(0.5rem,var(--tg-safe-top))] sm:mt-2.5 min-h-[3.375rem] bg-[linear-gradient(135deg,#005D7B_0%,#066e90_58%,#00526d_100%)] dark:bg-none dark:bg-[#00445b] border border-white/15 dark:border-[#68C1D5]/20 rounded-2xl px-2.5 sm:px-4 2xl:px-5 py-1.5 flex items-center justify-between gap-2 text-white shadow-[0_12px_30px_-14px_rgba(0,56,75,0.48)] dark:shadow-[0_14px_34px_-16px_rgba(2,10,16,0.72)]">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 type="button"
@@ -2517,7 +2517,7 @@ export default function App() {
           </header>
 
           {/* Main Content Viewport */}
-          <main className="relative z-10 flex-1 pl-[max(0.5rem,var(--tg-safe-left))] pr-[max(0.5rem,var(--tg-safe-right))] pt-2.5 pb-[calc(5.25rem+var(--tg-safe-bottom))] sm:p-3 sm:pb-[calc(5.5rem+var(--tg-safe-bottom))] lg:p-4 lg:pb-6 w-full mx-auto">
+          <main className="relative z-10 flex-1 pl-[max(0.5rem,var(--tg-safe-left))] pr-[max(0.5rem,var(--tg-safe-right))] pt-2.5 pb-[calc(5.25rem+var(--tg-safe-bottom))] sm:p-3 sm:pb-[calc(5.5rem+var(--tg-safe-bottom))] workspace-main-pad w-full mx-auto">
             {effectiveSection === 'dashboard' && (
               <DashboardView
                 uatTerminals={workspace.uatTerminals}

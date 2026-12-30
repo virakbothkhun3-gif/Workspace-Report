@@ -25,6 +25,12 @@
   --tg-safe-bottom: env(safe-area-inset-bottom, 0px);
   --tg-safe-left: env(safe-area-inset-left, 0px);
   --tg-safe-right: env(safe-area-inset-right, 0px);
+  --sidebar-w: 272px;
+  --sidebar-collapsed-w: 80px;
+  --workspace-pad-x: 1rem;
+  --workspace-pad-y: 1rem;
+  --chart-plot-h: 200px;
+  --chart-bar-max-w: 34px;
 }
 
 .dark {
@@ -257,8 +263,8 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  width: 36px;
-  height: 36px;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 9999px;
   color: #ffffff;
   background: rgba(255, 255, 255, 0.16);
@@ -1140,6 +1146,90 @@ svg.lucide {
   transform-box: fill-box;
   transform-origin: left center;
   animation: brand-logo-bar-shift 2.4s ease-in-out -0.6s infinite;
+}
+
+/* ============================================================================
+ * Large Monitor Adaptive Scaling (24" FHD, 27" QHD, 32" 4K / Ultrawide)
+ * Uses gentle rem-based scaling so typography, spacing, icons, sidebar,
+ * header, charts, and tables stay crisp and proportional to monitor size.
+ * ============================================================================ */
+@media (min-width: 1024px) {
+  .sidebar-desktop-w {
+    width: var(--sidebar-w, 272px);
+  }
+
+  .sidebar-desktop-collapsed-w {
+    width: var(--sidebar-collapsed-w, 80px);
+  }
+
+  .workspace-header-frame {
+    margin-left: var(--workspace-pad-x, 1rem);
+    margin-right: var(--workspace-pad-x, 1rem);
+    margin-top: 0.625rem;
+  }
+
+  .workspace-main-pad {
+    padding-left: var(--workspace-pad-x, 1rem);
+    padding-right: var(--workspace-pad-x, 1rem);
+    padding-top: var(--workspace-pad-y, 1rem);
+    padding-bottom: 1.5rem;
+  }
+}
+
+.dashboard-chart-plot {
+  height: var(--chart-plot-h, 200px);
+}
+
+.dashboard-chart-bar {
+  max-width: var(--chart-bar-max-w, 34px);
+}
+
+/* 24" Full HD Monitors (~1920x1080) */
+@media (min-width: 1800px) {
+  :root {
+    --sidebar-w: 280px;
+    --sidebar-collapsed-w: 84px;
+    --workspace-pad-x: 1.25rem;
+    --workspace-pad-y: 1.125rem;
+    --chart-plot-h: 230px;
+    --chart-bar-max-w: 44px;
+  }
+
+  html {
+    font-size: 16px;
+  }
+}
+
+/* 27" QHD / 2K Monitors (~2560x1440) */
+@media (min-width: 2300px) {
+  :root {
+    --sidebar-w: 304px;
+    --sidebar-collapsed-w: 92px;
+    --workspace-pad-x: 1.5rem;
+    --workspace-pad-y: 1.25rem;
+    --chart-plot-h: 270px;
+    --chart-bar-max-w: 58px;
+  }
+
+  html {
+    font-size: 17.5px;
+  }
+}
+
+/* 32" 4K UHD & Large Ultrawide Monitors (>= 3000px CSS width) */
+@media (min-width: 3000px) {
+  :root {
+    --sidebar-w: 332px;
+    --sidebar-collapsed-w: 100px;
+    --workspace-pad-x: 1.75rem;
+    --workspace-pad-y: 1.5rem;
+    --chart-plot-h: 310px;
+    --chart-bar-max-w: 72px;
+  }
+
+  html {
+    font-size: 19.5px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
