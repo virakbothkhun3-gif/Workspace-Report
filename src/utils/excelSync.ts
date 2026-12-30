@@ -674,7 +674,7 @@ export function exportInstallerReportTableToFile(
       headers,
       rows: sheetData,
       tabColor: 'FF005D7B',
-      statusColumns: ['Install Type', 'Status', 'MERCHANT STATUS'],
+      statusColumns: ['Battery Type', 'Install Type', 'Status', 'MERCHANT STATUS'],
     });
     void downloadStyledWorkbook(wb, `Installer_Name_Report_${dateTag}.xlsx`);
   }
@@ -1271,6 +1271,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
   const instNew = installerRows.filter((r) => normalizeMerchantStatus(r['MERCHANT STATUS']).toUpperCase() === 'NEW').length;
   const instReplace = installerRows.filter((r) => normalizeMerchantStatus(r['MERCHANT STATUS']).toUpperCase() === 'REPLACE').length;
   const instHold = installerRows.filter((r) => normalizeMerchantStatus(r['MERCHANT STATUS']).toUpperCase() === 'HOLD').length;
+  const instNonBattery = installerRows.filter((r) => r['Battery Type'] === 'Non-Battery').length;
 
   const sheetDirectory: Array<{ name: string; description: string; rowCount: number; tabColor: string }> = [
     { name: 'POS UAT', description: 'UAT terminal testing tracker & aging status', rowCount: uatRows.length, tabColor: 'FF00A3C7' },
@@ -1307,9 +1308,12 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
       },
       {
         label: 'Installation Log',
-        formula: installerRows.length > 0 ? "COUNTA('Installer Name'!D5:D10000)" : undefined,
+        formula: installerRows.length > 0 ? "COUNTA('Installer Name'!G5:G10000)" : undefined,
         value: installerRows.length,
-        hint: installerRows.length > 0 ? `${instNew} NEW · ${instReplace} REPLACE · ${instHold} HOLD` : 'No records logged yet',
+        hint:
+          installerRows.length > 0
+            ? `${instNew} NEW · ${instReplace} REPLACE · ${instHold} HOLD · ${instNonBattery} Non-Battery`
+            : 'No records logged yet',
       },
       {
         label: 'Project Schedule',
@@ -1351,9 +1355,10 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
       {
         heading: 'Installation Log Status',
         rows: [
-          { label: 'NEW', formula: installerRows.length > 0 ? `COUNTIF('Installer Name'!O5:O10000,"NEW")` : undefined, value: instNew, tone: 'green' },
-          { label: 'REPLACE', formula: installerRows.length > 0 ? `COUNTIF('Installer Name'!O5:O10000,"REPLACE")` : undefined, value: instReplace, tone: 'orange' },
-          { label: 'HOLD', formula: installerRows.length > 0 ? `COUNTIF('Installer Name'!O5:O10000,"HOLD")` : undefined, value: instHold, tone: 'red' },
+          { label: 'NEW', formula: installerRows.length > 0 ? `COUNTIF('Installer Name'!P5:P10000,"NEW")` : undefined, value: instNew, tone: 'green' },
+          { label: 'REPLACE', formula: installerRows.length > 0 ? `COUNTIF('Installer Name'!P5:P10000,"REPLACE")` : undefined, value: instReplace, tone: 'orange' },
+          { label: 'HOLD', formula: installerRows.length > 0 ? `COUNTIF('Installer Name'!P5:P10000,"HOLD")` : undefined, value: instHold, tone: 'red' },
+          { label: 'Non-Battery', formula: installerRows.length > 0 ? `COUNTIF('Installer Name'!C5:C10000,"Non-Battery")` : undefined, value: instNonBattery, tone: 'orange' },
         ],
       },
     ],
@@ -1383,7 +1388,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
       headers: installerHeaders,
       rows: installerRows,
       tabColor: 'FF005D7B',
-      statusColumns: ['Install Type', 'Status', 'MERCHANT STATUS'],
+      statusColumns: ['Battery Type', 'Install Type', 'Status', 'MERCHANT STATUS'],
     });
   }
   addStyledDataSheet(wb, 'Project Schedule', {
