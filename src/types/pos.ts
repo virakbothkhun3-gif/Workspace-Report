@@ -112,6 +112,7 @@ export interface InstallerReportRecord {
   id: string;
   no: number;
   types: string;
+  batteryType?: string; // 'Non-Battery' | ''
   serialNumber: string;
   tid: string;
   mid: string;

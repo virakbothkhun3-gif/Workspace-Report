@@ -118,6 +118,7 @@ export const LIVE_FIELD_LABELS: Partial<Record<keyof LiveTerminal, string>> = {
 
 export const INSTALLER_FIELD_LABELS: Partial<Record<keyof InstallerReportRecord, string>> = {
   types: 'Type',
+  batteryType: 'Battery Type',
   serialNumber: 'Serial Number',
   tid: 'TID',
   mid: 'MID',

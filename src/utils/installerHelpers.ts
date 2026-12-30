@@ -63,6 +63,23 @@ export function normalizeInstallType(
   return '';
 }
 
+export function normalizeBatteryType(
+  value: string | undefined
+): 'Non-Battery' | '' {
+  const clean = (value ?? '').trim().toLowerCase();
+  if (!clean) return '';
+  if (
+    clean === 'non-battery' ||
+    clean === 'non battery' ||
+    clean === 'nonbattery' ||
+    clean === 'no battery' ||
+    clean === 'without battery'
+  ) {
+    return 'Non-Battery';
+  }
+  return '';
+}
+
 export function normalizeIdentifier(val: string | undefined): string {
   return (val || '').trim().replace(/\s+/g, '').toLowerCase();
 }
@@ -212,6 +229,7 @@ export function analyzeInstallerDuplicates(
 function scoreRecordCompleteness(r: InstallerReportRecord): number {
   const fields = [
     r.types,
+    r.batteryType ?? '',
     r.serialNumber,
     r.tid,
     r.mid,
@@ -240,6 +258,7 @@ function mergeRecords(primary: InstallerReportRecord, secondary: InstallerReport
   return {
     ...primary,
     types: pick(primary.types, secondary.types),
+    batteryType: pick(primary.batteryType ?? '', secondary.batteryType ?? ''),
     serialNumber: pick(primary.serialNumber, secondary.serialNumber),
     tid: pick(primary.tid, secondary.tid),
     mid: pick(primary.mid, secondary.mid),

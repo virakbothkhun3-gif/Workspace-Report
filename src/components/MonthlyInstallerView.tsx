@@ -33,6 +33,7 @@ import {
 import {
   analyzeInstallerDuplicates,
   isMidTidMismatch,
+  normalizeBatteryType,
   normalizeInstallType,
   normalizeMerchantStatus,
 } from '../utils/installerHelpers';
@@ -53,6 +54,10 @@ interface MonthlyInstallerViewProps {
     editingId?: string
   ) => void;
   onToggleMerchantStatus?: (record: InstallerReportRecord) => void;
+  onChangeBatteryType?: (
+    record: InstallerReportRecord,
+    nextBatteryType: 'Non-Battery' | ''
+  ) => void;
   onDeleteRecord: (id: string) => void;
   onImportRecords: (records: InstallerReportRecord[]) => void;
   onDeduplicateRecords: () => void;
@@ -225,6 +230,7 @@ type SortKey = keyof Omit<InstallerReportRecord, 'id'>;
 
 interface InstallerFormState {
   types: string;
+  batteryType: string;
   serialNumber: string;
   tid: string;
   mid: string;
@@ -252,6 +258,7 @@ export function MonthlyInstallerView({
   masterLists,
   onSaveRecord,
   onToggleMerchantStatus,
+  onChangeBatteryType,
   onDeleteRecord,
   onImportRecords,
   onDeduplicateRecords,
@@ -274,7 +281,7 @@ export function MonthlyInstallerView({
   const [pinnedRowIds, setPinnedRowIds] = useState<string[]>([]);
   const [installTypeFilter, setInstallTypeFilter] = useState('');
   const [hardwareFilter, setHardwareFilter] = useState<
-    '' | 'stand_yes' | 'stand_no' | 'dock_yes' | 'sim_yes'
+    '' | 'stand_yes' | 'stand_no' | 'dock_yes' | 'sim_yes' | 'non_battery'
   >('');
   const [duplicatesOnly, setDuplicatesOnly] = useState(false);
   const [showTableFilters, setShowTableFilters] = useState(true);
@@ -312,6 +319,7 @@ export function MonthlyInstallerView({
   const [selectedLiveId, setSelectedLiveId] = useState('');
   const [form, setForm] = useState<InstallerFormState>({
     types: masterLists.posType[0] ?? 'Wizar POS Q2 Pro',
+    batteryType: '',
     serialNumber: '',
     tid: '',
     mid: '',
@@ -660,10 +668,22 @@ export function MonthlyInstallerView({
       if (hardwareFilter === 'stand_no' && isAffirmative(r.posStand)) return false;
       if (hardwareFilter === 'dock_yes' && !isAffirmative(r.chargingDock)) return false;
       if (hardwareFilter === 'sim_yes' && !hasSimCard(r.simCard)) return false;
+      if (
+        hardwareFilter === 'non_battery' &&
+        normalizeBatteryType(r.batteryType) !== 'Non-Battery'
+      ) {
+        return false;
+      }
 
       // Per-column table filters
       if (cfNo && !String(r.no || idx + 1).toLowerCase().includes(cfNo)) return false;
-      if (cfTypes && r.types.trim().toLowerCase() !== cfTypes) return false;
+      if (cfTypes) {
+        if (cfTypes === '__non_battery__') {
+          if (normalizeBatteryType(r.batteryType) !== 'Non-Battery') return false;
+        } else if (r.types.trim().toLowerCase() !== cfTypes) {
+          return false;
+        }
+      }
       if (cfSerial && !r.serialNumber.toLowerCase().includes(cfSerial)) return false;
       if (cfTid && !r.tid.toLowerCase().includes(cfTid)) return false;
       if (cfMid && !r.mid.toLowerCase().includes(cfMid)) return false;
@@ -683,6 +703,7 @@ export function MonthlyInstallerView({
       const staffId = staffLookup.get((r.installBy || '').trim().toLowerCase())?.staffId ?? '';
       return (
         r.types.toLowerCase().includes(q) ||
+        normalizeBatteryType(r.batteryType).toLowerCase().includes(q) ||
         r.serialNumber.toLowerCase().includes(q) ||
         r.tid.toLowerCase().includes(q) ||
         r.mid.toLowerCase().includes(q) ||
@@ -811,6 +832,7 @@ export function MonthlyInstallerView({
     setSelectedLiveId('');
     setForm({
       types: masterLists.posType[0] ?? 'Wizar POS Q2 Pro',
+      batteryType: '',
       serialNumber: '',
       tid: '',
       mid: '',
@@ -845,6 +867,7 @@ export function MonthlyInstallerView({
     setSelectedLiveId('');
     setForm({
       types: row.types,
+      batteryType: normalizeBatteryType(row.batteryType),
       serialNumber: row.serialNumber,
       tid: row.tid,
       mid: row.mid,
@@ -916,6 +939,7 @@ export function MonthlyInstallerView({
     onSaveRecord(
       {
         types: form.types.trim(),
+        batteryType: normalizeBatteryType(form.batteryType),
         serialNumber: form.serialNumber.trim(),
         tid: form.tid.trim(),
         mid: form.mid.trim(),
@@ -1271,6 +1295,7 @@ export function MonthlyInstallerView({
             <option value="stand_no">POS Stand: No</option>
             <option value="dock_yes">Charging Dock: Yes</option>
             <option value="sim_yes">SIM Card: Provided</option>
+            <option value="non_battery">Non-Battery</option>
           </select>
 
           {hasFilters && (
@@ -1731,6 +1756,32 @@ export function MonthlyInstallerView({
                       <span className="text-zinc-700 dark:text-[#bdd5e7] truncate block">
                         {[row.types, row.location].filter(Boolean).join(' · ') || '—'}
                       </span>
+                      {canEdit && onChangeBatteryType ? (
+                        <select
+                          value={normalizeBatteryType(row.batteryType)}
+                          onChange={(e) =>
+                            onChangeBatteryType(
+                              row,
+                              e.target.value === 'Non-Battery' ? 'Non-Battery' : ''
+                            )
+                          }
+                          aria-label={`Battery type for ${row.merchantName || row.types || 'terminal'}`}
+                          className={`mt-1 h-5 rounded px-1.5 text-[10px] font-semibold cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#00A3C7]/45 transition-colors ${
+                            normalizeBatteryType(row.batteryType) === 'Non-Battery'
+                              ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-400/30'
+                              : 'bg-slate-900/[0.04] dark:bg-white/[0.06] text-zinc-500 dark:text-[#9cbcd4] border border-transparent hover:border-slate-300/80 dark:hover:border-white/20'
+                          }`}
+                        >
+                          <option value="">Standard</option>
+                          <option value="Non-Battery">Non-Battery</option>
+                        </select>
+                      ) : (
+                        normalizeBatteryType(row.batteryType) === 'Non-Battery' && (
+                          <span className="mt-0.5 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none whitespace-nowrap bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                            Non-Battery
+                          </span>
+                        )
+                      )}
                     </div>
                     <div className="min-w-0">
                       <span className="text-[11px] text-zinc-600 dark:text-[#9cbcd4] block">Branch</span>
@@ -1938,6 +1989,15 @@ export function MonthlyInstallerView({
                           <ArrowUpDown className="h-3 w-3 text-[#00384b]/60 dark:text-white/65 text-[#00384b] dark:group-hover:text-white shrink-0" />
                         )}
                       </button>
+                      {col.key === 'types' &&
+                        (hardwareFilter === 'non_battery' ||
+                          columnFilters.types === '__non_battery__') && (
+                          <div className="mt-0.5 flex justify-start">
+                            <span className="px-1 py-0.5 rounded bg-amber-600 text-white text-[9px] leading-none font-semibold whitespace-nowrap">
+                              Non-Battery
+                            </span>
+                          </div>
+                        )}
                       {col.key === 'merchantName' && installTypeFilter && (
                         <div className="mt-0.5 flex justify-start">
                           <span
@@ -2007,6 +2067,7 @@ export function MonthlyInstallerView({
                       }`}
                     >
                       <option value="">All Types</option>
+                      <option value="__non_battery__">Non-Battery</option>
                       {tableColumnOptions.types.map((t) => (
                         <option key={t} value={t}>
                           {t}
@@ -2368,8 +2429,41 @@ export function MonthlyInstallerView({
                     <td className="py-2 px-2.5 text-zinc-600 dark:text-[#9cbcd4] tabular-nums whitespace-nowrap">
                       {row.no || rowNumber}
                     </td>
-                    <td className="py-2 px-2.5 text-zinc-800 dark:text-[#bdd5e7] font-medium whitespace-nowrap">
-                      {row.types || '—'}
+                    <td className="py-2 px-2.5 whitespace-nowrap">
+                      <div className="flex flex-col gap-0.5 min-w-0 items-start">
+                        <span className="text-zinc-800 dark:text-[#bdd5e7] font-medium">
+                          {row.types || '—'}
+                        </span>
+                        {canEdit && onChangeBatteryType ? (
+                          <select
+                            value={normalizeBatteryType(row.batteryType)}
+                            onChange={(e) =>
+                              onChangeBatteryType(
+                                row,
+                                e.target.value === 'Non-Battery' ? 'Non-Battery' : ''
+                              )
+                            }
+                            aria-label={`Select battery type for ${row.merchantName || row.types || 'terminal'}`}
+                            title="Select Standard or Non-Battery"
+                            className={`h-[19px] rounded px-1 py-0 text-[10px] font-semibold leading-none cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#00A3C7]/45 transition-colors ${
+                              normalizeBatteryType(row.batteryType) === 'Non-Battery'
+                                ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-400/30 hover:bg-amber-100/80 dark:hover:bg-amber-500/30'
+                                : 'bg-slate-900/[0.04] dark:bg-white/[0.06] text-zinc-500 dark:text-[#9cbcd4] border border-transparent hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.11] hover:text-zinc-700 dark:hover:text-[#e6f1fa]'
+                            }`}
+                          >
+                            <option value="">Standard</option>
+                            <option value="Non-Battery">Non-Battery</option>
+                          </select>
+                        ) : (
+                          normalizeBatteryType(row.batteryType) === 'Non-Battery' && (
+                            <div className="leading-none">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none whitespace-nowrap bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                                Non-Battery
+                              </span>
+                            </div>
+                          )
+                        )}
+                      </div>
                     </td>
                     <td className="py-2 px-2.5 font-mono text-zinc-700 dark:text-[#bdd5e7] whitespace-nowrap">
                       <span>{row.serialNumber || '—'}</span>
@@ -2757,6 +2851,27 @@ export function MonthlyInstallerView({
                         <option key={pt} value={pt} />
                       ))}
                     </datalist>
+                    <label className="mt-1.5 inline-flex items-center gap-2 cursor-pointer select-none text-[11px] font-medium text-zinc-700 dark:text-[#bdd5e7]">
+                      <input
+                        type="checkbox"
+                        checked={form.batteryType === 'Non-Battery'}
+                        onChange={(e) =>
+                          setForm((p) => ({
+                            ...p,
+                            batteryType: e.target.checked ? 'Non-Battery' : '',
+                          }))
+                        }
+                        className="h-3.5 w-3.5 rounded border-slate-300 accent-[#005D7B] dark:accent-[#68C1D5] cursor-pointer"
+                      />
+                      <span className="inline-flex items-center gap-1.5">
+                        <span>Non-Battery</span>
+                        {form.batteryType === 'Non-Battery' && (
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                            Shows under TYPES
+                          </span>
+                        )}
+                      </span>
+                    </label>
                   </div>
 
                   <div>

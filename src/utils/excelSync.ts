@@ -20,6 +20,7 @@ import {
 } from './staffEntryHelpers';
 import {
   deduplicateInstallerRecords,
+  normalizeBatteryType,
   normalizeInstallType,
   normalizeMerchantStatus,
 } from './installerHelpers';
@@ -584,6 +585,25 @@ function parseImportedMerchantName(
   };
 }
 
+function parseImportedPosType(
+  rawType: string,
+  rawBatteryType: string
+): { types: string; batteryType: 'Non-Battery' | '' } {
+  const trimmed = (rawType || '').trim();
+  const explicitBattery = normalizeBatteryType(rawBatteryType);
+  const match = trimmed.match(/^(.*?)\s*\((Non[\s-]?Battery|No Battery)\)\s*$/i);
+  if (match) {
+    return {
+      types: match[1].trim(),
+      batteryType: explicitBattery || 'Non-Battery',
+    };
+  }
+  return {
+    types: trimmed,
+    batteryType: explicitBattery,
+  };
+}
+
 export function exportInstallerReportTableToFile(
   rows: InstallerReportRecord[],
   format: 'xlsx' | 'csv'
@@ -591,6 +611,7 @@ export function exportInstallerReportTableToFile(
   const headers = [
     'No.',
     'TYPES',
+    'Battery Type',
     'Serial Number',
     'TID',
     'MID',
@@ -614,6 +635,7 @@ export function exportInstallerReportTableToFile(
   const sheetData = rows.map((r, idx) => ({
     'No.': idx + 1,
     TYPES: r.types,
+    'Battery Type': normalizeBatteryType(r.batteryType),
     'Serial Number': r.serialNumber,
     TID: r.tid,
     MID: r.mid,
@@ -1027,6 +1049,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
   const installerHeaders = [
     'No.',
     'TYPES',
+    'Battery Type',
     'Serial Number',
     'TID',
     'MID',
@@ -1050,6 +1073,7 @@ export function exportFullWorkbook(state: PosWorkspaceState) {
   const installerRows = (state.installerReports ?? []).map((r, idx) => ({
     'No.': idx + 1,
     TYPES: r.types,
+    'Battery Type': normalizeBatteryType(r.batteryType),
     'Serial Number': r.serialNumber,
     TID: r.tid,
     MID: r.mid,
@@ -2641,10 +2665,15 @@ function extractInstallerReportsFromSheet(
         getField(r, ['Merchant Outlet', 'Merchant Name', 'Outlet Name', 'Terminal Name', 'Merchant']),
         getField(r, ['Install Type', 'Install type', 'Merchant Tag'])
       );
+      const { types, batteryType } = parseImportedPosType(
+        getField(r, ['TYPES', 'POS Type', 'Type', 'Terminal Type', 'Model']),
+        getField(r, ['Battery Type', 'Battery', 'Power Type'])
+      );
       return {
         id: `inst-imp-${i + 1}`,
         no: Number(getField(r, ['No.', 'No'])) || i + 1,
-        types: getField(r, ['TYPES', 'POS Type', 'Type', 'Terminal Type', 'Model']),
+        types,
+        batteryType,
         serialNumber: getField(r, ['Serial Number', 'Serial', 'S/N']),
         tid: getField(r, ['TID', 'Terminal ID']),
         mid: getField(r, ['MID', 'Merchant ID']),

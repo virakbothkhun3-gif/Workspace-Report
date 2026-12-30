@@ -94,6 +94,7 @@ import {
   buildEffectiveDuplicateAlerts,
   deduplicateInstallerRecords,
   isMidTidMismatch,
+  normalizeBatteryType,
   normalizeIdentifier,
   normalizeInstallType,
   normalizeMerchantStatus,
@@ -271,6 +272,7 @@ function loadInitialState(): PosWorkspaceState {
               return {
                 ...r,
                 no: r.no || idx + 1,
+                batteryType: normalizeBatteryType(r.batteryType),
                 installType,
                 merchantStatus: normalizedStatus,
                 zoneLead: r.zoneLead?.trim()
@@ -1708,6 +1710,48 @@ export default function App() {
     );
   };
 
+  const handleChangeInstallerBatteryType = (
+    record: InstallerReportRecord,
+    nextBatteryType: 'Non-Battery' | ''
+  ) => {
+    if (authUser?.role === 'viewer') return;
+    const currentBattery = normalizeBatteryType(record.batteryType);
+    const normalizedNext = normalizeBatteryType(nextBatteryType);
+    if (currentBattery === normalizedNext) return;
+    hasMutatedRef.current = true;
+    const logEntry = buildActivityEntry({
+      section: 'Installation Log',
+      action: 'updated',
+      target: `${record.merchantName || 'Merchant'} (${record.mid || record.tid || record.serialNumber || `#${record.no}`})`,
+      changes: [
+        {
+          field: 'Battery Type',
+          before: currentBattery || 'Standard',
+          after: normalizedNext || 'Standard',
+        },
+      ],
+    });
+    setWorkspace((prev) => {
+      const nextState: PosWorkspaceState = {
+        ...prev,
+        installerReports: (prev.installerReports ?? []).map((item) =>
+          item.id === record.id ? { ...item, batteryType: normalizedNext } : item
+        ),
+        activityLogs: logEntry
+          ? appendActivityLog(prev.activityLogs, logEntry)
+          : prev.activityLogs,
+        lastUpdated: new Date().toISOString(),
+      };
+      persistLocalWorkspaceNow(nextState);
+      return nextState;
+    });
+    addToast(
+      'info',
+      'Battery type updated',
+      `${record.merchantName || 'Merchant'} (${record.types || 'POS'}): ${normalizedNext || 'Standard'}`
+    );
+  };
+
   const handleDeleteInstallerReport = (id: string) => {
     if (authUser?.role === 'viewer') return;
     hasMutatedRef.current = true;
@@ -2576,6 +2620,7 @@ export default function App() {
               canEdit={canEdit}
               onSaveRecord={handleSaveInstallerReport}
               onToggleMerchantStatus={handleToggleInstallerMerchantStatus}
+              onChangeBatteryType={handleChangeInstallerBatteryType}
               onDeleteRecord={handleDeleteInstallerReport}
               onImportRecords={handleImportInstallerReports}
               onDeduplicateRecords={handleDeduplicateInstallerReports}
