@@ -33,7 +33,7 @@ function StatusBadge({ value }: { value: string }) {
     upper === 'NEW' || upper === 'LIVE' || upper === 'ACTIVE' || upper === 'INSTALLED'
       ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
       : upper === 'REPLACE' || upper === 'REPLACEMENT'
-        ? 'bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300'
+        ? 'bg-orange-50 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300'
         : upper === 'HOLD' || upper === 'ON HOLD' || upper === 'INACTIVE' || upper === 'CLOSED'
           ? 'bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-300'
           : upper === 'PENDING'
@@ -558,7 +558,7 @@ export function DuplicateAlertsView({
                                 <div
                                   className={`mt-0.5 text-[10px] font-semibold leading-none ${
                                     installType === 'Replace'
-                                      ? 'text-sky-700 dark:text-sky-300'
+                                      ? 'text-orange-700 dark:text-orange-300'
                                       : 'text-emerald-700 dark:text-emerald-300'
                                   }`}
                                 >
@@ -822,7 +822,7 @@ export function DuplicateAlertsView({
                               <div
                                 className={`mt-0.5 text-[10px] font-semibold leading-none ${
                                   installType === 'Replace'
-                                    ? 'text-sky-700 dark:text-sky-300'
+                                    ? 'text-orange-700 dark:text-orange-300'
                                     : 'text-emerald-700 dark:text-emerald-300'
                                 }`}
                               >
@@ -1119,7 +1119,7 @@ export function DuplicateAlertsView({
                                 <div
                                   className={`mt-0.5 text-[10px] font-semibold leading-none ${
                                     installType === 'Replace'
-                                      ? 'text-sky-700 dark:text-sky-300'
+                                      ? 'text-orange-700 dark:text-orange-300'
                                       : 'text-emerald-700 dark:text-emerald-300'
                                   }`}
                                 >

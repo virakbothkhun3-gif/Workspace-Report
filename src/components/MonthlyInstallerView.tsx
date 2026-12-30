@@ -132,7 +132,7 @@ function StatusPill({
     upper === 'NEW' || upper === 'LIVE' || upper === 'ACTIVE' || upper === 'INSTALLED'
       ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
       : upper === 'REPLACE' || upper === 'REPLACEMENT'
-        ? 'bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300'
+        ? 'bg-orange-50 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300'
         : upper === 'HOLD' || upper === 'ON HOLD'
           ? 'bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-300'
           : upper === 'PENDING'
@@ -161,7 +161,7 @@ function MerchantIdentityTag({ installType }: { installType?: string }) {
     <div
       className={`mt-0.5 text-[10px] font-semibold leading-none whitespace-nowrap ${
         isReplace
-          ? 'text-sky-700 dark:text-sky-300'
+          ? 'text-orange-700 dark:text-orange-300'
           : 'text-emerald-700 dark:text-emerald-300'
       }`}
     >
@@ -1149,8 +1149,8 @@ export function MonthlyInstallerView({
               }}
               className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap tabular-nums shrink-0 ${
                 merchantStatusFilter === 'REPLACE'
-                  ? 'bg-sky-600 text-white'
-                  : 'text-sky-700 dark:text-sky-300 hover:bg-sky-50/80 dark:hover:bg-sky-500/20'
+                  ? 'bg-orange-600 text-white'
+                  : 'text-orange-700 dark:text-orange-300 hover:bg-orange-50/80 dark:hover:bg-orange-500/20'
               }`}
             >
               REPLACE ({merchantStatusCounts.replaceCount})
@@ -1198,7 +1198,7 @@ export function MonthlyInstallerView({
               installTypeFilter === 'New Install'
                 ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-200 dark:ring-emerald-500/35'
                 : installTypeFilter === 'Replace'
-                  ? 'bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 ring-1 ring-sky-200 dark:ring-sky-500/35'
+                  ? 'bg-orange-50 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 ring-1 ring-orange-200 dark:ring-orange-500/35'
                   : installTypeFilter === '__none__'
                     ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 ring-1 ring-amber-200 dark:ring-amber-500/35'
                     : 'bg-white/85 dark:bg-[#133250]/82 text-[#00384b] dark:text-white hover:bg-white dark:hover:bg-[#133250]'
@@ -1396,96 +1396,156 @@ export function MonthlyInstallerView({
         {(() => {
           const activeStatus = merchantStatusFilter.trim().toUpperCase();
           const label = activeStatus ? `${activeStatus} Installations` : 'Total Installations';
+          const cardClass =
+            activeStatus === 'NEW'
+              ? '!bg-emerald-50/90 dark:!bg-emerald-500/[0.14] border border-emerald-300/90 dark:border-emerald-400/45 ring-2 ring-emerald-500/18'
+              : activeStatus === 'REPLACE'
+                ? '!bg-orange-50/90 dark:!bg-orange-500/[0.14] border border-orange-300/90 dark:border-orange-400/45 ring-2 ring-orange-500/18'
+                : activeStatus === 'HOLD'
+                  ? '!bg-red-50/90 dark:!bg-red-500/[0.14] border border-red-300/90 dark:border-red-400/45 ring-2 ring-red-500/20'
+                  : 'glass-kpi-tile';
+          const titleClass =
+            activeStatus === 'NEW'
+              ? 'text-emerald-800 dark:text-emerald-200'
+              : activeStatus === 'REPLACE'
+                ? 'text-orange-800 dark:text-orange-200'
+                : activeStatus === 'HOLD'
+                  ? 'text-red-800 dark:text-red-200'
+                  : 'text-[#00384b] dark:text-[#bdd5e7]';
+          const valueClass =
+            activeStatus === 'NEW'
+              ? 'text-emerald-700 dark:text-emerald-300'
+              : activeStatus === 'REPLACE'
+                ? 'text-orange-700 dark:text-orange-300'
+                : activeStatus === 'HOLD'
+                  ? 'text-red-700 dark:text-red-300'
+                  : 'text-[#00384b] dark:text-white';
+          const subClass =
+            activeStatus === 'NEW'
+              ? 'text-emerald-700/85 dark:text-emerald-200/85'
+              : activeStatus === 'REPLACE'
+                ? 'text-orange-700/85 dark:text-orange-200/85'
+                : activeStatus === 'HOLD'
+                  ? 'text-red-700/85 dark:text-red-200/85'
+                  : 'text-[#385360] dark:text-[#bdd5e7]';
           const badgeClass =
             activeStatus === 'NEW'
-              ? 'bg-emerald-50 border border-emerald-200/90 dark:border-transparent dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+              ? 'bg-emerald-100/90 border border-emerald-300/90 dark:border-emerald-400/35 dark:bg-emerald-500/25 text-emerald-800 dark:text-emerald-200'
               : activeStatus === 'REPLACE'
-                ? 'bg-sky-50 border border-sky-200/90 dark:border-transparent dark:bg-sky-500/20 text-sky-700 dark:text-sky-300'
+                ? 'bg-orange-100/90 border border-orange-300/90 dark:border-orange-400/35 dark:bg-orange-500/25 text-orange-800 dark:text-orange-200'
                 : activeStatus === 'HOLD'
-                  ? 'bg-red-50 border border-red-200/90 dark:border-transparent dark:bg-red-500/20 text-red-700 dark:text-red-300'
+                  ? 'bg-red-100/90 border border-red-300/90 dark:border-red-400/35 dark:bg-red-500/25 text-red-800 dark:text-red-200'
                   : '';
           const dotClass =
             activeStatus === 'NEW'
               ? 'bg-emerald-600'
               : activeStatus === 'REPLACE'
-                ? 'bg-sky-600'
+                ? 'bg-orange-600'
                 : activeStatus === 'HOLD'
                   ? 'bg-red-600'
                   : '';
+          const statusCardAccent =
+            activeStatus === 'NEW'
+              ? '!bg-emerald-50/55 dark:!bg-emerald-500/[0.09] border border-emerald-200/90 dark:border-emerald-400/35'
+              : activeStatus === 'REPLACE'
+                ? '!bg-orange-50/55 dark:!bg-orange-500/[0.09] border border-orange-200/90 dark:border-orange-400/35'
+                : activeStatus === 'HOLD'
+                  ? '!bg-red-50/55 dark:!bg-red-500/[0.09] border border-red-200/90 dark:border-red-400/35'
+                  : 'glass-kpi-tile';
           return (
-            <div className="glass-kpi-tile rounded-[18px] p-3.5 sm:p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-semibold text-[#00384b] dark:text-[#bdd5e7]">{label}</p>
-                {activeStatus && badgeClass && (
-                  <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none ${badgeClass}`}>
-                    <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
-                    {activeStatus}
-                  </span>
-                )}
+            <>
+              <div className={`rounded-[18px] p-3.5 sm:p-4 transition-all ${cardClass}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <p className={`text-[11px] font-semibold ${titleClass}`}>{label}</p>
+                  {activeStatus && badgeClass && (
+                    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none ${badgeClass}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
+                      {activeStatus}
+                    </span>
+                  )}
+                </div>
+                <p className={`mt-1 text-2xl font-semibold tabular-nums tracking-[-0.02em] ${valueClass}`}>
+                  {kpis.total.toLocaleString()}
+                </p>
+                <p className={`mt-1 text-[11px] tabular-nums ${subClass}`}>
+                  Across {kpis.installerCount} installer{kpis.installerCount === 1 ? '' : 's'}
+                  {activeStatus ? ` · Filtered by ${activeStatus}` : ''}
+                </p>
               </div>
-              <p className="mt-1 text-2xl font-semibold text-[#00384b] dark:text-white tabular-nums tracking-[-0.02em]">
-                {kpis.total.toLocaleString()}
-              </p>
-              <p className="mt-1 text-[11px] text-[#385360] dark:text-[#bdd5e7] tabular-nums">
-                Across {kpis.installerCount} installer{kpis.installerCount === 1 ? '' : 's'}
-                {activeStatus ? ` · Filtered by ${activeStatus}` : ''}
-              </p>
-            </div>
+
+              <div className={`rounded-[18px] p-3.5 sm:p-4 transition-all ${statusCardAccent}`}>
+                <p className={`text-[11px] font-semibold ${titleClass}`}>
+                  Merchant Status (NEW / REPLACE / HOLD)
+                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 tabular-nums">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMerchantStatusFilter((prev) => (prev === 'NEW' ? '' : 'NEW'));
+                      setPage(1);
+                    }}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-semibold transition-colors ${
+                      merchantStatusFilter === 'NEW'
+                        ? 'bg-emerald-600 border-emerald-600 text-white ring-2 ring-emerald-500/35'
+                        : 'bg-emerald-50 border-emerald-200/90 hover:bg-emerald-100/80 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                    }`}
+                    title="Filter by NEW"
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        merchantStatusFilter === 'NEW' ? 'bg-white' : 'bg-emerald-600 dark:bg-emerald-400'
+                      }`}
+                    />
+                    {kpis.newMerchants.toLocaleString()} NEW
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMerchantStatusFilter((prev) => (prev === 'REPLACE' ? '' : 'REPLACE'));
+                      setPage(1);
+                    }}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-semibold transition-colors ${
+                      merchantStatusFilter === 'REPLACE'
+                        ? 'bg-orange-600 border-orange-600 text-white ring-2 ring-orange-500/35'
+                        : 'bg-orange-50 border-orange-200/90 hover:bg-orange-100/80 dark:border-orange-500/30 dark:bg-orange-500/20 dark:hover:bg-orange-500/30 text-orange-700 dark:text-orange-300'
+                    }`}
+                    title="Filter by REPLACE"
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        merchantStatusFilter === 'REPLACE' ? 'bg-white' : 'bg-orange-600 dark:bg-orange-400'
+                      }`}
+                    />
+                    {kpis.replaceMerchants.toLocaleString()} REPLACE
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMerchantStatusFilter((prev) => (prev === 'HOLD' ? '' : 'HOLD'));
+                      setPage(1);
+                    }}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-semibold transition-colors ${
+                      merchantStatusFilter === 'HOLD'
+                        ? 'bg-red-600 border-red-600 text-white ring-2 ring-red-500/35'
+                        : 'bg-red-50 border-red-200/90 hover:bg-red-100/80 dark:border-red-500/30 dark:bg-red-500/20 dark:hover:bg-red-500/30 text-red-700 dark:text-red-300'
+                    }`}
+                    title="Filter by HOLD"
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        merchantStatusFilter === 'HOLD' ? 'bg-white' : 'bg-red-600 dark:bg-red-400'
+                      }`}
+                    />
+                    {kpis.holdMerchants.toLocaleString()} HOLD
+                  </button>
+                </div>
+                <p className={`mt-1.5 text-[11px] ${subClass}`}>
+                  Click NEW, REPLACE, or HOLD to filter instantly
+                </p>
+              </div>
+            </>
           );
         })()}
-
-        <div className="glass-kpi-tile rounded-[18px] p-3.5 sm:p-4">
-          <p className="text-[11px] font-semibold text-[#00384b] dark:text-[#bdd5e7]">
-            Merchant Status (NEW / REPLACE / HOLD)
-          </p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 tabular-nums">
-            <button
-              type="button"
-              onClick={() => {
-                setMerchantStatusFilter((prev) => (prev === 'NEW' ? '' : 'NEW'));
-                setPage(1);
-              }}
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-50 border border-emerald-200/90 hover:bg-emerald-100/80 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-colors ${
-                merchantStatusFilter === 'NEW' ? 'ring-2 ring-emerald-500/40' : ''
-              }`}
-              title="Filter by NEW"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-              {kpis.newMerchants.toLocaleString()} NEW
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMerchantStatusFilter((prev) => (prev === 'REPLACE' ? '' : 'REPLACE'));
-                setPage(1);
-              }}
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md bg-sky-50 border border-sky-200/90 hover:bg-sky-100/80 dark:border-sky-500/30 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-xs font-semibold text-sky-700 dark:text-sky-300 transition-colors ${
-                merchantStatusFilter === 'REPLACE' ? 'ring-2 ring-sky-500/40' : ''
-              }`}
-              title="Filter by REPLACE"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-sky-600 dark:bg-sky-400" />
-              {kpis.replaceMerchants.toLocaleString()} REPLACE
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMerchantStatusFilter((prev) => (prev === 'HOLD' ? '' : 'HOLD'));
-                setPage(1);
-              }}
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md bg-red-50 border border-red-200/90 hover:bg-red-100/80 dark:border-red-500/30 dark:bg-red-500/20 dark:hover:bg-red-500/30 text-xs font-semibold text-red-700 dark:text-red-300 transition-colors ${
-                merchantStatusFilter === 'HOLD' ? 'ring-2 ring-red-500/40' : ''
-              }`}
-              title="Filter by HOLD"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-red-600 dark:bg-red-400" />
-              {kpis.holdMerchants.toLocaleString()} HOLD
-            </button>
-          </div>
-          <p className="mt-1.5 text-[11px] text-[#385360] dark:text-[#bdd5e7]">
-            Click NEW, REPLACE, or HOLD to filter instantly
-          </p>
-        </div>
 
         <div className="glass-kpi-tile rounded-[18px] p-3.5 sm:p-4">
           <p className="text-[11px] font-semibold text-[#00384b] dark:text-[#bdd5e7]">POS Stand &amp; Charging Dock</p>
@@ -1677,10 +1737,18 @@ export function MonthlyInstallerView({
               const isDuplicate = duplicateAnalysis.duplicateRowIds.has(row.id);
               const isDeleting = confirmDeleteId === row.id;
               const staffMeta = staffLookup.get(row.installBy.trim().toLowerCase());
+              const rowStatusUpper = normalizeMerchantStatus(row.merchantStatus).toUpperCase();
+              const cardStatusTint = isDuplicate
+                ? 'bg-[#e0f3f8]/75'
+                : rowStatusUpper === 'HOLD'
+                  ? 'bg-red-50/75 dark:bg-red-500/[0.11] border-l-4 border-l-red-500'
+                  : rowStatusUpper === 'REPLACE'
+                    ? 'bg-orange-50/65 dark:bg-orange-500/[0.09] border-l-4 border-l-orange-500'
+                    : 'bg-white/35 dark:bg-white/[0.035]';
               return (
                 <div
                   key={`card-${row.id}`}
-                  className={`p-4 space-y-2.5 ${isDuplicate ? 'bg-[#e0f3f8]/75' : 'bg-white/35 dark:bg-white/[0.035]'}`}
+                  className={`p-4 space-y-2.5 transition-colors ${cardStatusTint}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -2005,7 +2073,7 @@ export function MonthlyInstallerView({
                               installTypeFilter === 'New Install'
                                 ? 'bg-emerald-600'
                                 : installTypeFilter === 'Replace'
-                                  ? 'bg-sky-600'
+                                  ? 'bg-orange-600'
                                   : 'bg-amber-600'
                             }`}
                           >
@@ -2020,7 +2088,7 @@ export function MonthlyInstallerView({
                               merchantStatusFilter.toUpperCase() === 'NEW'
                                 ? 'bg-emerald-600'
                                 : merchantStatusFilter.toUpperCase() === 'REPLACE'
-                                  ? 'bg-sky-600'
+                                  ? 'bg-orange-600'
                                   : merchantStatusFilter.toUpperCase() === 'HOLD'
                                     ? 'bg-red-600'
                                     : 'bg-[#005D7B]'
@@ -2268,9 +2336,15 @@ export function MonthlyInstallerView({
                       }}
                       aria-label="Filter MERCHANT STATUS column"
                       className={`w-full max-w-[74px] min-w-0 h-6.5 px-1 rounded-md text-[11px] focus:outline-none focus:bg-white dark:focus:bg-[#133250] focus-visible:ring-1 focus-visible:ring-[#00A3C7]/40 dark:focus-visible:ring-[#00A3C7]/45 ${
-                        merchantStatusFilter
-                          ? 'bg-[#e0f3f8]/90 dark:bg-[#133250]/92 text-[#00384b] dark:text-[#e6f1fa] font-medium'
-                          : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
+                        merchantStatusFilter.toUpperCase() === 'NEW'
+                          ? 'bg-emerald-100/90 dark:bg-emerald-500/25 text-emerald-800 dark:text-emerald-200 font-semibold'
+                          : merchantStatusFilter.toUpperCase() === 'REPLACE'
+                            ? 'bg-orange-100/90 dark:bg-orange-500/25 text-orange-800 dark:text-orange-200 font-semibold'
+                            : merchantStatusFilter.toUpperCase() === 'HOLD'
+                              ? 'bg-red-100/90 dark:bg-red-500/25 text-red-800 dark:text-red-200 font-semibold'
+                              : merchantStatusFilter
+                                ? 'bg-[#e0f3f8]/90 dark:bg-[#133250]/92 text-[#00384b] dark:text-[#e6f1fa] font-medium'
+                                : 'bg-slate-900/[0.05] dark:bg-white/[0.065] text-zinc-700 dark:text-[#bdd5e7]'
                       }`}
                     >
                       <option value="">All</option>
@@ -2520,7 +2594,7 @@ export function MonthlyInstallerView({
                               <span
                                 className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none whitespace-nowrap ${
                                   isReplace
-                                    ? 'bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300'
+                                    ? 'bg-orange-50 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300'
                                     : 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                 }`}
                               >
