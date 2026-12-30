@@ -10,7 +10,7 @@ import {
   Send,
   Upload,
 } from 'lucide-react';
-import type { AuthUser } from '../shared/authCrypto';
+import { canUserResetData, type AuthUser } from '../shared/authCrypto';
 import { ActivityLogView } from './components/ActivityLogView';
 import { AuthScreen } from './components/AuthScreen';
 import { DashboardView } from './components/DashboardView';
@@ -2096,7 +2096,7 @@ export default function App() {
   };
 
   const handleResetSeed = async () => {
-    if (authUser?.role !== 'admin') return;
+    if (!canUserResetData(authUser)) return;
     hasMutatedRef.current = true;
     const seeded = createSeedWorkspaceState();
     const logEntry = buildActivityEntry({
@@ -2193,6 +2193,7 @@ export default function App() {
   };
 
   const canImportExport = authUser.role === 'admin';
+  const canResetData = canUserResetData(authUser);
   const canExport = authUser.role === 'admin' || authUser.role === 'operator';
   const canEdit = authUser.role !== 'viewer';
 
@@ -2387,7 +2388,7 @@ export default function App() {
                 </span>
               </div>
 
-              {canImportExport && (
+              {canResetData && (
                 <div className="uiverse-icon-item hidden xl:inline-flex items-center justify-center">
                   <button
                     type="button"

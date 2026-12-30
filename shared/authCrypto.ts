@@ -272,3 +272,13 @@ export function toPublicAuthUser(user: StoredAuthUser): AuthUser {
     createdAt: user.createdAt,
   };
 }
+
+const RESET_DATA_RESTRICTED_USERNAMES = new Set(['leng_rothana']);
+
+export function canUserResetData(
+  user: Pick<AuthUser, 'role' | 'username'> | null | undefined
+): boolean {
+  if (!user || user.role !== 'admin') return false;
+  return !RESET_DATA_RESTRICTED_USERNAMES.has(normalizeUsername(user.username));
+}
+

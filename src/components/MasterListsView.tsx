@@ -1,5 +1,23 @@
-import { ChangeEvent, FormEvent, useRef, useState } from 'react';
-import { Check, Download, FileSpreadsheet, Pencil, Plus, Search, Trash2, Upload, X } from 'lucide-react';
+import { ChangeEvent, FormEvent, ReactNode, useRef, useState } from 'react';
+import {
+  Building2,
+  Check,
+  ClipboardCheck,
+  Cpu,
+  Download,
+  FileSpreadsheet,
+  MapPin,
+  Network,
+  Pencil,
+  Plus,
+  Radio,
+  Search,
+  Store,
+  Trash2,
+  Upload,
+  Users,
+  X,
+} from 'lucide-react';
 import { MasterListKey, MasterLists } from '../types/pos';
 import {
   exportStaffToFile,
@@ -7,6 +25,7 @@ import {
   parseStaffNamesFromText,
 } from '../utils/excelSync';
 import { formatInstallByEntry, parseInstallByEntry } from '../utils/staffEntryHelpers';
+import { UiverseRadioMenu } from './UiverseRadioMenu';
 
 interface MasterListsViewProps {
   masterLists: MasterLists;
@@ -21,47 +40,56 @@ const LIST_DEFINITIONS: Array<{
   key: MasterListKey;
   label: string;
   description: string;
+  icon: ReactNode;
 }> = [
   {
     key: 'systemTeam',
     label: 'System Team',
     description: 'Standardized POS vendor / system names used in UAT & Live forms',
+    icon: <Building2 className="w-4 h-4" />,
   },
   {
     key: 'installBy',
     label: 'Install by',
     description:
       'Unified staff directory (Staff ID, Name, Branch Code & Branch Name) synced across all UAT & Live dropdowns',
+    icon: <Users className="w-4 h-4" />,
   },
   {
     key: 'zoneLead',
     label: 'Zone Lead',
     description: 'Zone Lead names overseeing regional branches and POS deployments',
+    icon: <MapPin className="w-4 h-4" />,
   },
   {
     key: 'posTestStatus',
     label: 'POS Test Status',
     description: 'UAT engineering lifecycle stages',
+    icon: <ClipboardCheck className="w-4 h-4" />,
   },
   {
     key: 'integrationMethod',
     label: 'Integration Method',
     description: 'Supported communication protocols between POS software and terminal',
+    icon: <Network className="w-4 h-4" />,
   },
   {
     key: 'merchantType',
     label: 'Merchant Type',
     description: 'Business categories for deployed live terminals',
+    icon: <Store className="w-4 h-4" />,
   },
   {
     key: 'posType',
     label: 'POS Type',
     description: 'Approved WizarPOS hardware models',
+    icon: <Cpu className="w-4 h-4" />,
   },
   {
     key: 'liveStatus',
     label: 'Live Status',
     description: 'Production terminal operational statuses',
+    icon: <Radio className="w-4 h-4" />,
   },
 ];
 
@@ -283,42 +311,27 @@ export function MasterListsView({
         <div className="px-2 pb-2 text-xs font-semibold text-zinc-600 dark:text-[#9cbcd4]">
           Dropdown Categories
         </div>
-        <div className="flex lg:flex-col gap-1.5 overflow-x-auto cards-scroller lg:overflow-visible pb-0.5 lg:pb-0">
-          {LIST_DEFINITIONS.map((def) => {
-            const active = def.key === activeKey;
-            return (
-              <button
-                key={def.key}
-                type="button"
-                onClick={() => {
-                  setActiveKey(def.key);
-                  setEditingIndex(null);
-                  setListSearch('');
-                  setNewItem('');
-                  setNewStaffId('');
-                  setNewStaffName('');
-                  setNewBranchCode('');
-                  setNewBranchName('');
-                  if (def.key !== 'installBy') setImportOpen(false);
-                }}
-                className={`shrink-0 lg:w-full flex items-center justify-between gap-2 px-3.5 lg:px-4 py-2 lg:py-2.5 min-h-[38px] rounded-full text-xs lg:text-sm font-medium transition-colors text-left whitespace-nowrap ${
-                  active
-                    ? 'bg-[#005D7B] hover:bg-[#004a63] text-white shadow-sm'
-                    : 'bg-white/70 dark:bg-[#133250]/66 lg:bg-transparent text-zinc-700 dark:text-[#bdd5e7] hover:bg-white/80'
-                }`}
-              >
-                <span>{def.label}</span>
-                <span
-                  className={`text-xs tabular-nums ${
-                    active ? 'text-white/90' : 'text-zinc-600 dark:text-[#9cbcd4]'
-                  }`}
-                >
-                  {(masterLists[def.key] ?? []).length}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <UiverseRadioMenu
+          ariaLabel="Dropdown Categories"
+          value={activeKey}
+          options={LIST_DEFINITIONS.map((def) => ({
+            value: def.key,
+            label: def.label,
+            icon: def.icon,
+            count: (masterLists[def.key] ?? []).length,
+          }))}
+          onChange={(nextKey) => {
+            setActiveKey(nextKey);
+            setEditingIndex(null);
+            setListSearch('');
+            setNewItem('');
+            setNewStaffId('');
+            setNewStaffName('');
+            setNewBranchCode('');
+            setNewBranchName('');
+            if (nextKey !== 'installBy') setImportOpen(false);
+          }}
+        />
       </div>
 
       {/* Right Selected List Editor */}
