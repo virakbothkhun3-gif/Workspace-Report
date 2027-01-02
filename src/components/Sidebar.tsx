@@ -359,19 +359,15 @@ export function Sidebar({
                     key={item.id}
                     type="button"
                     onClick={() => onSelectSection(item.id)}
-                    title={
-                      item.isNotification && item.count !== undefined
-                        ? `${item.label} — ${item.count.toLocaleString()} ${item.notificationLabel || 'HOLD'}`
-                        : `${item.label} (${item.sheetHint})`
-                    }
-                    className={`relative w-full flex items-center justify-center px-2 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                    aria-label={item.label}
+                    className={`sidebar-item-pop group relative w-full flex items-center justify-center px-2 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
                       isActive
                         ? 'bg-[#005D7B] text-white shadow-[0_8px_18px_rgba(0,93,123,0.28),inset_0_1px_0_rgba(255,255,255,0.22)]'
-                        : 'text-[#004c66] hover:bg-[#e6f4f7] hover:text-[#002430] dark:text-[#9ec2dd] dark:hover:bg-white/[0.08] dark:hover:text-white'
+                        : 'text-[#004c66] hover:bg-[#e6f4f7] hover:text-[#002430] hover:scale-105 dark:text-[#9ec2dd] dark:hover:bg-white/[0.08] dark:hover:text-white'
                     }`}
                   >
                     <Icon
-                      className={`h-[18px] w-[18px] shrink-0 ${
+                      className={`h-[18px] w-[18px] shrink-0 transition-transform duration-150 group-hover:scale-110 ${
                         isActive ? 'text-white' : 'text-[#007e9e] dark:text-[#68C1D5]'
                       }`}
                     />
@@ -451,30 +447,41 @@ export function Sidebar({
                                   onSelectSection(item.id);
                                   if (isMobile) onCloseMobile();
                                 }}
-                                title={
-                                  item.isNotification && item.count !== undefined
-                                    ? `${item.label} — ${item.count.toLocaleString()} ${item.notificationLabel || 'HOLD'}`
-                                    : `${item.label} (${item.sheetHint})`
-                                }
-                                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors whitespace-nowrap ${
+                                className={`sidebar-item-pop group relative w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-left transition-all duration-200 ease-out origin-left ${
                                   isActive
-                                    ? 'bg-[#005D7B] text-white shadow-[0_6px_16px_-6px_rgba(0,93,123,0.45)]'
-                                    : 'text-[#204554] hover:bg-[#e5f4f8] hover:text-[#005D7B] dark:text-[#b4d6e2] dark:hover:bg-white/[0.08] dark:hover:text-white'
+                                    ? 'bg-[#005D7B] text-white shadow-[0_6px_16px_-6px_rgba(0,93,123,0.45)] hover:scale-[1.02]'
+                                    : 'text-[#204554] hover:bg-white hover:text-[#005D7B] hover:scale-[1.03] hover:shadow-[0_6px_16px_-8px_rgba(0,93,123,0.3)] dark:text-[#b4d6e2] dark:hover:bg-white/[0.11] dark:hover:text-white dark:hover:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.45)]'
                                 }`}
                               >
-                                <span className="flex items-center gap-2.5 min-w-0">
+                                <span className="flex items-center gap-2.5 min-w-0 flex-1">
                                   <Icon
-                                    className={`h-4 w-4 shrink-0 ${
+                                    className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-out group-hover:scale-110 ${
                                       isActive ? 'text-white' : 'text-[#007e9e] dark:text-[#68C1D5]'
                                     }`}
                                   />
-                                  <span className="whitespace-nowrap">{item.label}</span>
+                                  <span className="min-w-0 flex-1">
+                                    <span className="block whitespace-nowrap truncate transition-all duration-200 ease-out group-hover:font-semibold group-hover:translate-x-0.5">
+                                      {item.label}
+                                    </span>
+                                    <span
+                                      className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out grid-rows-[0fr] opacity-0 group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100 ${
+                                        isActive
+                                          ? 'text-[#cdecf5]'
+                                          : 'text-[#3d6c7d] dark:text-[#8ec4d6]'
+                                      }`}
+                                    >
+                                      <span className="overflow-hidden text-[10px] font-medium leading-snug whitespace-nowrap truncate pt-0.5">
+                                        {item.isNotification && item.count !== undefined
+                                          ? `${item.count.toLocaleString()} ${item.notificationLabel || 'HOLD'}`
+                                          : item.sheetHint}
+                                      </span>
+                                    </span>
+                                  </span>
                                 </span>
                                 {item.count !== undefined &&
                                   (item.isNotification ? (
                                     <span
-                                      title={`${item.count.toLocaleString()} ${item.notificationLabel || 'HOLD'}`}
-                                      className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums text-white ${
+                                      className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums text-white transition-transform duration-150 group-hover:scale-105 ${
                                         item.notificationTone === 'red'
                                           ? 'bg-red-600 shadow-[0_2px_8px_rgba(220,38,38,0.4)]'
                                           : 'bg-orange-500 shadow-[0_2px_8px_rgba(249,115,22,0.4)]'
@@ -484,7 +491,7 @@ export function Sidebar({
                                     </span>
                                   ) : (
                                     <span
-                                      className={`text-xs tabular-nums font-medium ${
+                                      className={`text-xs tabular-nums font-medium transition-transform duration-150 group-hover:scale-105 ${
                                         isActive ? 'text-white/90' : 'text-[#356373] dark:text-[#a2c7dc]'
                                       }`}
                                     >

@@ -107,7 +107,7 @@ export function AuthScreen({
                 Operation Workspace
               </h1>
               <p className="text-[10px] sm:text-[11px] text-[#dff4f9] mt-0.5 leading-snug">
-                POS Integration &amp; UAT Command
+                POS Integration &amp; Report
               </p>
             </div>
           </div>
