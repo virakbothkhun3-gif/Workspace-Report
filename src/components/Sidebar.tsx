@@ -591,7 +591,7 @@ export function Sidebar({
         } ${collapsed ? 'sidebar-desktop-collapsed-w' : 'sidebar-desktop-w'}`}
       >
         <div
-          className={`sticky top-0 h-screen p-3 pr-0 transition-[width] duration-200 ease-out ${
+          className={`sticky top-0 h-screen sidebar-desktop-frame transition-[width] duration-200 ease-out ${
             collapsed && isHovered ? 'sidebar-desktop-w' : 'w-full'
           }`}
         >

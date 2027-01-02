@@ -19,7 +19,7 @@
   --blue-bell-deep: #005d7b;
   --ink-navy: #00384b;
   --ink-muted: #385360;
-  --canvas-bg: #ffffff;
+  --canvas-bg: #f3f7f9;
   --app-height: 100dvh;
   --tg-safe-top: env(safe-area-inset-top, 0px);
   --tg-safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -27,8 +27,9 @@
   --tg-safe-right: env(safe-area-inset-right, 0px);
   --sidebar-w: 272px;
   --sidebar-collapsed-w: 80px;
-  --workspace-pad-x: 1rem;
-  --workspace-pad-y: 1rem;
+  --shell-gap: 1rem;
+  --workspace-pad-x: 1.25rem;
+  --workspace-pad-y: 1.125rem;
   --chart-plot-h: 200px;
   --chart-bar-max-w: 34px;
 }
@@ -79,9 +80,9 @@
   min-height: var(--app-height, 100dvh);
 }
 
-/* Crisp White Workspace Canvas (light) / Deep Ocean-Teal Canvas (dark) */
+/* Crisp Soft-Tinted Workspace Canvas (light) / Deep Ocean-Teal Canvas (dark) */
 .shell-navy-mesh {
-  background-color: #ffffff;
+  background-color: #f3f7f9;
 }
 
 .dark .shell-navy-mesh {
@@ -93,23 +94,25 @@
     linear-gradient(148deg, #061822 0%, #082331 50%, #061a26 100%);
 }
 
-/* Clean White Hero Surface so Primary Blue #00A3C7 Dashboard Title & #68C1D5 KPI Cards stand out */
+/* Clean White Hero Surface with soft outline and airy elevation */
 .hero-mesh {
   background-color: #ffffff;
-  border: 1px solid #d9eaef;
-  box-shadow: 0 8px 28px -18px rgba(0, 93, 123, 0.16);
+  border: 1px solid rgba(0, 93, 123, 0.08);
+  box-shadow:
+    0 1px 2px rgba(0, 56, 75, 0.04),
+    0 10px 30px -16px rgba(0, 56, 75, 0.12);
 }
 
 .dark .hero-mesh {
   background-color: rgba(8, 38, 52, 0.88);
   background-image:
-    radial-gradient(ellipse 66% 78% at 10% 18%, rgba(0, 163, 199, 0.22) 0%, transparent 60%),
-    radial-gradient(ellipse 62% 60% at 62% 96%, rgba(0, 93, 123, 0.36) 0%, transparent 60%),
+    radial-gradient(ellipse 66% 78% at 10% 18%, rgba(0, 163, 199, 0.2) 0%, transparent 60%),
+    radial-gradient(ellipse 62% 60% at 62% 96%, rgba(0, 93, 123, 0.34) 0%, transparent 60%),
     linear-gradient(132deg, rgba(6, 30, 42, 0.96) 0%, rgba(0, 68, 92, 0.9) 55%, rgba(0, 93, 123, 0.82) 100%);
-  border: 1px solid rgba(104, 193, 213, 0.18);
+  border: 1px solid rgba(104, 193, 213, 0.12);
   box-shadow:
-    inset 0 1px 0 rgba(104, 193, 213, 0.14),
-    0 24px 56px -18px rgba(2, 10, 16, 0.62);
+    inset 0 1px 0 rgba(104, 193, 213, 0.1),
+    0 20px 48px -18px rgba(2, 10, 16, 0.56);
 }
 
 /* Main Workspace Canvas */
@@ -120,8 +123,10 @@
 /* Shell Surface (Sidebar, Mobile Dock) */
 .glass-dark-shell {
   background-color: #ffffff;
-  border: 1px solid #d9eaef;
-  box-shadow: 0 10px 30px -18px rgba(0, 93, 123, 0.16);
+  border: 1px solid rgba(0, 93, 123, 0.08);
+  box-shadow:
+    0 1px 3px rgba(0, 56, 75, 0.04),
+    0 12px 32px -18px rgba(0, 56, 75, 0.14);
 }
 
 .dark .glass-dark-shell {
@@ -130,17 +135,19 @@
     rgba(9, 32, 44, 0.9) 0%,
     rgba(6, 22, 32, 0.86) 100%
   );
-  border: 1px solid rgba(104, 193, 213, 0.12);
+  border: 1px solid rgba(104, 193, 213, 0.1);
   box-shadow:
-    inset 0 1px 0 rgba(104, 193, 213, 0.08),
-    0 20px 48px -16px rgba(1, 8, 14, 0.65);
+    inset 0 1px 0 rgba(104, 193, 213, 0.07),
+    0 20px 48px -18px rgba(1, 8, 14, 0.62);
 }
 
 /* Primary Card / Toolbar / Table Shell */
 .glass-surface {
   background-color: #ffffff;
-  border: 1px solid #d9eaef;
-  box-shadow: 0 6px 24px -16px rgba(0, 93, 123, 0.14);
+  border: 1px solid rgba(0, 93, 123, 0.075);
+  box-shadow:
+    0 1px 2px rgba(0, 56, 75, 0.03),
+    0 8px 26px -16px rgba(0, 56, 75, 0.12);
 }
 
 .dark .glass-surface {
@@ -149,17 +156,17 @@
     rgba(10, 36, 50, 0.86) 0%,
     rgba(7, 26, 36, 0.78) 100%
   );
-  border: 1px solid rgba(104, 193, 213, 0.12);
+  border: 1px solid rgba(104, 193, 213, 0.1);
   box-shadow:
-    inset 0 1px 0 rgba(104, 193, 213, 0.07),
-    0 18px 44px -18px rgba(1, 8, 14, 0.58);
+    inset 0 1px 0 rgba(104, 193, 213, 0.06),
+    0 16px 40px -18px rgba(1, 8, 14, 0.56);
 }
 
 /* Elevated Surface for Modals, Scope Controls & Popovers */
 .glass-surface-strong {
   background-color: #ffffff;
-  border: 1px solid #c6e2ea;
-  box-shadow: 0 16px 40px -16px rgba(0, 93, 123, 0.22);
+  border: 1px solid rgba(0, 93, 123, 0.12);
+  box-shadow: 0 20px 48px -18px rgba(0, 56, 75, 0.2);
 }
 
 .dark .glass-surface-strong {
@@ -168,36 +175,35 @@
     rgba(10, 36, 50, 0.96) 0%,
     rgba(7, 24, 34, 0.94) 100%
   );
-  border: 1px solid rgba(104, 193, 213, 0.18);
+  border: 1px solid rgba(104, 193, 213, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(104, 193, 213, 0.12),
-    0 28px 60px -16px rgba(0, 6, 12, 0.72);
+    inset 0 1px 0 rgba(104, 193, 213, 0.1),
+    0 28px 60px -16px rgba(0, 6, 12, 0.7);
 }
 
 /* Subtle Recessed Panel for Nested Controls & Filter Strips */
 .glass-subpanel {
-  background-color: #f3fafc;
-  border: 1px solid #deedf2;
+  background-color: #f4f9fb;
+  border: 1px solid rgba(0, 93, 123, 0.07);
   box-shadow: none;
 }
 
 .dark .glass-subpanel {
   background: linear-gradient(
     180deg,
-    rgba(14, 48, 66, 0.55) 0%,
-    rgba(8, 30, 42, 0.42) 100%
+    rgba(14, 48, 66, 0.52) 0%,
+    rgba(8, 30, 42, 0.4) 100%
   );
-  border: 1px solid rgba(104, 193, 213, 0.1);
+  border: 1px solid rgba(104, 193, 213, 0.08);
 }
 
-/* KPI Cards: Soft airy Light Blue #68C1D5 tint with crisp top accent (light) / Rich Ocean Teal (dark) */
+/* KPI Cards: Airy white/mist card with subtle outline and soft depth (no heavy boxy borders) */
 .glass-kpi-tile {
-  background: linear-gradient(155deg, #f6fcfe 0%, #e7f6fa 58%, #d9f0f6 100%);
-  border: 1px solid #b8e0ea;
+  background: linear-gradient(160deg, #ffffff 0%, #f5fbfd 100%);
+  border: 1px solid rgba(0, 93, 123, 0.09);
   box-shadow:
-    inset 0 3px 0 #68c1d5,
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 6px 20px -12px rgba(0, 93, 123, 0.22);
+    0 1px 2px rgba(0, 56, 75, 0.04),
+    0 8px 24px -14px rgba(0, 56, 75, 0.14);
   transition:
     transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -205,27 +211,29 @@
 }
 
 .glass-kpi-tile:hover {
-  background: linear-gradient(155deg, #ffffff 0%, #edf9fc 58%, #dff3f8 100%);
-  border-color: #68c1d5;
+  transform: translateY(-1px);
+  background: #ffffff;
+  border-color: rgba(0, 163, 199, 0.38);
   box-shadow:
-    inset 0 3px 0 #00a3c7,
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 12px 28px -12px rgba(0, 93, 123, 0.28);
+    0 4px 10px -4px rgba(0, 56, 75, 0.08),
+    0 14px 32px -14px rgba(0, 93, 123, 0.22);
 }
 
 .dark .glass-kpi-tile {
-  background: linear-gradient(155deg, #0f4c61 0%, #0b3c4d 100%);
-  border: 1px solid rgba(104, 193, 213, 0.28);
+  background: linear-gradient(155deg, #0f4458 0%, #0a3444 100%);
+  border: 1px solid rgba(104, 193, 213, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(104, 193, 213, 0.16),
-    0 12px 30px -14px rgba(1, 8, 14, 0.62);
+    inset 0 1px 0 rgba(104, 193, 213, 0.12),
+    0 12px 28px -14px rgba(1, 8, 14, 0.58);
 }
 
 .dark .glass-kpi-tile:hover {
-  background: linear-gradient(155deg, #145b73 0%, #0f495d 100%);
+  transform: translateY(-1px);
+  background: linear-gradient(155deg, #135066 0%, #0e4154 100%);
+  border-color: rgba(104, 193, 213, 0.36);
   box-shadow:
-    inset 0 1px 0 rgba(104, 193, 213, 0.24),
-    0 18px 38px -14px rgba(1, 8, 14, 0.74);
+    inset 0 1px 0 rgba(104, 193, 213, 0.2),
+    0 18px 36px -14px rgba(1, 8, 14, 0.7);
 }
 
 /* Static Compositor-Friendly Atmospheric Layers (zero continuous GPU blur churn) */
@@ -1162,17 +1170,22 @@ svg.lucide {
     width: var(--sidebar-collapsed-w, 80px);
   }
 
+  .sidebar-desktop-frame {
+    padding: var(--shell-gap, 1rem) 0 var(--shell-gap, 1rem) var(--shell-gap, 1rem);
+  }
+
   .workspace-header-frame {
-    margin-left: var(--workspace-pad-x, 1rem);
-    margin-right: var(--workspace-pad-x, 1rem);
-    margin-top: 0.625rem;
+    top: var(--shell-gap, 1rem);
+    margin-left: var(--workspace-pad-x, 1.25rem);
+    margin-right: var(--shell-gap, 1rem);
+    margin-top: var(--shell-gap, 1rem);
   }
 
   .workspace-main-pad {
-    padding-left: var(--workspace-pad-x, 1rem);
-    padding-right: var(--workspace-pad-x, 1rem);
-    padding-top: var(--workspace-pad-y, 1rem);
-    padding-bottom: 1.5rem;
+    padding-left: var(--workspace-pad-x, 1.25rem);
+    padding-right: var(--shell-gap, 1rem);
+    padding-top: var(--workspace-pad-y, 1.125rem);
+    padding-bottom: calc(var(--shell-gap, 1rem) + 0.5rem);
   }
 }
 
@@ -1189,8 +1202,9 @@ svg.lucide {
   :root {
     --sidebar-w: 280px;
     --sidebar-collapsed-w: 84px;
-    --workspace-pad-x: 1.25rem;
-    --workspace-pad-y: 1.125rem;
+    --shell-gap: 1.125rem;
+    --workspace-pad-x: 1.375rem;
+    --workspace-pad-y: 1.25rem;
     --chart-plot-h: 230px;
     --chart-bar-max-w: 44px;
   }
@@ -1205,8 +1219,9 @@ svg.lucide {
   :root {
     --sidebar-w: 304px;
     --sidebar-collapsed-w: 92px;
-    --workspace-pad-x: 1.5rem;
-    --workspace-pad-y: 1.25rem;
+    --shell-gap: 1.375rem;
+    --workspace-pad-x: 1.625rem;
+    --workspace-pad-y: 1.375rem;
     --chart-plot-h: 270px;
     --chart-bar-max-w: 58px;
   }
@@ -1221,7 +1236,8 @@ svg.lucide {
   :root {
     --sidebar-w: 332px;
     --sidebar-collapsed-w: 100px;
-    --workspace-pad-x: 1.75rem;
+    --shell-gap: 1.5rem;
+    --workspace-pad-x: 1.875rem;
     --workspace-pad-y: 1.5rem;
     --chart-plot-h: 310px;
     --chart-bar-max-w: 72px;

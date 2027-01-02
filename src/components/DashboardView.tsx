@@ -717,9 +717,9 @@ export function DashboardView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 lg:space-y-5">
       {/* Greeting Banner */}
-      <div className="hero-mesh rounded-2xl border border-[#cde3ea] dark:border-[#163a5c] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="hero-mesh rounded-2xl px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[#00384b] dark:text-[#e6f1fa] leading-tight">
             {getGreetingPrefix()}, {firstName}
@@ -749,16 +749,16 @@ export function DashboardView({
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 2xl:gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
         {/* LEFT / CENTER COLUMN */}
-        <div className="lg:col-span-8 space-y-4 2xl:space-y-5 min-w-0">
+        <div className="lg:col-span-8 space-y-4 lg:space-y-5 min-w-0">
           {/* 4-Column Row of KPI Stat Cards */}
-          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 2xl:gap-4">
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5 lg:gap-4">
             {/* KPI 1: Live Terminals */}
             <button
               type="button"
               onClick={() => onNavigate('live')}
-              className="group text-left glass-kpi-tile rounded-2xl border border-[#d9eaef] dark:border-[#163a5c] p-3.5 sm:p-4 hover:border-[#00A3C7]/60 dark:hover:border-[#68C1D5]/55 transition-all"
+              className="group text-left glass-kpi-tile rounded-2xl p-4 sm:p-[1.125rem] transition-all"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11.5px] font-semibold text-[#385360] dark:text-[#9cbcd4] truncate">
@@ -787,7 +787,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('uat', { uatFilter: 'All' })}
-              className="group text-left glass-kpi-tile rounded-2xl border border-[#d9eaef] dark:border-[#163a5c] p-3.5 sm:p-4 hover:border-[#00A3C7]/60 dark:hover:border-[#68C1D5]/55 transition-all"
+              className="group text-left glass-kpi-tile rounded-2xl p-4 sm:p-[1.125rem] transition-all"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11.5px] font-semibold text-[#385360] dark:text-[#9cbcd4] truncate">
@@ -835,7 +835,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('vendors')}
-              className="group text-left glass-kpi-tile rounded-2xl border border-[#d9eaef] dark:border-[#163a5c] p-3.5 sm:p-4 hover:border-[#00A3C7]/60 dark:hover:border-[#68C1D5]/55 transition-all"
+              className="group text-left glass-kpi-tile rounded-2xl p-4 sm:p-[1.125rem] transition-all"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11.5px] font-semibold text-[#385360] dark:text-[#9cbcd4] truncate">
@@ -869,7 +869,7 @@ export function DashboardView({
                   duplicateAlertCount > 0 ? undefined : { uatFilter: 'Pending > 1 Year' }
                 )
               }
-              className="group text-left glass-kpi-tile rounded-2xl border border-[#d9eaef] dark:border-[#163a5c] p-3.5 sm:p-4 hover:border-[#00A3C7]/60 dark:hover:border-[#68C1D5]/55 transition-all"
+              className="group text-left glass-kpi-tile rounded-2xl p-4 sm:p-[1.125rem] transition-all"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11.5px] font-semibold text-[#385360] dark:text-[#9cbcd4] truncate">
@@ -910,7 +910,7 @@ export function DashboardView({
           </div>
 
           {/* Monthly Deployment Chart Card */}
-          <div className="glass-surface rounded-2xl border border-[#d9eaef] dark:border-[#163a5c] p-4 sm:p-5">
+          <div className="glass-surface rounded-2xl p-4 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
               <div>
                 <h2 className="text-[15.5px] font-bold text-[#00384b] dark:text-[#e6f1fa] tracking-[-0.015em]">
@@ -1053,9 +1053,9 @@ export function DashboardView({
           </div>
 
           {/* Two Side-by-Side Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 2xl:gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
             {/* Recent Projects */}
-            <div className="glass-surface rounded-2xl border border-[#d9eaef] dark:border-[#163a5c] p-4 flex flex-col">
+            <div className="glass-surface rounded-2xl p-4 sm:p-5 flex flex-col">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <h2 className="text-[14.5px] font-bold text-[#00384b] dark:text-[#e6f1fa] tracking-[-0.01em]">
                   Recent Projects
@@ -1121,7 +1121,7 @@ export function DashboardView({
             </div>
 
             {/* Recent Activity */}
-            <div className="glass-surface rounded-2xl border border-[#d9eaef] dark:border-[#163a5c] p-4 flex flex-col">
+            <div className="glass-surface rounded-2xl p-4 sm:p-5 flex flex-col">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <h2 className="text-[14.5px] font-bold text-[#00384b] dark:text-[#e6f1fa] tracking-[-0.01em]">
                   Recent Activity
@@ -1186,9 +1186,9 @@ export function DashboardView({
         </div>
 
         {/* RIGHT COLUMN: Compact Schedule Calendar + Quick Actions */}
-        <div className="lg:col-span-4 space-y-4 2xl:space-y-5 min-w-0">
+        <div className="lg:col-span-4 space-y-4 lg:space-y-5 min-w-0">
           {/* Compact Calendar / Schedule Card */}
-          <div className="glass-surface rounded-2xl border border-[#d9eaef] dark:border-[#163a5c] p-4">
+          <div className="glass-surface rounded-2xl p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2 mb-3.5">
               <div>
                 <h2 className="text-[14.5px] font-bold text-[#00384b] dark:text-[#e6f1fa] tracking-[-0.01em]">
@@ -1329,7 +1329,7 @@ export function DashboardView({
           </div>
 
           {/* Quick Actions Card */}
-          <div className="glass-surface rounded-2xl border border-[#d9eaef] dark:border-[#163a5c] p-4">
+          <div className="glass-surface rounded-2xl p-4 sm:p-5">
             <div className="flex items-center gap-2.5 mb-3">
               <span className="h-9 w-9 rounded-lg bg-[#e0f3f8] dark:bg-[#68C1D5]/20 text-[#005D7B] dark:text-[#68C1D5] inline-flex items-center justify-center shrink-0">
                 <Zap className="h-4.5 w-4.5" />

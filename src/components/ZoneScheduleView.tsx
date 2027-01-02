@@ -94,6 +94,78 @@ function addDays(date: Date, days: number): Date {
   return copy;
 }
 
+type TimeBandKey = 'full' | 'morning' | 'afternoon';
+
+const TIME_BANDS: ReadonlyArray<{
+  key: TimeBandKey;
+  label: string;
+  sublabel: string;
+  midLabel: string;
+  preset: string;
+  minHeightClass: string;
+}> = [
+  {
+    key: 'full',
+    label: 'Full Day',
+    sublabel: 'All day',
+    midLabel: '',
+    preset: TIME_SLOT_PRESETS[0],
+    minHeightClass: 'min-h-[88px]',
+  },
+  {
+    key: 'morning',
+    label: 'Morning',
+    sublabel: '08:30',
+    midLabel: '10:15',
+    preset: TIME_SLOT_PRESETS[1],
+    minHeightClass: 'min-h-[156px]',
+  },
+  {
+    key: 'afternoon',
+    label: 'Afternoon',
+    sublabel: '13:00',
+    midLabel: '15:00',
+    preset: TIME_SLOT_PRESETS[2],
+    minHeightClass: 'min-h-[156px]',
+  },
+];
+
+function classifyTimeSlot(timeSlot: string): TimeBandKey {
+  const norm = (timeSlot || '').trim().toLowerCase();
+  if (!norm || norm.includes('full')) return 'full';
+  if (
+    norm.includes('morning') ||
+    norm.includes('am') ||
+    /^0?[789]:|^1[01]:/.test(norm)
+  ) {
+    return 'morning';
+  }
+  if (
+    norm.includes('afternoon') ||
+    norm.includes('pm') ||
+    norm.includes('evening') ||
+    /^1[2-9]:/.test(norm)
+  ) {
+    return 'afternoon';
+  }
+  return 'full';
+}
+
+function formatCalendarMonthHeading(weekStart: Date): string {
+  const weekEnd = addDays(weekStart, 6);
+  const startMonth = weekStart.toLocaleDateString('en-US', { month: 'long' });
+  const endMonth = weekEnd.toLocaleDateString('en-US', { month: 'long' });
+  const startYear = weekStart.getFullYear();
+  const endYear = weekEnd.getFullYear();
+  if (startYear !== endYear) {
+    return `${weekStart.toLocaleDateString('en-US', { month: 'short' })} ${startYear} – ${weekEnd.toLocaleDateString('en-US', { month: 'short' })} ${endYear}`;
+  }
+  if (startMonth !== endMonth) {
+    return `${weekStart.toLocaleDateString('en-US', { month: 'short' })} – ${weekEnd.toLocaleDateString('en-US', { month: 'short' })} ${endYear}`;
+  }
+  return `${startMonth} ${endYear}`;
+}
+
 function formatWeekRangeLabel(weekStart: Date): string {
   const weekEnd = addDays(weekStart, 6);
   const sameYear = weekStart.getFullYear() === weekEnd.getFullYear();
@@ -130,24 +202,61 @@ function getStatusBadgeClasses(status: string): string {
   return 'bg-orange-50/90 dark:bg-orange-500/18 text-orange-700 dark:text-orange-300';
 }
 
+function getStatusDotClasses(status: string): string {
+  const norm = (status || '').trim().toLowerCase();
+  if (norm === 'completed') return 'bg-emerald-500';
+  if (norm === 'in progress') return 'bg-[#00A3C7] dark:bg-[#68C1D5]';
+  if (norm === 'on hold') return 'bg-amber-500';
+  return 'bg-orange-400';
+}
+
 function getStatusBorderClasses(status: string): string {
   const norm = (status || '').trim().toLowerCase();
   if (norm === 'completed') {
-    return 'border-l-emerald-500 bg-emerald-50/45 dark:bg-emerald-500/[0.08]';
+    return 'border-l-emerald-500 bg-emerald-50/70 hover:bg-emerald-50 dark:bg-emerald-500/[0.13] dark:hover:bg-emerald-500/[0.2]';
   }
   if (norm === 'in progress') {
-    return 'border-l-[#00A3C7] bg-sky-50/55 dark:bg-[#68C1D5]/[0.10]';
+    return 'border-l-[#00A3C7] bg-sky-50/80 hover:bg-sky-50 dark:bg-[#68C1D5]/[0.14] dark:hover:bg-[#68C1D5]/[0.22]';
   }
   if (norm === 'on hold') {
-    return 'border-l-amber-500 bg-amber-50/45 dark:bg-amber-500/[0.08]';
+    return 'border-l-amber-500 bg-amber-50/75 hover:bg-amber-50 dark:bg-amber-500/[0.14] dark:hover:bg-amber-500/[0.22]';
   }
-  return 'border-l-orange-400 bg-orange-50/50 dark:bg-orange-500/[0.08]';
+  return 'border-l-orange-400 bg-orange-50/75 hover:bg-orange-50 dark:bg-orange-500/[0.14] dark:hover:bg-orange-500/[0.22]';
 }
 
 function getNextScheduleStatus(status: string): string {
   const order = SCHEDULE_STATUSES;
   const idx = order.findIndex((s) => s.toLowerCase() === (status || '').trim().toLowerCase());
   return order[(idx + 1) % order.length];
+}
+
+function getCurrentTimeMarker(): { band: TimeBandKey; percent: number; label: string } | null {
+  const now = new Date();
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const morningStart = 8 * 60 + 30;
+  const morningEnd = 12 * 60;
+  const afternoonStart = 13 * 60;
+  const afternoonEnd = 17 * 60;
+  const label = now.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+  if (minutes >= morningStart && minutes <= morningEnd) {
+    return {
+      band: 'morning',
+      percent: ((minutes - morningStart) / (morningEnd - morningStart)) * 100,
+      label,
+    };
+  }
+  if (minutes >= afternoonStart && minutes <= afternoonEnd) {
+    return {
+      band: 'afternoon',
+      percent: ((minutes - afternoonStart) / (afternoonEnd - afternoonStart)) * 100,
+      label,
+    };
+  }
+  return null;
 }
 
 function StatusBadge({
@@ -226,10 +335,11 @@ export function ZoneScheduleView({
   canEdit = true,
 }: ZoneScheduleViewProps) {
   const todayIso = getTodayIsoDate();
-  const [viewMode, setViewMode] = useState<'table' | 'week'>('table');
+  const [viewMode, setViewMode] = useState<'table' | 'week'>('week');
   const [weekStart, setWeekStart] = useState<Date>(() =>
     getMondayOfWeek(parseIsoLocalDate(todayIso) ?? new Date())
   );
+  const [selectedMobileDayIso, setSelectedMobileDayIso] = useState<string>(todayIso);
   const [search, setSearch] = useState('');
   const [zoneLeadFilter, setZoneLeadFilter] = useState('');
   const [projectFilter, setProjectFilter] = useState('');
@@ -242,6 +352,45 @@ export function ZoneScheduleView({
   const [customZoneLeadMode, setCustomZoneLeadMode] = useState(false);
   const [customStaffMode, setCustomStaffMode] = useState(false);
   const [form, setForm] = useState<ScheduleFormState>(EMPTY_FORM);
+  const [draggedRecordId, setDraggedRecordId] = useState<string | null>(null);
+  const [dropTargetKey, setDropTargetKey] = useState<string | null>(null);
+
+  const handleMoveRecordToSlot = (
+    recordId: string,
+    targetDateIso: string,
+    targetBandKey: TimeBandKey,
+    targetTimeSlot: string
+  ) => {
+    if (!canEdit) return;
+    const record = records.find((r) => r.id === recordId);
+    if (!record) return;
+    const currentDate = (record.scheduleDate || record.actionDate || '').trim();
+    const currentBand = classifyTimeSlot(record.timeSlot);
+    if (currentDate === targetDateIso && currentBand === targetBandKey) return;
+    onSaveRecord(
+      {
+        scheduleDate: targetDateIso,
+        serialNumber: record.serialNumber || '',
+        tid: record.tid || '',
+        mid: record.mid || '',
+        merchantOutlet: record.merchantOutlet || '',
+        location: record.location || '',
+        address: record.address || '',
+        zoneLead: record.zoneLead || '',
+        branchCode: record.branchCode || '',
+        branchName: record.branchName || '',
+        actionDate: record.actionDate || '',
+        projectName: record.projectName || record.zoneName || '',
+        zoneName: record.zoneName || record.projectName || '',
+        assignedStaff: record.assignedStaff || '',
+        timeSlot: targetTimeSlot,
+        targetCount: record.targetCount ?? 0,
+        status: record.status || 'Scheduled',
+        remark: record.remark || '',
+      },
+      record.id
+    );
+  };
 
   const zoneLeadOptions = useMemo(() => {
     const seen = new Set<string>();
@@ -366,6 +515,17 @@ export function ZoneScheduleView({
     return Array.from({ length: 7 }, (_, i) => {
       const d = addDays(weekStart, i);
       const iso = toIsoLocalDate(d);
+      const items = filteredRecords.filter(
+        (r) => (r.scheduleDate || r.actionDate || '').trim() === iso
+      );
+      const byBand: Record<TimeBandKey, ZoneScheduleRecord[]> = {
+        full: [],
+        morning: [],
+        afternoon: [],
+      };
+      for (const item of items) {
+        byBand[classifyTimeSlot(item.timeSlot)].push(item);
+      }
       return {
         index: i,
         dayName: DAY_NAMES[i],
@@ -373,10 +533,42 @@ export function ZoneScheduleView({
         monthShort: d.toLocaleDateString('en-US', { month: 'short' }),
         iso,
         isToday: iso === todayIso,
-        items: filteredRecords.filter((r) => (r.scheduleDate || r.actionDate || '').trim() === iso),
+        isWeekend: i >= 5,
+        items,
+        byBand,
       };
     });
   }, [weekStart, filteredRecords, todayIso]);
+
+  const weekEventCount = useMemo(
+    () => weekDays.reduce((acc, d) => acc + d.items.length, 0),
+    [weekDays]
+  );
+
+  const activeMobileDay = useMemo(() => {
+    return weekDays.find((d) => d.iso === selectedMobileDayIso) ?? weekDays[0];
+  }, [weekDays, selectedMobileDayIso]);
+
+  const nearestScheduledWeekStart = useMemo(() => {
+    if (weekEventCount > 0) return null;
+    const dated = filteredRecords
+      .map((r) => parseIsoLocalDate(r.scheduleDate || r.actionDate || ''))
+      .filter((d): d is Date => Boolean(d));
+    if (dated.length === 0) return null;
+    const anchorMs = weekStart.getTime();
+    let best = dated[0];
+    let bestDiff = Math.abs(dated[0].getTime() - anchorMs);
+    for (const d of dated) {
+      const diff = Math.abs(d.getTime() - anchorMs);
+      if (diff < bestDiff) {
+        best = d;
+        bestDiff = diff;
+      }
+    }
+    return getMondayOfWeek(best);
+  }, [weekEventCount, filteredRecords, weekStart]);
+
+  const currentTimeMarker = useMemo(() => getCurrentTimeMarker(), []);
 
   const scheduleIssueAnalysis = useMemo(() => {
     const snMap = new Map<string, string[]>();
@@ -517,7 +709,7 @@ export function ZoneScheduleView({
     );
   };
 
-  const openCreateModal = (presetDate?: string) => {
+  const openCreateModal = (presetDate?: string, presetTimeSlot?: string) => {
     if (!canEdit) return;
     setEditingRecord(null);
     setCustomZoneLeadMode(false);
@@ -528,6 +720,7 @@ export function ZoneScheduleView({
       actionDate: '',
       zoneLead: zoneLeadFilter || '',
       projectName: projectFilter || '',
+      timeSlot: presetTimeSlot || TIME_SLOT_PRESETS[0],
     });
     setModalOpen(true);
   };
@@ -849,7 +1042,7 @@ export function ZoneScheduleView({
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium transition-colors ${
                   viewMode === 'table'
                     ? 'bg-[#005D7B] text-white shadow-sm'
-                    : 'text-[#385360] text-[#00384b] dark:text-[#bdd5e7] dark:hover:text-white'
+                    : 'text-[#00384b] hover:bg-white/60 dark:text-[#bdd5e7] dark:hover:bg-white/10 dark:hover:text-white'
                 }`}
               >
                 <Table2 className="h-3.5 w-3.5" />
@@ -861,7 +1054,7 @@ export function ZoneScheduleView({
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium transition-colors ${
                   viewMode === 'week'
                     ? 'bg-[#005D7B] text-white shadow-sm'
-                    : 'text-[#385360] text-[#00384b] dark:text-[#bdd5e7] dark:hover:text-white'
+                    : 'text-[#00384b] hover:bg-white/60 dark:text-[#bdd5e7] dark:hover:bg-white/10 dark:hover:text-white'
                 }`}
               >
                 <CalendarDays className="h-3.5 w-3.5" />
@@ -1138,167 +1331,566 @@ export function ZoneScheduleView({
           </div>
         </div>
       ) : (
-        /* Weekly Mon-Sun Grid */
-        <div className="glass-surface rounded-2xl p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-[#00384b] dark:text-white">
-                {formatWeekRangeLabel(weekStart)}
-              </h2>
-              <span className="text-xs text-[#385360] dark:text-[#9cbcd4] tabular-nums">
-                ({weekDays.reduce((acc, d) => acc + d.items.length, 0)} scheduled this week)
-              </span>
+        /* Calendar-Style Week View */
+        <div className="glass-surface rounded-2xl overflow-hidden">
+          {/* Calendar Header Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-[#d9eaef] dark:border-[#163a5c]/80">
+            <div className="flex flex-wrap items-center gap-3 min-w-0">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextStart = addDays(weekStart, -7);
+                    setWeekStart(nextStart);
+                    setSelectedMobileDayIso(toIsoLocalDate(nextStart));
+                  }}
+                  className="h-8 w-8 rounded-lg bg-[#f2f9fb] hover:bg-[#e0f3f8] dark:bg-[#061822] dark:hover:bg-[#133250] border border-[#d9eaef] dark:border-[#163a5c] text-[#00384b] dark:text-[#bdd5e7] inline-flex items-center justify-center transition-colors"
+                  aria-label="Previous week"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const monday = getMondayOfWeek(parseIsoLocalDate(todayIso) ?? new Date());
+                    setWeekStart(monday);
+                    setSelectedMobileDayIso(todayIso);
+                  }}
+                  className="h-8 px-3 rounded-lg bg-[#f2f9fb] hover:bg-[#e0f3f8] dark:bg-[#061822] dark:hover:bg-[#133250] border border-[#d9eaef] dark:border-[#163a5c] text-xs font-semibold text-[#00384b] dark:text-[#e6f1fa] transition-colors"
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextStart = addDays(weekStart, 7);
+                    setWeekStart(nextStart);
+                    setSelectedMobileDayIso(toIsoLocalDate(nextStart));
+                  }}
+                  className="h-8 w-8 rounded-lg bg-[#f2f9fb] hover:bg-[#e0f3f8] dark:bg-[#061822] dark:hover:bg-[#133250] border border-[#d9eaef] dark:border-[#163a5c] text-[#00384b] dark:text-[#bdd5e7] inline-flex items-center justify-center transition-colors"
+                  aria-label="Next week"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <h2 className="text-base sm:text-lg font-bold tracking-[-0.02em] text-[#00384b] dark:text-white leading-tight">
+                    {formatCalendarMonthHeading(weekStart)}
+                  </h2>
+                  <span className="text-xs font-medium text-[#385360] dark:text-[#9cbcd4] tabular-nums">
+                    {formatWeekRangeLabel(weekStart)}
+                  </span>
+                </div>
+                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#385360] dark:text-[#9cbcd4]">
+                  <span className="tabular-nums font-medium">
+                    {weekEventCount} {weekEventCount === 1 ? 'assignment' : 'assignments'} this week
+                  </span>
+                  {nearestScheduledWeekStart && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setWeekStart(nearestScheduledWeekStart);
+                        setSelectedMobileDayIso(toIsoLocalDate(nearestScheduledWeekStart));
+                      }}
+                      className="inline-flex items-center gap-1 font-semibold text-[#005D7B] hover:text-[#00455b] dark:text-[#68C1D5] dark:hover:text-[#9fe0ee] underline underline-offset-2 cursor-pointer"
+                    >
+                      Jump to nearest scheduled week
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setWeekStart((prev) => addDays(prev, -7))}
-                className="p-1.5 rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-[#00384b] dark:text-[#bdd5e7]"
-                aria-label="Previous week"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setWeekStart(getMondayOfWeek(parseIsoLocalDate(todayIso) ?? new Date()))
-                }
-                className="px-2.5 py-1.5 rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-xs font-medium text-[#00384b] dark:text-[#bdd5e7]"
-              >
-                Today
-              </button>
-              <button
-                type="button"
-                onClick={() => setWeekStart((prev) => addDays(prev, 7))}
-                className="p-1.5 rounded-lg bg-slate-900/[0.045] hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-[#00384b] dark:text-[#bdd5e7]"
-                aria-label="Next week"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
+            {/* Status Legend */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-[#385360] dark:text-[#9cbcd4]">
+              {SCHEDULE_STATUSES.map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStatusFilter((prev) => (prev === st ? '' : st))}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 transition-colors cursor-pointer ${
+                    statusFilter === st
+                      ? 'bg-[#00A3C7]/15 dark:bg-[#68C1D5]/20 text-[#00384b] dark:text-white'
+                      : 'hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.06]'
+                  }`}
+                  title={`Filter by ${st}`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full shrink-0 ${getStatusDotClasses(st)}`}
+                    aria-hidden="true"
+                  />
+                  <span>{st}</span>
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 gap-2.5">
-            {weekDays.map((day) => (
-              <div
-                key={day.iso}
-                className={`flex flex-col rounded-xl border min-h-[180px] transition-colors ${
-                  day.isToday
-                    ? 'border-[#00A3C7]/60 dark:border-[#68C1D5]/60 bg-[#f2f9fb]/75 dark:bg-[#68C1D5]/[0.08]'
-                    : 'border-[#cde3ea] dark:border-white/[0.08] bg-white/75 dark:bg-white/[0.025]'
-                }`}
-              >
-                <div
-                  className={`flex items-center justify-between px-2.5 py-2 border-b ${
-                    day.isToday
-                      ? 'border-[#00A3C7]/25 dark:border-[#68C1D5]/25'
-                      : 'border-[#cde3ea] dark:border-white/[0.06]'
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#385360] dark:text-[#9cbcd4]">
-                      {day.dayName}
+          {/* Mobile Compact 7-Day Selector + Day Timeline */}
+          <div className="md:hidden p-3.5 space-y-3.5">
+            <div className="grid grid-cols-7 gap-1">
+              {weekDays.map((day) => {
+                const isSelected = activeMobileDay?.iso === day.iso;
+                const dotStatuses = Array.from(
+                  new Set(day.items.map((it) => (it.status || 'Scheduled').trim()))
+                ).slice(0, 3);
+                return (
+                  <button
+                    key={day.iso}
+                    type="button"
+                    onClick={() => setSelectedMobileDayIso(day.iso)}
+                    className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-all ${
+                      isSelected
+                        ? 'bg-[#005D7B] dark:bg-[#68C1D5] text-white dark:text-[#002430] shadow-sm'
+                        : day.isToday
+                          ? 'bg-[#e0f3f8] text-[#00384b] dark:bg-[#00A3C7]/25 dark:text-[#e6f1fa]'
+                          : 'text-[#385360] dark:text-[#9cbcd4] hover:bg-[#f2f9fb] dark:hover:bg-[#133250]'
+                    }`}
+                  >
+                    <span className="text-[10px] font-semibold uppercase leading-none">
+                      {day.dayName.slice(0, 2)}
                     </span>
                     <span
-                      className={`text-xs font-semibold tabular-nums px-1.5 py-0.5 rounded-md ${
-                        day.isToday
-                          ? 'bg-[#005D7B] text-white'
-                          : 'text-[#00384b] dark:text-white'
+                      className={`mt-1.5 text-xs font-bold tabular-nums leading-none ${
+                        isSelected ? '' : 'text-[#00384b] dark:text-[#e6f1fa]'
                       }`}
                     >
                       {day.dayNum}
                     </span>
+                    <span className="mt-1.5 flex items-center gap-0.5 h-1.5">
+                      {dotStatuses.length > 0 ? (
+                        dotStatuses.map((st) => (
+                          <span
+                            key={st}
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isSelected ? 'bg-white dark:bg-[#002430]' : getStatusDotClasses(st)
+                            }`}
+                            aria-hidden="true"
+                          />
+                        ))
+                      ) : (
+                        <span className="h-1.5 w-1.5 rounded-full bg-transparent" aria-hidden="true" />
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeMobileDay && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 px-0.5">
+                  <div className="text-sm font-semibold text-[#00384b] dark:text-white">
+                    {activeMobileDay.dayName}, {activeMobileDay.monthShort} {activeMobileDay.dayNum}
+                    {activeMobileDay.isToday && (
+                      <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-[#005D7B] dark:text-[#68C1D5]">
+                        Today
+                      </span>
+                    )}
                   </div>
                   {canEdit && (
                     <button
                       type="button"
-                      onClick={() => openCreateModal(day.iso)}
-                      title={`Add schedule on ${day.iso}`}
-                      aria-label={`Add schedule on ${day.iso}`}
-                      className="p-1 rounded-md text-[#385360] text-[#00384b] hover:bg-[#00A3C7]/12 dark:text-[#9cbcd4] dark:hover:text-white dark:hover:bg-white/10 transition-colors"
+                      onClick={() => openCreateModal(activeMobileDay.iso)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#005D7B] hover:bg-[#004a63] text-white px-2.5 py-1.5 text-[11px] font-semibold"
                     >
-                      <Plus className="h-3.5 w-3.5" />
+                      <Plus className="h-3 w-3" />
+                      Add
                     </button>
                   )}
                 </div>
 
-                <div className="flex-1 p-2 space-y-2">
-                  {day.items.length === 0 ? (
-                    <div className="text-[11px] text-[#385360] dark:text-[#9cbcd4] text-center py-6">
-                      —
-                    </div>
-                  ) : (
-                    day.items.map((item) => {
-                      const title = item.merchantOutlet || item.projectName || item.zoneName;
-                      const projectName = (item.projectName || item.zoneName || '').trim();
-                      return (
-                        <div
-                          key={item.id}
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => openEditModal(item)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              openEditModal(item);
-                            }
-                          }}
-                          className={`w-full text-left rounded-lg border-l-[3px] p-2 cursor-pointer transition-colors hover:brightness-[0.98] dark:hover:bg-white/[0.09] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/45 ${getStatusBorderClasses(
-                            item.status
-                          )}`}
-                        >
-                          {projectName && (
-                            <div
-                              className="mb-1 inline-flex max-w-full items-center gap-1 rounded px-1.5 py-0.5 bg-[#00A3C7]/12 dark:bg-[#68C1D5]/16 text-[10px] font-semibold text-[#00384b] dark:text-white"
-                              title={`Project Name: ${projectName}`}
-                            >
-                              <FolderKanban className="h-2.5 w-2.5 shrink-0" />
-                              <span className="truncate">{projectName}</span>
-                            </div>
-                          )}
-                          <div className="text-xs font-semibold text-[#00384b] dark:text-white leading-snug line-clamp-2">
-                            {title}
-                          </div>
-                          {(item.tid || item.mid) && (
-                            <div className="mt-1 text-[10px] font-mono text-[#385360] dark:text-[#bdd5e7] truncate">
-                              {item.tid ? `TID: ${item.tid}` : `MID: ${item.mid}`}
-                            </div>
-                          )}
-                          <div className="mt-1 flex items-center gap-1 text-[11px] font-medium text-[#00384b] dark:text-white">
-                            <UserCheck className="h-3 w-3 shrink-0" />
-                            <span className="truncate">{item.zoneLead}</span>
-                          </div>
-                          <div className="mt-1.5 flex items-center justify-between gap-1">
-                            {canEdit ? (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onToggleStatus(item);
+                {TIME_BANDS.map((band) => {
+                  const bandItems = activeMobileDay.byBand[band.key];
+                  return (
+                    <div
+                      key={band.key}
+                      className="rounded-xl border border-[#d9eaef] dark:border-[#163a5c]/80 overflow-hidden bg-white/70 dark:bg-[#061822]/40"
+                    >
+                      <div className="flex items-center justify-between px-3 py-1.5 bg-[#f2f9fb] dark:bg-[#0b2735]/80 border-b border-[#d9eaef] dark:border-[#163a5c]/70">
+                        <span className="text-[11px] font-semibold text-[#00384b] dark:text-[#e6f1fa]">
+                          {band.label}{' '}
+                          <span className="font-normal text-[#385360] dark:text-[#9cbcd4]">
+                            {band.key === 'full'
+                              ? '· 08:30–17:00'
+                              : band.key === 'morning'
+                                ? '· 08:30–12:00'
+                                : '· 13:00–17:00'}
+                          </span>
+                        </span>
+                        {canEdit && (
+                          <button
+                            type="button"
+                            onClick={() => openCreateModal(activeMobileDay.iso, band.preset)}
+                            aria-label={`Add ${band.label} schedule on ${activeMobileDay.iso}`}
+                            className="p-0.5 rounded text-[#005D7B] hover:bg-[#e0f3f8] dark:text-[#68C1D5] dark:hover:bg-white/10"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                      <div className="p-2.5 space-y-2">
+                        {bandItems.length === 0 ? (
+                          <p className="text-[11px] text-[#385360]/75 dark:text-[#9cbcd4]/70 py-1.5 text-center">
+                            No events scheduled
+                          </p>
+                        ) : (
+                          bandItems.map((item) => {
+                            const title = item.merchantOutlet || item.projectName || item.zoneName;
+                            const projectName = (item.projectName || item.zoneName || '').trim();
+                            return (
+                              <div
+                                key={item.id}
+                                role="button"
+                                tabIndex={0}
+                                onClick={() => openEditModal(item)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    openEditModal(item);
+                                  }
                                 }}
-                                title={`Click to cycle status → ${getNextScheduleStatus(item.status)}`}
-                                aria-label={`Change status from ${item.status || 'Scheduled'} to ${getNextScheduleStatus(item.status)}`}
-                                className="cursor-pointer rounded transition-all hover:ring-2 hover:ring-[#00A3C7]/45 dark:hover:ring-[#00A3C7]/45 active:scale-[0.97]"
+                                className={`w-full text-left rounded-lg border-l-[3px] p-2.5 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/45 ${getStatusBorderClasses(
+                                  item.status
+                                )}`}
                               >
-                                <StatusBadge status={item.status} compact showCycleIcon />
-                              </button>
-                            ) : (
-                              <StatusBadge status={item.status} compact />
-                            )}
-                            {item.branchCode && (
-                              <span className="text-[10px] font-mono text-[#385360] dark:text-[#9cbcd4] truncate">
-                                {item.branchCode}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0 flex-1">
+                                    {projectName && (
+                                      <div className="inline-flex max-w-full items-center gap-1 text-[10px] font-semibold text-[#005D7B] dark:text-[#68C1D5] mb-0.5">
+                                        <FolderKanban className="h-2.5 w-2.5 shrink-0" />
+                                        <span className="truncate">{projectName}</span>
+                                      </div>
+                                    )}
+                                    <div className="text-xs font-semibold text-[#00384b] dark:text-white leading-snug">
+                                      {title}
+                                    </div>
+                                  </div>
+                                  {canEdit ? (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        onToggleStatus(item);
+                                      }}
+                                      title={`Click to cycle status → ${getNextScheduleStatus(item.status)}`}
+                                      className="shrink-0 cursor-pointer rounded hover:ring-2 hover:ring-[#00A3C7]/45"
+                                    >
+                                      <StatusBadge status={item.status} compact showCycleIcon />
+                                    </button>
+                                  ) : (
+                                    <StatusBadge status={item.status} compact />
+                                  )}
+                                </div>
+                                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#385360] dark:text-[#bdd5e7]">
+                                  <span className="inline-flex items-center gap-1 font-medium text-[#00384b] dark:text-white">
+                                    <UserCheck className="h-3 w-3 shrink-0" />
+                                    {item.zoneLead}
+                                  </span>
+                                  {(item.tid || item.mid) && (
+                                    <span className="font-mono text-[10px]">
+                                      {item.tid ? `TID: ${item.tid}` : `MID: ${item.mid}`}
+                                    </span>
+                                  )}
+                                  {item.branchCode && (
+                                    <span className="font-mono text-[10px]">{item.branchCode}</span>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
+            )}
+          </div>
+
+          {/* Desktop / Tablet Calendar Grid (Time Gutter + 7 Day Columns) */}
+          <div className="hidden md:block overflow-x-auto">
+            <div className="min-w-[880px]">
+              {/* Calendar Day Header Row */}
+              <div className="grid grid-cols-[5.5rem_repeat(7,minmax(0,1fr))] border-b border-[#d9eaef] dark:border-[#163a5c]/80 bg-[#f6fbfd] dark:bg-[#0b2735]/70">
+                <div className="flex flex-col items-center justify-end pb-2.5 px-2 border-r border-[#d9eaef] dark:border-[#163a5c]/70">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#385360] dark:text-[#9cbcd4]">
+                    Slot
+                  </span>
+                </div>
+                {weekDays.map((day, idx) => (
+                  <div
+                    key={day.iso}
+                    className={`group relative flex flex-col items-center pt-3 pb-2.5 px-2 transition-colors ${
+                      idx < 6 ? 'border-r border-[#e4f0f4] dark:border-[#163a5c]/60' : ''
+                    } ${
+                      day.isToday
+                        ? 'bg-[#00A3C7]/[0.07] dark:bg-[#68C1D5]/[0.10]'
+                        : day.isWeekend
+                          ? 'bg-slate-900/[0.018] dark:bg-white/[0.015]'
+                          : ''
+                    }`}
+                  >
+                    <span
+                      className={`text-[10.5px] font-bold uppercase tracking-[0.08em] ${
+                        day.isToday
+                          ? 'text-[#005D7B] dark:text-[#68C1D5]'
+                          : 'text-[#385360] dark:text-[#9cbcd4]'
+                      }`}
+                    >
+                      {day.dayName}
+                    </span>
+                    <div
+                      className={`mt-1 flex h-9 w-9 items-center justify-center rounded-full text-base font-bold tabular-nums leading-none transition-colors ${
+                        day.isToday
+                          ? 'bg-[#005D7B] dark:bg-[#68C1D5] text-white dark:text-[#002430] shadow-[0_6px_14px_-6px_rgba(0,93,123,0.55)]'
+                          : 'text-[#00384b] dark:text-white'
+                      }`}
+                    >
+                      {day.dayNum}
+                    </div>
+                    <div className="mt-1.5 flex items-center justify-center gap-1 h-4">
+                      {day.items.length > 0 ? (
+                        <span className="text-[10px] font-semibold tabular-nums text-[#385360] dark:text-[#9cbcd4]">
+                          {day.items.length} {day.items.length === 1 ? 'job' : 'jobs'}
+                        </span>
+                      ) : (
+                        <span className="text-[10px] text-transparent select-none">0</span>
+                      )}
+                    </div>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        onClick={() => openCreateModal(day.iso)}
+                        title={`Add schedule on ${day.iso}`}
+                        aria-label={`Add schedule on ${day.iso}`}
+                        className="absolute top-2 right-2 h-6 w-6 rounded-md inline-flex items-center justify-center text-[#385360] hover:text-[#005D7B] hover:bg-[#e0f3f8] dark:text-[#9cbcd4] dark:hover:text-white dark:hover:bg-white/10 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Time-Slot Band Rows */}
+              {TIME_BANDS.map((band, bandIdx) => (
+                <div
+                  key={band.key}
+                  className={`grid grid-cols-[5.5rem_repeat(7,minmax(0,1fr))] ${
+                    bandIdx < TIME_BANDS.length - 1
+                      ? 'border-b border-[#d9eaef] dark:border-[#163a5c]/80'
+                      : ''
+                  }`}
+                >
+                  {/* Time Gutter Cell */}
+                  <div
+                    className={`relative flex flex-col justify-between py-2.5 px-2.5 border-r border-[#d9eaef] dark:border-[#163a5c]/70 ${
+                      band.key === 'full'
+                        ? 'bg-[#f6fbfd] dark:bg-[#0b2735]/55'
+                        : 'bg-white/60 dark:bg-[#082331]/40'
+                    }`}
+                  >
+                    <div className="text-right">
+                      <div className="text-[11px] font-semibold text-[#00384b] dark:text-[#e6f1fa] leading-tight">
+                        {band.label}
+                      </div>
+                      <div className="mt-0.5 text-[10px] font-medium tabular-nums text-[#385360] dark:text-[#9cbcd4]">
+                        {band.sublabel}
+                      </div>
+                    </div>
+                    {band.midLabel && (
+                      <div className="text-right text-[10px] tabular-nums text-[#385360]/65 dark:text-[#9cbcd4]/55">
+                        {band.midLabel}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 7 Day Slot Cells */}
+                  {weekDays.map((day, idx) => {
+                    const cellItems = day.byBand[band.key];
+                    const cellKey = `${band.key}-${day.iso}`;
+                    const isDropActive = dropTargetKey === cellKey;
+                    const showNowLine =
+                      day.isToday &&
+                      currentTimeMarker &&
+                      currentTimeMarker.band === band.key;
+                    return (
+                      <div
+                        key={cellKey}
+                        onClick={() => {
+                          if (canEdit && cellItems.length === 0) {
+                            openCreateModal(day.iso, band.preset);
+                          }
+                        }}
+                        onDragOver={(e) => {
+                          if (!canEdit || !draggedRecordId) return;
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = 'move';
+                          if (dropTargetKey !== cellKey) setDropTargetKey(cellKey);
+                        }}
+                        onDragLeave={(e) => {
+                          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                            setDropTargetKey((prev) => (prev === cellKey ? null : prev));
+                          }
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          const droppedId =
+                            e.dataTransfer.getData('text/plain') || draggedRecordId;
+                          setDropTargetKey(null);
+                          setDraggedRecordId(null);
+                          if (canEdit && droppedId) {
+                            handleMoveRecordToSlot(droppedId, day.iso, band.key, band.preset);
+                          }
+                        }}
+                        className={`group/cell relative flex flex-col p-1.5 gap-1.5 ${band.minHeightClass} ${
+                          idx < 6 ? 'border-r border-[#e4f0f4] dark:border-[#163a5c]/60' : ''
+                        } ${
+                          isDropActive
+                            ? 'bg-[#e0f3f8]/90 dark:bg-[#68C1D5]/20 ring-2 ring-inset ring-[#00A3C7]/70 dark:ring-[#68C1D5]/70'
+                            : day.isToday
+                              ? 'bg-[#00A3C7]/[0.04] dark:bg-[#68C1D5]/[0.06]'
+                              : day.isWeekend
+                                ? 'bg-slate-900/[0.018] dark:bg-white/[0.015]'
+                                : 'bg-white/40 dark:bg-transparent'
+                        } ${
+                          canEdit && cellItems.length === 0 && !isDropActive
+                            ? 'cursor-pointer hover:bg-[#f2f9fb]/90 dark:hover:bg-[#68C1D5]/[0.08]'
+                            : ''
+                        } transition-colors`}
+                      >
+                        {/* Subtle mid-band horizontal hour rule for Morning & Afternoon */}
+                        {band.midLabel && (
+                          <div
+                            className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-[#e4f0f4] dark:border-white/[0.05]"
+                            aria-hidden="true"
+                          />
+                        )}
+
+                        {/* Current local time indicator line */}
+                        {showNowLine && currentTimeMarker && (
+                          <div
+                            className="pointer-events-none absolute inset-x-0 z-10 flex items-center"
+                            style={{ top: `${Math.max(4, Math.min(96, currentTimeMarker.percent))}%` }}
+                            aria-hidden="true"
+                          >
+                            <span className="-ml-1 h-2 w-2 rounded-full bg-[#00A3C7] dark:bg-[#68C1D5] shadow-sm" />
+                            <span className="h-[1.5px] flex-1 bg-[#00A3C7] dark:bg-[#68C1D5]" />
+                          </div>
+                        )}
+
+                        {/* Events */}
+                        {cellItems.map((item) => {
+                          const title = item.merchantOutlet || item.projectName || item.zoneName;
+                          const projectName = (item.projectName || item.zoneName || '').trim();
+                          const isDragging = draggedRecordId === item.id;
+                          return (
+                            <div
+                              key={item.id}
+                              role="button"
+                              tabIndex={0}
+                              draggable={canEdit}
+                              onDragStart={(e) => {
+                                if (!canEdit) return;
+                                e.dataTransfer.setData('text/plain', item.id);
+                                e.dataTransfer.effectAllowed = 'move';
+                                setDraggedRecordId(item.id);
+                              }}
+                              onDragEnd={() => {
+                                setDraggedRecordId(null);
+                                setDropTargetKey(null);
+                              }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openEditModal(item);
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  openEditModal(item);
+                                }
+                              }}
+                              title={canEdit ? 'Click to edit or drag to move to another day / time slot' : undefined}
+                              className={`relative z-[1] w-full text-left rounded-lg border-l-[3px] px-2 py-1.5 shadow-[0_1px_2px_rgba(0,56,75,0.06)] transition-all hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3C7]/45 ${
+                                canEdit ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
+                              } ${isDragging ? 'opacity-45 scale-[0.98]' : ''} ${getStatusBorderClasses(
+                                item.status
+                              )}`}
+                            >
+                              {projectName && (
+                                <div
+                                  className="flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-wide text-[#005D7B] dark:text-[#68C1D5] leading-tight mb-0.5"
+                                  title={`Project Name: ${projectName}`}
+                                >
+                                  <FolderKanban className="h-2.5 w-2.5 shrink-0" />
+                                  <span className="truncate">{projectName}</span>
+                                </div>
+                              )}
+                              <div className="text-[11.5px] font-semibold text-[#00384b] dark:text-white leading-snug line-clamp-2">
+                                {title}
+                              </div>
+                              {(item.tid || item.mid) && (
+                                <div className="mt-0.5 text-[9.5px] font-mono text-[#385360] dark:text-[#bdd5e7] truncate">
+                                  {item.tid ? `TID: ${item.tid}` : `MID: ${item.mid}`}
+                                </div>
+                              )}
+                              <div className="mt-1 flex items-center gap-1 text-[10.5px] font-medium text-[#00384b] dark:text-white">
+                                <UserCheck className="h-2.5 w-2.5 shrink-0 opacity-75" />
+                                <span className="truncate">{item.zoneLead}</span>
+                              </div>
+                              <div className="mt-1 flex items-center justify-between gap-1">
+                                {canEdit ? (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onToggleStatus(item);
+                                    }}
+                                    title={`Click to cycle status → ${getNextScheduleStatus(item.status)}`}
+                                    aria-label={`Change status from ${item.status || 'Scheduled'} to ${getNextScheduleStatus(item.status)}`}
+                                    className="cursor-pointer rounded transition-all hover:ring-2 hover:ring-[#00A3C7]/45 active:scale-[0.97]"
+                                  >
+                                    <StatusBadge status={item.status} compact showCycleIcon />
+                                  </button>
+                                ) : (
+                                  <StatusBadge status={item.status} compact />
+                                )}
+                                {item.branchCode && (
+                                  <span className="text-[9.5px] font-mono text-[#385360] dark:text-[#9cbcd4] truncate">
+                                    {item.branchCode}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+
+                        {/* Hover + Add Affordance */}
+                        {canEdit && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openCreateModal(day.iso, band.preset);
+                            }}
+                            aria-label={`Add ${band.label} schedule on ${day.iso}`}
+                            className={`relative z-[1] mt-auto inline-flex items-center justify-center gap-1 rounded-md px-1.5 py-1 text-[10.5px] font-semibold text-[#005D7B] dark:text-[#68C1D5] bg-[#e0f3f8]/80 dark:bg-[#68C1D5]/15 hover:bg-[#cdebf4] dark:hover:bg-[#68C1D5]/25 opacity-0 group-hover/cell:opacity-100 focus:opacity-100 transition-opacity ${
+                              cellItems.length === 0 ? 'my-auto self-center' : 'w-full'
+                            }`}
+                          >
+                            <Plus className="h-3 w-3" />
+                            <span>Add</span>
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}
@@ -1705,6 +2297,44 @@ export function ZoneScheduleView({
                       </option>
                     ))}
                   </select>
+                </div>
+
+                {/* Time Slot */}
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-[#bdd5e7] mb-1">
+                    TIME SLOT (Calendar Row)
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {TIME_BANDS.map((band) => {
+                      const active = classifyTimeSlot(form.timeSlot) === band.key;
+                      return (
+                        <button
+                          key={band.key}
+                          type="button"
+                          disabled={!canEdit}
+                          onClick={() => setForm((f) => ({ ...f, timeSlot: band.preset }))}
+                          className={`flex flex-col items-start rounded-xl px-3 py-2 text-left border transition-all disabled:opacity-60 ${
+                            active
+                              ? 'bg-[#005D7B] border-[#005D7B] text-white shadow-sm dark:bg-[#68C1D5] dark:border-[#68C1D5] dark:text-[#002430]'
+                              : 'bg-slate-900/[0.035] hover:bg-slate-900/[0.07] border-transparent text-[#00384b] dark:bg-white/[0.05] dark:hover:bg-white/[0.09] dark:text-[#e6f1fa]'
+                          }`}
+                        >
+                          <span className="text-xs font-semibold leading-tight">{band.label}</span>
+                          <span
+                            className={`text-[11px] tabular-nums mt-0.5 ${
+                              active ? 'opacity-85' : 'text-[#385360] dark:text-[#9cbcd4]'
+                            }`}
+                          >
+                            {band.key === 'full'
+                              ? '08:30–17:00'
+                              : band.key === 'morning'
+                                ? '08:30–12:00'
+                                : '13:00–17:00'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="sm:col-span-2">
