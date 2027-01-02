@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { AtSign, Cloud, Eye, EyeOff, Lock, LogIn, Moon, Sun, User, UserPlus } from 'lucide-react';
+import { AtSign, Clock, Cloud, Eye, EyeOff, Lock, LogIn, Moon, Sun, User, UserPlus } from 'lucide-react';
 import type { AuthUser } from '../../shared/authCrypto';
 import {
   AuthProviderKind,
@@ -15,12 +15,14 @@ const USERNAME_PATTERN = /^[a-z0-9._-]{3,32}$/;
 interface AuthScreenProps {
   provider: AuthProviderKind;
   kvConfigured: boolean;
+  sessionNotice?: string | null;
   onAuthenticated: (user: AuthUser, provider: AuthProviderKind, kvConfigured: boolean) => void;
 }
 
 export function AuthScreen({
   provider,
   kvConfigured,
+  sessionNotice = null,
   onAuthenticated,
 }: AuthScreenProps) {
   const { isDark, toggleTheme } = useTheme();
@@ -148,6 +150,16 @@ export function AuthScreen({
               Cloudflare <span className="font-mono font-semibold">WORKSPACE_KV</span> binding is
               not configured in <span className="font-mono">wrangler.jsonc</span> yet. Bind a KV
               namespace to store accounts on Cloudflare.
+            </div>
+          )}
+
+          {sessionNotice && !error && (
+            <div
+              role="status"
+              className="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200/80 dark:bg-amber-500/18 dark:border-amber-400/25 px-2.5 py-2 text-[10.5px] sm:text-[11px] text-amber-900 dark:text-amber-200 font-medium leading-snug"
+            >
+              <Clock className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-300" />
+              <span>{sessionNotice}</span>
             </div>
           )}
 

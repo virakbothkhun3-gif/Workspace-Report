@@ -108,6 +108,8 @@ import { getTodayIsoDate, normalizeLiveMonthLabel } from './utils/uatHelpers';
 
 const STORAGE_KEY = 'operation_workspace_pos_v1';
 const UI_MODE_STORAGE_KEY = 'operation_workspace_ui_mode_v1';
+const LAST_ACTIVITY_STORAGE_KEY = 'operation_workspace_last_activity_v1';
+const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
 const PROJECT_SCHEDULE_SAMPLE_FLAG = 'project_schedule_samples_seeded_v1';
 let seededProjectSamplesOnBoot = false;
 
@@ -305,6 +307,9 @@ export default function App() {
   const [workspace, setWorkspace] = useState<PosWorkspaceState>(loadInitialState);
   const [authChecked, setAuthChecked] = useState(false);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [sessionExpiredReason, setSessionExpiredReason] = useState<string | null>(null);
+  const lastActivityRef = useRef<number>(Date.now());
+  const isAutoSigningOutRef = useRef(false);
   const [authProvider, setAuthProvider] = useState<AuthProviderKind>('local_server');
   const [kvConfigured, setKvConfigured] = useState(false);
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
@@ -425,11 +430,46 @@ export default function App() {
   // Check Cloudflare / server authentication session on initial load
   useEffect(() => {
     let cancelled = false;
-    void fetchAuthSession().then((session) => {
+    void fetchAuthSession().then(async (session) => {
       if (cancelled) return;
       setAuthProvider(session.provider);
       setKvConfigured(session.kvConfigured);
-      setAuthUser(session.authenticated ? session.user : null);
+
+      if (session.authenticated && session.user) {
+        let expiredOnBoot = false;
+        try {
+          const rawLast = localStorage.getItem(LAST_ACTIVITY_STORAGE_KEY);
+          const lastTs = rawLast ? Number(rawLast) : 0;
+          if (lastTs > 0 && Date.now() - lastTs >= INACTIVITY_TIMEOUT_MS) {
+            expiredOnBoot = true;
+          } else if (!lastTs) {
+            localStorage.setItem(LAST_ACTIVITY_STORAGE_KEY, String(Date.now()));
+          }
+        } catch {
+          // Ignore storage errors
+        }
+
+        if (expiredOnBoot) {
+          await signOutAccount();
+          if (cancelled) return;
+          try {
+            localStorage.removeItem(LAST_ACTIVITY_STORAGE_KEY);
+          } catch {
+            // Ignore storage errors
+          }
+          setAuthUser(null);
+          setSessionExpiredReason(
+            'Your session expired after 5 minutes of inactivity. Please sign in again.'
+          );
+          setAuthChecked(true);
+          return;
+        }
+
+        lastActivityRef.current = Date.now();
+        setAuthUser(session.user);
+      } else {
+        setAuthUser(null);
+      }
       setAuthChecked(true);
     });
     return () => {
@@ -545,15 +585,131 @@ export default function App() {
     }
   }, [authUser, cloudflareSyncEnabled, isRefreshing, persistLocalWorkspaceNow, addToast]);
 
-  const handleSignOut = useCallback(async () => {
-    await signOutAccount();
-    hasMutatedRef.current = false;
-    pendingCloudSyncRef.current = false;
-    setCloudflareSyncEnabled(false);
-    setAuthUser(null);
-    setMobileMenuOpen(false);
-    addToast('info', 'Signed out', 'Your workspace session has been closed.');
-  }, [addToast]);
+  const handleSignOut = useCallback(
+    async (reason: 'manual' | 'inactivity' = 'manual') => {
+      flushLocalWorkspaceCache();
+      await signOutAccount();
+      try {
+        localStorage.removeItem(LAST_ACTIVITY_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      hasMutatedRef.current = false;
+      pendingCloudSyncRef.current = false;
+      setCloudflareSyncEnabled(false);
+      setAuthUser(null);
+      setMobileMenuOpen(false);
+      isAutoSigningOutRef.current = false;
+      if (reason === 'inactivity') {
+        const message =
+          'Your session expired after 5 minutes of inactivity. Please sign in again.';
+        setSessionExpiredReason(message);
+        addToast('info', 'Session expired', message);
+      } else {
+        setSessionExpiredReason(null);
+        addToast('info', 'Signed out', 'Your workspace session has been closed.');
+      }
+    },
+    [addToast, flushLocalWorkspaceCache]
+  );
+
+  // Auto sign-out after 5 minutes of inactivity (synced across tabs & laptop sleep)
+  useEffect(() => {
+    if (!authUser) return;
+
+    const nowInit = Date.now();
+    try {
+      const storedRaw = localStorage.getItem(LAST_ACTIVITY_STORAGE_KEY);
+      const storedTs = storedRaw ? Number(storedRaw) : 0;
+      if (storedTs > 0 && nowInit - storedTs >= INACTIVITY_TIMEOUT_MS) {
+        isAutoSigningOutRef.current = true;
+        void handleSignOut('inactivity');
+        return;
+      }
+      lastActivityRef.current = storedTs > 0 ? storedTs : nowInit;
+      if (!storedTs) {
+        localStorage.setItem(LAST_ACTIVITY_STORAGE_KEY, String(nowInit));
+      }
+    } catch {
+      lastActivityRef.current = nowInit;
+    }
+
+    let lastWriteTs = lastActivityRef.current;
+    const recordActivity = () => {
+      const now = Date.now();
+      lastActivityRef.current = now;
+      if (now - lastWriteTs >= 5000) {
+        lastWriteTs = now;
+        try {
+          localStorage.setItem(LAST_ACTIVITY_STORAGE_KEY, String(now));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+    };
+
+    const checkInactivity = () => {
+      if (isAutoSigningOutRef.current) return;
+      let latestTs = lastActivityRef.current;
+      try {
+        const storedRaw = localStorage.getItem(LAST_ACTIVITY_STORAGE_KEY);
+        const storedTs = storedRaw ? Number(storedRaw) : 0;
+        if (storedTs > latestTs) {
+          latestTs = storedTs;
+          lastActivityRef.current = storedTs;
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      if (Date.now() - latestTs >= INACTIVITY_TIMEOUT_MS) {
+        isAutoSigningOutRef.current = true;
+        void handleSignOut('inactivity');
+      }
+    };
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === LAST_ACTIVITY_STORAGE_KEY && e.newValue) {
+        const remoteTs = Number(e.newValue);
+        if (remoteTs > lastActivityRef.current) {
+          lastActivityRef.current = remoteTs;
+          lastWriteTs = remoteTs;
+        }
+      }
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        checkInactivity();
+      }
+    };
+
+    const activityEvents: ReadonlyArray<keyof WindowEventMap> = [
+      'mousemove',
+      'mousedown',
+      'pointerdown',
+      'keydown',
+      'touchstart',
+      'wheel',
+      'scroll',
+    ];
+    for (const evt of activityEvents) {
+      window.addEventListener(evt, recordActivity, { passive: true, capture: true });
+    }
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    const intervalId = window.setInterval(checkInactivity, 10_000);
+
+    return () => {
+      for (const evt of activityEvents) {
+        window.removeEventListener(evt, recordActivity, true);
+      }
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.clearInterval(intervalId);
+    };
+  }, [authUser, handleSignOut]);
 
   const effectiveDuplicateAlerts = useMemo(
     () =>
@@ -2206,7 +2362,17 @@ export default function App() {
         <AuthScreen
           provider={authProvider}
           kvConfigured={kvConfigured}
+          sessionNotice={sessionExpiredReason}
           onAuthenticated={(user, provider, kvReady) => {
+            const now = Date.now();
+            lastActivityRef.current = now;
+            isAutoSigningOutRef.current = false;
+            try {
+              localStorage.setItem(LAST_ACTIVITY_STORAGE_KEY, String(now));
+            } catch {
+              // Ignore storage errors
+            }
+            setSessionExpiredReason(null);
             setAuthUser(user);
             setAuthProvider(provider);
             setKvConfigured(kvReady);

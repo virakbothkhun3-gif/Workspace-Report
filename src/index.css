@@ -229,16 +229,45 @@
   background-color: #68c1d5;
 }
 
+.sidebar-radio-group-trigger[data-group-active="true"]:not([data-active="true"]) {
+  color: #005d7b;
+  font-weight: 600;
+}
+
+.dark .sidebar-radio-group-trigger[data-group-active="true"]:not([data-active="true"]) {
+  color: #e6f4f8;
+}
+
+.sidebar-radio-group-trigger[data-group-active="true"]:not([data-active="true"]) .sidebar-radio-icon {
+  color: #00799a;
+}
+
+.dark .sidebar-radio-group-trigger[data-group-active="true"]:not([data-active="true"]) .sidebar-radio-icon {
+  color: #68c1d5;
+}
+
 @media (hover: hover) and (min-width: 1024px) {
-  .sidebar-radio-list:hover > .sidebar-radio-item:not(:hover) {
+  .sidebar-radio-list:hover > .sidebar-radio-item:not(:hover),
+  .sidebar-radio-list:hover > .sidebar-radio-group:not(:hover) {
+    transition: 300ms;
+    filter: blur(1.5px);
+    transform: scale(0.95, 0.95);
+  }
+
+  .sidebar-radio-group:hover .sidebar-radio-sublist:hover > .sidebar-radio-item:not(:hover) {
     transition: 300ms;
     filter: blur(1.5px);
     transform: scale(0.95, 0.95);
   }
 }
 
+.sidebar-radio-group {
+  transition: filter 280ms ease, transform 280ms ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sidebar-radio-item,
+  .sidebar-radio-group,
   .sidebar-radio-item::before,
   .sidebar-radio-item .sidebar-radio-icon,
   .sidebar-radio-item .sidebar-radio-count {
