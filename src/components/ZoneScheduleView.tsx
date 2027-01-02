@@ -1653,7 +1653,7 @@ export function ZoneScheduleView({
                     <div className="mt-1.5 flex items-center justify-center gap-1 h-4">
                       {day.items.length > 0 ? (
                         <span className="text-[10px] font-semibold tabular-nums text-[#385360] dark:text-[#9cbcd4]">
-                          {day.items.length} {day.items.length === 1 ? 'job' : 'jobs'}
+                          {day.items.length} {day.items.length === 1 ? 'Case' : 'Cases'}
                         </span>
                       ) : (
                         <span className="text-[10px] text-transparent select-none">0</span>

@@ -1,14 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   AlertTriangle,
-  BarChart3,
   Building2,
   CalendarClock,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
-  FileBarChart2,
   History,
   KeyRound,
   LayoutDashboard,
@@ -26,8 +23,6 @@ import type { AuthUser } from '../../shared/authCrypto';
 import { NavSection } from '../types/pos';
 import { BrandLogo } from './BrandLogo';
 
-type AccordionGroupId = 'operations' | 'monthlyReport' | 'report' | 'fleetSetup';
-
 interface NavSubItem {
   id: NavSection;
   label: string;
@@ -37,13 +32,6 @@ interface NavSubItem {
   isNotification?: boolean;
   notificationTone?: 'amber' | 'red';
   notificationLabel?: string;
-}
-
-interface NavGroup {
-  id: AccordionGroupId;
-  label: string;
-  icon: typeof LayoutDashboard;
-  items: NavSubItem[];
 }
 
 interface SidebarProps {
@@ -69,28 +57,6 @@ interface SidebarProps {
   onToggleTheme: () => void;
 }
 
-function getGroupForSection(section: NavSection): AccordionGroupId {
-  if (section === 'monthlyPin' || section === 'onSiteAction') {
-    return 'report';
-  }
-  if (
-    section === 'monthlyInstaller' ||
-    section === 'zoneSchedule' ||
-    section === 'duplicateAlerts'
-  ) {
-    return 'monthlyReport';
-  }
-  if (
-    section === 'vendors' ||
-    section === 'lists' ||
-    section === 'users' ||
-    section === 'activityLog'
-  ) {
-    return 'fleetSetup';
-  }
-  return 'operations';
-}
-
 export function Sidebar({
   activeSection,
   onSelectSection,
@@ -113,165 +79,117 @@ export function Sidebar({
       .join('') || 'OP';
   const [isHovered, setIsHovered] = useState(false);
 
-  const [openGroups, setOpenGroups] = useState<Record<AccordionGroupId, boolean>>({
-    operations: true,
-    monthlyReport: true,
-    report: true,
-    fleetSetup: false,
-  });
-
-  // Automatically ensure the active section's accordion group opens in place on external navigation
-  useEffect(() => {
-    const targetGroup = getGroupForSection(activeSection);
-    setOpenGroups((prev) => (prev[targetGroup] ? prev : { ...prev, [targetGroup]: true }));
-  }, [activeSection]);
-
-  const toggleGroup = (groupId: AccordionGroupId) => {
-    setOpenGroups((prev) => ({
-      ...prev,
-      [groupId]: !prev[groupId],
-    }));
-  };
-
-  const navGroups: NavGroup[] = [
+  const navItems: NavSubItem[] = [
     {
-      id: 'operations',
-      label: 'Operations',
+      id: 'dashboard',
+      label: 'Dashboard & Monthly',
+      sheetHint: 'DB & Monthly POS Summary',
       icon: LayoutDashboard,
-      items: [
-        {
-          id: 'dashboard',
-          label: 'Dashboard & Monthly',
-          sheetHint: 'DB & Monthly POS Summary',
-          icon: LayoutDashboard,
-        },
-        {
-          id: 'uat',
-          label: 'UAT',
-          sheetHint: 'POS UAT',
-          icon: ClipboardCheck,
-          count: counts.uatPending,
-        },
-        {
-          id: 'live',
-          label: 'Integrations Live',
-          sheetHint: 'Integration',
-          icon: Radio,
-          count: counts.liveTotal,
-        },
-      ],
     },
     {
-      id: 'monthlyReport',
-      label: 'POS installation',
-      icon: BarChart3,
-      items: [
-        {
-          id: 'monthlyInstaller',
-          label: 'Installation Log',
-          sheetHint: 'Monthly by Installer',
-          icon: UserCheck,
-          count:
-            counts.installerHold && counts.installerHold > 0
-              ? counts.installerHold
-              : undefined,
-          isNotification: true,
-        },
-        {
-          id: 'zoneSchedule',
-          label: 'Project Schedule',
-          sheetHint: 'Project & Staff Schedule',
-          icon: CalendarClock,
-          count:
-            counts.zoneSchedulesUpcoming && counts.zoneSchedulesUpcoming > 0
-              ? counts.zoneSchedulesUpcoming
-              : undefined,
-        },
-        ...(currentUser.role === 'admin' || currentUser.role === 'operator'
-          ? [
-              {
-                id: 'duplicateAlerts' as NavSection,
-                label: 'Duplicate Alerts',
-                sheetHint: 'MID, Serial & TID/MID Check',
-                icon: AlertTriangle,
-                count:
-                  counts.installerDuplicates && counts.installerDuplicates > 0
-                    ? counts.installerDuplicates
-                    : undefined,
-                isNotification: true,
-                notificationTone: 'red' as const,
-                notificationLabel: 'Duplicate & Mismatch Alert',
-              },
-            ]
-          : []),
-      ],
+      id: 'uat',
+      label: 'UAT',
+      sheetHint: 'POS UAT',
+      icon: ClipboardCheck,
+      count: counts.uatPending,
     },
     {
-      id: 'report',
-      label: 'Report',
-      icon: FileBarChart2,
-      items: [
-        {
-          id: 'monthlyPin',
-          label: 'Merchant change PIN',
-          sheetHint: 'Monthly PIN Requests',
-          icon: KeyRound,
-          count:
-            counts.pinLogsTotal && counts.pinLogsTotal > 0
-              ? counts.pinLogsTotal
-              : undefined,
-        },
-        {
-          id: 'onSiteAction',
-          label: 'On-Site Action',
-          sheetHint: 'Field Support Requests',
-          icon: Wrench,
-          count:
-            counts.onSiteActionsTotal && counts.onSiteActionsTotal > 0
-              ? counts.onSiteActionsTotal
-              : undefined,
-        },
-      ],
+      id: 'live',
+      label: 'Integrations Live',
+      sheetHint: 'Integration',
+      icon: Radio,
+      count: counts.liveTotal,
     },
     {
-      id: 'fleetSetup',
-      label: 'Administration',
+      id: 'monthlyInstaller',
+      label: 'Installation Log',
+      sheetHint: 'Monthly by Installer',
+      icon: UserCheck,
+      count:
+        counts.installerHold && counts.installerHold > 0
+          ? counts.installerHold
+          : undefined,
+      isNotification: true,
+    },
+    {
+      id: 'zoneSchedule',
+      label: 'Project Schedule',
+      sheetHint: 'Project & Staff Schedule',
+      icon: CalendarClock,
+      count:
+        counts.zoneSchedulesUpcoming && counts.zoneSchedulesUpcoming > 0
+          ? counts.zoneSchedulesUpcoming
+          : undefined,
+    },
+    ...(currentUser.role === 'admin' || currentUser.role === 'operator'
+      ? [
+          {
+            id: 'duplicateAlerts' as NavSection,
+            label: 'Duplicate Alerts',
+            sheetHint: 'MID, Serial & TID/MID Check',
+            icon: AlertTriangle,
+            count:
+              counts.installerDuplicates && counts.installerDuplicates > 0
+                ? counts.installerDuplicates
+                : undefined,
+            isNotification: true,
+            notificationTone: 'red' as const,
+            notificationLabel: 'Duplicate & Mismatch Alert',
+          },
+        ]
+      : []),
+    {
+      id: 'monthlyPin',
+      label: 'Merchant change PIN',
+      sheetHint: 'Monthly PIN Requests',
+      icon: KeyRound,
+      count:
+        counts.pinLogsTotal && counts.pinLogsTotal > 0
+          ? counts.pinLogsTotal
+          : undefined,
+    },
+    {
+      id: 'onSiteAction',
+      label: 'On-Site Action',
+      sheetHint: 'Field Support Requests',
+      icon: Wrench,
+      count:
+        counts.onSiteActionsTotal && counts.onSiteActionsTotal > 0
+          ? counts.onSiteActionsTotal
+          : undefined,
+    },
+    {
+      id: 'vendors',
+      label: 'Vendor Matrix',
+      sheetHint: 'Vendor Information',
       icon: Building2,
-      items: [
-        {
-          id: 'vendors',
-          label: 'Vendor Matrix',
-          sheetHint: 'Vendor Information',
-          icon: Building2,
-          count: counts.vendorsTotal,
-        },
-        {
-          id: 'lists',
-          label: 'Master Lists',
-          sheetHint: 'List',
-          icon: ListChecks,
-        },
-        ...(currentUser.role === 'admin'
-          ? [
-              {
-                id: 'users' as NavSection,
-                label: 'User Access',
-                sheetHint: 'Roles & Permissions',
-                icon: Shield,
-              },
-              {
-                id: 'activityLog' as NavSection,
-                label: 'Activity Log',
-                sheetHint: 'Audit Trail',
-                icon: History,
-              },
-            ]
-          : []),
-      ],
+      count: counts.vendorsTotal,
     },
+    {
+      id: 'lists',
+      label: 'Master Lists',
+      sheetHint: 'List',
+      icon: ListChecks,
+    },
+    ...(currentUser.role === 'admin'
+      ? [
+          {
+            id: 'users' as NavSection,
+            label: 'User Access',
+            sheetHint: 'Roles & Permissions',
+            icon: Shield,
+          },
+          {
+            id: 'activityLog' as NavSection,
+            label: 'Activity Log',
+            sheetHint: 'Audit Trail',
+            icon: History,
+          },
+        ]
+      : []),
   ];
 
-  const allFlatItems = navGroups.flatMap((g) => g.items);
+  const allFlatItems = navItems;
 
   const renderContent = (isMobile: boolean) => {
     const isPeeking = collapsed && isHovered && !isMobile;
@@ -348,7 +266,7 @@ export function Sidebar({
         </div>
 
         {/* Navigation items */}
-        <nav className="sidebar-flat-icons flex-1 px-2.5 py-3 overflow-y-auto" aria-label="Primary navigation">
+        <nav className="sidebar-flat-icons flex-1 px-2.5 py-3 overflow-y-auto overflow-x-hidden" aria-label="Primary navigation">
           {isCollapsedDesktop ? (
             <div className="space-y-1.5">
               {allFlatItems.map((item) => {
@@ -387,124 +305,59 @@ export function Sidebar({
               })}
             </div>
           ) : (
-            <div className="space-y-2">
-              {navGroups.map((group) => {
-                const GroupIcon = group.icon;
-                const isOpen = isPeeking || openGroups[group.id];
-                const hasActiveChild = group.items.some((item) => item.id === activeSection);
-
+            <div className="sidebar-radio-list">
+              {allFlatItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeSection === item.id;
                 return (
-                  <div
-                    key={group.id}
-                    className="rounded-2xl bg-[#f4fafc] dark:bg-white/[0.045] overflow-hidden"
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-active={isActive ? 'true' : 'false'}
+                    onClick={() => {
+                      onSelectSection(item.id);
+                      if (isMobile) onCloseMobile();
+                    }}
+                    className="sidebar-radio-item group"
                   >
-                    <button
-                      type="button"
-                      onClick={() => toggleGroup(group.id)}
-                      aria-expanded={isOpen}
-                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors whitespace-nowrap ${
-                        hasActiveChild || isOpen
-                          ? 'text-[#005D7B] dark:text-[#e6f4f8]'
-                          : 'text-[#385360] hover:text-[#005D7B] dark:text-[#a8d2e2] dark:hover:text-[#e6f4f8]'
-                      } hover:bg-[#e8f5f8] dark:hover:bg-white/[0.06]`}
-                    >
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        <GroupIcon className="h-4 w-4 shrink-0 text-[#007e9e] dark:text-[#68C1D5]" />
-                        <span className="text-xs font-semibold uppercase tracking-[0.06em] whitespace-nowrap">
-                          {group.label}
+                    <span className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <Icon className="sidebar-radio-icon h-4 w-4 shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block whitespace-nowrap truncate">
+                          {item.label}
+                        </span>
+                        <span
+                          className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out grid-rows-[0fr] opacity-0 group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100 ${
+                            isActive
+                              ? 'text-[#006987] dark:text-[#8ec4d6]'
+                              : 'text-[#4c7180] dark:text-[#8ec4d6]'
+                          }`}
+                        >
+                          <span className="overflow-hidden text-[10px] font-medium leading-snug whitespace-nowrap truncate pt-0.5">
+                            {item.isNotification && item.count !== undefined
+                              ? `${item.count.toLocaleString()} ${item.notificationLabel || 'HOLD'}`
+                              : item.sheetHint}
+                          </span>
                         </span>
                       </span>
-                      <span className="flex items-center gap-1.5 shrink-0">
-                        {!isOpen && hasActiveChild && (
-                          <span
-                            className="h-1.5 w-1.5 rounded-full bg-[#00A3C7] dark:bg-[#68C1D5]"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <ChevronDown
-                          className={`h-4 w-4 text-[#385360] dark:text-[#a8d2e2] transition-transform duration-200 ${
-                            isOpen ? 'rotate-180' : ''
+                    </span>
+                    {item.count !== undefined &&
+                      (item.isNotification ? (
+                        <span
+                          className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums text-white ${
+                            item.notificationTone === 'red'
+                              ? 'bg-red-600 shadow-[0_2px_8px_rgba(220,38,38,0.4)]'
+                              : 'bg-orange-500 shadow-[0_2px_8px_rgba(249,115,22,0.4)]'
                           }`}
-                        />
-                      </span>
-                    </button>
-
-                    <div
-                      className={`grid transition-[grid-template-rows] duration-200 ease-out ${
-                        isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-                      }`}
-                    >
-                      <div className="overflow-hidden">
-                        <div className="px-2 pb-2 pt-1 space-y-1">
-                          {group.items.map((item) => {
-                            const Icon = item.icon;
-                            const isActive = activeSection === item.id;
-                            return (
-                              <button
-                                key={item.id}
-                                type="button"
-                                onClick={() => {
-                                  onSelectSection(item.id);
-                                  if (isMobile) onCloseMobile();
-                                }}
-                                className={`sidebar-item-pop group relative w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-left transition-all duration-200 ease-out origin-left ${
-                                  isActive
-                                    ? 'bg-[#005D7B] text-white shadow-[0_6px_16px_-6px_rgba(0,93,123,0.45)] hover:scale-[1.02]'
-                                    : 'text-[#204554] hover:bg-white hover:text-[#005D7B] hover:scale-[1.03] hover:shadow-[0_6px_16px_-8px_rgba(0,93,123,0.3)] dark:text-[#b4d6e2] dark:hover:bg-white/[0.11] dark:hover:text-white dark:hover:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.45)]'
-                                }`}
-                              >
-                                <span className="flex items-center gap-2.5 min-w-0 flex-1">
-                                  <Icon
-                                    className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-out group-hover:scale-110 ${
-                                      isActive ? 'text-white' : 'text-[#007e9e] dark:text-[#68C1D5]'
-                                    }`}
-                                  />
-                                  <span className="min-w-0 flex-1">
-                                    <span className="block whitespace-nowrap truncate transition-all duration-200 ease-out group-hover:font-semibold group-hover:translate-x-0.5">
-                                      {item.label}
-                                    </span>
-                                    <span
-                                      className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out grid-rows-[0fr] opacity-0 group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100 ${
-                                        isActive
-                                          ? 'text-[#cdecf5]'
-                                          : 'text-[#3d6c7d] dark:text-[#8ec4d6]'
-                                      }`}
-                                    >
-                                      <span className="overflow-hidden text-[10px] font-medium leading-snug whitespace-nowrap truncate pt-0.5">
-                                        {item.isNotification && item.count !== undefined
-                                          ? `${item.count.toLocaleString()} ${item.notificationLabel || 'HOLD'}`
-                                          : item.sheetHint}
-                                      </span>
-                                    </span>
-                                  </span>
-                                </span>
-                                {item.count !== undefined &&
-                                  (item.isNotification ? (
-                                    <span
-                                      className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums text-white transition-transform duration-150 group-hover:scale-105 ${
-                                        item.notificationTone === 'red'
-                                          ? 'bg-red-600 shadow-[0_2px_8px_rgba(220,38,38,0.4)]'
-                                          : 'bg-orange-500 shadow-[0_2px_8px_rgba(249,115,22,0.4)]'
-                                      }`}
-                                    >
-                                      {item.count.toLocaleString()}
-                                    </span>
-                                  ) : (
-                                    <span
-                                      className={`text-xs tabular-nums font-medium transition-transform duration-150 group-hover:scale-105 ${
-                                        isActive ? 'text-white/90' : 'text-[#356373] dark:text-[#a2c7dc]'
-                                      }`}
-                                    >
-                                      {item.count.toLocaleString()}
-                                    </span>
-                                  ))}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                        >
+                          {item.count.toLocaleString()}
+                        </span>
+                      ) : (
+                        <span className="sidebar-radio-count shrink-0 text-[11px] font-semibold tabular-nums px-[7px] py-[2px] rounded-full">
+                          {item.count.toLocaleString()}
+                        </span>
+                      ))}
+                  </button>
                 );
               })}
             </div>
