@@ -300,7 +300,14 @@ export function Sidebar({
                 <div className="text-sm font-semibold text-[#005D7B] dark:text-[#e6f4f8] tracking-[-0.02em] whitespace-nowrap truncate">
                   Operation Workspace
                 </div>
-                <div className="text-[10px] font-medium tabular-nums text-[#385360] dark:text-[#8fbccf]">
+                <div
+                  className="text-[10px] font-medium tabular-nums text-[#385360] dark:text-[#8fbccf]"
+                  title={
+                    __APP_UPDATED_AT__
+                      ? `Version ${__APP_VERSION__} · Updated ${new Date(__APP_UPDATED_AT__).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+                      : `Version ${__APP_VERSION__}`
+                  }
+                >
                   v{__APP_VERSION__}
                 </div>
               </div>
@@ -528,7 +535,14 @@ export function Sidebar({
             >
               <ChevronRight className="h-4 w-4" />
             </button>
-            <span className="text-[10px] font-medium tabular-nums text-[#385360] dark:text-[#8fbccf]">
+            <span
+              className="text-[10px] font-medium tabular-nums text-[#385360] dark:text-[#8fbccf]"
+              title={
+                __APP_UPDATED_AT__
+                  ? `Version ${__APP_VERSION__} · Updated ${new Date(__APP_UPDATED_AT__).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+                  : `Version ${__APP_VERSION__}`
+              }
+            >
               v{__APP_VERSION__}
             </span>
           </div>

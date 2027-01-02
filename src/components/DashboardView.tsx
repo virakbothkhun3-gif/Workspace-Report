@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  ClipboardList,
   Clock,
   Download,
   FileCheck2,
@@ -314,6 +315,14 @@ export function DashboardView({
     [uatTerminals, periodFilter]
   );
 
+  const scopedInstaller = useMemo(
+    () =>
+      installerReports.filter((row) =>
+        matchesPeriodFilter(row.installDate, periodFilter)
+      ),
+    [installerReports, periodFilter]
+  );
+
   const periodLabel = useMemo(
     () => formatPeriodLabel(periodFilter),
     [periodFilter]
@@ -360,6 +369,24 @@ export function DashboardView({
     const holdCount = installerReports.filter(
       (r) => (r.merchantStatus || '').trim().toUpperCase() === 'HOLD'
     ).length;
+    const installerTotal = scopedInstaller.length;
+    const installerHoldCount = scopedInstaller.filter(
+      (r) => (r.merchantStatus || '').trim().toUpperCase() === 'HOLD'
+    ).length;
+    const installerReplaceCount = scopedInstaller.filter(
+      (r) =>
+        (r.merchantStatus || '').trim().toUpperCase() === 'REPLACE' ||
+        (r.installType || '').trim().toLowerCase().includes('replace')
+    ).length;
+    const installerNewCount = scopedInstaller.filter(
+      (r) => (r.merchantStatus || '').trim().toUpperCase() === 'NEW'
+    ).length;
+    const installerNewPct =
+      installerTotal > 0 ? Math.round((installerNewCount / installerTotal) * 100) : 0;
+    const installerActivePct =
+      installerTotal > 0
+        ? Math.round(((installerTotal - installerHoldCount) / installerTotal) * 100)
+        : 100;
     const alertTotal = uatOverdue + duplicateAlertCount + holdCount;
     const healthPct =
       liveTotal + uatOpen > 0
@@ -388,10 +415,23 @@ export function DashboardView({
       vendorActiveCount,
       vendorActivePct,
       holdCount,
+      installerTotal,
+      installerHoldCount,
+      installerReplaceCount,
+      installerNewPct,
+      installerActivePct,
       alertTotal,
       healthPct,
     };
-  }, [scopedLive, scopedUat, vendors, installerReports, duplicateAlertCount, todayIso]);
+  }, [
+    scopedLive,
+    scopedUat,
+    scopedInstaller,
+    vendors,
+    installerReports,
+    duplicateAlertCount,
+    todayIso,
+  ]);
 
   // Monthly summary aggregation for export & chart
   const monthlyRows = useMemo<MonthlySummaryRow[]>(() => {
@@ -860,49 +900,44 @@ export function DashboardView({
               </div>
             </button>
 
-            {/* KPI 4: Alerts & Attention */}
+            {/* KPI 4: POS Installation Log */}
             <button
               type="button"
-              onClick={() =>
-                onNavigate(
-                  duplicateAlertCount > 0 ? 'duplicateAlerts' : 'uat',
-                  duplicateAlertCount > 0 ? undefined : { uatFilter: 'Pending > 1 Year' }
-                )
-              }
+              onClick={() => onNavigate('monthlyInstaller')}
               className="group text-left glass-kpi-tile rounded-2xl p-4 sm:p-[1.125rem] transition-all"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11.5px] font-semibold text-[#385360] dark:text-[#9cbcd4] truncate">
-                  Attention Items
+                  POS Installation Log
                 </span>
-                <span
-                  className={`h-8 w-8 rounded-xl inline-flex items-center justify-center shrink-0 ${
-                    metrics.alertTotal > 0
-                      ? 'bg-red-500/12 text-red-600 dark:text-red-400'
-                      : 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
-                  }`}
-                >
-                  <AlertTriangle className="h-4 w-4" />
+                <span className="h-8 w-8 rounded-xl bg-[#e0f3f8] dark:bg-[#68C1D5]/20 text-[#005D7B] dark:text-[#68C1D5] inline-flex items-center justify-center shrink-0">
+                  <ClipboardList className="h-4 w-4" />
                 </span>
               </div>
               <div className="mt-2.5 flex items-baseline justify-between gap-2">
                 <span className="text-2xl font-bold tracking-[-0.03em] text-[#00384b] dark:text-[#e6f1fa] tabular-nums leading-none">
-                  {metrics.alertTotal.toLocaleString()}
+                  {metrics.installerTotal.toLocaleString()}
                 </span>
                 <span
                   className={`inline-flex items-center gap-0.5 text-[11px] font-bold tabular-nums shrink-0 ${
-                    metrics.alertTotal > 0
+                    metrics.installerHoldCount > 0
                       ? 'text-red-600 dark:text-red-400'
-                      : 'text-emerald-600 dark:text-emerald-400'
+                      : metrics.installerReplaceCount > 0
+                        ? 'text-orange-600 dark:text-orange-400'
+                        : 'text-emerald-600 dark:text-emerald-400'
                   }`}
                 >
-                  {metrics.healthPct}% ok
+                  {metrics.installerHoldCount > 0
+                    ? `${metrics.installerHoldCount} hold`
+                    : metrics.installerReplaceCount > 0
+                      ? `${metrics.installerReplaceCount} replace`
+                      : `${metrics.installerNewPct}% new`}
                 </span>
               </div>
               <div className="mt-3 flex items-center justify-between gap-2">
                 <SegmentedProgressMeter
-                  percent={metrics.healthPct}
-                  tone={metrics.alertTotal > 0 ? 'red' : 'green'}
+                  percent={metrics.installerActivePct}
+                  tone={metrics.installerHoldCount > 0 ? 'red' : 'azure'}
                 />
                 <ArrowUpRight className="h-3.5 w-3.5 text-[#385360] dark:text-[#9cbcd4] group-hover:text-[#00A3C7] dark:group-hover:text-[#68C1D5] transition-colors shrink-0" />
               </div>
